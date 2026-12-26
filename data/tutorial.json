@@ -122,6 +122,216 @@
         "snap": "The line snapped."
       }
     },
+    "rove": {
+      "$note": "Driving the pump cart, dog sled, paddle steamer and galley (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
+      "toGo": "{m} m to {to}",
+      "past": "{m} m past {to}",
+      "speed": "{n} km/h",
+      "buttons": {
+        "view": {
+          "name": "View",
+          "hint": "Look from your place, or watch from outside."
+        },
+        "crew": {
+          "name": "They drive",
+          "nameOn": "You drive",
+          "hint": "Let them drive while you look about, or take over again."
+        }
+      },
+      "say": {
+        "done": "You are there.",
+        "crew": "They have it. Touch any control to take over."
+      },
+      "kinds": {
+        "pump": {
+          "button": "Pump the cart to {to}",
+          "buttonHome": "Pump the cart home",
+          "hint": "Pump in time with the bar. Each day's country you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+          "start": "Tap Pump to get her rolling, then keep time with the bar.",
+          "arrived": "You pumped all the way to {to}. It took {days}, the same as sending it.",
+          "arrivedHome": "You pumped the cart home. It took {days}.",
+          "stops": {
+            "soft": "Stopped right at the planks.",
+            "fair": "A good stop, a step or two out.",
+            "far": "A long step from the planks, but there.",
+            "bumped": "You ran past and bumped the stop. The cart is fine."
+          },
+          "act": {
+            "push": {
+              "name": "Pump",
+              "hint": "Push when the mark is in the green. In time goes faster, out of time drags."
+            },
+            "brake": {
+              "name": "Brake",
+              "hint": "Hold it down to slow."
+            },
+            "bell": {
+              "name": "Bell",
+              "hint": "Ring the bell."
+            }
+          },
+          "say": {
+            "start": "Tap Pump to get rolling.",
+            "beat": "Push as the mark meets the green.",
+            "keep": "Lovely time. Keep it going.",
+            "off": "Out of time. Wait for the green.",
+            "brake": "Brake! The planks are close.",
+            "inch": "A little further. One push.",
+            "stopHere": "Hold the brake and stop here."
+          }
+        },
+        "sled": {
+          "button": "Drive the dogs to {to}",
+          "buttonHome": "Drive the dogs home",
+          "hint": "Call the dogs: go, left, right, whoa. Each day's country you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+          "start": "Call \"Hike!\" to set them off. Call it again to go faster.",
+          "arrived": "You drove the dogs to {to}. It took {days}, the same as sending them.",
+          "arrivedHome": "You drove the dogs home. It took {days}.",
+          "stops": {
+            "soft": "The dogs sat down right at the gate.",
+            "fair": "A neat stop, a length out.",
+            "far": "A bit of a walk to the gate, but there.",
+            "bumped": "The team ran on into the snowbank. All ten are wagging."
+          },
+          "act": {
+            "hike": {
+              "name": "Hike!",
+              "hint": "Go, and faster each time you call."
+            },
+            "haw": {
+              "name": "Haw",
+              "hint": "Turn left."
+            },
+            "gee": {
+              "name": "Gee",
+              "hint": "Turn right."
+            },
+            "whoa": {
+              "name": "Whoa",
+              "hint": "Slower each time you call."
+            },
+            "brake": {
+              "name": "Brake",
+              "hint": "Hold it down to stand on the brake."
+            }
+          },
+          "paces": [
+            "Standing",
+            "Walking",
+            "Trotting",
+            "Galloping"
+          ],
+          "say": {
+            "start": "Call Hike! to set them off.",
+            "hike": "Call Hike! again to go faster.",
+            "run": "They know the road. Hold on.",
+            "deep": "Soft snow slows them. Turn back to the road.",
+            "slow": "Nearly there. Call Whoa.",
+            "brake": "Stand on the brake!",
+            "whoa": "Whoa! You are past it.",
+            "inch": "Stop here, or creep closer."
+          }
+        },
+        "paddles": {
+          "button": "Take the paddle steamer to {to}",
+          "buttonHome": "Take the paddle steamer home",
+          "hint": "One lever for each wheel. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+          "start": "Push both levers up to go. One up and one down turns her on the spot.",
+          "arrived": "You brought her in at {to}. It took {days}, the same as sending her.",
+          "arrivedHome": "You brought the steamer home. It took {days}.",
+          "stops": {
+            "soft": "Alongside like a feather.",
+            "fair": "A fair landing. The ropes just reach.",
+            "far": "A long throw for the ropes, but they have her.",
+            "bumped": "You gave the landing a knock. Only the teacups felt it."
+          },
+          "act": {
+            "left": {
+              "name": "Left wheel",
+              "hint": "Up drives it ahead, down drives it back."
+            },
+            "right": {
+              "name": "Right wheel",
+              "hint": "Up drives it ahead, down drives it back."
+            },
+            "stoke": {
+              "name": "Stoke",
+              "hint": "Shovel coal on to raise steam."
+            },
+            "whistle": {
+              "name": "Whistle",
+              "hint": "Pull the whistle."
+            }
+          },
+          "steam": "Steam",
+          "say": {
+            "start": "Push both levers up.",
+            "run": "Keep between the posts.",
+            "more": "Push the levers up for more speed.",
+            "left": "Turn left: ease the left lever down.",
+            "right": "Turn right: ease the right lever down.",
+            "slow": "The landing is near. Ease her down.",
+            "landing": "Come in beside the planks.",
+            "back": "Both levers down to stop her.",
+            "stopHere": "Stop here, levers in the middle.",
+            "past": "You are past it. Back her up.",
+            "aground": "You are touching the bank. Steer off.",
+            "stoke": "Steam is low. Stoke!"
+          }
+        },
+        "oars": {
+          "button": "Row the galley to {to}",
+          "buttonHome": "Row the galley home",
+          "hint": "Beat the drum and call each side. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+          "start": "Set both sides to row, then beat the drum faster.",
+          "arrived": "You brought the galley in at {to}. It took {days}, the same as sending her.",
+          "arrivedHome": "You brought the galley home. It took {days}.",
+          "stops": {
+            "soft": "Oars in, and she kissed the planks.",
+            "fair": "A fair landing. The ropes just reach.",
+            "far": "A long throw for the ropes, but they have her.",
+            "bumped": "You gave the landing a knock. The oarsmen are laughing."
+          },
+          "act": {
+            "left": {
+              "name": "Left oars",
+              "hint": "Up rows, the middle rests, down backs water."
+            },
+            "right": {
+              "name": "Right oars",
+              "hint": "Up rows, the middle rests, down backs water."
+            },
+            "faster": {
+              "name": "Faster",
+              "hint": "Beat the drum faster."
+            },
+            "slower": {
+              "name": "Slower",
+              "hint": "Beat the drum slower."
+            }
+          },
+          "drum": "Drum",
+          "notches": [
+            "back",
+            "rest",
+            "row"
+          ],
+          "say": {
+            "start": "Set both sides to row.",
+            "run": "Keep between the posts.",
+            "more": "Row both sides, or beat faster.",
+            "left": "Turn left: rest the left oars.",
+            "right": "Turn right: rest the right oars.",
+            "slow": "The landing is near. Slow the drum.",
+            "landing": "Come in beside the planks.",
+            "back": "Back water, both sides!",
+            "stopHere": "Rest oars and stop here.",
+            "past": "You are past it. Back water.",
+            "aground": "You are touching the bank. Steer off."
+          }
+        }
+      }
+    },
     "fly": {
       "$note": "Flying your trader's airship (docs/js/fly.js, docs/js/helm.js; components.json world.fly). Shown only while flying is on.",
       "button": "Fly the airship to {to}",

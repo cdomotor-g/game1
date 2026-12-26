@@ -9,10 +9,10 @@ Kind: vehicles. Two have cards already (Nine and the Drum VEH-13, The Concordia 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets, and the two proposed cards | 26 Dec 2026 | *Yes, all four* |
-| B - models, prints and videos | | waiting |
-| C - in the running game | | |
+| B - models, prints and videos | 26 Dec 2026 | *All four, to drive* |
+| C - in the running game | 26 Dec 2026 | on, awaiting a word once played |
 
-## The two new vehicles (proposed, not in `data/`)
+## The two new vehicles (as proposed; in `data/` since stop B)
 
 | | Hob and Nob (VEH-24) | The Reed Duchess (VEH-25) |
 | --- | --- | --- |

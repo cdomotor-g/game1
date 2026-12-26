@@ -1778,7 +1778,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         if (x) { const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, at the platform`; want.set(`${x.seat}:idle:${x.mode.id}`, { i: x.seat, label: lbl, sig: `${lbl}|${x.spec.hero || ''}`, look: x.look, pos: { x: railX, z: 0 }, noseZ: headOut(0), spec: x.spec, load: {}, craft: true, rail: true, still: true }); }
       }
       /* while you drive, your train is the drive's to place, and the line is clear of every other */
-      const driven = along && along.drive ? `${seat}` : null, onLine = driven && !along.air;
+      const driven = along && along.drive ? `${seat}` : null, onLine = driven && !along.air && (!along.rove || along.rove === 'pump');
       if (driven) for (const [k, x] of [...want]) if (k === driven || (onLine ? x.rail : x.berth && x.berth.where === 'mast' && x.berth.seat === along.mast)) want.delete(k);
       /* while you are out with the nets, your fishing boat is the one under you */
       if (outing) for (const [k, x] of [...want]) if (x.i === seat && x.look === 'smack') want.delete(k);
@@ -1789,14 +1789,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       for (const [k, x] of want) {
         let f = traders.get(k);
         if (!f) {
-          const g = x.craft ? craft(x.i, x.spec, x.label, { team: x.team, load: x.load, hold: x.hold }) : figure(x.i, x.label, x.escort ? null : traderPlate(x.i), 'worker');
+          const g = x.craft ? craft(x.i, x.spec, x.label, { team: x.team, load: x.load, hold: x.hold, people: x.spec.shape === 'pump-cart' ? t.seats[x.i].peopleId : undefined }) : figure(x.i, x.label, x.escort ? null : traderPlate(x.i), 'worker');
           let veh = x.craft ? g.userData.vehicle : null;
           if (!x.craft && x.spec && x.spec.shape !== 'pack' && g.userData.body) {
             /* the cart, the wagons or the sled behind the person who walks it - or, with a team, the person at the lead animal's head */
             veh = TRF.vehicle(THREE, x.spec, { team: x.team });
             g.add(veh);
             const lead = veh.userData.vehicle && veh.userData.vehicle.lead;
-            if (lead) g.userData.body.position.set(lead.x, 0, lead.z);
+            if (lead) g.userData.body.position.set(lead.x, lead.y || 0, lead.z);
           }
           if (!x.craft && x.spec && x.spec.shape === 'pack' && g.userData.body && TLF) TLF.hold(THREE, g.userData.body, 'load');
           if (x.noseZ) x.pos.z = x.noseZ(veh.userData.vehicle.length);
@@ -1920,9 +1920,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (inside) leave();
       if (ride.on) setRide(false);
       if (aloft.on) setAloft(false);
-      along = { on: true, trip: tp, legs: J.legsDone(tp, dayShare()), tween: null, figs: [], pieces: null, key: '', gate: null, lastS: null, wants: !!(o && o.drive), air: !!(o && o.air) };
+      along = { on: true, trip: tp, legs: J.legsDone(tp, dayShare()), tween: null, figs: [], pieces: null, key: '', gate: null, lastS: null, wants: !!(o && o.drive), air: !!(o && o.air), rove: (o && o.rove) || null };
       build();
-      if (along.wants) (along.air ? flyStart : driveStart)();
+      if (along.wants) (along.rove ? roveStart : along.air ? flyStart : driveStart)();
       return null;
     }
     /** Creep the cart to `legs` (legs done of the trip) over `ms`; `done` hears it get there. */
@@ -1955,12 +1955,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const key = `${at}|${along.trip.route}|${step}`;
       if (!force && key === along.key) return;
       along.key = key;
+      /* a boat has its own water and the country either side of it (docs/js/rove.js) */
+      if (along.rove === 'paddles' || along.rove === 'oars') { const ug = stage.getObjectByName('unknown-ground'); if (ug) ug.visible = false; return; }
       if (along.pieces) stage.remove(along.pieces);
       if (along.gate) { stage.remove(along.gate); along.gate = null; }
       /* driving, the line runs on into a last hex past the road's own, where the far station stands */
       const list = along.wants ? J.pieces(farTrip(along.trip), at, s, A.piecesBehind, A.piecesAhead) : J.pieces(along.trip, at, s, A.piecesBehind, A.piecesAhead);
       along.pieces = J.stand({
-        rail: !along.wants ? null : along.air ? { x: w.fly.mast.offRoadM, clearM: w.fly.mast.clearM } : { x: lineX(), clearM: DRV().line.clearM },
+        rail: !along.wants || along.rove === 'sled' ? null : along.air ? { x: w.fly.mast.offRoadM, clearM: w.fly.mast.clearM } : { x: lineX(), clearM: DRV().line.clearM },
         THREE, list, radius: R, heightAt: HA, seaY: ground ? ground.seaY : undefined, spec: A, rock: A.props.mountain.colour,
         centreOf: (k) => ({ x: 0, z: zOf(k + 0.5) }),
         real: realHere, terrain: countryOf,
@@ -1983,6 +1985,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function underfoot(id, colour) {
       const cv = global.Surfaces && (D.raw.ground.covers || []).find((x) => x.terrain === id && x.surface);
       return cv ? { map: roadSurface(cv.surface, colour, cv.surface.tileM, 0.5), tileM: cv.surface.tileM } : {};
+    }
+    /** A sled's driver stands on the runners and holds the bar, and does not walk (docs/js/runabouts.js stand). */
+    function onRunners(f, dt) {
+      const b = f.group.userData.body, v = f.vehicle && f.vehicle.userData.vehicle; if (!v || !v.rides || !b || !TLF || !global.Runabouts) return false;
+      global.Runabouts.loose(b); TLF.animate(b, { walking: false }, dt); global.Runabouts.stand(THREE, f.vehicle, b); return true;
     }
     /** A frame of the ride: the cart where the trip says, the camera behind it, the road laid ahead. */
     function alongStep(dt) {
@@ -2009,6 +2016,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         p.set(cx, HA(cx, z), z);
         f.group.lookAt(cx, p.y, z + g);
         if (f.vehicle && global.VehicleForm) global.VehicleForm.animate(f.vehicle, dt, speed);
+        if (onRunners(f, dt)) return;
         if (TLF && f.group.userData.body) TLF.animate(f.group.userData.body, { walking: speed > 0.3, speed }, dt);
       });
       you.x = cx + A.sideM; you.z = cz - g * A.behindM;
@@ -2078,6 +2086,31 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       placeTraffic();
     }
     /*
+     * ---- driving the pump cart, the dog sled, the paddle steamer or the galley (components.json world.rove,
+     * docs/js/rove.js): the same ride and the same trip. The cart keeps to its rails and the sled to the road; a boat puts
+     * out past the edge of the place's own ground and has its own water from there to the landing at the far end.
+     */
+    function roveStart() {
+      const f = traders.get(`${seat}`), tp = along.trip, RV = w.rove, J = JR(), kind = along.rove, boat = kind === 'paddles' || kind === 'oars', HEX = SQ3 * R;
+      if (!f || !f.vehicle || !RV || !global.Rove) { along.wants = false; along.rove = null; return; }
+      const out = at === tp.from, edge = ground ? ground.half : R * SQ3 * 1.05, seaY = ground ? ground.seaY : -0.6, wet = [].concat(D.raw.ground.covers || []).find((c) => c.id === 'water') || null, gap = w.station ? w.station.bufferGapM : 3;
+      const near = boat ? -(edge + RV.channel.edgeM) : kind === 'pump' ? (station ? station.endZ - gap - RV.kinds.pump.lengthM / 2 - 0.6 : signAt.z - gap) : signAt.z - (out ? 7 : 16); // past the stall and the signpost, dogs and all
+      along.figs = [f]; along.figs.sig = f.sig; if (kind === 'sled' && f.group.userData.body) f.group.userData.body.visible = false;
+      along.drive = global.Rove.stage({
+        THREE, kind, tp, along: J.along, legs: along.legs, spec: RV, out, fig: f.group, vehicle: f.vehicle, you, near, span: boat ? tp.n * HEX : near - (zOf(tp.n) + (kind === 'pump' ? 2 : 3)), lineX: lineX(), heightAt: HA, real: realHere, edge, radius: R, seaY, rock: RA().props.mountain.colour,
+        terrain: (k) => { const n = Math.max(0, Math.min(tp.n - 1, k)), c = countryOf(tp.hexes[at === tp.from ? n : tp.n - 1 - n].code); return { ...c, props: RA().props[c.id] }; },
+        water: { map: wet && global.Surfaces ? roadSurface(wet.surface, RV.channel.colour, wet.surface.tileM, 0.45) : null, tileM: wet && wet.surface ? wet.surface.tileM : 6, colour: RV.channel.colour },
+        seed: `${tp.route}|${tp.to}|${tp.total}|${t.round}`, kit: D.raw.components.vehicleModel, line: DRV().line, stones: global.Surfaces ? roadSurface(DRV().line.surface, DRV().line.colour, DRV().line.surface.tileM) : null, nearStands: !!station,
+        gate: (p, name, H0) => { const g = J.gate(THREE, RA(), p, H0, RA().gate.colour, (txt) => labelTexture(txt, true), name); g.position.x = p.x; return g; },
+        names: { near: placeName(at), far: placeName(out ? tp.to : tp.from) },
+        driver: kind === 'pump' ? null : driverFigure(), sound: (id, x) => { if (ws) ws.play(id, x); },
+      });
+      actors.add(along.drive.group);
+      f.group.traverse((c) => { if (c.userData.faceCamera) c.visible = false; }); // its name board would hang in front of the driver
+      if (boat) dome.setFlood(seaY - 6, seaY - 7); // floodwater never lies over the deck
+      placeTraffic(); standJourney(true);
+    }
+    /*
      * ---- out with the nets (components.json world.fish, docs/js/fishing.js): your town's own fishing boat with you at the
      * tiller. The day, the dice and the crates are the table's; the outing only says how each cast went (o.onMark).
      */
@@ -2106,7 +2139,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       return null;
     }
     function fishStop() { if (!outing) return; const o = outing; outing = null; if (edges) edges.visible = true; o.dispose(); actors.remove(o.group); actors.remove(o.fig); Object.assign(you, o.was); you.keys.clear(); placeTraffic(); }
-    function driveStop() { actors.remove(along.drive.group); along.drive.dispose(); traders.delete(`${seat}`); actors.remove(along.figs[0].group); you.keys.clear(); }
+    function driveStop() { if (along.rove) floodHere(); actors.remove(along.drive.group); along.drive.dispose(); traders.delete(`${seat}`); actors.remove(along.figs[0].group); you.keys.clear(); }
     /*
      * ---- walking the road with your hero (components.json world.walkRoad, P-113):
      * the same road in pieces round you, on foot. The page hands in the leg the
@@ -2325,6 +2358,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         /* a figure turns to face the way it walks, and when it stops, faces you - unless it walks a cart, wagons or a sled, which stand along the road */
         const look = d > 0.3 ? f.to : f.vehicle ? new THREE.Vector3(p.x, 0, p.z + (f.back ? 1 : -1)) : new THREE.Vector3(you.x, 0, you.z);
         f.group.lookAt(look.x, p.y, look.z);
+        if (onRunners(f, dt)) continue;
         if (TLF && f.group.userData.body) TLF.animate(f.group.userData.body, { walking: d > 0.3, speed: st / Math.max(dt, 1e-3) }, dt);
       }
     }
@@ -2875,7 +2909,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (floraU) { const sw = FK().sway; floraU.uFTime.value = now / 1000; floraU.uFWind.value.copy(windDir).multiplyScalar(1 + sw.overcast * (dome.overcast || 0) + sw.rain * (dome.rain || 0)); }
       scene.background = dome.horizon;
       scene.fog.color.copy(dome.horizon);
-      const up = Math.max(1 + (AK().fogScale - 1) * aloft.k, along && along.air && along.drive ? w.fly.fog : 1, outing ? outing.fogScale : 1);
+      const up = Math.max(1 + (AK().fogScale - 1) * aloft.k, along && along.drive && along.air ? w.fly.fog : along && along.drive && along.rove ? w.rove.fog : 1, outing ? outing.fogScale : 1);
       scene.fog.far = R * w.fog.far * dome.fogScale * up;
       scene.fog.near = R * w.fog.near * Math.min(1, dome.fogScale + 0.15) * up;
       /* the lights follow the sky: the sun or the moon where it is, dimmer under cloud */

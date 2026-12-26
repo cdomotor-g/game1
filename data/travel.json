@@ -43,7 +43,11 @@
       { "id": "submarine", "name": "Submarine", "pace": 4, "hexCost": { "G": null, "F": null, "H": null, "M": null, "B": null, "T": null, "D": null, "R": null, "L": null, "S": 2, "O": 1 },
         "note": "The same cost on the surface and under it. Deep water is its road; on the shelf it creeps, sounding the bottom. Diving and surfacing are in sea.json." },
       { "id": "train", "name": "Train", "pace": 6, "hexCost": { "G": null, "F": null, "H": null, "M": null, "B": null, "T": null, "D": null, "R": null, "L": null, "S": null, "O": null }, "rail": 1,
-        "note": "Rail only, depot to depot: a hex of rail costs 1 whatever lies under it, and a train may enter nothing else. Trains stop rarely - see discovery.json railNote - which quietly makes the train the safest way to cross the map." }
+        "note": "Rail only, depot to depot: a hex of rail costs 1 whatever lies under it, and a train may enter nothing else. Trains stop rarely - see discovery.json railNote - which quietly makes the train the safest way to cross the map." },
+      { "id": "pump-cart", "name": "Pump Cart", "pace": 4, "hexCost": { "G": null, "F": null, "H": null, "M": null, "B": null, "T": null, "D": null, "R": null, "L": null, "S": null, "O": null }, "rail": 1,
+        "note": "Rail only, like a train, but with no depot: two people pump it, and lift it off the rails wherever they like." },
+      { "id": "paddle-steamer", "name": "Paddle Steamer", "pace": 5, "hexCost": { "G": null, "F": null, "H": null, "M": null, "B": null, "T": null, "D": null, "R": 1, "L": 1, "S": 1, "O": null },
+        "note": "A barge's waters at a galley's pace, on coal. Flat-bottomed, so it never goes out of sight of land." }
     ]
   },
 

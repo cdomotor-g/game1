@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 2508" font-family="Georgia, 'Times New Roman', serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 2581" font-family="Georgia, 'Times New Roman', serif">
 <defs><marker id="f-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5F564C"/></marker></defs>
-<rect width="780" height="2508" fill="#EDE4D1"/>
+<rect width="780" height="2581" fill="#EDE4D1"/>
 <text x="16" y="24" font-size="15" font-weight="bold" fill="#1A1714" class="f-token" data-kind="buildings" data-id="blacksmith">Blacksmith</text><text x="16" y="40" font-size="8.5" fill="#3D3630">Build it from 4 Stone + 3 Lumber + 1 Clay — 14 build points</text><text x="16" y="52" font-size="8.5" fill="#3D3630">stands on Grassland, Forest, Hills, Tundra, Desert or Marsh · run by a Smith</text>
 <g class="f-token" data-kind="commodities" data-id="pig-iron"><rect x="16" y="68" width="72.32" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="80.5" font-size="9" fill="#1A1714">2 × Pig Iron</text></g>
 <text x="23" y="94" font-size="7" fill="#5F564C" font-style="italic">from the Smelter</text>
@@ -318,13 +318,23 @@
 <line x1="524" y1="2388.5" x2="548" y2="2388.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
 <g class="f-token" data-kind="items" data-id="talisman-gemfire-pendant"><rect x="552" y="2379.5" width="86.9" height="18" rx="4" fill="#e7d5c2" stroke="#c2826e" stroke-width="1"/><text x="559" y="2392" font-size="9" fill="#1A1714">Gemfire Pendant</text></g>
 <line x1="16" y1="2425" x2="764" y2="2425" stroke="#C0B7A9" stroke-width="0.6"/>
-<g class="f-token" data-kind="commodities" data-id="steel"><rect x="16" y="2431" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="2443.5" font-size="9" fill="#1A1714">2 × Steel</text></g>
-<text x="23" y="2457" font-size="7" fill="#5F564C" font-style="italic">from the Steelworks</text>
-<line x1="75.74" y1="2440" x2="296" y2="2461.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="commodities" data-id="lumber"><rect x="16" y="2464" width="62.6" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="2476.5" font-size="9" fill="#1A1714">2 × Lumber</text></g>
-<text x="23" y="2490" font-size="7" fill="#5F564C" font-style="italic">from the Lumber Camp</text>
-<line x1="80.6" y1="2473" x2="296" y2="2461.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="modifications" data-id="ice-runners"><rect x="300" y="2432" width="220" height="59" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="2446" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Ice Runners</text><text x="410" y="2458" text-anchor="middle" font-size="8" fill="#3D3630">5h effort</text><text x="410" y="2469" text-anchor="middle" font-size="8" fill="#3D3630">by a Smith</text><text x="410" y="2480" text-anchor="middle" font-size="8" fill="#3D3630">fits: cart, caravan, sled</text></g>
+<g class="f-token" data-kind="commodities" data-id="lumber"><rect x="16" y="2431" width="62.6" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="2443.5" font-size="9" fill="#1A1714">2 × Lumber</text></g>
+<text x="23" y="2457" font-size="7" fill="#5F564C" font-style="italic">from the Lumber Camp</text>
+<line x1="80.6" y1="2440" x2="296" y2="2461.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="ironware"><rect x="16" y="2464" width="72.32" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="2476.5" font-size="9" fill="#1A1714">2 × Ironware</text></g>
+<text x="23" y="2490" font-size="7" fill="#5F564C" font-style="italic">made here</text>
+<line x1="90.32" y1="2473" x2="296" y2="2461.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="transport" data-id="pump-cart"><rect x="300" y="2443" width="220" height="37" rx="5" fill="#d1ccbd" stroke="#2f414c" stroke-width="1.3"/><text x="410" y="2457" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Build: Pump Cart</text><text x="410" y="2469" text-anchor="middle" font-size="8" fill="#3D3630">4h effort</text></g>
 <line x1="524" y1="2461.5" x2="548" y2="2461.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
-<g class="f-token" data-kind="modifications" data-id="ice-runners"><rect x="552" y="2452.5" width="67.46" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="2465" font-size="9" fill="#1A1714">Ice Runners</text></g>
+<g class="f-token" data-kind="transport" data-id="pump-cart"><rect x="552" y="2452.5" width="57.74" height="18" rx="4" fill="#d1ccbd" stroke="#2f414c" stroke-width="1"/><text x="559" y="2465" font-size="9" fill="#1A1714">Pump Cart</text></g>
+<line x1="16" y1="2498" x2="764" y2="2498" stroke="#C0B7A9" stroke-width="0.6"/>
+<g class="f-token" data-kind="commodities" data-id="steel"><rect x="16" y="2504" width="57.74" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="2516.5" font-size="9" fill="#1A1714">2 × Steel</text></g>
+<text x="23" y="2530" font-size="7" fill="#5F564C" font-style="italic">from the Steelworks</text>
+<line x1="75.74" y1="2513" x2="296" y2="2534.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="commodities" data-id="lumber"><rect x="16" y="2537" width="62.6" height="18" rx="4" fill="#e7d6b8" stroke="#C4882B" stroke-width="1"/><text x="23" y="2549.5" font-size="9" fill="#1A1714">2 × Lumber</text></g>
+<text x="23" y="2563" font-size="7" fill="#5F564C" font-style="italic">from the Lumber Camp</text>
+<line x1="80.6" y1="2546" x2="296" y2="2534.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="modifications" data-id="ice-runners"><rect x="300" y="2505" width="220" height="59" rx="5" fill="#d5cabe" stroke="#4c3855" stroke-width="1.3"/><text x="410" y="2519" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Make: Ice Runners</text><text x="410" y="2531" text-anchor="middle" font-size="8" fill="#3D3630">5h effort</text><text x="410" y="2542" text-anchor="middle" font-size="8" fill="#3D3630">by a Smith</text><text x="410" y="2553" text-anchor="middle" font-size="8" fill="#3D3630">fits: cart, caravan, sled</text></g>
+<line x1="524" y1="2534.5" x2="548" y2="2534.5" stroke="#5F564C" stroke-width="0.8" marker-end="url(#f-arrow)"/>
+<g class="f-token" data-kind="modifications" data-id="ice-runners"><rect x="552" y="2525.5" width="67.46" height="18" rx="4" fill="#d5cabe" stroke="#4c3855" stroke-width="1"/><text x="559" y="2538" font-size="9" fill="#1A1714">Ice Runners</text></g>
 </svg>

@@ -82,8 +82,16 @@ const seen = roundTrip('caravan', 'vale-harbour', 'vale', { bread: 50 }, (t) => 
   r[r.length - 1] = 0;
 });
 
+/* ---- by rail with no depot: two people and a pump cart */
+{
+  const lay = (t) => { const r = TE.railsOf(t, 'vale-harbour'); for (let h = 0; h < r.length; h++) r[h] = 0; };
+  const bare = rich('vale');
+  check('pump-cart: refused with no line to stand on', !!T.missing(bare, 0, 'pump-cart', routeOf('vale-harbour')).length);
+  roundTrip('pump-cart', 'vale-harbour', 'vale', { bread: 20 }, (t) => { lay(t); check('pump-cart: no depot at either end is asked for', !T.missing(t, 0, 'pump-cart', routeOf('vale-harbour')).length); });
+}
+
 /* ---- by water */
-for (const id of ['barge', 'galley']) roundTrip(id, 'vale-harbour', 'vale', { bread: 50 }, (t, act) => {
+for (const id of ['barge', 'galley', 'paddle-steamer']) roundTrip(id, 'vale-harbour', 'vale', { bread: 50 }, (t, act) => {
   check(`${id}: the town founds its dock`, act({ kind: 'found', id: 'dock' }), last(t));
   own(t, 'dock');
 });
@@ -151,6 +159,7 @@ roundTrip('train', 'vale-harbour', 'vale', { bread: 50 }, (t, act) => {
   own(near, 'dock');
   const lacks = T.missing(near, 0, 'barge', r);
   check('barge: a neighbour needs a dock of their own', lacks.length === 1 && lacks[0].far, lacks.map((x) => x.text).join(' '));
+  check('paddle-steamer: lands at a neighbour who has none', !T.missing(near, 0, 'paddle-steamer', r).length, T.missing(near, 0, 'paddle-steamer', r).map((x) => x.text).join(' '));
   const old = rich('vale', { transport: false }); own(old, 'dock'); rested(old);
   check('an old saved game refuses a barge as it did', !T.act(old, 0, { kind: 'trip', to: 'harbour', mode: 'barge', load: {} }).ok, last(old));
   check('and its planner offers what it did', P.modes(old).every((m) => m.requires === 'none'));

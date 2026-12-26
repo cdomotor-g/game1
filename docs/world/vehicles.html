@@ -55,6 +55,7 @@
 <script src="../js/traffic.js"></script>
 <script src="../js/steam.js"></script>
 <script src="../js/vehicleform.js"></script>
+<script src="../js/runabouts.js"></script>
 <script>
 (function () {
   'use strict';
@@ -91,7 +92,7 @@
   const modeOf = (look) => modes.find((m) => m.look === look);
   const choices = [];
   for (const [id, spec] of Object.entries(looks)) {
-    if (!['wagon', 'sled', 'train', 'airship'].includes(spec.shape)) continue;
+    if (!['wagon', 'sled', 'train', 'airship', 'pump-cart'].includes(spec.shape) && !(spec.shape === 'hull' && spec.hero)) continue;
     const m = modeOf(id), hitch = m && m.upgrade && m.upgrade.commodity === 'horse' ? m.upgrade.qty : 0;
     const name = m ? m.name : id;
     if (hitch) { choices.push({ id: `${id}:${hitch}`, look: id, team: hitch, name: `${name}`, sub: `${hitch} horse${hitch > 1 ? 's' : ''}` }); choices.push({ id: `${id}:0`, look: id, team: 0, name, sub: 'no horse: pulled by hand' }); }
@@ -123,7 +124,7 @@
       /* every built look with the most its mode can have pulling, side by side 9 m apart, the airship brought low behind */
       thing = new THREE.Group(); let x = 0; const list = [];
       for (const [id, spec] of Object.entries(looks)) {
-        if (!['wagon', 'sled', 'train', 'airship'].includes(spec.shape)) continue;
+        if (!['wagon', 'sled', 'train', 'airship', 'pump-cart'].includes(spec.shape)) continue;
         const m = modeOf(id), v = Traffic.vehicle(THREE, spec, { team: m && m.upgrade && m.upgrade.commodity === 'horse' ? m.upgrade.qty : undefined });
         if (spec.shape === 'airship') { v.position.set(x / 2 - 4, -(spec.altitudeM || 20) + 9, -38); thing.add(v); continue; }
         v.position.set(x, 0, 6); thing.add(v); list.push(v); x -= 9;
@@ -149,9 +150,9 @@
       speedIn.value = (cur.ride.speed * C.world.walkSpeed * 0.5).toFixed(1); speedV.textContent = speedIn.value;
     } else {
       const spec = cur.card ? { ...looks[cur.look], hero: cur.card } : looks[cur.look], team = cur.team === undefined ? undefined : Number(q.get('team') !== null && q.get('look') === cur.look ? q.get('team') : cur.team);
-      thing = Traffic.vehicle(THREE, spec, { team });
+      thing = Traffic.vehicle(THREE, spec, { team, people: raw.peoples.peoples[0].id, hold: q.get('hold') || 'full' });
       if (spec.shape === 'airship') thing.position.y = -(spec.altitudeM || 20) + 6;   /* brought down to look at */
-      if (spec.shape === 'train') { const pts = []; for (let z = 140; z >= -180; z -= 2) pts.push({ x: 0, y: 0, z }); track = VehicleForm.track(THREE, C.vehicleModel, pts); scene.add(track); }
+      if (spec.shape === 'train' || spec.shape === 'pump-cart') { const pts = []; for (let z = 140; z >= -180; z -= 2) pts.push({ x: 0, y: 0, z }); track = VehicleForm.track(THREE, C.vehicleModel, pts); scene.add(track); }
     }
     scene.add(thing);
     const m = cur.look && modeOf(cur.look), v = thing.userData.vehicle;

@@ -1341,7 +1341,7 @@
   /** The same for a mode at a place nobody has reached yet, for a plan. */
   function freightOf(t, mode, place) {
     const m = t.freight && transportMode(mode), extra = D.raw.transport.freight.extra;
-    return m && extra[m.requires] && marketAt(t, place) ? m.requires : null;
+    return m && extra[m.requires] && marketAt(t, place) && !(m.landsAnywhere && !TE.standsAt(t, place, m.requires)) ? m.requires : null;
   }
 
   const mode_capacity = (tr) => transportMode(tr.mode).capacity;
@@ -1387,7 +1387,7 @@
         continue;
       }
       const hexes = (tr.plan || [])[tr.plan.length - tr.legsLeft] || [];
-      const line = tr.mode === 'train' ? 'rail' : 'road';
+      const line = TE.onRail(tr.mode) ? 'rail' : 'road';
       for (const p of TE.legToll(t, tr, hexes)) {
         town.log.push({ round: t.round, kind: 'bad', text: `Toll to ${t.seats[p.owner].name} for their ${line}: ${p.paid}${R.currency.symbol}${p.paid < p.owed ? ` of ${p.owed}${R.currency.symbol} owed (the pack ran out of coin)` : ''}.` });
         t.seats[p.owner].town.log.push({ round: t.round, kind: 'good', text: `${p.paid}${R.currency.symbol} ${line} toll from ${s.name}'s trader.` });

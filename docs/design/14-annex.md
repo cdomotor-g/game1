@@ -192,6 +192,8 @@ At the start of each round set the P track to the P on the card in the recess - 
 | Galley | 5 | — | — | — | — | — | — | — | 2 | 1 | 1 | 2 | — | — |
 | Submarine | 4 | — | — | — | — | — | — | — | — | — | 2 | 1 | — | — |
 | Train | 6 | — | — | — | — | — | — | — | — | — | — | — | — | 1 |
+| Pump Cart | 4 | — | — | — | — | — | — | — | — | — | — | — | — | 1 |
+| Paddle Steamer | 5 | — | — | — | — | — | — | — | 1 | 1 | 1 | — | — | — |
 
 A dash is ground that mode cannot enter. The pace is for a figure or vehicle with no card of its own; a card prints its own. Nothing makes a hex cost less than 1. Gear and traits that say 'costs 1 less' stop there.
 
@@ -1007,6 +1009,8 @@ Stores mana. Most peoples cannot hold mana in the body at all - see peoples.json
 | Fishing Boat | 1 | 3,000 kg | 4 | dock | 24 | 45 | 1 | ★ |
 | Galley | 2 | 20,000 kg | 5 | dock | 24 | 220 | 4 | ★★ |
 | Submarine | 4 | 4,000 kg | 4 | harbour | 48 | 640 | 5 | — |
+| Pump Cart | 2 | 300 kg | 4 | rail | — | 40 | 0 | ★★ |
+| Paddle Steamer | 3 | 40,000 kg | 5 | dock | 24 | 190 | 3 | ★★ |
 
 ## Vehicle deck
 
@@ -1040,6 +1044,8 @@ track, and the cargo and modifications lie in its four kit slots.
 | VEH-21 | The Herring Lass | fishing-boat | 5 | 3,000 kg | 5 | Drift-netter: she may fish and still move 1 hex in the same leg, the net streaming out behind her. |
 | VEH-22 | Drebbel's Folly | submarine | 3 | 1,200 kg | 5 | Rowed under the water through greased leather sleeves: she burns no coal, and may dive on a river or a lake as well as the sea. |
 | VEH-23 | The Lantern Fish | submarine | 5 | 4,000 kg | 9 | Brass, steam and a row of thick glass ports. Below, her lamps keep the curious away: roll on the sea floor's tables with the monster band shrunk by 2. |
+| VEH-24 | Hob and Nob | pump-cart | 4 | 300 kg | 3 | Two people can lift her off the rails: she may start and stop on any rail hex, and lets a train go by. |
+| VEH-25 | The Reed Duchess | paddle-steamer | 5 | 40,000 kg | 8 | Flat-bottomed: she lands cargo on any river or lake bank, dock or no dock. |
 
 ## Monster deck
 

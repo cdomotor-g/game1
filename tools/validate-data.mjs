@@ -2046,7 +2046,7 @@ console.log(`\n${counts}`);
   const cmp = readJson('components.json'), tr = readJson('transport.json'), hb = readJson('husbandry.json'), com = readJson('commodities.json');
   const looks = cmp?.townLife?.traffic?.looks ?? {}, kit = cmp?.vehicleModel;
   for (const m of tr?.modes ?? []) if (!looks[m.look]) errors.push(`vehicles: transport mode "${m.id}" has look "${m.look}", which components.json townLife.traffic.looks does not draw`);
-  const built = ['wagon', 'sled', 'train', 'airship'];
+  const built = ['wagon', 'sled', 'train', 'airship', 'pump-cart'];
   if (!kit) errors.push('vehicles: components.json has no vehicleModel, so no way of carrying can be built');
   for (const [id, L] of Object.entries(looks)) {
     if (!['pack', 'hull', 'submarine', ...built].includes(L.shape)) errors.push(`vehicles: look "${id}" has shape "${L.shape}", which docs/js/vehicleform.js and docs/js/traffic.js do not draw`);

@@ -1,5 +1,5 @@
 {
-  "$comment": "The vehicle deck: named, individual vehicles as cards - twenty-three now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, P for its pace, CG for what its hold carries, in kilograms - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
+  "$comment": "The vehicle deck: named, individual vehicles as cards - twenty-five now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, P for its pace, CG for what its hold carries, in kilograms - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
   "version": "0.1.0",
 
   "cardIdScheme": {
@@ -114,6 +114,16 @@
     { "id": "lantern-fish", "start": { "strength": 0, "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "pace": 5, "mana": 0, "coin": 0 }, "cardCode": "VEH-23", "name": "The Lantern Fish", "mode": "submarine",
       "cargoCapacity": 4000, "hull": 9,
       "quirk": "Brass, steam and a row of thick glass ports. Below, her lamps keep the curious away: roll on the sea floor's tables with the monster band shrunk by 2.",
-      "story": "Riveted brass the length of a barge, a boiler banked down to a glow whenever she dives, and a captain who keeps a logbook of everything that has looked in through the glass. Nobody else has seen most of it. Nobody else has been down there to look." }
+      "story": "Riveted brass the length of a barge, a boiler banked down to a glow whenever she dives, and a captain who keeps a logbook of everything that has looked in through the glass. Nobody else has seen most of it. Nobody else has been down there to look." },
+
+    { "id": "hob-and-nob", "start": { "strength": 0, "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "pace": 4, "mana": 0, "coin": 0 }, "cardCode": "VEH-24", "name": "Hob and Nob", "mode": "pump-cart",
+      "cargoCapacity": 300, "hull": 3,
+      "quirk": "Two people can lift her off the rails: she may start and stop on any rail hex, and lets a train go by.",
+      "story": "Two brothers, one bar, and a disagreement about whose turn it is that is older than the railway. They have pumped her to every washed-out bridge on the line and pumped home faster, because the evening goods does not wait for anybody." },
+
+    { "id": "reed-duchess", "start": { "strength": 0, "burden": 0, "charisma": 0, "hunger": 0, "thirst": 0, "pace": 5, "mana": 0, "coin": 0 }, "cardCode": "VEH-25", "name": "The Reed Duchess", "mode": "paddle-steamer",
+      "cargoCapacity": 40000, "hull": 8,
+      "quirk": "Flat-bottomed: she lands cargo on any river or lake bank, dock or no dock.",
+      "story": "She draws less water than a duck and makes more noise than a wedding. Her captain puts her nose in any reed bed that has a customer standing in it, and every village on the river swears she whistles for them first." }
   ]
 }

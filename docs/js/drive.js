@@ -328,5 +328,5 @@
     return d;
   }
 
-  global.Drive = { run, stage, profile, CREWS, VIEWS };
+  global.Drive = { run, stage, profile, bank, stonesOf, CREWS, VIEWS };
 })(typeof window !== 'undefined' ? window : globalThis);

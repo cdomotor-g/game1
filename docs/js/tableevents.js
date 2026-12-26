@@ -1116,6 +1116,9 @@
     return !!move && move.rail === undefined && !(D.raw.terrain.terrains || []).some((x) => x.roadCostMultiplier && move.hexCost[x.code]);
   }
 
+  /** Whether a mode runs on rails and nothing else: a train, a pump cart. */
+  const onRail = (modeId) => { const m = travelsAs(modeId); return !!m && m.rail !== undefined; };
+
   /** The ground a mode crosses on a route, hex by hex: the water beside the road for a boat (data/places.json `water`), the road's own for everything else. */
   const groundFor = (route, modeId) => (route.water && byWater(modeId) ? route.water : route.ground);
 
@@ -1147,7 +1150,8 @@
    * move, the trade planner and the screens: a list of { need, text }, empty
    * when it can go. A road or a rail line runs the whole way, whoever laid it;
    * a boat wants water beside the route; and what a mode is loaded at (a dock,
-   * a harbour, a rail depot) stands at both ends, whoever's it is.
+   * a harbour, a rail depot) stands at both ends, whoever's it is, unless it
+   * can be put ashore on any bank (transport.json `landsAnywhere`).
    */
   function missing(t, i, modeId, route) {
     const mode = D.raw.transport.modes.find((x) => x.id === modeId), s = t.seats[i], out = [];
@@ -1158,12 +1162,13 @@
       if (open.length) out.push({ need: what, laid: n - open.length, of: n, text: `${A} needs ${an(what === 'rail' ? 'rail line' : what)} the whole way to ${placeName(far)}, and ${open.length} of the ${n} hexes ${open.length === 1 ? 'has' : 'have'} none yet.` });
     };
     if (mode.requires === 'road') { line('road', roadsOf(t, route.id)); return out; }
+    if (mode.requires === 'rail') { line('rail', railsOf(t, route.id)); return out; }      // a pump cart: the line and nothing at either end
     if (byWater(modeId) && !route.water) return [{ need: 'water', text: `${A} goes by water, and no water runs from ${placeName(s.place)} to ${placeName(far)}.` }];
     const shut = byWater(modeId) ? [...new Set(route.water.filter((c) => travelsAs(modeId).hexCost[c] === null))] : [];
     if (shut.length) return [{ need: 'water', text: `${A} cannot enter ${shut.map((c) => `a ${((D.raw.terrain.terrains || []).find((x) => x.code === c) || { name: c }).name.toLowerCase()}`).join(' or ')}, and the water from ${placeName(s.place)} to ${placeName(far)} runs through one.` }];
     if (travelsAs(modeId).rail !== undefined) line('rail', railsOf(t, route.id));
     if (!E.ownedBuilding(s.town, mode.requires)) out.push({ need: mode.requires, text: `${A} is loaded at ${an(lower(mode.requires))}, and your town has none.` });
-    if (!standsAt(t, far, mode.requires)) out.push({ need: mode.requires, far: true, text: `${A} is unloaded at ${an(lower(mode.requires))}, and ${placeName(far)} has none${t.free && t.free[far] ? ` and opens one when ${travelsAs(modeId).rail !== undefined ? 'your rails reach it' : `your ${lower(mode.requires)} is finished`}` : ''}.` });
+    if (!mode.landsAnywhere && !standsAt(t, far, mode.requires)) out.push({ need: mode.requires, far: true, text: `${A} is unloaded at ${an(lower(mode.requires))}, and ${placeName(far)} has none${t.free && t.free[far] ? ` and opens one when ${travelsAs(modeId).rail !== undefined ? 'your rails reach it' : `your ${lower(mode.requires)} is finished`}` : ''}.` });
     return out;
   }
 
@@ -1342,5 +1347,5 @@
     return out;
   }
 
-  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, railsOf, roadCost, railCost, lay, layRail, missing, freeBerths, wayOf, homeWater, byWater, groundFor, standsAt, placeName, legToll, legTollOwed, monsterBand, state, dawn, discover, fabricOf };
+  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, railsOf, roadCost, railCost, lay, layRail, missing, onRail, freeBerths, wayOf, homeWater, byWater, groundFor, standsAt, placeName, legToll, legTollOwed, monsterBand, state, dawn, discover, fabricOf };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -181,6 +181,12 @@ jobs:
       - name: Check the trains, the caravans and the boats
         run: node tools/check-transport.mjs
 
+      # The pump cart, the dog sled, the paddle steamer and the galley, driven
+      # down every route by their crew, by a plain player and by a careless one:
+      # each always gets there, in the days it was always going to take.
+      - name: Check driving the pump cart, sled, steamer and galley
+        run: node tools/check-rove.mjs
+
       # The boards on screen: the player and items boards' markers stand on the
       # notches the printed boards have, the ledger is pencilled in the way the
       # printed one is filled, and every building's model fits the mini-map.

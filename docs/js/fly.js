@@ -310,5 +310,5 @@
     return d;
   }
 
-  global.Fly = { on, run, stage, stateOf, windOf, CREWS, VIEWS };
+  global.Fly = { on, run, stage, country, stateOf, windOf, CREWS, VIEWS };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1089,6 +1089,12 @@ the views), the controls `docs/js/cab.js`; the table never hears of any of it, s
 takes the days it always took. Nothing in it names one engine. `node tools/check-drive.mjs`
 drives every railway; `docs/world/cab.html` shows the controls at a phone's size.
 
+**Driving a pump cart, a dog sled, a paddle steamer or a galley** is `components.json world.rove`, and it is on (the
+designer: *All four, to drive*, 26 Dec 2026; `?rove=off` is without it). One file of sums and views, `docs/js/rove.js`,
+with four ways of driving (`kinds`: pump, sled, paddles, oars), told from the look (its shape, or its hero's `paddles` or `banks`); what is
+seen working (dogs, oars, wheels, water, smoke) is `docs/js/runabouts.js`, the controls `docs/js/roveboard.js`. Again
+the table never hears of it: the nights are the nights it always took. `node tools/check-rove.mjs` drives every route.
+
 **Flying an airship** is its twin, `components.json world.fly`, and it is **on** (the designer approved it, 26 Dec 2026;
 `live`; `?fly=off` turns it off): on your own trader's airship trip you stand at the helm. The sums are
 `docs/js/fly.js` (the ship, the wind by height, the crew who fly it for you, the mast at each end, the views), the
@@ -1321,6 +1327,7 @@ node tools/check-transport.mjs # every way of carrying played there and home: ro
 node tools/check-airfield.mjs  # the airships, the mast and the hangar: pieces, prints, and a spot beside every town (tools/nobrowser/airfield-proof.cjs flies one out and home and photographs it)
 node tools/check-vehicles.mjs  # every sculpted vehicle (the wagon) has its pieces, wheel sizes and length; the station, signal and buffer stop too (station-proof photographs them)
 node tools/check-drive.mjs    # driving a train: every railway, by the crew and by a player, always ends stopped at the platform
+node tools/check-rove.mjs     # pump cart, dog sled, paddle steamer, galley: every route, by the crew, a plain player and a careless one, always gets there
 node tools/check-fly.mjs      # flying an airship: every route, wind and crew, always ends moored at the mast
 node tools/check-fish.mjs     # fishing for yourself: every hand and weather, what the table allows, water beside every town that fishes (tools/nobrowser/fish-proof.cjs plays a day of it and films it)
 node tools/fish-balance.mjs [n]   # when a catch figure moves: n whole games on each water, fished six ways (slow; the figures go in P-118)

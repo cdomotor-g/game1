@@ -15758,6 +15758,96 @@ window.GAME_DATA = {
           "deep-water"
         ],
         "notes": "Dives and surfaces at the start of a day leg (sea.json dive). Under the sea it rolls on the sea floor's tables instead of the water's, and no pirate, storm or gale touches it; it must come up before the round ends."
+      },
+      {
+        "id": "pump-cart",
+        "name": "Pump Cart",
+        "look": "pump-cart",
+        "tier": 2,
+        "summary": "A little flat car on four wheels that two people pump along the rails by a bar. No engine, no coal, no depot: only a line to stand on.",
+        "capacity": 300,
+        "requires": "rail",
+        "buyCost": 40,
+        "effortToLoad": 0,
+        "packaging": [
+          {
+            "commodity": "sack",
+            "qty": 2
+          }
+        ],
+        "craft": {
+          "building": "blacksmith",
+          "inputs": [
+            {
+              "commodity": "lumber",
+              "qty": 2
+            },
+            {
+              "commodity": "ironware",
+              "qty": 2
+            }
+          ],
+          "effortHours": 4
+        },
+        "upkeep": 0,
+        "theftRisk": 2,
+        "waterCapable": false,
+        "notes": "`requires` is the rail itself, the whole way, whoever laid it (another player's is paid for by toll): there is no building to load it at, so no freight is kept by for it. Light enough to lift off the line, so it stops anywhere on it and a train goes by."
+      },
+      {
+        "id": "paddle-steamer",
+        "name": "Paddle Steamer",
+        "look": "paddle-steamer",
+        "tier": 3,
+        "summary": "A flat-bottomed river boat with a wheel on each side, a tall funnel and a great deal to say. More than a barge carries, nearly twice as fast, and it burns coal to do it.",
+        "capacity": 40000,
+        "requires": "dock",
+        "landsAnywhere": true,
+        "buyCost": 190,
+        "effortToLoad": 2,
+        "packaging": [
+          {
+            "commodity": "crate",
+            "qty": 10
+          }
+        ],
+        "craft": {
+          "building": "dock",
+          "inputs": [
+            {
+              "commodity": "lumber",
+              "qty": 8
+            },
+            {
+              "commodity": "ironware",
+              "qty": 4
+            },
+            {
+              "commodity": "copper",
+              "qty": 2
+            },
+            {
+              "commodity": "rope",
+              "qty": 2
+            }
+          ],
+          "effortHours": 12
+        },
+        "upkeep": 3,
+        "fuelPerTile": [
+          {
+            "commodity": "coal",
+            "qty": 1
+          }
+        ],
+        "theftRisk": 2,
+        "waterCapable": true,
+        "waters": [
+          "river",
+          "lake",
+          "shallow-water"
+        ],
+        "notes": "Loaded at a dock and unloaded on any bank (`landsAnywhere`): only the town it sets out from needs a dock. Without one at the far end there is no freight kept by for it there, only what the market has. An engine, so a gale does not slow it (events.json, Gale); a storm stops it like any boat."
       }
     ],
     "freight": {
@@ -15773,7 +15863,7 @@ window.GAME_DATA = {
       "$comment": "A route is a chain of tiles between two towns. Cargo moves along it on its mode's pace, spending what each hex costs that mode (travel.json).",
       "rules": [
         "A route must start and end at a town, and each tile in it must be passable by the chosen mode.",
-        "A road hex costs a cart or a caravan 1, whatever lies under it. A train pays 1 a hex of rail and may enter nothing else.",
+        "A road hex costs a cart or a caravan 1, whatever lies under it. A train or a pump cart pays 1 a hex of rail and may enter nothing else.",
         "Cargo in transit is a token on the board. It is visible to all players and can be targeted by theft events and by raids.",
         "Arriving cargo is added to the destination town's stockpile during the Production Tick phase - if there is no room, it spoils.",
         "A route crossing a water tile needs a bridge, or the cargo must change to a water mode at a dock or harbour."
@@ -16441,6 +16531,7 @@ window.GAME_DATA = {
               "ship",
               "barge",
               "galley",
+              "paddle-steamer",
               "fishing-boat"
             ],
             "rounds": 1,
@@ -16680,6 +16771,7 @@ window.GAME_DATA = {
               "ship",
               "barge",
               "galley",
+              "paddle-steamer",
               "fishing-boat"
             ],
             "target": "all-players",
@@ -17421,6 +17513,7 @@ window.GAME_DATA = {
               "ship",
               "barge",
               "galley",
+              "paddle-steamer",
               "fishing-boat"
             ],
             "text": "Every player with cargo at sea loses one cargo token - highest value first."
@@ -19950,6 +20043,45 @@ window.GAME_DATA = {
           },
           "rail": 1,
           "note": "Rail only, depot to depot: a hex of rail costs 1 whatever lies under it, and a train may enter nothing else. Trains stop rarely - see discovery.json railNote - which quietly makes the train the safest way to cross the map."
+        },
+        {
+          "id": "pump-cart",
+          "name": "Pump Cart",
+          "pace": 4,
+          "hexCost": {
+            "G": null,
+            "F": null,
+            "H": null,
+            "M": null,
+            "B": null,
+            "T": null,
+            "D": null,
+            "R": null,
+            "L": null,
+            "S": null,
+            "O": null
+          },
+          "rail": 1,
+          "note": "Rail only, like a train, but with no depot: two people pump it, and lift it off the rails wherever they like."
+        },
+        {
+          "id": "paddle-steamer",
+          "name": "Paddle Steamer",
+          "pace": 5,
+          "hexCost": {
+            "G": null,
+            "F": null,
+            "H": null,
+            "M": null,
+            "B": null,
+            "T": null,
+            "D": null,
+            "R": 1,
+            "L": 1,
+            "S": 1,
+            "O": null
+          },
+          "note": "A barge's waters at a galley's pace, on coal. Flat-bottomed, so it never goes out of sight of land."
         }
       ]
     },
@@ -22195,7 +22327,7 @@ window.GAME_DATA = {
     ]
   },
   "vehicles": {
-    "$comment": "The vehicle deck: named, individual vehicles as cards - twenty-three now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, P for its pace, CG for what its hold carries, in kilograms - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
+    "$comment": "The vehicle deck: named, individual vehicles as cards - twenty-five now, and every one of them a specific machine rather than a class of machine. A vehicle card is a specific machine with a history; transport.json modes are the generic rules it runs on (mode names which). Card layout: name and card code at the top, a summary strip under them - H for the hull, P for its pace, CG for what its hold carries, in kilograms - then the picture across the full width the frame allows, and the story low. Nothing on the card is walked.\n\nA VEHICLE IN PLAY IS DEALT A PLAYER BOARD. It is run like a player who is not a person: its card lies in the recess, its cargo and its modifications lie in the four kit slots, and its hull walks the board's HEALTH track like anybody else's - set from the printed H, down as it takes damage, up as it is repaired, and wrecked at nothing, spilling its cargo on the hex for whoever reaches it first. There was a sixth track on every board in the game called V, about a wagon most players were not running; there is not now. See data/playerboard.json.",
     "version": "0.1.0",
     "cardIdScheme": {
       "$comment": "Every card in every deck carries a code: a deck prefix, a dash, a two-digit sequence. VEH vehicles, MON monsters, CHR characters, QST quests, TAL talismans, EVT events, ITM items, SPL spells. A revision suffix (VEH-03 v2) marks a reprinted card; unrevised cards carry no suffix. The numbering is this repository's own - anyone forking the game is free to renumber, which is why the code is data, not identity: the id field is the identity.",
@@ -22673,6 +22805,46 @@ window.GAME_DATA = {
         "hull": 9,
         "quirk": "Brass, steam and a row of thick glass ports. Below, her lamps keep the curious away: roll on the sea floor's tables with the monster band shrunk by 2.",
         "story": "Riveted brass the length of a barge, a boiler banked down to a glow whenever she dives, and a captain who keeps a logbook of everything that has looked in through the glass. Nobody else has seen most of it. Nobody else has been down there to look."
+      },
+      {
+        "id": "hob-and-nob",
+        "start": {
+          "strength": 0,
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "pace": 4,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "VEH-24",
+        "name": "Hob and Nob",
+        "mode": "pump-cart",
+        "cargoCapacity": 300,
+        "hull": 3,
+        "quirk": "Two people can lift her off the rails: she may start and stop on any rail hex, and lets a train go by.",
+        "story": "Two brothers, one bar, and a disagreement about whose turn it is that is older than the railway. They have pumped her to every washed-out bridge on the line and pumped home faster, because the evening goods does not wait for anybody."
+      },
+      {
+        "id": "reed-duchess",
+        "start": {
+          "strength": 0,
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "pace": 5,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "VEH-25",
+        "name": "The Reed Duchess",
+        "mode": "paddle-steamer",
+        "cargoCapacity": 40000,
+        "hull": 8,
+        "quirk": "Flat-bottomed: she lands cargo on any river or lake bank, dock or no dock.",
+        "story": "She draws less water than a duck and makes more noise than a wedding. Her captain puts her nose in any reed bed that has a customer standing in it, and every village on the river swears she whistles for them first."
       }
     ]
   },
@@ -29132,7 +29304,7 @@ window.GAME_DATA = {
         },
         "dog": {
           "stock": "dog",
-          "count": 6,
+          "count": 10,
           "gapM": 0.25,
           "pairM": 0.55,
           "lineM": 0.9
@@ -29230,6 +29402,15 @@ window.GAME_DATA = {
             "alpha": 0.6
           }
         }
+      },
+      "hands": {
+        "palmM": 0.09,
+        "backM": 0.22,
+        "dropM": 0.24,
+        "hipDeg": 20,
+        "spineDeg": 9,
+        "neckDeg": 22,
+        "$note": "How a person bends to hold something low (docs/js/runabouts.js hold): at the lowest, hips back backM and down dropM with the feet where they were, the hips and each of three joints of the back turned, the head kept up."
       },
       "boat": {
         "farM": 75,
@@ -29529,6 +29710,309 @@ window.GAME_DATA = {
               "rope-ladder"
             ],
             "$note": "The Sweep of Vossgard (VEH-17, docs/art/sheets/sweep-of-vossgard.md). Approved by the designer on 25 Dec 2026. Its `oars` are rowed under way and stowed, turned back by stowDeg, when it is moored."
+          },
+          "hob-and-nob": {
+            "lengthM": 2.86,
+            "heightM": 2,
+            "frontM": 1.43,
+            "pieces": [
+              "hob-and-nob",
+              "beam",
+              "rod",
+              "crank",
+              "gear",
+              "wheels-front",
+              "wheels-rear",
+              "brake",
+              "bell",
+              "cargo"
+            ],
+            "marks": [
+              "hands-front",
+              "hands-rear",
+              "pumper-front",
+              "pumper-rear",
+              "lantern",
+              "tail-lantern"
+            ],
+            "lamps": {
+              "lantern": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              },
+              "tail-lantern": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              }
+            },
+            "pump": {
+              "wheels": [
+                "wheels-front",
+                "wheels-rear"
+              ],
+              "wheelR": 0.25,
+              "wheelTurns": 2,
+              "pinY": 1.65,
+              "armM": 0.345,
+              "crankAt": [
+                0.32,
+                0.33
+              ],
+              "throwM": 0.118,
+              "barM": 0.95,
+              "gripM": 0.2,
+              "deckY": 0.65,
+              "lowM": 0.68,
+              "highM": 1.32
+            },
+            "$note": "VEH-24 Hob and Nob, the pump cart (docs/art/sheets/hob-and-nob.md, tools/blender/vehicles-3). Approved by the designer on 26 Dec 2026. Its y = 0 is the top of the rail. `pump` is its linkage, in metres from there: the beam's pin, the arm the rod hangs from, the crank and its throw, how far out the bars are and how low and high the hands go above the deck."
+          },
+          "reed-duchess": {
+            "lengthM": 14.4,
+            "heightM": 6.6,
+            "beamM": 6.5,
+            "loads": {
+              "full": "cargo-full",
+              "half": "cargo-half"
+            },
+            "rudders": [
+              "rudder"
+            ],
+            "paddles": {
+              "left": "paddle-left",
+              "right": "paddle-right",
+              "turnM": 8
+            },
+            "lamps": {
+              "lantern-bow": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              },
+              "lantern-stern": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              }
+            },
+            "pieces": [
+              "reed-duchess",
+              "reed-duchess-far",
+              "cargo-full",
+              "cargo-half",
+              "paddle-left",
+              "paddle-right",
+              "rudder"
+            ],
+            "marks": [
+              "bow",
+              "stern",
+              "churn-left",
+              "churn-right",
+              "funnel",
+              "gangway",
+              "helm",
+              "whistle",
+              "lantern-bow",
+              "lantern-stern"
+            ],
+            "$note": "VEH-25 The Reed Duchess, the paddle steamer (docs/art/sheets/reed-duchess.md, tools/blender/vehicles-3). Approved by the designer on 26 Dec 2026. `paddles.turnM`: how far she goes to a turn of her wheels; each turns on its own."
+          },
+          "concordia": {
+            "lengthM": 20,
+            "heightM": 9,
+            "beamM": 7.3,
+            "loads": {
+              "full": "cargo",
+              "half": "cargo"
+            },
+            "rudders": [
+              "steer-left",
+              "steer-right"
+            ],
+            "banks": {
+              "left": [
+                "oars-left-1",
+                "oars-left-2",
+                "oars-left-3"
+              ],
+              "right": [
+                "oars-right-1",
+                "oars-right-2",
+                "oars-right-3"
+              ],
+              "strokeM": 9,
+              "drive": 0.42,
+              "upRad": 0.27,
+              "downRad": 0.1,
+              "reach": 0.5,
+              "restLift": 0.45,
+              "restSweep": 0
+            },
+            "lamps": {
+              "lantern-bow": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              },
+              "lantern-stern": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              }
+            },
+            "pieces": [
+              "concordia",
+              "concordia-far",
+              "bridge",
+              "cargo",
+              "steer-left",
+              "steer-right"
+            ],
+            "marks": [
+              "bow",
+              "stern",
+              "drum",
+              "gangway",
+              "helm",
+              "lantern-bow",
+              "lantern-stern"
+            ],
+            "$note": "VEH-18 The Concordia, the galley (docs/art/sheets/concordia.md, tools/blender/vehicles-3). Approved by the designer on 26 Dec 2026. `banks`: a bank of oars is one piece, 14 blades; strokeM is how far she goes to a stroke, drive the share of a stroke in the water, reach how far fore and aft the blades swing for each metre out from the port."
+          },
+          "nine-and-the-drum": {
+            "lengthM": 3.2,
+            "heightM": 1.5,
+            "loads": {
+              "full": "cargo-full",
+              "half": "cargo-half"
+            },
+            "lamps": {
+              "lantern": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              }
+            },
+            "pieces": [
+              "nine-and-the-drum",
+              "brake",
+              "cargo-full",
+              "cargo-half"
+            ],
+            "marks": [
+              "driver",
+              "hands",
+              "lantern",
+              "trace"
+            ],
+            "team": {
+              "harness": "dog-harness",
+              "noseM": 10.4,
+              "gallopMps": 3.2,
+              "heightM": 0.86,
+              "lengthM": 1.21,
+              "line": "#C8B48C",
+              "lineY": 0.42,
+              "lineAheadM": -0.25,
+              "tug": [
+                0.6,
+                -0.22
+              ],
+              "at": [
+                [
+                  0,
+                  9.75
+                ],
+                [
+                  0.42,
+                  8.05
+                ],
+                [
+                  -0.42,
+                  8.05
+                ],
+                [
+                  0.42,
+                  6.45
+                ],
+                [
+                  -0.42,
+                  6.45
+                ],
+                [
+                  0.42,
+                  4.85
+                ],
+                [
+                  -0.42,
+                  4.85
+                ],
+                [
+                  0.42,
+                  3.25
+                ],
+                [
+                  -0.42,
+                  3.25
+                ],
+                [
+                  -1.75,
+                  5.9,
+                  -5,
+                  true
+                ]
+              ],
+              "coats": [
+                [
+                  "#665E54",
+                  "#DBD6C7"
+                ],
+                [
+                  "#161617",
+                  "#CCC7B8"
+                ],
+                [
+                  "#422B1A",
+                  "#D1BD9E"
+                ],
+                [
+                  "#333438",
+                  "#D1CFC7"
+                ],
+                [
+                  "#543B24",
+                  "#D9C9AD"
+                ],
+                [
+                  "#212124",
+                  "#B8B2A8"
+                ],
+                [
+                  "#756E63",
+                  "#E0DED6"
+                ],
+                [
+                  "#291C14",
+                  "#CCB899"
+                ],
+                [
+                  "#3B3C40",
+                  "#D6D4CC"
+                ],
+                [
+                  "#998F7D",
+                  "#E6E0D4"
+                ]
+              ]
+            },
+            "$note": "VEH-13 Nine and the Drum, the dog sled (docs/art/sheets/nine-and-the-drum.md, tools/blender/vehicles-3). Approved by the designer on 26 Dec 2026. `team.at`: where each of the ten dogs runs, metres across and ahead of the sled's middle, the last one loose beside them; the lead dog's nose is noseM ahead. Above gallopMps they gallop."
+          },
+          "dog-harness": {
+            "lengthM": 3,
+            "gear": true,
+            "pieces": [
+              "dog-harness"
+            ],
+            "marks": [
+              "tug"
+            ],
+            "$note": "One dog's harness, in the husky's own size, hung on its bones by docs/js/runabouts.js; never stood as a vehicle."
           },
           "fishing-gear": {
             "with": "fish",
@@ -30516,7 +31000,17 @@ window.GAME_DATA = {
             "lengthM": 2.4,
             "colour": "#8A6A44",
             "load": "#C9B48A",
-            "team": "dog"
+            "team": "dog",
+            "hero": "nine-and-the-drum"
+          },
+          "pump-cart": {
+            "shape": "pump-cart",
+            "lengthM": 2.86,
+            "colour": "#7E3B2A",
+            "trim": "#3E5A4A",
+            "iron": "#3A3632",
+            "load": "#C9B48A",
+            "hero": "hob-and-nob"
           },
           "barge": {
             "shape": "hull",
@@ -30565,7 +31059,15 @@ window.GAME_DATA = {
             "colour": "#5A3E2A",
             "sail": "#D9C9A6",
             "oars": 12,
-            "ram": "#8A6A3A"
+            "ram": "#8A6A3A",
+            "hero": "concordia"
+          },
+          "paddle-steamer": {
+            "shape": "hull",
+            "lengthM": 14.4,
+            "colour": "#6A4A32",
+            "sail": null,
+            "hero": "reed-duchess"
           },
           "submarine": {
             "shape": "submarine",
@@ -32225,6 +32727,368 @@ window.GAME_DATA = {
             "voice": "anvil",
             "gain": 0.8,
             "pitch": 0.55
+          }
+        }
+      },
+      "rove": {
+        "$note": "Driving the pump cart, the dog sled, the paddle steamer and the galley yourself (docs/js/rove.js, docs/js/roveboard.js, docs/js/world.js roveStart). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the same days however you drive. Metres, seconds and degrees. `kinds` by what drives them: pump (a push of the bar each turn, best at the half of the turn; `window` is how much of a turn either side of it still counts, `offBeat` what a wrong push leaves of the speed), sled (paces the dogs are called up to), paddles (a lever for each wheel off one boiler) and oars (a drum and two sides). `channel`: the water a boat goes down, winding bendM either side. A boat starts past the edge of the place's own ground, edgeM out. `platform`: within reachM of either station the outside view keeps within clearM of the line, easing out over easeM.",
+        "live": true,
+        "fog": 1.5,
+        "land": {
+          "settleS": 1.1,
+          "wideM": 9,
+          "hardMps": 1.2,
+          "withinM": {
+            "pump": 7,
+            "sled": 8,
+            "paddles": 12,
+            "oars": 14
+          },
+          "stillMps": {
+            "pump": 0.05,
+            "sled": 0.05,
+            "paddles": 0.5,
+            "oars": 0.5
+          },
+          "pastM": {
+            "pump": 9,
+            "sled": 9,
+            "paddles": 30,
+            "oars": 30
+          },
+          "stars": {
+            "pump": [
+              1.2,
+              3.5
+            ],
+            "sled": [
+              1.5,
+              4
+            ],
+            "paddles": [
+              3,
+              7
+            ],
+            "oars": [
+              3.5,
+              8
+            ]
+          }
+        },
+        "kinds": {
+          "pump": {
+            "lengthM": 2.86,
+            "turnM": 3.14,
+            "startMps": 1.1,
+            "push": 0.78,
+            "window": 0.24,
+            "perfect": 0.35,
+            "offBeat": 0.9,
+            "streakMost": 8,
+            "streakAdds": 0.05,
+            "roll": 0.1,
+            "air": 0.04,
+            "slopeFelt": 0.3,
+            "brake": 2.1,
+            "crew": {
+              "earlyM": 0.6
+            },
+            "seat": "pumper-rear",
+            "views": {
+              "seat": {
+                "eyeM": 1.62,
+                "backM": 0.35,
+                "pitchDeg": -13,
+                "tall": {
+                  "pitchDeg": -16,
+                  "backM": 0.6
+                }
+              },
+              "outside": {
+                "yawDeg": 38,
+                "pitchDeg": -10,
+                "awayM": 7.5,
+                "upM": 1.5,
+                "midM": -1.4,
+                "platform": {
+                  "reachM": 24,
+                  "easeM": 14,
+                  "clearM": 0.9
+                },
+                "tall": {
+                  "awayM": 10.5
+                }
+              }
+            }
+          },
+          "sled": {
+            "lengthM": 3.2,
+            "noseM": 10.4,
+            "liftM": 0.05,
+            "halfM": 24,
+            "beamM": 1,
+            "roadM": 5,
+            "deepTimes": 0.62,
+            "paces": [
+              0,
+              1.7,
+              4,
+              7.2
+            ],
+            "pullMps2": 1.5,
+            "slowMps2": 1.1,
+            "brake": 3.2,
+            "turnS": 0.9,
+            "turnDegPerS": 24,
+            "mostDeg": 48,
+            "homing": 0.45,
+            "runnerM": 9,
+            "seat": "driver",
+            "views": {
+              "seat": {
+                "eyeM": 1.66,
+                "backM": 0.1,
+                "pitchDeg": -14,
+                "tall": {
+                  "pitchDeg": -17,
+                  "backM": 0.4
+                }
+              },
+              "outside": {
+                "yawDeg": 34,
+                "pitchDeg": -12,
+                "awayM": 13,
+                "upM": 0.9,
+                "midM": -6.5,
+                "tall": {
+                  "awayM": 18
+                }
+              }
+            }
+          },
+          "paddles": {
+            "beamM": 6.5,
+            "halfLongM": 7.2,
+            "topMps": 5.4,
+            "asternTimes": 0.6,
+            "turnDegPerS": 17,
+            "wheelS": 0.7,
+            "gatherS": 3.2,
+            "runOnS": 4.2,
+            "swingS": 1.1,
+            "chuffM": 2,
+            "heel": 0.12,
+            "steam": {
+              "start": 0.85,
+              "usePerS": 0.0075,
+              "stoke": 0.2,
+              "stokeS": 1.5,
+              "fullAbove": 0.4,
+              "floor": 0.08
+            },
+            "seat": "helm",
+            "views": {
+              "seat": {
+                "eyeM": 3.7,
+                "rightM": 1.7,
+                "backM": 3.6,
+                "pitchDeg": -13,
+                "tall": {
+                  "rightM": 1.2,
+                  "pitchDeg": -16
+                }
+              },
+              "outside": {
+                "yawDeg": 34,
+                "pitchDeg": -13,
+                "awayM": 21,
+                "upM": 2.4,
+                "tall": {
+                  "awayM": 30
+                }
+              }
+            }
+          },
+          "oars": {
+            "beamM": 9.6,
+            "halfLongM": 9.4,
+            "topMps": 6,
+            "asternTimes": 0.55,
+            "turnDegPerS": 14,
+            "wheelS": 0.9,
+            "gatherS": 2.6,
+            "runOnS": 4.5,
+            "swingS": 1.3,
+            "drums": [
+              0.38,
+              0.68,
+              1
+            ],
+            "surge": 0.22,
+            "strokeM": 9,
+            "heel": 0.1,
+            "seat": "helm",
+            "views": {
+              "seat": {
+                "eyeM": 1.75,
+                "backM": 0.3,
+                "pitchDeg": -7,
+                "tall": {
+                  "pitchDeg": -10
+                }
+              },
+              "outside": {
+                "yawDeg": 34,
+                "pitchDeg": -14,
+                "awayM": 27,
+                "upM": 2.6,
+                "tall": {
+                  "awayM": 38
+                }
+              }
+            }
+          }
+        },
+        "channel": {
+          "colour": "#5F9CB4",
+          "halfM": 31,
+          "deepM": 2.2,
+          "bankM": 0.9,
+          "riseM": 7,
+          "bendM": 13,
+          "bendEveryM": 190,
+          "pastM": 46,
+          "edgeM": 24,
+          "jettyM": 1.5,
+          "jettyLongM": 15,
+          "deckM": 1.05,
+          "postEveryM": 34,
+          "alpha": 0.9
+        },
+        "country": {
+          "rows": 5,
+          "ahead": 7,
+          "behind": 2,
+          "cuts": 8,
+          "perHexTimes": 0.6,
+          "deepenPerRow": 0.03
+        },
+        "wood": {
+          "wood": "#9A7B52",
+          "post": "#5E4A33",
+          "lamp": "#FFC873",
+          "mark": "#9A3B2A",
+          "pale": "#E4DAC2"
+        },
+        "puffs": {
+          "foam": {
+            "many": 90,
+            "flat": true,
+            "colour": "#F4F7F5",
+            "fromM": 0.7,
+            "toM": 3.4,
+            "lifeS": 3.2,
+            "riseMps": 0,
+            "alpha": 0.55
+          },
+          "smoke": {
+            "many": 26,
+            "colour": "#6E6B68",
+            "fromM": 0.6,
+            "toM": 4.6,
+            "lifeS": 4.5,
+            "riseMps": 1.6,
+            "alpha": 0.5
+          },
+          "snow": {
+            "many": 40,
+            "colour": "#EFEAE0",
+            "fromM": 0.25,
+            "toM": 1.3,
+            "lifeS": 1.1,
+            "riseMps": 0.25,
+            "alpha": 0.4
+          }
+        },
+        "views": {
+          "widthDeg": 72,
+          "tallestDeg": 84,
+          "tallUnder": 0.8
+        },
+        "sounds": {
+          "onBoard": 0.7,
+          "bump": {
+            "voice": "anvil",
+            "gain": 0.7,
+            "pitch": 0.6
+          },
+          "ground": {
+            "voice": "bucket",
+            "gain": 0.8,
+            "pitch": 0.6
+          },
+          "landed": {
+            "voice": "bell",
+            "gain": 0.7
+          },
+          "pump": {
+            "stroke": {
+              "voice": "wheels",
+              "gain": 0.6
+            },
+            "push": {
+              "voice": "anvil",
+              "gain": 0.22,
+              "pitch": 0.8
+            },
+            "off": {
+              "voice": "bucket",
+              "gain": 0.5,
+              "pitch": 0.7
+            },
+            "bell": {
+              "voice": "handbell",
+              "gain": 0.8,
+              "everyS": 1
+            }
+          },
+          "sled": {
+            "call": {
+              "voice": "bark",
+              "gain": 0.9,
+              "everyS": 0.7
+            },
+            "runners": {
+              "voice": "shovel",
+              "gain": 0.2,
+              "pitch": 1.4
+            }
+          },
+          "paddles": {
+            "chuff": {
+              "voice": "chuff",
+              "gain": 0.7
+            },
+            "stoke": {
+              "voice": "shovel",
+              "gain": 0.8
+            },
+            "whistle": {
+              "voice": "steam-whistle",
+              "gain": 1,
+              "everyS": 1.6
+            }
+          },
+          "oars": {
+            "drum": {
+              "voice": "oars",
+              "gain": 1
+            },
+            "tap": {
+              "voice": "handbell",
+              "gain": 0.25,
+              "pitch": 1.5
+            }
           }
         }
       },
@@ -44157,6 +45021,216 @@ window.GAME_DATA = {
           "snap": "The line snapped."
         }
       },
+      "rove": {
+        "$note": "Driving the pump cart, dog sled, paddle steamer and galley (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
+        "toGo": "{m} m to {to}",
+        "past": "{m} m past {to}",
+        "speed": "{n} km/h",
+        "buttons": {
+          "view": {
+            "name": "View",
+            "hint": "Look from your place, or watch from outside."
+          },
+          "crew": {
+            "name": "They drive",
+            "nameOn": "You drive",
+            "hint": "Let them drive while you look about, or take over again."
+          }
+        },
+        "say": {
+          "done": "You are there.",
+          "crew": "They have it. Touch any control to take over."
+        },
+        "kinds": {
+          "pump": {
+            "button": "Pump the cart to {to}",
+            "buttonHome": "Pump the cart home",
+            "hint": "Pump in time with the bar. Each day's country you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+            "start": "Tap Pump to get her rolling, then keep time with the bar.",
+            "arrived": "You pumped all the way to {to}. It took {days}, the same as sending it.",
+            "arrivedHome": "You pumped the cart home. It took {days}.",
+            "stops": {
+              "soft": "Stopped right at the planks.",
+              "fair": "A good stop, a step or two out.",
+              "far": "A long step from the planks, but there.",
+              "bumped": "You ran past and bumped the stop. The cart is fine."
+            },
+            "act": {
+              "push": {
+                "name": "Pump",
+                "hint": "Push when the mark is in the green. In time goes faster, out of time drags."
+              },
+              "brake": {
+                "name": "Brake",
+                "hint": "Hold it down to slow."
+              },
+              "bell": {
+                "name": "Bell",
+                "hint": "Ring the bell."
+              }
+            },
+            "say": {
+              "start": "Tap Pump to get rolling.",
+              "beat": "Push as the mark meets the green.",
+              "keep": "Lovely time. Keep it going.",
+              "off": "Out of time. Wait for the green.",
+              "brake": "Brake! The planks are close.",
+              "inch": "A little further. One push.",
+              "stopHere": "Hold the brake and stop here."
+            }
+          },
+          "sled": {
+            "button": "Drive the dogs to {to}",
+            "buttonHome": "Drive the dogs home",
+            "hint": "Call the dogs: go, left, right, whoa. Each day's country you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+            "start": "Call \"Hike!\" to set them off. Call it again to go faster.",
+            "arrived": "You drove the dogs to {to}. It took {days}, the same as sending them.",
+            "arrivedHome": "You drove the dogs home. It took {days}.",
+            "stops": {
+              "soft": "The dogs sat down right at the gate.",
+              "fair": "A neat stop, a length out.",
+              "far": "A bit of a walk to the gate, but there.",
+              "bumped": "The team ran on into the snowbank. All ten are wagging."
+            },
+            "act": {
+              "hike": {
+                "name": "Hike!",
+                "hint": "Go, and faster each time you call."
+              },
+              "haw": {
+                "name": "Haw",
+                "hint": "Turn left."
+              },
+              "gee": {
+                "name": "Gee",
+                "hint": "Turn right."
+              },
+              "whoa": {
+                "name": "Whoa",
+                "hint": "Slower each time you call."
+              },
+              "brake": {
+                "name": "Brake",
+                "hint": "Hold it down to stand on the brake."
+              }
+            },
+            "paces": [
+              "Standing",
+              "Walking",
+              "Trotting",
+              "Galloping"
+            ],
+            "say": {
+              "start": "Call Hike! to set them off.",
+              "hike": "Call Hike! again to go faster.",
+              "run": "They know the road. Hold on.",
+              "deep": "Soft snow slows them. Turn back to the road.",
+              "slow": "Nearly there. Call Whoa.",
+              "brake": "Stand on the brake!",
+              "whoa": "Whoa! You are past it.",
+              "inch": "Stop here, or creep closer."
+            }
+          },
+          "paddles": {
+            "button": "Take the paddle steamer to {to}",
+            "buttonHome": "Take the paddle steamer home",
+            "hint": "One lever for each wheel. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+            "start": "Push both levers up to go. One up and one down turns her on the spot.",
+            "arrived": "You brought her in at {to}. It took {days}, the same as sending her.",
+            "arrivedHome": "You brought the steamer home. It took {days}.",
+            "stops": {
+              "soft": "Alongside like a feather.",
+              "fair": "A fair landing. The ropes just reach.",
+              "far": "A long throw for the ropes, but they have her.",
+              "bumped": "You gave the landing a knock. Only the teacups felt it."
+            },
+            "act": {
+              "left": {
+                "name": "Left wheel",
+                "hint": "Up drives it ahead, down drives it back."
+              },
+              "right": {
+                "name": "Right wheel",
+                "hint": "Up drives it ahead, down drives it back."
+              },
+              "stoke": {
+                "name": "Stoke",
+                "hint": "Shovel coal on to raise steam."
+              },
+              "whistle": {
+                "name": "Whistle",
+                "hint": "Pull the whistle."
+              }
+            },
+            "steam": "Steam",
+            "say": {
+              "start": "Push both levers up.",
+              "run": "Keep between the posts.",
+              "more": "Push the levers up for more speed.",
+              "left": "Turn left: ease the left lever down.",
+              "right": "Turn right: ease the right lever down.",
+              "slow": "The landing is near. Ease her down.",
+              "landing": "Come in beside the planks.",
+              "back": "Both levers down to stop her.",
+              "stopHere": "Stop here, levers in the middle.",
+              "past": "You are past it. Back her up.",
+              "aground": "You are touching the bank. Steer off.",
+              "stoke": "Steam is low. Stoke!"
+            }
+          },
+          "oars": {
+            "button": "Row the galley to {to}",
+            "buttonHome": "Row the galley home",
+            "hint": "Beat the drum and call each side. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+            "start": "Set both sides to row, then beat the drum faster.",
+            "arrived": "You brought the galley in at {to}. It took {days}, the same as sending her.",
+            "arrivedHome": "You brought the galley home. It took {days}.",
+            "stops": {
+              "soft": "Oars in, and she kissed the planks.",
+              "fair": "A fair landing. The ropes just reach.",
+              "far": "A long throw for the ropes, but they have her.",
+              "bumped": "You gave the landing a knock. The oarsmen are laughing."
+            },
+            "act": {
+              "left": {
+                "name": "Left oars",
+                "hint": "Up rows, the middle rests, down backs water."
+              },
+              "right": {
+                "name": "Right oars",
+                "hint": "Up rows, the middle rests, down backs water."
+              },
+              "faster": {
+                "name": "Faster",
+                "hint": "Beat the drum faster."
+              },
+              "slower": {
+                "name": "Slower",
+                "hint": "Beat the drum slower."
+              }
+            },
+            "drum": "Drum",
+            "notches": [
+              "back",
+              "rest",
+              "row"
+            ],
+            "say": {
+              "start": "Set both sides to row.",
+              "run": "Keep between the posts.",
+              "more": "Row both sides, or beat faster.",
+              "left": "Turn left: rest the left oars.",
+              "right": "Turn right: rest the right oars.",
+              "slow": "The landing is near. Slow the drum.",
+              "landing": "Come in beside the planks.",
+              "back": "Back water, both sides!",
+              "stopHere": "Rest oars and stop here.",
+              "past": "You are past it. Back water.",
+              "aground": "You are touching the bank. Steer off."
+            }
+          }
+        }
+      },
       "fly": {
         "$note": "Flying your trader's airship (docs/js/fly.js, docs/js/helm.js; components.json world.fly). Shown only while flying is on.",
         "button": "Fly the airship to {to}",
@@ -46279,6 +47353,24 @@ window.GAME_DATA = {
         ]
       },
       {
+        "look": "paddle-steamer",
+        "voice": "chuff",
+        "everyS": [
+          1.1,
+          1.3
+        ],
+        "gain": 0.5
+      },
+      {
+        "look": "paddle-steamer",
+        "voice": "steam-whistle",
+        "everyS": [
+          40,
+          90
+        ],
+        "gain": 0.7
+      },
+      {
         "look": "smack",
         "voice": "net",
         "everyS": [
@@ -46403,8 +47495,22 @@ window.GAME_DATA = {
       },
       {
         "look": "sled",
-        "voice": null,
-        "everyS": null
+        "voice": "bark",
+        "everyS": [
+          9,
+          22
+        ],
+        "gain": 0.6
+      },
+      {
+        "look": "pump-cart",
+        "voice": "wheels",
+        "everyS": [
+          1,
+          1.3
+        ],
+        "moving": true,
+        "gain": 0.7
       },
       {
         "look": "train",

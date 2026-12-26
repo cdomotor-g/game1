@@ -530,7 +530,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
     for (const s of t1.seats) s.town.vehicleCards = {};
     check('a train with no card keeps its built engine', !TF.onRoad(D, t1, 'vale', rtv.id).some((x) => x.spec.hero));
   }
-  check('a train runs on rails, beside the road; nothing else does', TF.onRails(K.looks.train) && Object.entries(K.looks).filter(([, L]) => TF.onRails(L)).length === 1);
+  check('a train and a pump cart run on rails, beside the road; nothing else does', TF.onRails(K.looks.train) && Object.entries(K.looks).filter(([, L]) => TF.onRails(L)).map(([k]) => k).sort().join() === 'pump-cart,train');
 }
 
 { // a real place given its town by the rule (P-51 layer 1): Thermo plays, its trader takes the road that was READ to Nafpaktos

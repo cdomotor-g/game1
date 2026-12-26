@@ -201,6 +201,8 @@
     { "look": "ship", "voice": null, "everyS": null },
     { "look": "barge", "voice": null, "everyS": null },
     { "look": "galley", "voice": "oars", "everyS": [6, 12] },
+    { "look": "paddle-steamer", "voice": "chuff", "everyS": [1.1, 1.3], "gain": 0.5 },
+    { "look": "paddle-steamer", "voice": "steam-whistle", "everyS": [40, 90], "gain": 0.7 },
     { "look": "smack", "voice": "net", "everyS": [14, 30] },
     { "look": "submarine", "voice": "vent", "everyS": [25, 60], "gain": 0.8 }
   ],
@@ -236,7 +238,8 @@
     { "look": "pack", "voice": null, "everyS": null },
     { "look": "cart", "voice": "wheels", "everyS": [1.4, 1.8], "moving": true },
     { "look": "caravan", "voice": "wheels", "everyS": [0.9, 1.3], "moving": true },
-    { "look": "sled", "voice": null, "everyS": null },
+    { "look": "sled", "voice": "bark", "everyS": [9, 22], "gain": 0.6 },
+    { "look": "pump-cart", "voice": "wheels", "everyS": [1.0, 1.3], "moving": true, "gain": 0.7 },
     { "look": "train", "voice": "engine", "everyS": [1.0, 1.0] },
     { "look": "train", "voice": "steam-whistle", "everyS": [30, 60] },
     { "look": "airship", "voice": "airscrew", "everyS": [1.8, 1.8] }

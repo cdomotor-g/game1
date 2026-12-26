@@ -1600,7 +1600,7 @@
     "teams": {
       "horse": { "stock": "horse", "gapM": 0.45, "pairM": 0.92, "collar": "#4A3426", "leadM": 0.75,
                  "sculptCollar": { "bone": "Neck1", "along": 0.14, "radius": 0.14, "band": 0.045 } },
-      "dog":   { "stock": "dog", "count": 6, "gapM": 0.25, "pairM": 0.55, "lineM": 0.9 }
+      "dog":   { "stock": "dog", "count": 10, "gapM": 0.25, "pairM": 0.55, "lineM": 0.9 }
     },
     "sled": { "widthM": 0.7, "runnerCurlM": 0.35, "handleM": 0.95 },
     "train": {
@@ -1618,6 +1618,7 @@
         "valve":   { "speedMps": 9,   "spreadM": 0.06, "jitter": 0.9, "riseMps": 0.4,  "fromM": 0.14, "toM": 1.7, "lifeS": 1.2, "alpha": 0.6 }
       }
     },
+    "hands": { "palmM": 0.09, "backM": 0.22, "dropM": 0.24, "hipDeg": 20, "spineDeg": 9, "neckDeg": 22, "$note": "How a person bends to hold something low (docs/js/runabouts.js hold): at the lowest, hips back backM and down dropM with the feet where they were, the hips and each of three joints of the back turned, the head kept up." },
     "boat": { "farM": 75, "fullFrom": 0.25, "liftM": 0.07, "rollDeg": 1.6, "nodDeg": 0.7, "rollS": 6.5, "stillShare": 0.45, "$note": "A sculpted boat on the water (heroes with a waterline: gullwing, river-barge). Past farM metres its light copy, `<id>-far` in the same file, is drawn instead. It is `full` from fullFrom of what its mode carries, `half` for less. It lifts liftM, rolls rollDeg and nods nodDeg, once in rollS seconds; stillShare of that at rest." },
     "airship": { "fatness": 0.17, "seams": 9, "seam": "#B8AC90", "gondolaOfLength": 0.26, "hangOfLength": 0.22, "propM": 1.1, "flyRps": 5, "idleRps": 1.2, "bobM": 0.5, "bobS": 7 },
     "heroes": {
@@ -1633,6 +1634,27 @@
         "river-barge": { "lengthM": 11.1, "heightM": 3.4, "beamM": 3.6, "loads": { "full": "cargo-full", "half": "cargo-half" }, "pieces": ["river-barge", "river-barge-far", "cargo-full", "cargo-half", "sweep", "pole-1", "pole-2", "helm", "gangway", "bow", "stern"], "$note": "The river barge (docs/art/sheets/river-barge.md). Approved by the designer on 26 Dec 2026. No card: every barge is this one, by the `barge` look's `hero`." },
         "pilgrims-patience": { "nose": "nose", "props": ["propeller"], "lengthM": 18.05, "lamps": { "lantern": { "colour": "#FFC873", "sizeM": 0.9 } }, "glows": { "glazing": "#FFC873" }, "pieces": ["pilgrims-patience", "propeller", "outrigger", "nose", "helm", "wheel", "lever-ballast", "lever-engine", "lever-gas", "rope-ladder"], "$note": "Pilgrim's Patience (VEH-16, docs/art/sheets/pilgrims-patience.md). Approved by the designer on 25 Dec 2026. An airship wears the ship of the card its town drew when it bought it, as a train wears its engine. `nose` is the point the mast's cup takes, `props` turn, `glows` names the piece or the material that lights up after dark." },
         "sweep-of-vossgard": { "nose": "nose", "props": ["propeller"], "oars": { "pieces": ["oar-l1", "oar-l2", "oar-l3", "oar-l4", "oar-r1", "oar-r2", "oar-r3", "oar-r4"], "stowDeg": 75, "strokeS": 3.2, "sweepDeg": 22, "liftDeg": 9 }, "lengthM": 14.1, "pieces": ["sweep-of-vossgard", "propeller", "nose", "helm", "rudder", "tiller", "sail", "spar-lower", "oar-l1", "oar-l2", "oar-l3", "oar-l4", "oar-r1", "oar-r2", "oar-r3", "oar-r4", "lever-ballast", "lever-engine", "lever-gas", "rope-ladder"], "$note": "The Sweep of Vossgard (VEH-17, docs/art/sheets/sweep-of-vossgard.md). Approved by the designer on 25 Dec 2026. Its `oars` are rowed under way and stowed, turned back by stowDeg, when it is moored." },
+        "hob-and-nob": { "lengthM": 2.86, "heightM": 2.0, "frontM": 1.43, 
+          "pieces": ["hob-and-nob", "beam", "rod", "crank", "gear", "wheels-front", "wheels-rear", "brake", "bell", "cargo"], "marks": ["hands-front", "hands-rear", "pumper-front", "pumper-rear", "lantern", "tail-lantern"],
+          "lamps": { "lantern": { "colour": "#FFC873", "sizeM": 0.8 }, "tail-lantern": { "colour": "#FFC873", "sizeM": 0.8 } },
+          "pump": { "wheels": ["wheels-front", "wheels-rear"], "wheelR": 0.25, "wheelTurns": 2, "pinY": 1.65, "armM": 0.345, "crankAt": [0.32, 0.33], "throwM": 0.118, "barM": 0.95, "gripM": 0.2, "deckY": 0.65, "lowM": 0.68, "highM": 1.32 },
+          "$note": "VEH-24 Hob and Nob, the pump cart (docs/art/sheets/hob-and-nob.md, tools/blender/vehicles-3). Approved by the designer on 26 Dec 2026. Its y = 0 is the top of the rail. `pump` is its linkage, in metres from there: the beam's pin, the arm the rod hangs from, the crank and its throw, how far out the bars are and how low and high the hands go above the deck." },
+        "reed-duchess": { "lengthM": 14.4, "heightM": 6.6, "beamM": 6.5, "loads": { "full": "cargo-full", "half": "cargo-half" }, "rudders": ["rudder"], "paddles": { "left": "paddle-left", "right": "paddle-right", "turnM": 8 },
+          "lamps": { "lantern-bow": { "colour": "#FFC873", "sizeM": 0.8 }, "lantern-stern": { "colour": "#FFC873", "sizeM": 0.8 } },
+          "pieces": ["reed-duchess", "reed-duchess-far", "cargo-full", "cargo-half", "paddle-left", "paddle-right", "rudder"], "marks": ["bow", "stern", "churn-left", "churn-right", "funnel", "gangway", "helm", "whistle", "lantern-bow", "lantern-stern"],
+          "$note": "VEH-25 The Reed Duchess, the paddle steamer (docs/art/sheets/reed-duchess.md, tools/blender/vehicles-3). Approved by the designer on 26 Dec 2026. `paddles.turnM`: how far she goes to a turn of her wheels; each turns on its own." },
+        "concordia": { "lengthM": 20, "heightM": 9, "beamM": 7.3, "loads": { "full": "cargo", "half": "cargo" }, "rudders": ["steer-left", "steer-right"],
+          "banks": { "left": ["oars-left-1", "oars-left-2", "oars-left-3"], "right": ["oars-right-1", "oars-right-2", "oars-right-3"], "strokeM": 9, "drive": 0.42, "upRad": 0.27, "downRad": 0.1, "reach": 0.5, "restLift": 0.45, "restSweep": 0 },
+          "lamps": { "lantern-bow": { "colour": "#FFC873", "sizeM": 0.8 }, "lantern-stern": { "colour": "#FFC873", "sizeM": 0.8 } },
+          "pieces": ["concordia", "concordia-far", "bridge", "cargo", "steer-left", "steer-right"], "marks": ["bow", "stern", "drum", "gangway", "helm", "lantern-bow", "lantern-stern"],
+          "$note": "VEH-18 The Concordia, the galley (docs/art/sheets/concordia.md, tools/blender/vehicles-3). Approved by the designer on 26 Dec 2026. `banks`: a bank of oars is one piece, 14 blades; strokeM is how far she goes to a stroke, drive the share of a stroke in the water, reach how far fore and aft the blades swing for each metre out from the port." },
+        "nine-and-the-drum": { "lengthM": 3.2, "heightM": 1.5, "loads": { "full": "cargo-full", "half": "cargo-half" }, "lamps": { "lantern": { "colour": "#FFC873", "sizeM": 0.8 } },
+          "pieces": ["nine-and-the-drum", "brake", "cargo-full", "cargo-half"], "marks": ["driver", "hands", "lantern", "trace"],
+          "team": { "harness": "dog-harness", "noseM": 10.4, "gallopMps": 3.2, "heightM": 0.86, "lengthM": 1.21, "line": "#C8B48C", "lineY": 0.42, "lineAheadM": -0.25, "tug": [0.6, -0.22],
+            "at": [[0, 9.75], [0.42, 8.05], [-0.42, 8.05], [0.42, 6.45], [-0.42, 6.45], [0.42, 4.85], [-0.42, 4.85], [0.42, 3.25], [-0.42, 3.25], [-1.75, 5.9, -5, true]],
+            "coats": [["#665E54", "#DBD6C7"], ["#161617", "#CCC7B8"], ["#422B1A", "#D1BD9E"], ["#333438", "#D1CFC7"], ["#543B24", "#D9C9AD"], ["#212124", "#B8B2A8"], ["#756E63", "#E0DED6"], ["#291C14", "#CCB899"], ["#3B3C40", "#D6D4CC"], ["#998F7D", "#E6E0D4"]] },
+          "$note": "VEH-13 Nine and the Drum, the dog sled (docs/art/sheets/nine-and-the-drum.md, tools/blender/vehicles-3). Approved by the designer on 26 Dec 2026. `team.at`: where each of the ten dogs runs, metres across and ahead of the sled's middle, the last one loose beside them; the lead dog's nose is noseM ahead. Above gallopMps they gallop." },
+        "dog-harness": { "lengthM": 3, "gear": true, "pieces": ["dog-harness"], "marks": ["tug"], "$note": "One dog's harness, in the husky's own size, hung on its bones by docs/js/runabouts.js; never stood as a vehicle." },
         "fishing-gear": {"with": "fish", "lengthM": 2.0, "pieces": ["fishing-gear", "rod", "float", "hook", "basket", "bundle", "fish-carp", "fish-trout", "fish-bream", "fish-sardine", "fish-tunny"], "gear": true, "$note": "What goes aboard her (docs/art/sheets/fishing-gear.md): a tray of loose pieces, each taken by name and its place set to nought (docs/js/fishing.js), never stood as a vehicle. tools/blender/boats/build_fishing_gear.py."},
         "old-tunny": { "lengthM": 7.0, "heightM": 5.9, "beamM": 2.4, "with": "fish", "lid": "lid", "sleep": ["rod"], "pieces": ["old-tunny", "sail", "rudder", "net-heap", "basket-1", "basket-2", "catch-1", "catch-2", "rod", "oar-1", "oar-2", "lid"], "marks": ["helm", "cast", "haul", "gangway", "bow", "stern"], "$note": "VEH-21 Old Tunny, the fishing boat (docs/art/sheets/old-tunny.md); its size is the model's own, tools/blender/boats/build_old_tunny.py. Origin on the waterline amidships, bow forward. `with`: worn only when components.json world.fish is on. `lid`: a sheet under the rail that keeps the sea out of her (docs/js/vehicleform.js wearBoat)." },
         "carriage": { "lengthM": 8.0, "frontM": 0.0, "pieces": ["body", "wheel_F", "wheel_B", "hitch_front", "hitch_back", "glass", "tail_lamps"], "lastOnly": ["tail_lamps"], "glows": { "glass": "#FFC873", "tail_lamps": "#FF5A48" }, "lamps": { "light_front": { "colour": "#FFC873", "sizeM": 0.7 }, "light_back": { "colour": "#FFC873", "sizeM": 0.7 } }, "$note": "The passenger carriage (docs/art/sheets/carriage.md). Approved by the designer on 25 Dec 2026." },
@@ -1792,13 +1814,15 @@
         "pack":    { "shape": "pack" },
         "cart":    { "shape": "wagon",   "lengthM": 2.6, "wheels": 2, "count": 1, "colour": "#8A6A44", "load": "#C9B48A", "team": "horse", "hitch": "shafts" },
         "caravan": { "shape": "wagon",   "lengthM": 3.4, "wheels": 4, "count": 3, "colour": "#7E6040", "load": "#C9B48A", "tilt": "#E6DCC4", "team": "horse", "hitch": "pole", "hero": "wagon" },
-        "sled":    { "shape": "sled",    "lengthM": 2.4, "colour": "#8A6A44", "load": "#C9B48A", "team": "dog" },
+        "sled":    { "shape": "sled",    "lengthM": 2.4, "colour": "#8A6A44", "load": "#C9B48A", "team": "dog", "hero": "nine-and-the-drum" },
+        "pump-cart": { "shape": "pump-cart", "lengthM": 2.86, "colour": "#7E3B2A", "trim": "#3E5A4A", "iron": "#3A3632", "load": "#C9B48A", "hero": "hob-and-nob" },
         "barge":   { "shape": "hull",    "lengthM": 7,   "colour": "#6E5236", "sail": null, "hero": "river-barge" },
         "ship":    { "shape": "hull",    "lengthM": 11,  "colour": "#5E4630", "sail": "#E6DCC4", "hero": "gullwing" },
         "train":   { "shape": "train",   "lengthM": 7,   "count": 3, "colour": "#2E2C2A", "trim": "#8A2A1E", "brass": "#B8913A", "wagon": "#6E5236", "load": "#8E8A80" },
         "airship": { "shape": "airship", "lengthM": 18,  "colour": "#D8CDB0", "fins": "#8A2A1E", "load": "#6E5236", "altitudeM": 22, "props": 2 },
         "smack":   { "shape": "hull",    "lengthM": 6,   "colour": "#6A4E34", "sail": "#B8945E", "net": "#4A5A52", "hero": "old-tunny" },
-        "galley":  { "shape": "hull",    "lengthM": 16,  "colour": "#5A3E2A", "sail": "#D9C9A6", "oars": 12, "ram": "#8A6A3A" },
+        "galley":  { "shape": "hull",    "lengthM": 16,  "colour": "#5A3E2A", "sail": "#D9C9A6", "oars": 12, "ram": "#8A6A3A", "hero": "concordia" },
+        "paddle-steamer": { "shape": "hull", "lengthM": 14.4, "colour": "#6A4A32", "sail": null, "hero": "reed-duchess" },
         "submarine": { "shape": "submarine", "lengthM": 10, "colour": "#8A6A3A", "port": "#C9D6CF", "awashM": 0.25 }
       },
       "creep": { "paceMps": 1.4, "jumpOverM": 45, "$note": "Between days a trader on the road creeps: it is today's share of the way through today's leg, the share being your own town's hours spent over its hours (all of it once dusk falls), so it stands at dusk exactly where the next dawn puts it. It rolls there at paceMps, a team's walking pace; a step longer than jumpOverM (a fresh view, a day passed while you were away) is made at the figures' fast pace. Looks only: the table moves a trader a whole leg a night." },
@@ -2132,6 +2156,40 @@
         "water": { "voice": "bucket", "gain": 0.6 },
         "brake": { "voice": "steam-hiss", "gain": 0.35, "pitch": 1.5, "everyS": 1.2 },
         "buffers": { "voice": "anvil", "gain": 0.8, "pitch": 0.55 }
+      }
+    },
+    "rove": {
+      "$note": "Driving the pump cart, the dog sled, the paddle steamer and the galley yourself (docs/js/rove.js, docs/js/roveboard.js, docs/js/world.js roveStart). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the same days however you drive. Metres, seconds and degrees. `kinds` by what drives them: pump (a push of the bar each turn, best at the half of the turn; `window` is how much of a turn either side of it still counts, `offBeat` what a wrong push leaves of the speed), sled (paces the dogs are called up to), paddles (a lever for each wheel off one boiler) and oars (a drum and two sides). `channel`: the water a boat goes down, winding bendM either side. A boat starts past the edge of the place's own ground, edgeM out. `platform`: within reachM of either station the outside view keeps within clearM of the line, easing out over easeM.",
+      "live": true, "fog": 1.5,
+      "land": { "settleS": 1.1, "wideM": 9, "hardMps": 1.2,
+        "withinM": { "pump": 7, "sled": 8, "paddles": 12, "oars": 14 }, "stillMps": { "pump": 0.05, "sled": 0.05, "paddles": 0.5, "oars": 0.5 },
+        "pastM": { "pump": 9, "sled": 9, "paddles": 30, "oars": 30 }, "stars": { "pump": [1.2, 3.5], "sled": [1.5, 4], "paddles": [3, 7], "oars": [3.5, 8] } },
+      "kinds": {
+        "pump": { "lengthM": 2.86, "turnM": 3.14, "startMps": 1.1, "push": 0.78, "window": 0.24, "perfect": 0.35, "offBeat": 0.9, "streakMost": 8, "streakAdds": 0.05, "roll": 0.1, "air": 0.04, "slopeFelt": 0.3, "brake": 2.1, "crew": { "earlyM": 0.6 }, "seat": "pumper-rear",
+          "views": { "seat": { "eyeM": 1.62, "backM": 0.35, "pitchDeg": -13, "tall": { "pitchDeg": -16, "backM": 0.6 } }, "outside": { "yawDeg": 38, "pitchDeg": -10, "awayM": 7.5, "upM": 1.5, "midM": -1.4, "platform": { "reachM": 24, "easeM": 14, "clearM": 0.9 }, "tall": { "awayM": 10.5 } } } },
+        "sled": { "lengthM": 3.2, "noseM": 10.4, "liftM": 0.05, "halfM": 24, "beamM": 1, "roadM": 5, "deepTimes": 0.62, "paces": [0, 1.7, 4, 7.2], "pullMps2": 1.5, "slowMps2": 1.1, "brake": 3.2, "turnS": 0.9, "turnDegPerS": 24, "mostDeg": 48, "homing": 0.45, "runnerM": 9, "seat": "driver",
+          "views": { "seat": { "eyeM": 1.66, "backM": 0.1, "pitchDeg": -14, "tall": { "pitchDeg": -17, "backM": 0.4 } }, "outside": { "yawDeg": 34, "pitchDeg": -12, "awayM": 13, "upM": 0.9, "midM": -6.5, "tall": { "awayM": 18 } } } },
+        "paddles": { "beamM": 6.5, "halfLongM": 7.2, "topMps": 5.4, "asternTimes": 0.6, "turnDegPerS": 17, "wheelS": 0.7, "gatherS": 3.2, "runOnS": 4.2, "swingS": 1.1, "chuffM": 2, "heel": 0.12, "steam": { "start": 0.85, "usePerS": 0.0075, "stoke": 0.2, "stokeS": 1.5, "fullAbove": 0.4, "floor": 0.08 }, "seat": "helm",
+          "views": { "seat": { "eyeM": 3.7, "rightM": 1.7, "backM": 3.6, "pitchDeg": -13, "tall": { "rightM": 1.2, "pitchDeg": -16 } }, "outside": { "yawDeg": 34, "pitchDeg": -13, "awayM": 21, "upM": 2.4, "tall": { "awayM": 30 } } } },
+        "oars": { "beamM": 9.6, "halfLongM": 9.4, "topMps": 6, "asternTimes": 0.55, "turnDegPerS": 14, "wheelS": 0.9, "gatherS": 2.6, "runOnS": 4.5, "swingS": 1.3, "drums": [0.38, 0.68, 1], "surge": 0.22, "strokeM": 9, "heel": 0.1, "seat": "helm",
+          "views": { "seat": { "eyeM": 1.75, "backM": 0.3, "pitchDeg": -7, "tall": { "pitchDeg": -10 } }, "outside": { "yawDeg": 34, "pitchDeg": -14, "awayM": 27, "upM": 2.6, "tall": { "awayM": 38 } } } }
+      },
+      "channel": { "colour": "#5F9CB4", "halfM": 31, "deepM": 2.2, "bankM": 0.9, "riseM": 7, "bendM": 13, "bendEveryM": 190, "pastM": 46, "edgeM": 24, "jettyM": 1.5, "jettyLongM": 15, "deckM": 1.05, "postEveryM": 34, "alpha": 0.9 },
+      "country": { "rows": 5, "ahead": 7, "behind": 2, "cuts": 8, "perHexTimes": 0.6, "deepenPerRow": 0.03 },
+      "wood": { "wood": "#9A7B52", "post": "#5E4A33", "lamp": "#FFC873", "mark": "#9A3B2A", "pale": "#E4DAC2" },
+      "puffs": {
+        "foam": { "many": 90, "flat": true, "colour": "#F4F7F5", "fromM": 0.7, "toM": 3.4, "lifeS": 3.2, "riseMps": 0, "alpha": 0.55 },
+        "smoke": { "many": 26, "colour": "#6E6B68", "fromM": 0.6, "toM": 4.6, "lifeS": 4.5, "riseMps": 1.6, "alpha": 0.5 },
+        "snow": { "many": 40, "colour": "#EFEAE0", "fromM": 0.25, "toM": 1.3, "lifeS": 1.1, "riseMps": 0.25, "alpha": 0.4 }
+      },
+      "views": { "widthDeg": 72, "tallestDeg": 84, "tallUnder": 0.8 },
+      "sounds": {
+        "onBoard": 0.7,
+        "bump": { "voice": "anvil", "gain": 0.7, "pitch": 0.6 }, "ground": { "voice": "bucket", "gain": 0.8, "pitch": 0.6 }, "landed": { "voice": "bell", "gain": 0.7 },
+        "pump": { "stroke": { "voice": "wheels", "gain": 0.6 }, "push": { "voice": "anvil", "gain": 0.22, "pitch": 0.8 }, "off": { "voice": "bucket", "gain": 0.5, "pitch": 0.7 }, "bell": { "voice": "handbell", "gain": 0.8, "everyS": 1 } },
+        "sled": { "call": { "voice": "bark", "gain": 0.9, "everyS": 0.7 }, "runners": { "voice": "shovel", "gain": 0.2, "pitch": 1.4 } },
+        "paddles": { "chuff": { "voice": "chuff", "gain": 0.7 }, "stoke": { "voice": "shovel", "gain": 0.8 }, "whistle": { "voice": "steam-whistle", "gain": 1, "everyS": 1.6 } },
+        "oars": { "drum": { "voice": "oars", "gain": 1 }, "tap": { "voice": "handbell", "gain": 0.25, "pitch": 1.5 } }
       }
     },
     "rideAlong": {

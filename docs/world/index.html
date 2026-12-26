@@ -138,7 +138,10 @@
 <script src="../js/tackle.js"></script>
 <script src="../js/fly.js"></script>
 <script src="../js/helm.js"></script>
+<script src="../js/rove.js"></script>
+<script src="../js/roveboard.js"></script>
 <script src="../js/vehicleform.js"></script>
+<script src="../js/runabouts.js"></script>
 <script src="../js/trackside.js"></script>
 <script src="../js/airfield.js"></script>
 <script src="../js/groundwork.js"></script>
@@ -1268,7 +1271,7 @@
     const tp = Journey.trip(D, t, me);
     if (!tp) return RAW().noTrip;
     const L = Traffic.lookOf(D, tp.mode);
-    if (Traffic.onWater(L.spec) || (L.spec.shape === 'airship' && !canFly()) || (Traffic.onRails(L.spec) && !canDrive())) return RAW().landOnly;
+    if (!byRove(tp) && (Traffic.onWater(L.spec) || (L.spec.shape === 'airship' && !canFly()) || (Traffic.onRails(L.spec) && !canDrive()))) return RAW().landOnly;
     if (view.at() !== tp.from && view.at() !== tp.to) return RAW().notHere;
     return null;
   }
@@ -1280,6 +1283,9 @@
   const canFly = () => !!(window.Fly && Fly.on() && window.Helm);
   const byAir = (tp) => Traffic.lookOf(D, tp.mode).spec.shape === 'airship';
   const FLW = () => D.raw.tutorial.wayfinding.fly;
+  /* and the pump cart, the dog sled, the paddle steamer and the galley (docs/js/rove.js, docs/js/roveboard.js, components.json world.rove) */
+  const byRove = (tp) => (window.Rove && Rove.on() && window.RoveBoard ? Rove.kindOf(Traffic.lookOf(D, tp.mode).spec) : null);
+  const RVW = (kind) => D.raw.tutorial.wayfinding.rove.kinds[kind];
   /* going out in your town's fishing boat yourself (docs/js/fishing.js, docs/js/tackle.js, components.json world.fish; P-118) */
   const canFish = () => handsOn().hands && !!window.Tackle;
   const FSW = () => D.raw.tutorial.wayfinding.fish;
@@ -1330,7 +1336,7 @@
   function rideButton() {
     if (rideAlongWhy()) return '';
     const tp = Journey.trip(D, t, me), home = tp.to === t.seats[me].place;
-    const W = byRail(tp) ? RDW() : byAir(tp) ? FLW() : null;
+    const W = byRove(tp) ? RVW(byRove(tp)) : byRail(tp) ? RDW() : byAir(tp) ? FLW() : null;
     if (W) return `<p><button class="go" data-ridealong="1" title="${esc(W.hint)}">${esc(fillIn(home ? W.buttonHome : W.button, { to: placeName(tp.to) }))}</button></p><p class="key">${esc(W.hint)}</p>`;
     return `<p><button class="go" data-ridealong="1" title="${esc(RAW().hint)}">${esc(fillIn(home ? RAW().buttonHome : RAW().button, { to: placeName(tp.to) }))}</button></p><p class="key">${esc(RAW().hint)}</p>`;
   }
@@ -1347,7 +1353,7 @@
     const why = rideAlongWhy();
     if (why) { toast(why, true); return; }
     const tp = Journey.trip(D, t, me);
-    const err = view.alongStart({ drive: byRail(tp) || byAir(tp), air: byAir(tp) });
+    const rove = byRove(tp), err = view.alongStart({ drive: !!rove || byRail(tp) || byAir(tp), air: byAir(tp), rove });
     if (err) { toast(err, true); return; }
     /* your hero rides too, when they stand where the trader set out from today (P-113.3a, docs/js/hero.js ride) */
     let rodeToo = '';
@@ -1362,9 +1368,9 @@
     duskSnap = Paper.snap(E, t, me);
     riding = { from: t.seats[me].town.log.length, fromT: t.log.length, to: tp.to, total: tp.legsLeft, days: 0, first: true, busy: false, skip: false };
     const dr = view.driving && view.driving();
-    if (dr) { view.onDriveDue(rideNight); document.body.classList.add('driving'); cab = dr.air ? Helm.create({ fly: dr, spec: D.raw.components.world.fly, words: FLW(), to: placeName(riding.to) }) : Cab.create({ drive: dr, spec: D.raw.components.world.drive, words: RDW(), home: riding.to === t.seats[me].place, to: placeName(riding.to) }); }
+    if (dr) { view.onDriveDue(rideNight); document.body.classList.add('driving'); cab = dr.rove ? RoveBoard.create({ drive: dr, words: D.raw.tutorial.wayfinding.rove, to: placeName(riding.to) }) : dr.air ? Helm.create({ fly: dr, spec: D.raw.components.world.fly, words: FLW(), to: placeName(riding.to) }) : Cab.create({ drive: dr, spec: D.raw.components.world.drive, words: RDW(), home: riding.to === t.seats[me].place, to: placeName(riding.to) }); }
     rideCard(); hud();
-    if (dr) { const start = (dr.air ? FLW() : RDW()).start; toast(rodeToo ? `${rodeToo} ${start}` : start); return; }
+    if (dr) { const start = (dr.rove ? RVW(dr.kind) : dr.air ? FLW() : RDW()).start; toast(rodeToo ? `${rodeToo} ${start}` : start); return; }
     toast(rodeToo ? `${rodeToo} ${RAW().hint}` : RAW().hint);
     rideDay();
   }
@@ -1414,7 +1420,7 @@
     else if (reached) view.visit(null);
     game.round = t.round; save();
     const days = dayWord(r.days);
-    const W = dr ? (dr.air ? FLW() : RDW()) : RAW();
+    const W = dr ? (dr.rove ? RVW(dr.kind) : dr.air ? FLW() : RDW()) : RAW();
     const how = stop ? ` ${'★'.repeat(stop.stars)}${'☆'.repeat(3 - stop.stars)} ${W.stops[stop.say]}` : '';
     nightSheet(reached ? fillIn(r.to === home ? W.arrivedHome : W.arrived, { to: placeName(r.to), days }) + how : RAW().held, r.from, r.fromT);
   }

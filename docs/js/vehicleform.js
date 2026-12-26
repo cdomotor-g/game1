@@ -383,7 +383,9 @@
     body.add(rod(THREE, V(THREE, -S.widthM / 2, S.handleM, -L - 0.1), V(THREE, S.widthM / 2, S.handleM, -L - 0.1), 0.02, dark));
     /* the gangline from the sled to the lead pair */
     if (tr.list.length) out.add(rod(THREE, V(THREE, 0, 0.3, back), V(THREE, 0, 0.3, -0.2), 0.008, kit.rope));
-    out.userData.vehicle = { kind: 'sled', wheels: [], team: tr.list, lead: { x: 0, z: back - L - 0.35 }, props: [], smoke: null, length: -back + L };
+    out.userData.vehicle = { kind: 'sled', wheels: [], team: tr.list, lead: { x: 0, z: back - L - 0.35 }, props: [], smoke: null, glows: [], lamps: [], length: -back + L };
+    const H = heroOf(spec, kit);
+    if (H && global.Runabouts) global.Runabouts.sled(THREE, out, H, opts);
     return out;
   }
 
@@ -760,6 +762,7 @@
         const lod = new THREE.LOD(); lod.addLevel(m, 0); lod.addLevel(far, B.farM); hull.add(lod); v.lod = lod;
       } else hull.add(m);
       out.userData.sculpted = true; v.model = m;
+      if (global.Runabouts) global.Runabouts.boat(THREE, v, m, h);
       lights(THREE, v, root, m, h);
       v.worn = (v.worn || []).concat(h.id);
       if (out.userData.onWorn) out.userData.onWorn();
@@ -782,9 +785,10 @@
     const kit = (opts && opts.kit) || KIT(), o = opts || {};
     if (!kit) return new THREE.Group();
     if (spec.shape === 'wagon') return wagon(THREE, spec, kit, o);
-    if (spec.shape === 'sled') return sled(THREE, spec, kit, { team: o.team === undefined ? (kit.teams[spec.team || 'dog'] || {}).count || 0 : o.team });
+    if (spec.shape === 'sled') return sled(THREE, spec, kit, { ...o, team: o.team === undefined ? (kit.teams[spec.team || 'dog'] || {}).count || 0 : o.team });
     if (spec.shape === 'train') return train(THREE, spec, kit, o);
     if (spec.shape === 'airship') return airship(THREE, spec, kit, o);
+    if (spec.shape === 'pump-cart' && global.Runabouts) return global.Runabouts.pumpCart(THREE, spec, kit, o);
     return null;
   }
 
@@ -792,7 +796,8 @@
   function animate(g, dt, speed) {
     const v = g && g.userData.vehicle;
     if (!v) return;
-    if (v.kind === 'boat') { float(v, dt, speed || 0); return; }
+    if (v.kind === 'boat') { float(v, dt, speed || 0); if (v.works) v.works(dt, speed || 0); return; }
+    if (v.kind === 'pump') { v.works(dt, speed || 0); return; }
     const kit = KIT(), G = kit.gait, s = v.steam ? speed || 0 : Math.max(0, speed || 0), moving = Math.abs(s) > 0.05;
     v.time = (v.time || 0) + dt;
     const slip = v.works && v.works.slipping ? kit.train.steam.slipMps : 0;      // the driving wheels spin where they stand
@@ -810,7 +815,7 @@
       const A = a.userData.animal, T = a.userData.team;
       if (!A || !T) continue;
       /* a sculpted body plays its own walk, one cycle a stride, and stands idle */
-      if (A.hero) { global.Wildlife.poseHero(A, { speed: s, want: moving ? 'walk' : null }, false, dt, D().components.animalModel); continue; }
+      if (A.hero) { global.Wildlife.poseHero(A, { speed: s, want: !moving ? null : v.gallopMps && s > v.gallopMps ? 'run' : 'walk' }, false, dt, D().components.animalModel); continue; }
       if (moving) {
         T.phase += (s * dt) / Math.max(0.2, G.strideOfLength * A.L);
         const sw = Math.sin(T.phase * Math.PI * 2) * (G.swingDeg * Math.PI / 180) * Math.min(1, s / 1.5);
@@ -877,5 +882,5 @@
     return person;
   }
 
-  global.VehicleForm = { build, animate, light, track, rider, teamForm, wearBoat, aboard, wears: (spec) => { const k = KIT(); return (k && heroOf(spec, k)) || null; }, load: loadVehicle };
+  global.VehicleForm = { build, animate, light, lights, track, rider, teamForm, wearBoat, aboard, wears: (spec) => { const k = KIT(); return (k && heroOf(spec, k)) || null; }, load: loadVehicle };
 })(typeof window !== 'undefined' ? window : globalThis);

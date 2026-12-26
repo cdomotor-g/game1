@@ -88,7 +88,24 @@
       "craft": { "building": "harbour", "inputs": [{ "commodity": "steel", "qty": 6 }, { "commodity": "copper", "qty": 3 }, { "commodity": "glass", "qty": 2 }, { "commodity": "ironware", "qty": 4 }, { "commodity": "rope", "qty": 2 }], "effortHours": 22 },
       "upkeep": 5, "fuelPerTile": [{ "commodity": "coal", "qty": 1 }],
       "theftRisk": 0, "waterCapable": true, "waters": ["shallow-water", "deep-water"],
-      "notes": "Dives and surfaces at the start of a day leg (sea.json dive). Under the sea it rolls on the sea floor's tables instead of the water's, and no pirate, storm or gale touches it; it must come up before the round ends." }
+      "notes": "Dives and surfaces at the start of a day leg (sea.json dive). Under the sea it rolls on the sea floor's tables instead of the water's, and no pirate, storm or gale touches it; it must come up before the round ends." },
+
+    { "id": "pump-cart", "name": "Pump Cart", "look": "pump-cart", "tier": 2,
+      "summary": "A little flat car on four wheels that two people pump along the rails by a bar. No engine, no coal, no depot: only a line to stand on.",
+      "capacity": 300, "requires": "rail", "buyCost": 40, "effortToLoad": 0,
+      "packaging": [{ "commodity": "sack", "qty": 2 }],
+      "craft": { "building": "blacksmith", "inputs": [{ "commodity": "lumber", "qty": 2 }, { "commodity": "ironware", "qty": 2 }], "effortHours": 4 },
+      "upkeep": 0, "theftRisk": 2, "waterCapable": false,
+      "notes": "`requires` is the rail itself, the whole way, whoever laid it (another player's is paid for by toll): there is no building to load it at, so no freight is kept by for it. Light enough to lift off the line, so it stops anywhere on it and a train goes by." },
+
+    { "id": "paddle-steamer", "name": "Paddle Steamer", "look": "paddle-steamer", "tier": 3,
+      "summary": "A flat-bottomed river boat with a wheel on each side, a tall funnel and a great deal to say. More than a barge carries, nearly twice as fast, and it burns coal to do it.",
+      "capacity": 40000, "requires": "dock", "landsAnywhere": true, "buyCost": 190, "effortToLoad": 2,
+      "packaging": [{ "commodity": "crate", "qty": 10 }],
+      "craft": { "building": "dock", "inputs": [{ "commodity": "lumber", "qty": 8 }, { "commodity": "ironware", "qty": 4 }, { "commodity": "copper", "qty": 2 }, { "commodity": "rope", "qty": 2 }], "effortHours": 12 },
+      "upkeep": 3, "fuelPerTile": [{ "commodity": "coal", "qty": 1 }],
+      "theftRisk": 2, "waterCapable": true, "waters": ["river", "lake", "shallow-water"],
+      "notes": "Loaded at a dock and unloaded on any bank (`landsAnywhere`): only the town it sets out from needs a dock. Without one at the far end there is no freight kept by for it there, only what the market has. An engine, so a gale does not slow it (events.json, Gale); a storm stops it like any boat." }
 
   ],
   "freight": {
@@ -100,7 +117,7 @@
     "$comment": "A route is a chain of tiles between two towns. Cargo moves along it on its mode's pace, spending what each hex costs that mode (travel.json).",
     "rules": [
       "A route must start and end at a town, and each tile in it must be passable by the chosen mode.",
-      "A road hex costs a cart or a caravan 1, whatever lies under it. A train pays 1 a hex of rail and may enter nothing else.",
+      "A road hex costs a cart or a caravan 1, whatever lies under it. A train or a pump cart pays 1 a hex of rail and may enter nothing else.",
       "Cargo in transit is a token on the board. It is visible to all players and can be targeted by theft events and by raids.",
       "Arriving cargo is added to the destination town's stockpile during the Production Tick phase - if there is no room, it spoils.",
       "A route crossing a water tile needs a bridge, or the cargo must change to a water mode at a dock or harbour."

@@ -139,7 +139,7 @@
   function vehicle(THREE, spec, opts) {
     /* built from parts (docs/js/vehicleform.js) wherever the kit is on the page; the boxes below are what it was first drawn as */
     const VF = global.VehicleForm;
-    if (VF && global.GameData && global.GameData.raw.components.vehicleModel && ['wagon', 'sled', 'train', 'airship'].includes(spec.shape)) {
+    if (VF && global.GameData && global.GameData.raw.components.vehicleModel && ['wagon', 'sled', 'train', 'airship', 'pump-cart'].includes(spec.shape)) {
       const built = VF.build(THREE, spec, opts || {});
       if (built) return built;
     }
@@ -195,7 +195,7 @@
   }
 
   /** A way of carrying that runs on rails, and so is drawn on a track beside the road rather than walked along it. */
-  const onRails = (spec) => spec.shape === 'train', inAir = (spec) => spec.shape === 'airship';
+  const onRails = (spec) => spec.shape === 'train' || spec.shape === 'pump-cart', inAir = (spec) => spec.shape === 'airship';
 
   global.Traffic = { onRoad, moored, idleTrains, idleAirships, ownsAirship, inAir, vehicle, lookOf, onWater, onRails, teamOf, holdOf };
 })(typeof window !== 'undefined' ? window : globalThis);

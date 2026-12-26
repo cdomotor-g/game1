@@ -60,7 +60,7 @@
     { "id": "storms", "cardCode": "EVT-04", "name": "Storms at Sea", "category": "weather", "scene": "storm", "scope": "global", "copies": 2,
       "text": "Nothing sails this round, and something already at sea does not arrive.",
       "effects": [
-        { "type": "movement", "op": "block", "modes": ["ship", "barge", "galley", "fishing-boat"], "rounds": 1, "text": "No boat on the surface moves for one round." },
+        { "type": "movement", "op": "block", "modes": ["ship", "barge", "galley", "paddle-steamer", "fishing-boat"], "rounds": 1, "text": "No boat on the surface moves for one round." },
         { "type": "cargo", "op": "loss-fraction", "value": 0.5, "unit": "fraction", "modes": ["ship", "galley"], "text": "Every ship and galley at sea loses half the cargo tokens aboard it." }
       ],
       "mitigations": ["Cargo in a harbour tile is safe."] },
@@ -112,7 +112,7 @@
     { "id": "piracy", "cardCode": "EVT-12", "name": "Piracy", "category": "crime", "scope": "global", "copies": 1,
       "text": "A sail on the horizon, and it is not a friendly one.",
       "effects": [
-        { "type": "cargo", "op": "steal", "value": 0.5, "unit": "fraction", "modes": ["ship", "barge", "galley", "fishing-boat"], "target": "all-players", "text": "Every player loses half the cargo tokens they have afloat, highest value first." }
+        { "type": "cargo", "op": "steal", "value": 0.5, "unit": "fraction", "modes": ["ship", "barge", "galley", "paddle-steamer", "fishing-boat"], "target": "all-players", "text": "Every player loses half the cargo tokens they have afloat, highest value first." }
       ] },
     { "id": "smuggling-ring", "cardCode": "EVT-13", "name": "Smuggling Ring", "category": "crime", "scope": "offer", "copies": 2,
       "text": "Someone offers to move goods without the market's cut - and without any guarantees.",
@@ -282,7 +282,7 @@
     { "id": "black-sails", "cardCode": "EVT-38", "name": "Black Sails on the Horizon", "category": "crime", "scope": "global", "copies": 2,
       "text": "A squadron under no flag anyone will name works the sea lanes for a season.",
       "effects": [
-        { "type": "cargo", "op": "steal", "value": 1.0, "unit": "tokens", "modes": ["ship", "barge", "galley", "fishing-boat"], "text": "Every player with cargo at sea loses one cargo token - highest value first." },
+        { "type": "cargo", "op": "steal", "value": 1.0, "unit": "tokens", "modes": ["ship", "barge", "galley", "paddle-steamer", "fishing-boat"], "text": "Every player with cargo at sea loses one cargo token - highest value first." },
         { "type": "price", "op": "band", "value": 1, "family": "luxury", "text": "Anything that has to come by sea gets dearer." }
       ],
       "mitigations": ["A ship with a Warded Hold or an escort of 2+ soldiers keeps its cargo.", "A player whose shore hex is patrolled by a befriended Reef Serpent is not touched.", "Cargo sitting in a harbour is safe - it just is not moving."] },

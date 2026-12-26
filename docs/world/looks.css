@@ -687,3 +687,26 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .helm .cab-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); } .helm-sweeps .cab-buttons { grid-template-columns: repeat(5, minmax(0, 1fr)); } .helm .cab-buttons [data-cab=row] { grid-column: auto; }
   .helm-rope { bottom: calc(var(--low) + 76px); }
 }
+
+/* the pump cart, dog sled, paddle steamer and galley (docs/js/roveboard.js): the cab's plates, with a lever for each side, or
+   big buttons under the thumbs */
+.rove .cab-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rove .cab-buttons button { min-height: 50px; } .rove .cab-buttons button b { font-size: 14px; }
+.rove-left { left: var(--edge); } .rove-right { right: var(--edge); }
+.rove-side .fill { bottom: 50%; height: calc(max(0, var(--at, .5) - .5) * 100%); } .rove-side.back .fill { bottom: auto; top: 50%; height: calc((.5 - var(--at, .5)) * 100%); background: var(--cab-stop); }
+.rove-side .notch { position: absolute; left: -7px; right: -7px; bottom: 50%; height: 3px; margin-bottom: -1.5px; border-radius: 2px; background: var(--cab-edge); }
+.rove-side b { text-align: center; }
+.rove .cab-mid { box-sizing: border-box; justify-content: space-between; }
+.rove-gauge { display: flex; flex-direction: column; gap: 6px; padding: 4px 6px 0; } .rove-gauge b { font-size: 13px; }
+.rove-gauge > i { display: flex; gap: 6px; height: 14px; border-radius: 7px; background: var(--cab-slot); overflow: hidden; } .rove-gauge > i > i { display: block; height: 100%; background: var(--cab-go); } .rove-gauge.low > i > i { background: var(--cab-stop); }
+.rove-gauge.drum > i { background: none; border-radius: 0; } .rove-gauge.drum u { flex: 1; border-radius: 7px; background: var(--cab-slot); } .rove-gauge.drum u.on { background: var(--cab-go); }
+.rove-pad { position: fixed; z-index: 18; left: 50%; transform: translateX(-50%); bottom: var(--low); width: min(440px, calc(100vw - 2 * var(--edge))); box-sizing: border-box; padding: 10px; display: grid; gap: 9px; background: var(--cab-plate); color: var(--cab-ink); border: var(--cab-rim); border-radius: var(--cab-round); box-shadow: var(--cab-shade); font: 13px/1.2 var(--cab-face); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.rove-pad kbd { font-size: 11px; }
+.rove-pump .rove-pad { grid-template-columns: minmax(0, 1fr) 128px; align-items: center; } .rove-beat { grid-column: 1 / -1; } .rove-pump .rove-small { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-column: 1; } .rove-pump .rove-big { grid-column: 2; grid-row: 2 / 4; } .rove-pump .rove-hold { grid-column: 1; }
+.rove-beat { position: relative; height: 22px; border-radius: 11px; background: var(--cab-slot); overflow: hidden; } .rove-beat i { position: absolute; top: 0; bottom: 0; } .rove-beat .green { background: #4fa35a; } .rove-beat .now { width: 8px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 2px #1a1714; } .rove-beat.still .now { opacity: .5; }
+.rove-beat[data-mark=perfect] { outline: 4px solid #4fa35a; outline-offset: 1px; } .rove-beat[data-mark=good] { outline: 3px solid #d9b04a; outline-offset: 1px; } .rove-beat[data-mark=off] { outline: 3px solid #b3402a; outline-offset: 1px; }
+.rove-big { width: 124px; height: 124px; border-radius: 50%; border: var(--cab-key-rim); background: var(--cab-key); color: var(--cab-key-ink); box-shadow: var(--cab-key-shade); touch-action: none; justify-self: end; } .rove-big b { font: 700 20px/1.1 var(--cab-face); } .rove-big.now { background: #3f8f4c; color: #fff; } .rove-big:active { transform: scale(.94); }
+.rove-hold { min-height: 56px; border: var(--cab-key-rim); border-radius: var(--cab-key-round); background: var(--cab-key); color: var(--cab-key-ink); box-shadow: var(--cab-key-shade); touch-action: none; } .rove-hold b { font: 700 16px/1.1 var(--cab-face); } .rove-hold.on, .rove-hold:active { background: var(--cab-stop); color: #fff; }
+.rove .rove-calls { grid-template-columns: repeat(6, minmax(0, 1fr)); } .rove .rove-calls button { grid-column: span 2; min-height: 56px; } .rove .rove-calls button b { font-size: 16px; } .rove .rove-calls [data-rove=whoa], .rove .rove-calls .rove-hold { grid-column: span 3; } .rove .rove-calls .go { background: #3f8f4c; color: #fff; }
+.rove button.now { background: #3f8f4c; color: #fff; }
+@media (pointer: coarse) { .rove kbd { display: none; } }
+@media (max-height: 480px) { .rove-pad { width: min(620px, calc(100vw - 2 * var(--edge))); padding: 7px; gap: 6px; } .rove-big { width: 100px; height: 100px; } .rove-pump .rove-pad { grid-template-columns: minmax(0, 1fr) 104px; } .rove-hold { min-height: 42px; } .rove .cab-buttons button, .rove .rove-calls button { min-height: 42px; } .rove-sled .rove-pad { grid-template-columns: 150px minmax(0, 1fr); } .rove-sled .rove-small { grid-template-columns: minmax(0, 1fr); } }

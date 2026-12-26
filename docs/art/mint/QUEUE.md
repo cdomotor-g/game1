@@ -15,9 +15,9 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 225/296 · maps 1/1 · building tiles 57/57**
+**cards 225/298 · maps 1/1 · building tiles 57/57**
 
-> **Note.** cards: 46 of 296 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
+> **Note.** cards: 46 of 298 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 41 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
@@ -38,11 +38,16 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**225 of 296 minted.** 0 waiting on a brief, 71 waiting on art, 0 waiting on frame.
+**225 of 298 minted.** 2 waiting on a brief, 71 waiting on art, 0 waiting on frame.
 
-### 1 · WRITE — the designer
+### 1 · WRITE — the designer — 2 cards
 
-Nothing waiting.
+These exist in the data with no brief. Write one into `docs/art/prompts/` under the plate id, following the shared preamble at the top of that file and the contract in `docs/art/09-framing-and-composition.md`.
+
+| Code | Card | Deck | Plate | brief | plate | frame |
+| --- | --- | --- | --- | :-: | :-: | :-: |
+| `VEH-24` | Hob and Nob | Vehicles | `vehicle-veh-24` | · | · | · |
+| `VEH-25` | The Reed Duchess | Vehicles | `vehicle-veh-25` | · | · | · |
 
 ### 2 · DRAW — the artist — 71 cards
 

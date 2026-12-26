@@ -70,7 +70,7 @@ A vehicle card is a specific machine — a named engine, a ship with a history, 
 
 {{fig:card:VEH-04|margin|Gullwing's card: H the hull, P its pace, CG the kilograms its hold carries, and a quirk}}
 
-A vehicle is built at the building its mode names — a cart or a sled at a carpenter's, a barge, a fishing boat or a galley at a dock, a ship or a submarine at a harbour, a train at a steelworks, an airship at a glassworks — paying the mode's inputs and hours, or bought for the mode's price at a settlement that could build it.
+A vehicle is built at the building its mode names — a cart or a sled at a carpenter's, a pump cart at a blacksmith's, a barge, a paddle steamer, a fishing boat or a galley at a dock, a ship or a submarine at a harbour, a train at a steelworks, an airship at a glassworks — paying the mode's inputs and hours, or bought for the mode's price at a settlement that could build it.
 
 **Passage.** At any settlement with a harbour, or a dock on the sea, a hero with no ship of their own may buy **passage** on a merchantman to any harbour a ship could sail to. It costs {{transport.modes[id=ship].passagePerRound}} coin a round of the voyage, paid before she sails. The merchantman sails as a ship with no card, at the mode's pace, carries the hero and their pack, and is gone when she arrives.
 

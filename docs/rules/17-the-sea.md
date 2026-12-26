@@ -8,17 +8,17 @@ The sea is worked as well as crossed. This chapter is the three boats that do mo
 
 {{fig:plate:vehicle-veh-06|margin|A coasting trader; a galley and a fishing boat keep closer to the land than she does.}}
 
-A **fishing boat** is a small open boat with a net, built at a dock. It carries little and goes anywhere there is water. A **galley** is a long, low hull rowed by its crew, built at a dock: it hugs a coast, goes up a river, and is slower than a ship out of sight of land. A **submarine** is a sealed hull built at a harbour that can go under the sea and come up again. Each is run like any other vehicle — [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md) — and every one is in Annex II, *Vehicles*.
+A **fishing boat** is a small open boat with a net, built at a dock. It carries little and goes anywhere there is water. A **galley** is a long, low hull rowed by its crew, built at a dock: it hugs a coast, goes up a river, and is slower than a ship out of sight of land. A **paddle steamer** is a flat river boat with a wheel on each side, built at a dock: it burns coal, keeps to rivers, lakes and the shallows, and puts its cargo off on any bank. A **submarine** is a sealed hull built at a harbour that can go under the sea and come up again. Each is run like any other vehicle — [Heroes, vehicles and gear](14-heroes-vehicles-and-gear.md) — and every one is in Annex II, *Vehicles*.
 
 Each pays its own cost for each kind of water, in legs exactly as on land ([The map and travel](08-the-map-and-travel.md)). The barge and the ship are here to compare.
 
-| Water | Barge | Ship | Fishing boat | Galley | Submarine |
-| --- | --- | --- | --- | --- | --- |
-| **Pace with no card** | {{travel.modes.list[id=barge].pace}} | {{travel.modes.list[id=ship].pace}} | {{travel.modes.list[id=fishing-boat].pace}} | {{travel.modes.list[id=galley].pace}} | {{travel.modes.list[id=submarine].pace}} |
-| River | {{travel.modes.list[id=barge].hexCost.R}} | — | {{travel.modes.list[id=fishing-boat].hexCost.R}} | {{travel.modes.list[id=galley].hexCost.R}} | — |
-| Lake | {{travel.modes.list[id=barge].hexCost.L}} | — | {{travel.modes.list[id=fishing-boat].hexCost.L}} | {{travel.modes.list[id=galley].hexCost.L}} | — |
-| Shallow water | {{travel.modes.list[id=barge].hexCost.S}} | {{travel.modes.list[id=ship].hexCost.S}} | {{travel.modes.list[id=fishing-boat].hexCost.S}} | {{travel.modes.list[id=galley].hexCost.S}} | {{travel.modes.list[id=submarine].hexCost.S}} |
-| Deep water | — | {{travel.modes.list[id=ship].hexCost.O}} | {{travel.modes.list[id=fishing-boat].hexCost.O}} | {{travel.modes.list[id=galley].hexCost.O}} | {{travel.modes.list[id=submarine].hexCost.O}} |
+| Water | Barge | Paddle steamer | Ship | Fishing boat | Galley | Submarine |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Pace with no card** | {{travel.modes.list[id=barge].pace}} | {{travel.modes.list[id=paddle-steamer].pace}} | {{travel.modes.list[id=ship].pace}} | {{travel.modes.list[id=fishing-boat].pace}} | {{travel.modes.list[id=galley].pace}} | {{travel.modes.list[id=submarine].pace}} |
+| River | {{travel.modes.list[id=barge].hexCost.R}} | {{travel.modes.list[id=paddle-steamer].hexCost.R}} | — | {{travel.modes.list[id=fishing-boat].hexCost.R}} | {{travel.modes.list[id=galley].hexCost.R}} | — |
+| Lake | {{travel.modes.list[id=barge].hexCost.L}} | {{travel.modes.list[id=paddle-steamer].hexCost.L}} | — | {{travel.modes.list[id=fishing-boat].hexCost.L}} | {{travel.modes.list[id=galley].hexCost.L}} | — |
+| Shallow water | {{travel.modes.list[id=barge].hexCost.S}} | {{travel.modes.list[id=paddle-steamer].hexCost.S}} | {{travel.modes.list[id=ship].hexCost.S}} | {{travel.modes.list[id=fishing-boat].hexCost.S}} | {{travel.modes.list[id=galley].hexCost.S}} | {{travel.modes.list[id=submarine].hexCost.S}} |
+| Deep water | — | — | {{travel.modes.list[id=ship].hexCost.O}} | {{travel.modes.list[id=fishing-boat].hexCost.O}} | {{travel.modes.list[id=galley].hexCost.O}} | {{travel.modes.list[id=submarine].hexCost.O}} |
 
 A dash is water that boat cannot enter. No boat enters land.
 

@@ -145,7 +145,7 @@ A **bank** is a civic building, and its specialist is a **banker**. While your b
 
 {{fig:plate:vehicle-veh-09,plate:vehicle-veh-14,plate:vehicle-veh-02,plate:vehicle-veh-16|Caravan, ship, train and airship; capacity is kilograms and reach is pace.}}
 
-A commodity moves between towns as cargo, on a route, by one of eight modes. Capacity is kilograms: everything aboard counts, the goods, the coin and the trader's food, at its own weight. How far it goes is the mode's pace, spent on what each hex costs it, in [The map and travel](08-the-map-and-travel.md); a porter walks.
+A commodity moves between towns as cargo, on a route, by one of ten modes. Capacity is kilograms: everything aboard counts, the goods, the coin and the trader's food, at its own weight. How far it goes is the mode's pace, spent on what each hex costs it, in [The map and travel](08-the-map-and-travel.md); a porter walks.
 
 | Mode | Carries | Needs | Costs to buy | Eats a round |
 | --- | --- | --- | --- | --- |
@@ -153,8 +153,10 @@ A commodity moves between towns as cargo, on a route, by one of eight modes. Cap
 | Cart | {{kg:transport.modes[id=cart].capacity}} | nothing; a horse hitched adds 1 pace | {{transport.modes[id=cart].buyCost}} | — |
 | Caravan | {{kg:transport.modes[id=caravan].capacity}} | a road; two horses add 1 pace | {{transport.modes[id=caravan].buyCost}} | {{transport.modes[id=caravan].upkeep}} |
 | Barge | {{kg:transport.modes[id=barge].capacity}} | a dock at both ends | {{transport.modes[id=barge].buyCost}} | {{transport.modes[id=barge].upkeep}} |
+| Paddle steamer | {{kg:transport.modes[id=paddle-steamer].capacity}} | a dock where it loads, and any bank to unload; {{transport.modes[id=paddle-steamer].fuelPerTile[0].qty}} coal a hex | {{transport.modes[id=paddle-steamer].buyCost}} | {{transport.modes[id=paddle-steamer].upkeep}} |
 | Ship | {{kg:transport.modes[id=ship].capacity}} | a harbour at both ends | {{transport.modes[id=ship].buyCost}} | {{transport.modes[id=ship].upkeep}} |
 | Train | {{kg:transport.modes[id=train].capacity}} | a rail depot at both ends; {{transport.modes[id=train].fuelPerTile[0].qty}} coal a hex | {{transport.modes[id=train].buyCost}} | {{transport.modes[id=train].upkeep}} |
+| Pump cart | {{kg:transport.modes[id=pump-cart].capacity}} | rail the whole way, and no depot | {{transport.modes[id=pump-cart].buyCost}} | — |
 | Sled | {{kg:transport.modes[id=sled].capacity}} | nothing; the team eats 2 meat a round on the road | {{transport.modes[id=sled].buyCost}} | {{transport.modes[id=sled].upkeep}} |
 | Airship | {{kg:transport.modes[id=airship].capacity}} | nothing; {{transport.modes[id=airship].fuelPerTile[0].qty}} charcoal a hex | {{transport.modes[id=airship].buyCost}} | {{transport.modes[id=airship].upkeep}} |
 
@@ -164,7 +166,7 @@ A commodity moves between towns as cargo, on a route, by one of eight modes. Cap
 
 | Loads at | Keeps of each good | For a trader who came by |
 | --- | --- | --- |
-| Dock | {{transport.freight.extra.dock}} | barge or galley |
+| Dock | {{transport.freight.extra.dock}} | barge, paddle steamer or galley |
 | Harbour | {{transport.freight.extra.harbour}} | ship or submarine |
 | Rail depot | {{transport.freight.extra.rail-depot}} | train |
 
@@ -178,13 +180,13 @@ Upkeep is coin, paid each round the vehicle is in use, out of its town's purse. 
 
 1. **Load Cargo** is a job at the town hall: one hour, plus the mode's own loading effort — {{transport.modes[id=porter].effortToLoad}} for a porter or a cart, {{transport.modes[id=caravan].effortToLoad}} for a caravan, {{transport.modes[id=ship].effortToLoad}} for a ship. The goods leave the stockpile and go on the vehicle's board, or on a cargo token for a mode with no card.
 2. **Packaging goes with it.** Every mode needs crates or sacks from the stockpile — two sacks for a porter, two crates and two sacks for a cart, twelve crates for a ship; the full list is in Annex I, *Transport modes*. They travel with the cargo, weigh against the load like the cargo does, and come back with the empty vehicle.
-3. **Choose a route.** A route starts and ends at a settlement, and every hex on it must be one the mode can cross. A road hex costs a cart or a caravan 1 whatever lies under it; a train needs rail on every hex, a caravan a road on every hex, and a boat water it can enter the whole way. A galley loads at a dock and a submarine at a harbour, and both ends need one. A route that meets water needs a bridge, or the cargo changes to a barge or a ship at a dock or a harbour.
+3. **Choose a route.** A route starts and ends at a settlement, and every hex on it must be one the mode can cross. A road hex costs a cart or a caravan 1 whatever lies under it; a train or a pump cart needs rail on every hex, a caravan a road on every hex, and a boat water it can enter the whole way. A galley loads at a dock and a submarine at a harbour, and both ends need one. A paddle steamer loads at a dock and puts its cargo off on any bank, so only the town it sets out from needs one. A pump cart is lifted on and off the line, and needs no depot at either end. A route that meets water needs a bridge, or the cargo changes to a barge or a ship at a dock or a harbour.
 4. **Move it a leg a round.** Cargo in transit is on the map for everyone to see, and can be robbed by event cards and raided by players. Where it ends a leg it rolls for discovery like any traveller.
 5. **Arriving cargo goes into the destination's stockpile** at the Production Tick. If there is no room for it, it spoils.
 
 {{fig:plate:event-caravan-robbery|margin|Cargo in transit is on the map for everyone, and cards rob it; an escort drops the risk to nothing.}}
 
-**Fuel** for the whole journey, there and back, is packed before a train, an airship or a submarine sets out, and it weighs against the hold like the cargo.
+**Fuel** for the whole journey, there and back, is packed before a train, a paddle steamer, an airship or a submarine sets out, and it weighs against the hold like the cargo.
 
 An escort — a soldier, or a hireling from an inn — drops a cargo's theft risk to nothing, and eats every round of the journey. A porter is a worker, and it rolls no effort until it is home.
 
