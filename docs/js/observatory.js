@@ -183,7 +183,7 @@
       if (ctx && ctx.north) { inv.copy(holder.matrix).invert(); const v = new V3(ctx.north.x, 0, ctx.north.z).transformDirection(inv), n = Math.atan2(-v.x, -v.z) / D2R; if (Math.abs(near(n - st.north)) > 0.01) { st.north = n; st.skyAt = -99; } }
       if (st.t - st.skyAt > 1) { st.skyAt = st.t; drawSky(); }
       drive(dt); pose();
-      const seen = st.dark * (st.moonUp ? 0.85 : 1), px = opts.renderer ? opts.renderer.getPixelRatio() : 1; for (const p of [stars, wander]) { p.material.uniforms.uSeen.value = seen; p.material.uniforms.uPx.value = px; }
+      const seen = st.dark * (st.moonUp ? 0.85 : 1), tall = typeof innerHeight === 'number' ? innerHeight : 800, px = (opts.renderer ? opts.renderer.getPixelRatio() : 1) * clamp(tall / 800, 1, 2.5); for (const p of [stars, wander]) { p.material.uniforms.uSeen.value = seen; p.material.uniforms.uPx.value = px; }
       const fl = global.Cathedral && global.Cathedral.flicker; for (const L of lamps) { const k = fl ? fl(LS.lamps.flicker, st.t, L.seed) : 1; L.l.intensity = LS.lamps.intensity * k; L.s.material.opacity = 0.75 + 0.2 * k; }
     }
     function render(renderer, camera) {

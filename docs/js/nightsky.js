@@ -155,12 +155,16 @@
       return best;
     }
     /** What the logbook says of a thing not found yet: up now, up later tonight (from when), a month to look in, or never from here. */
+    /** Does a thing that never climbs clear of the trees still come over the edge of the ground at some hour? */
+    function skims(t, ms, place) { for (let x = 0; x < DAY; x += 10 * MIN) if (height(t, ms + x, place) > 0.5) return true; return false; }
     function whenUp(t, ms, place) {
       if (t.kind === 'sun-eclipse' || t.kind === 'moon-eclipse') return { state: 'time' };
       const low = spec.sky.lowDeg; if (height(t, ms, place) > low && sunHeight(ms, place) < -6) return { state: 'up' };
       const n = night(ms, place); if (n) for (let x = Math.max(ms, n.from); x <= n.to; x += 10 * MIN) if (height(t, x, place) > low) return { state: 'later', at: x };
+      /* a planet wanders, so it has no season: the next evening or morning it is clear of the Sun */
+      if (t.kind === 'planet') { for (let d = 1; d < 500; d += 3) { const nn = night(ms + d * DAY, place); if (nn) for (const x of [nn.from, nn.to]) if (height(t, x, place) > low) return { state: 'season', at: x, next: true }; } }
       let best = { alt: -90, at: ms }; for (let d = 15; d < 365; d += 15) { const nn = night(ms + d * DAY, place); if (!nn) continue; const x = nn.from + 90 * MIN, h = height(t, x, place); if (h > best.alt) best = { alt: h, at: x }; }
-      return best.alt > low ? { state: 'season', at: best.at } : { state: 'never' };
+      return best.alt > low ? { state: 'season', at: best.at } : { state: 'never', skims: skims(t, ms, place) };
     }
 
     /* ---- the telescope: it leans on its cradle, turns, and carries the slit of the dome round with it */

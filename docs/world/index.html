@@ -193,7 +193,7 @@
   let game = null, t = null, view = null, dayStart = 0, dayOver = false;
   /* me: the seat this page plays (0 alone; the seat in the link on a server). net: set when joined to a server game. */
   let me = 0, net = null;
-  const save = () => { if (net) return; try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) { /* private window: the game lasts as long as the tab */ } };
+  const save = () => { if (net || (params.has('stand') && !params.has('keep'))) return; /* a look round (?stand=) never writes over the game you keep */ try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) { /* private window: the game lasts as long as the tab */ } };
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
 
   const replay = WorldGame.replay, botsFor = WorldGame.botsFor;

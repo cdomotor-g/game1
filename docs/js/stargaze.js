@@ -222,15 +222,16 @@
     }
     const foot = () => `<div class="cab-buttons foot">${key2('shut', W.tours.home)}</div>`;
     const stamp = (f) => { const c = K.clock(f.ms, f.place); return fill(W.log.stamp, { ...c, place: f.place.name }); };
+    const never = (u) => fill(u.skims ? W.log.skims : W.log.never, { place: place.name });
     function hint(t) {
       const u = K.whenUp(t, ms, place), L = W.log, v = altAz(t); if (u.state === 'time') return t.hint || ''; if (u.state === 'up') return `${L.up}. ${fill(W.where, { n: Math.round(v.alt), way: way(v.az) })}`;
-      if (u.state === 'later') return fill(L.later, { time: K.clock(u.at, place).time }); if (u.state === 'season') return fill(L.season, { month: K.clock(u.at, place).month }); return fill(L.never, { place: place.name });
+      if (u.state === 'later') return fill(L.later, { time: K.clock(u.at, place).time }); if (u.state === 'season') return fill(u.next ? L.next : L.season, { month: K.clock(u.at, place).month }); return never(u);
     }
     function shut() { sheet.hidden = true; sheet.innerHTML = ''; el.dataset.sheet = ''; drawn = -1; }
     /** From the logbook to the thing: now if it is up, else at the next time it is. */
     function find(t) {
       if (t.kind.endsWith('eclipse')) { shut(); const f = book.found[t.id]; if (f) { const x = K.data.eclipses.find((e) => Math.abs(Date.parse(e.near) - f.ms) < DAY); if (x) { jump(K.eclipse(x), x, K.places.get(x.place)); return; } } showTime(); return; }
-      const u = K.whenUp(t, ms, place); if (u.state === 'never') { say(fill(W.log.never, { place: place.name })); shut(); return; }
+      const u = K.whenUp(t, ms, place); if (u.state === 'never') { say(never(u)); shut(); return; }
       shut(); if (u.state !== 'up') { when(u.at + 20 * MIN, place); say(fill(W.tours.moved, { time: u.state === 'season' ? `${K.clock(u.at, place).date}` : K.clock(u.at, place).time })); } visit(t); showCard(t);
     }
 

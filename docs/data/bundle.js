@@ -28330,7 +28330,7 @@ window.GAME_DATA = {
                 "night": "#060a18",
                 "dusk": "#3b3f63",
                 "day": "#8db4d8",
-                "exposure": 1.1,
+                "exposure": 0.95,
                 "glow": 1,
                 "hemi": {
                   "sky": "#8b8fb0",
@@ -28339,13 +28339,13 @@ window.GAME_DATA = {
                 },
                 "env": {
                   "top": "#9a98a8",
-                  "bottom": "#a87c4c",
+                  "bottom": "#9a8650",
                   "lamp": "#fff0c8",
-                  "house": 0.26,
-                  "brass": 2.3
+                  "house": 0.2,
+                  "brass": 0.62
                 },
                 "lamps": {
-                  "colour": "#ffb060",
+                  "colour": "#ffcf94",
                   "intensity": 1.5,
                   "distanceM": 11,
                   "decay": 1.6,
@@ -28362,7 +28362,7 @@ window.GAME_DATA = {
                     2.7,
                     4.3
                   ],
-                  "colour": "#ffbe7d",
+                  "colour": "#ffdcb4",
                   "intensity": 0.75,
                   "distanceM": 9
                 },
@@ -59298,7 +59298,7 @@ window.GAME_DATA = {
       "now": "Now",
       "ring": "What is in the ring",
       "empty": "Dark sky. Turn the telescope, or tap a star.",
-      "below": "It has gone below the ground. The Earth turned away from it.",
+      "below": "It is below the ground now. The Earth hides it.",
       "levers": {
         "tilt": {
           "name": "Tilt",
@@ -59420,7 +59420,9 @@ window.GAME_DATA = {
         "up": "Up now",
         "later": "Up tonight from {time}",
         "season": "Best in {month}",
-        "never": "Never seen from {place}",
+        "next": "Next seen in {month}",
+        "never": "Never rises over {place}",
+        "skims": "Too low to see well from {place}",
         "stamp": "{date}, {time}, {place}",
         "note": "Tap a sketch to point the telescope at it.",
         "home": "Back to the telescope",

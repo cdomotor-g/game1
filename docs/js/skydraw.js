@@ -136,7 +136,7 @@
      * Returns what is on the screen to be pressed: { hits: [{ x, y, r, target | star | con }], light (0 night, 1 day), cover }.
      */
     function paint(g, q) {
-      const S = q.scope, v = K.view(S, q.W, q.H, q.cy, q.cx), F = q.M, D = back(F, v.d), Rr = back(F, v.r), U = back(F, v.u), hits = [], boxes = [], W3 = q.bodies || K.wanderers(q.ms, q.place), big = S.deg > 14, eye = K.spec.eyepieces.eye.deg, R = q.round;
+      const S = q.scope, v = K.view(S, q.W, q.H, q.cy, q.cx), F = q.M, D = back(F, v.d), Rr = back(F, v.r), U = back(F, v.u), hits = [], boxes = [], W3 = q.bodies || K.wanderers(q.ms, q.place), big = S.deg > 14, eye = K.spec.eyepieces.eye.deg, R = q.round, wall = clamp(Math.min(q.W, q.H) / 850, 1, 2.2) /* a very big screen draws its stars and names bigger */;
       const put = (p) => { const z = dot(p, D), s = v.k / Math.max(1e-4, 1 + z); return { x: v.cx + s * dot(p, Rr), y: v.cy - s * dot(p, U), z }; };
       const inView = (p, m = 30) => p.z > -0.2 && (R ? Math.hypot(p.x - R.x, p.y - R.y) < R.r + m : p.x > -m && p.y > -m && p.x < q.W + m && p.y < q.H + m);
       const sunH = toAltAz(mul(F, W3.Sun.v)), cov = M().apart(W3.Sun.v, W3.Moon.v) < 1.2 ? K.cover(q.ms, q.place) : { share: 0, total: false }, hAlt = cov.total ? Math.min(sunH.alt, -7) : cov.share > 0.9 ? Math.min(sunH.alt, mix(sunH.alt, -2, (cov.share - 0.9) / 0.1)) : sunH.alt;
@@ -151,8 +151,8 @@
       /* the Milky Way, washed out by a bright Moon as it is on a real night */
       const moonUp = up(W3.Moon.v) > 0 ? 0.5 * (1 - dot(W3.Moon.v, W3.Sun.v)) : 0, wash = (1 - day) * step(-7, -17, hAlt) * (1 - 0.5 * moonUp);
       if (wash > 0.02 && S.deg > 2.5) {
-        const f = 4, w = Math.ceil(q.W / f), h = Math.ceil(q.H / f); if (!haze || haze.width !== w || haze.height !== h) haze = make(w, h); const m = haze.getContext('2d'), sp = glow([150, 164, 214], 'milky'), s = Math.max(6, (3.1 * v.perDeg) / f); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, w, h); m.globalCompositeOperation = 'lighter';
-        for (const d of K.milky) { const z = dot(d.v, D); if (z < 0.1) continue; const p = put(d.v); if (p.x < -s * f || p.y < -s * f || p.x > q.W + s * f || p.y > q.H + s * f) continue; m.globalAlpha = 0.035 + 0.05 * d.k; m.drawImage(sp, p.x / f - s, p.y / f - s, 2 * s, 2 * s); }
+        const f = 4, w = Math.ceil(q.W / f), h = Math.ceil(q.H / f); if (!haze || haze.width !== w || haze.height !== h) haze = make(w, h); const m = haze.getContext('2d'), sp = glow([150, 164, 214], 'milky'), s = Math.max(6, (4.1 * v.perDeg) / f); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, w, h); m.globalCompositeOperation = 'lighter';
+        for (const d of K.milky) { const z = dot(d.v, D); if (z < 0.1) continue; const p = put(d.v); if (p.x < -s * f || p.y < -s * f || p.x > q.W + s * f || p.y > q.H + s * f) continue; m.globalAlpha = 0.02 + 0.032 * d.k; m.drawImage(sp, p.x / f - s, p.y / f - s, 2 * s, 2 * s); }
         m.globalAlpha = 1; g.globalAlpha = wash * (S.deg < 12 ? 0.4 : q.chosen && q.chosen.kind === 'figure' ? 1 : 0.85); g.globalCompositeOperation = 'lighter'; g.drawImage(haze, 0, 0, w * f, h * f); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       }
 
@@ -169,7 +169,7 @@
       }
 
       /* the stars */
-      const zoom = Math.log2(eye / S.deg), lim = Math.min(dim, R ? 9 : S.deg > 70 ? 5 : K.spec.sky.faintEye) , grow = 1 + 0.09 * clamp(zoom, -1, 7), names = [];
+      const zoom = Math.log2(eye / S.deg), lim = Math.min(dim, R ? 9 : S.deg > 70 ? 5 : K.spec.sky.faintEye) , grow = (1 + 0.09 * clamp(zoom, -1, 7)) * wall, names = [];
       if (R && faint && dim > 5 && S.deg < 16) { const c = Math.cos(Math.min(80, S.deg * 0.9) * D2R); for (let i = 0; i < faint.n; i++) { const x = faint.v[i * 3], y = faint.v[i * 3 + 1], z = faint.v[i * 3 + 2]; if (x * D[0] + y * D[1] + z * D[2] < c) continue; const p = put([x, y, z]); if (!inView(p, 4)) continue; g.fillStyle = rgb(faint.col[i], clamp(1.25 - (faint.mag[i] - 6) * 0.28, 0.4, 1)); g.beginPath(); g.arc(p.x, p.y, 0.6 + 0.35 * (8 - faint.mag[i]), 0, 7); g.fill(); } }
       for (let i = 0; i < K.star.length; i++) {
         const s = K.star[i]; if (s.mag > lim) break; const z = dot(s.v, D); if (z < 0.05) continue; const p = put(s.v); if (!inView(p, 12)) continue;
@@ -213,11 +213,11 @@
 
       /* names, the brightest first, each kept off the last */
       function label(x, y, s, k = {}) {
-        const size = k.size || 15; g.font = `${k.italic ? 'italic ' : ''}${k.caps ? 500 : 700} ${size}px ${k.caps ? CAPS : FACE}`; if ('letterSpacing' in g) g.letterSpacing = `${k.space || 0}px`; const w = g.measureText(s).width, b = [k.mid ? x - w / 2 : x, y - size * 0.62, w, size * 1.2];
+        const size = (k.size || 15) * Math.sqrt(wall); g.font = `${k.italic ? 'italic ' : ''}${k.caps ? 500 : 700} ${size}px ${k.caps ? CAPS : FACE}`; if ('letterSpacing' in g) g.letterSpacing = `${k.space || 0}px`; const w = g.measureText(s).width, b = [k.mid ? x - w / 2 : x, y - size * 0.62, w, size * 1.2];
         if (!k.force && boxes.some((c) => b[0] < c[0] + c[2] && b[0] + b[2] > c[0] && b[1] < c[1] + c[3] && b[1] + b[3] > c[1])) { if ('letterSpacing' in g) g.letterSpacing = '0px'; return false; } boxes.push(b);
         g.textBaseline = 'middle'; g.lineJoin = 'round'; line(day > 0.4 ? 'rgba(20,40,70,.55)' : 'rgba(6,9,26,.8)', 3); g.strokeText(s, b[0], y); g.fillStyle = rgb(k.col || [238, 240, 250], k.a || 1); g.fillText(s, b[0], y); if ('letterSpacing' in g) g.letterSpacing = '0px'; return true;
       }
-      const beside = (x, y, r, s, k) => label(x + r + 7, y, s, k) || label(x - r - 7 - (g.font = `700 15px ${FACE}`, g.measureText(s).width), y, s, k) || label(x, y + r + 14, s, { ...k, mid: true });
+      const beside = (x, y, r, s, k) => label(x + r + 7, y, s, k) || label(x - r - 7 - (g.font = `700 ${15 * Math.sqrt(wall)}px ${FACE}`, g.measureText(s).width), y, s, k) || label(x, y + r + 14, s, { ...k, mid: true });
       if (q.names || R) {
         for (const b of bodies) if (b.n !== 'Sun' && !(R && b.px > 40)) beside(b.p.x, b.p.y, b.px, b.t ? b.t.name.replace(/^The /, '') : b.n, { col: [255, 226, 160] });
         names.sort((a, b) => a.first - b.first); for (const n of names) if ((q.names || n.small) && !names.some((m) => m !== n && m.first < n.first && Math.hypot(m.x - n.x, m.y - n.y) < 6) && !/^Becklin/.test(n.s.name)) beside(n.x, n.y, n.r, n.s.name === 'Rigil Kentaurus' ? 'Alpha Centauri' : n.s.name, { size: n.small ? 13 : 15 });

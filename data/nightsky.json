@@ -1539,7 +1539,7 @@
     "now": "Now",
     "ring": "What is in the ring",
     "empty": "Dark sky. Turn the telescope, or tap a star.",
-    "below": "It has gone below the ground. The Earth turned away from it.",
+    "below": "It is below the ground now. The Earth hides it.",
     "levers": {
       "tilt": {
         "name": "Tilt",
@@ -1661,7 +1661,9 @@
       "up": "Up now",
       "later": "Up tonight from {time}",
       "season": "Best in {month}",
-      "never": "Never seen from {place}",
+      "next": "Next seen in {month}",
+      "never": "Never rises over {place}",
+      "skims": "Too low to see well from {place}",
       "stamp": "{date}, {time}, {place}",
       "note": "Tap a sketch to point the telescope at it.",
       "home": "Back to the telescope",

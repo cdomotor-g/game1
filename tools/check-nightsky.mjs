@@ -67,6 +67,12 @@ console.log('The words and what they point at');
   for (const [id] of K.conOf) if (!data.constellations[id]) ok(false, `${id} has no plain name`);
   ok(true, `${n} things to find, all with words and a place`); }
 
+console.log('What the logbook says of a thing you cannot see tonight');
+{ const ms = utc('2026-12-26T12:00:00Z'), B = P('brisbane'), up = (id) => K.whenUp(K.targets.get(id), ms, B);
+  for (const t of K.targets.values()) if (t.kind === 'planet') ok(K.whenUp(t, ms, B).state !== 'never', `${t.id} is seen from Brisbane sooner or later`);
+  const m = up('mercury'), e = m.at && K.night(m.at, B) && (K.whereOf(K.targets.get('mercury'), m.at, B)); ok(m.state === 'season' && m.next && !!e, `Mercury: next ${m.at ? new Date(m.at).toISOString().slice(0, 10) : 'never'}`);
+  ok(up('polaris').state === 'never' && !up('polaris').skims, 'Polaris never rises over Brisbane'); ok(up('crux').state !== 'never', 'the Southern Cross does'); }
+
 console.log('The telescope');
 { const B = P('brisbane'); let ms = utc('2026-12-26T12:00:00Z'); const s = K.scope({ alt: 40, az: 10 }), t = K.whereOf(K.targets.get('sirius'), ms, B); let there = false; s.goTo(t, () => { there = true; });
   for (let i = 0; i < 900 && !there; i++) s.step(1 / 30, K.frame(ms, B)); const h = M.toAltAz(M.mul(K.frame(ms, B), t)); ok(there && Math.abs(h.alt - s.alt) < 0.05, 'it swings to Sirius and stops on it');
