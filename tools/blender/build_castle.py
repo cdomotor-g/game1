@@ -19,6 +19,7 @@ import common as C          # noqa: E402
 import build_house as bh    # noqa: E402
 import round_kit as K       # noqa: E402
 import castle_kit as Q      # noqa: E402
+import castle_stone as W    # noqa: E402
 import build_observatory as ex  # noqa: E402   (the observatory's limestone and slate, so the two stand in one country)
 
 bh.rng.seed(1610)
@@ -30,10 +31,12 @@ REF = 3.0
 TOWERS = ((-17, 17), (17, 17), (-17, -17))
 KEEP = (17, -17)
 
-TILES = {
-    "stone": (0, 256, 256, 512), "slate": (256, 256, 512, 512), "earth": (0, 128, 128, 256), "ground": (128, 128, 256, 256), "planks": (256, 128, 384, 256),
-    "red": (384, 128, 448, 256), "ridge": (448, 128, 512, 256), "thatch": (0, 0, 128, 128), "wood": (128, 0, 256, 128), "barrel": (256, 48, 320, 128),
-    "flag": (320, 48, 416, 128), "rock": (416, 48, 512, 128),
+TILES = {                                               # px of a 512 atlas, drawn at 2048: every stone tile is 512 px for its 3 m
+    "stone": (0, 384, 128, 512), "stone_b": (128, 384, 256, 512), "stone_c": (256, 384, 384, 512), "runs": (384, 384, 512, 512),
+    "runs_b": (0, 256, 128, 384), "moss": (128, 256, 256, 384), "moss_b": (256, 256, 384, 384), "dress": (384, 256, 512, 384),
+    "slate": (0, 128, 128, 256), "earth": (128, 192, 192, 256), "ground": (192, 192, 256, 256), "planks": (256, 192, 320, 256), "red": (320, 192, 352, 256),
+    "ridge": (352, 192, 384, 256), "thatch": (384, 192, 448, 256), "wood": (448, 192, 512, 256), "barrel": (128, 152, 160, 192), "flag": (160, 152, 208, 192),
+    "rock": (208, 152, 256, 192),
 }
 PAL, ST = ex.PAL, C.palette("stables")
 LIME = K.mix_pal(ex.LIME, C.palette("manor")["stone"], 0.55, 1.06)
@@ -98,9 +101,9 @@ def curtain(B):
     wall(B, "stone", (-S + 2, -S), (-S + 2, S), 0, H, "e", ref=REF)
     wall(B, "stone", (S - 2, -S), (S - 2, S), 0, H, "w", ref=REF)
     for x0, x1, z0, z1, look in ((-S - .3, S + .3, -S - .3, -S + .05, "n"), (-S - .3, -S + .05, -S, S, "w"), (S - .05, S + .3, -S, S, "e")):
-        box(B, "stone", x0, x1, -0.15, 0.55, z0, z1, bevel=0.10, ref=REF)
+        Q.course(B, "stone", x0, x1, -0.15, 0.55, z0, z1, bevel=0.10, ref=REF)
     for x0, x1 in ((-S, -7.5), (7.5, S)):
-        box(B, "stone", x0, x1, -0.15, 0.55, S - .05, S + .3, bevel=0.10, ref=REF)
+        Q.course(B, "stone", x0, x1, -0.15, 0.55, S - .05, S + .3, bevel=0.10, ref=REF)
     # the wall walk, and battlements on its outer edge
     for x0, x1, z0, z1 in ((-S, S, -S, -S + 2), (-S, -S + 2, -S + 2, S), (S - 2, S, -S + 2, S), (-S + 2, -2, S - 2, S), (2, S - 2, S - 2, S)):
         n = max(1, round(max(x1 - x0, z1 - z0) / 3))
@@ -309,7 +312,7 @@ def ranges(B):
         window(B, x, 4.5, -5.98, "s", 1.2, 2.8)
     door(B, 0, 0, -5.97, "s", 2.0, 3.0, rim=0.32)
     for x in (-4.7, 4.7):                                                   # buttresses
-        box(B, "stone", x - .4, x + .4, 0, 7.4, -6.1, -5.3, bevel=0.04, ref=REF)
+        Q.course(B, "stone", x - .4, x + .4, 0, 7.4, -6.1, -5.3, each=2.5, bevel=0.04, ref=REF)
     # the wings
     for s in (-1, 1):
         x0, x1 = sorted((s * 8, s * 16))
@@ -324,7 +327,7 @@ def ranges(B):
             window(B, s * 7.98, 5.4, z, court, 1.0, 2.0)
         window(B, s * 12, 5.4, 6.98, "s", 1.3, 2.4)
         window(B, s * 12, 1.4, 6.98, "s", 1.2, 2.2)
-        box(B, "stone", *sorted((s * 7.9, s * 8.02)), 4.15, 4.4, -6, 7, bevel=0.02, ref=REF)
+        Q.course(B, "stone", *sorted((s * 7.9, s * 8.02)), 4.15, 4.4, -6, 7, bevel=0.02, ref=REF)
     # the chapel's bell gable
     x, z = -12, 6.7
     box(B, "stone", x - .95, x + .95, 11.6, 13.2, z - .4, z + .4, bevel=0.03, ref=REF)
@@ -336,7 +339,7 @@ def ranges(B):
     K.round_wall(B, "sw5", (x, -z), [(0.36, 13.35), (0.30, 13.5), (0.22, 13.9), (0.10, 14.1), (0, 14.12)], n=12, smooth=True)
     box(B, "wood", x - .55, x + .55, 14.1, 14.24, z - .08, z + .08, orient="long")
     # the kitchen's chimney
-    box(B, "stone", 13.2, 15.2, 8, 16.5, -2.2, 0, bevel=0.05, ref=REF)
+    Q.course(B, "stone", 13.2, 15.2, 8, 16.5, -2.2, 0, each=2.8, bevel=0.05, ref=REF)
     box(B, "stone", 13.05, 15.35, 16.1, 16.5, -2.35, .15, bevel=0.05, ref=REF)
     for px in (13.75, 14.65):
         K.round_wall(B, "sw5", (px, 1.1), [(0.32, 16.5), (0.27, 17.2), (0.34, 17.25), (0.34, 17.42), (0.22, 17.42), (0.2, 16.9)], n=12, smooth=False)
@@ -492,8 +495,21 @@ def gate(B):
     return parts, marks
 
 
+def zones():
+    """Where each wall's rows start and which battlements the rain runs from (castle_stone.lay)."""
+    near = lambda x, z, r: lambda a, y, c: math.hypot(a - x, c - z) < r                                        # noqa: E731
+    out = [dict(hit=near(x, z, 4.45), top=10.6, foot=-1.4, round=(x, z, 32)) for x, z in TOWERS]
+    out.append(dict(hit=lambda a, y, c: near(*KEEP, 5.15)(a, y, c) and not (15.9 < a < 17.5 and c > -6.7), top=20.4, foot=-0.6, round=(*KEEP, 36)))
+    out += [dict(hit=lambda a, y, c, s=s: math.hypot(a - s * 5, c - 18.6) < 3.65 and (abs(math.hypot(a - s * 5, c - 18.6) - 3.2) < .06 or y < .8 or y > 11), top=11.0, foot=-1.0, round=(s * 5, 18.6, 28)) for s in (-1, 1)]
+    out.append(dict(hit=lambda a, y, c: abs(a) < 2.7 and 12.9 < c < 20.1, top=10.5, foot=-1.5, round=None))
+    out.append(dict(hit=lambda a, y, c: math.hypot(a, c - 3) < 1.3 and y < 1.1, top=None, foot=-.9, round=None))      # the well
+    out.append(dict(hit=lambda a, y, c: y < 8.01 and max(abs(a), abs(c)) > 15.9, top=8.0, foot=-1.0, round=None))
+    out.append(dict(hit=lambda a, y, c: y > 0, top=None, foot=-.8, round=None))
+    return out
+
+
 def build():
-    B = C.Builder()
+    B = W.Builder()
     earthworks(B)
     curtain(B)
     parts = {}
@@ -504,22 +520,23 @@ def build():
     yard(B)
     more, marks = gate(B)
     parts.update(more)
+    W.lay(B, zones())
     marks += [("smoke_point", tuple(P(14.2, 17.5, -1.1))), ("beacon", tuple(P(KEEP[0], 23.4, KEEP[1])))]
     return B, parts, marks
-
-
-DK = {"stone": C.ratio(LIME)}
 
 
 def extra(p, kd, n, rgb):
     r, g, b = rgb
     KD = bh.KIND
-    if kd == KD["stone"]:
-        q = 0.80 + 0.20 * bh.vnoise3(p, 1.7)
+    if kd in (KD["stone"], KD["dress"]):
+        q = 0.84 + 0.18 * bh.vnoise3(p, 1.7)
         if abs(n.z) < .5:
             q *= 0.80 + 0.20 * bh._sm(-.4, 2.6, p.z)
             q *= 1 - 0.12 * bh.vnoise3(Vector((p.x * 1.2, p.y * 1.2, p.z * .18)), 1.0)
         r, g, b = r * q, g * q * .995, b * q * .975
+        if n.z > .5:                                                       # moss creeps over what lies flat and low
+            m = max(0.0, bh.vnoise3(p, 0.9) * 1.6 - (.55 if p.z < 1 else .95))
+            r, g, b = r * (1 - .42 * m), g * (1 - .20 * m), b * (1 - .55 * m)
     if kd == KD["slate"]:
         r, g, b = (v * (0.84 + 0.22 * bh.vnoise3(p, 1.3)) for v in (r, g, b))
     if kd == KD["earth"]:
@@ -539,8 +556,9 @@ def textures():
     grass = (0.46, 0.50, 0.27)
     sand = K.mix(ST["ground"]["base"], C.palette("barracks")["yard"]["base"], .5)
     return {
-        "stone": lambda h, w: K.ashlar(h, w, LIME, rows=9, per=1.75, seed=1601, contrast=1.15, swatch_name="stone" if False else "plaster"),
-        "slate": lambda h, w: C.tex_slate(h, w, SLATE, rows=16),
+        **{n: (lambda h, w, k=k, i=i: W.old_stone(h, w, LIME, own=i, kind=k)) for i, (n, k) in enumerate((
+            ("stone", "wall"), ("stone_b", "wall"), ("stone_c", "wall"), ("runs", "runs"), ("runs_b", "runs"), ("moss", "moss"), ("moss_b", "moss"), ("dress", "dress")))},
+        "slate": lambda h, w: W.old_slate(C.tex_slate(h, w, SLATE, rows=16)),
         "earth": lambda h, w: K.swatch("sand", h, w, tuple(v * .93 for v in sand)),
         "ground": lambda h, w: K.swatch("grass", h, w, grass),
         "planks": lambda h, w: C.tint(C.tex_planks(h, w), ST["timber"]["base"]),
@@ -563,7 +581,8 @@ def main():
     argv = C.argv()
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else OUT
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    C.layout(TILES, SWATCHES)
+    C.layout(TILES, SWATCHES, scale=4)
+    bh.INSET = 6
     arr = C.atlas(textures())
     B, parts, marks = build()
     tris = K.export(B, parts, out, arr, lambda b: C.weather(b, extra, ground=0.3), markers=marks)

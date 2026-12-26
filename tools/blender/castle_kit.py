@@ -39,6 +39,17 @@ def box(B, tile, x0, x1, y0, y1, z0, z1, bevel=0.0, ref=1.0, orient=None, **k):
     return B.box(tile, P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (abs(x1 - x0), abs(z1 - z0), abs(y1 - y0)), bevel=bevel, ref=ref, orient=orient, **k)
 
 
+def course(B, tile, x0, x1, y0, y1, z0, z1, each=1.5, **k):
+    """A long box laid as a row of stones along its longest way, so that its tile is never stretched."""
+    spans = [(x0, x1), (y0, y1), (z0, z1)]
+    way = max(range(3), key=lambda i: abs(spans[i][1] - spans[i][0]))
+    a, b = spans[way]
+    n = max(1, round(abs(b - a) / each))
+    for i in range(n):
+        spans[way] = (a + (b - a) * i / n, a + (b - a) * (i + 1) / n)
+        box(B, tile, *spans[0], *spans[1], *spans[2], **k)
+
+
 def quad(B, tile, ps, want, ref=1.0, orient=None):
     """One flat face through plan points, facing the plan direction `want`."""
     f = B.quad([B.bm.verts.new(P(*p)) for p in ps], D(*want))
@@ -78,9 +89,9 @@ def merlons(B, tile, x0, x1, z0, z1, y, h=1.2, w=1.1, n=None):
         q = (c - w / 2, c + w / 2, z0, z1) if along_x else (x0, x1, c - w / 2, c + w / 2)
         box(B, tile, q[0], q[1], y - 0.02, y + h, q[2], q[3], bevel=0.05, ref=2.4)
     if along_x:
-        box(B, tile, x0, x1, y - 0.02, y + 0.35, z0 + 0.04, z1 - 0.04, ref=3.0)
+        course(B, tile, x0, x1, y - 0.02, y + 0.35, z0 + 0.04, z1 - 0.04, each=2.2, ref=3.0)
     else:
-        box(B, tile, x0 + 0.04, x1 - 0.04, y - 0.02, y + 0.35, z0, z1, ref=3.0)
+        course(B, tile, x0 + 0.04, x1 - 0.04, y - 0.02, y + 0.35, z0, z1, each=2.2, ref=3.0)
 
 
 def ring_merlons(B, tile, x, z, r, y, n=10, h=1.1, t=0.6):

@@ -25,6 +25,7 @@ import common as C          # noqa: E402
 import build_house as bh    # noqa: E402
 import round_kit as K       # noqa: E402
 import castle_kit as Q      # noqa: E402
+import castle_stone as W    # noqa: E402
 import build_observatory as ex  # noqa: E402
 import build_observatory_interior as oi  # noqa: E402
 
@@ -246,7 +247,7 @@ def metal(base, k=.35):
 def textures():
     pave = K.mix_pal(LIME, C.palette("barracks")["stone"], .5, .92)
     return {
-        "stone": lambda h, w: K.ashlar(h, w, LIME, rows=9, per=1.6, seed=1611, contrast=1.35),
+        "stone": lambda h, w: W.old_stone(h, w, LIME, own=2, wear=.42),                     # the same old stone as outside, kept out of the rain
         "paving": lambda h, w: K.ashlar(h, w, pave, rows=4, per=1.15, seed=1612, contrast=1.3),
         "planks": lambda h, w: C.tint(C.tex_planks(h, w), OAK),
         "beam": lambda h, w: K.swatch("timber", h, w, DARK),

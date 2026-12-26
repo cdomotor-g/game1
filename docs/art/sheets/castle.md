@@ -54,7 +54,7 @@ The spec wins over the drawings. Measures are first guesses, and the massing mod
 | Part | What it is |
 | --- | --- |
 | Size | 36 m square inside a dry ditch 6 m wide. Walls 8 m high and 2 m thick, with battlements. |
-| Walls | Pale honey limestone in small coursed blocks. |
+| Walls | Pale honey limestone in small coursed blocks, worn by weather (see [Weathering](#weathering)). |
 | Corner towers | Three round ones, 8 m across, 11.8 m to the battlements, under blue-grey slate cones to 20 m, each with a red pennant. |
 | Tall tower | One, at the back right seen from the gate: 9.2 m across, 22 m to a flat battlemented top with an iron fire basket. No pennant. |
 | Gate | Two battlemented turrets, 12.2 m, with an arch between; rust-red double doors standing open; an iron portcullis, raised; a plank drawbridge on two chains. |
@@ -72,3 +72,22 @@ The spec wins over the drawings. Measures are first guesses, and the massing mod
 4. **Library**: the secret stair seems to climb. It goes down.
 5. **Great hall**: the windows are on the back wall, so on the left as you look towards the lord's chair.
 6. **Tower top**: the village is drawn as a small town. It is as big as the player's village is.
+
+## Weathering
+
+Asked for on 27 Dec 2026: *lets just do a bit of work to make the castle look a bit weathered. Texture?* So it is all paint, and the
+shapes, the rooms and the print are as they were (no surface moved more than 2 cm). It is an old castle that is lived in, not a ruin.
+
+| Where | What the weather did |
+| --- | --- |
+| Every wall | Uneven stones with worn corners, open joints and pits; a few greyer or warmer stones. |
+| Under the battlements | Dark streaks where rain runs off. None under the eaves, which keep the wall dry. |
+| At the foot, outside and round the courtyard | Moss in the joints and damp on the stones, up to about 2 m. |
+| Battlements, sills, ledges and wall tops | Grey and ochre lichen. |
+| Slate roofs | Lichen and stains, very light. |
+| Rooms | The same stone, less worn, with no moss, streaks or lichen. |
+
+[castle_stone.py](../../../tools/blender/castle_stone.py) paints it: eight stone tiles 3 m square that share their courses and their
+sides, so any may stand beside any, laid in rows up each wall. The ruined keep can use the same painter with more wear. The outside's
+sheet is 2048 px, not the usual 1024 px: the castle is 36 m across, and at 1024 px the eight tiles would blur beside a player.
+The card picture was drawn before this and its stone is cleaner.
