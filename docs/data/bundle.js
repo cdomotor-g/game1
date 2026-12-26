@@ -12699,21 +12699,26 @@ window.GAME_DATA = {
                 3.1
               ],
               "storeys": 2,
+              "doors": 0,
               "mat": "timber",
               "roofMat": "thatch"
             },
             {
-              "part": "box",
+              "part": "hall",
               "at": [
-                -4.3,
+                -0.4,
                 0
               ],
               "size": [
-                1.2,
-                2,
-                1.8
+                4.2,
+                6.8
               ],
-              "mat": "timber"
+              "turn": -90,
+              "front": "gable",
+              "mat": "timber",
+              "roofMat": "thatch",
+              "doors": 1,
+              "windows": 2
             }
           ]
         }

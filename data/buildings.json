@@ -573,7 +573,7 @@
       "cost": [{ "commodity": "lumber", "qty": 10 }, { "commodity": "brick", "qty": 2 }, { "commodity": "cloth", "qty": 2 }], "buildPoints": 24, "minRounds": 2, "yard": "yard",
       "workerSlots": 2,
       "sign": {"mark": "masks", "wash": "oxide", "post": true, "stand": [-5.3, 1.75], "turn": -90}, "hero": "theatre-timber",
-      "model": {"parts":[{"part":"round","at":[-0.2,0],"r":4.1,"h":3.35,"sides":8,"mat":"timber","top":"cone","roofMat":"thatch"},{"part":"tower","at":[1.6,0],"size":[3.1],"storeys":2,"mat":"timber","roofMat":"thatch"},{"part":"box","at":[-4.3,0],"size":[1.2,2.0,1.8],"mat":"timber"}]}
+      "model": {"parts":[{"part":"round","at":[-0.2,0],"r":4.1,"h":3.35,"sides":8,"mat":"timber","top":"cone","roofMat":"thatch"},{"part":"tower","at":[1.6,0],"size":[3.1],"storeys":2,"doors":0,"mat":"timber","roofMat":"thatch"},{"part":"hall","at":[-0.4,0],"size":[4.2,6.8],"turn":-90,"front":"gable","mat":"timber","roofMat":"thatch","doors":1,"windows":2}]}
     }
   ]
 }

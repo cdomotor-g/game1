@@ -29,6 +29,13 @@ const why = (t, id) => { const j = E.jobs(t.seats[0].town).find((x) => x.recipe.
   }
 }
 
+{ // the built room's door is on the side its sculpted model's door is, so the town turns both to the path
+  for (const id of ['lighthouse', 'observatory', 'stables', 'theatre']) {
+    const room = B(id).model.parts.find((p) => (p.part === 'hall' || p.part === 'tower') && p.doors !== 0), hero = D.raw.components.buildingModel.heroes.models[B(id).hero];
+    check(`the ${id}'s room and its model have their door on the same side`, !!room && !!hero && (room.turn || 0) === (hero.turn || 0));
+  }
+}
+
 { // the observatory
   const t = table('athens'), a = t.seats[0].town;
   give(a, 'observatory');

@@ -559,7 +559,7 @@
   /** The named parts of a sculpted building that move (its hero's `moves`, data/components.json): the lighthouse's lamp, the theatre's flag. For looks only. */
   let moving = [];
   function setMoving(id, g, worn) {
-    const h = heroSpecOf(id), M = h && h.moves;
+    const h = heroSpecOf(id), M = h && h.spec.moves;
     for (const [name, spec] of Object.entries(M || {})) {
       const node = worn.getObjectByName(name);
       if (!node) continue;
@@ -634,7 +634,7 @@
     const f = toward || { x: 0, z: 0 };
     g.lookAt(f.x, at.y || 0, f.z);
     /* a room turned in its building (its `turn`) has its door on that side of the building's frame: swing the building back so the DOOR faces the path */
-    { const R0 = !view.faint && roomOf(view.id), h0 = heroSpecOf(view.id), turn = R0 ? R0.I.room.turn : !view.faint && h0 ? h0.turn : 0; if (turn) g.rotateY((-turn * Math.PI) / 180); }
+    { const R0 = !view.faint && roomOf(view.id), h0 = heroSpecOf(view.id), turn = R0 ? R0.I.room.turn : !view.faint && h0 ? h0.spec.turn : 0; if (turn) g.rotateY((-turn * Math.PI) / 180); }
     /* a finished building with a room is a doorway: world.mount looks for these */
     if (!view.faint && roomOf(view.id)) g.userData.doorway = { id: view.id, data, body };
     /* a finished building wears its sculpted model, now or when the file comes */
