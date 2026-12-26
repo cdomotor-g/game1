@@ -72,8 +72,9 @@ class Field:
         else:
             self.d[s] = smax(self.d[s], -d, k)
 
-    def loft(self, path, sect, k=0.1, side=(1, 0, 0), power=2.0, mode="add", mirror=False, samples=48):
-        """A body along a smooth path. Each station of `sect` is (half width, half height up, half height down) or (w, h) or r."""
+    def loft(self, path, sect, k=0.1, side=(1, 0, 0), power=2.0, mode="add", mirror=False, samples=48, up=(0, 0, 1)):
+        """A body along a smooth path. Each station of `sect` is (half width, half height up, half height down) or (w, h) or r.
+        `up` says which way is up for the heights: for a body that stands, the way it faces."""
         path = np.array(path, float)
         sect = np.array([(s, s, s) if np.isscalar(s) else (s[0], s[1], s[1]) if len(s) == 2 else s for s in sect], float)
         L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
@@ -85,7 +86,7 @@ class Field:
         S = S - T * (T @ S)[:, None]
         S /= np.linalg.norm(S, axis=1, keepdims=True)
         U = np.cross(S, T)
-        if U[:, 2].sum() < 0:
+        if (U @ np.array(up, float)).sum() < 0:
             U = -U
         for sg in ((1, -1) if mirror else (1,)):
             m = np.array((sg, 1, 1.0))
