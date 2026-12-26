@@ -74399,6 +74399,21 @@ window.GAME_DATA = {
           0.5
         ]
       },
+      "tile-stables": {
+        "file": "art/renders/tile-stables.png",
+        "width": 2048,
+        "height": 2048,
+        "subject": [
+          0.065,
+          0.2,
+          0.865,
+          0.54
+        ],
+        "focal": [
+          0.42,
+          0.57
+        ]
+      },
       "tile-steelworks": {
         "file": "art/renders/tile-steelworks.png",
         "width": 2496,
