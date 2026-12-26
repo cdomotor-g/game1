@@ -1,7 +1,7 @@
 """Pictures and a film of the farm animals, side by side at their true sizes.
 
     <python with bpy> preview_animals.py -- stills OUTDIR            each animal from the side, front, back and corner, its face, and the old one
-    <python with bpy> preview_animals.py -- film OUTDIR PART PARTS   the film's frames (share the work: run PARTS of these at once)
+    <python with bpy> preview_animals.py -- film OUTDIR PART PARTS [bull]   the film's frames, sheep and cow or bull and cow (share the work: run PARTS of these at once)
     <python with bpy> preview_animals.py -- join OUTDIR FILE.mp4     captions on the frames, then the film
 """
 import math
@@ -13,7 +13,7 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OLD = os.path.normpath(os.path.join(HERE, "..", "..", "..", "docs", "world", "models", "animals"))
-UNIT = {"sheep": 1.3 / 5.92, "cow": 2.1 / 8.07}
+UNIT = {"sheep": 1.3 / 5.92, "cow": 2.1 / 8.07, "bull": 2.1 / 8.07}
 FPS = 24
 FILM = [("Standing", "Idle", "Idle", 2.2), ("Walking", "Walk", "Walk", 3.4), ("Running", "Run", "Gallop", 2.4), ("Grazing", "Idle", "Eating", 3.6), ("Down", "Death", "Death", 1.6)]
 
@@ -87,7 +87,7 @@ def shoot(sc, path):
 
 
 def stills(out, which=None):
-    for n in ("sheep", "cow"):
+    for n in ("sheep", "cow", "bull"):
         if which and n != which:
             continue
         k = 1.0 if n == "sheep" else 1.62
@@ -105,14 +105,16 @@ def stills(out, which=None):
                 shoot(sc, os.path.join(out, n + "-new-face.png"))
 
 
-def film(out, part, parts):
+def film(out, part, parts, first="sheep"):
     sc, cam = stage(704, 396, 6, 1)
     sc.render.use_persistent_data = True
-    A = [bring(os.path.join(HERE, "staged", "animal-sheep.glb"), UNIT["sheep"], (-0.72, -0.15, 0)),
-         bring(os.path.join(HERE, "staged", "animal-cow.glb"), UNIT["cow"], (0.62, 0.15, 0))]
+    bull = first == "bull"
+    A = [bring(os.path.join(HERE, "staged", "animal-%s.glb" % first), UNIT[first], (-0.80 if bull else -0.72, -0.15, 0)),
+         bring(os.path.join(HERE, "staged", "animal-cow.glb"), UNIT["cow"], (0.80 if bull else 0.62, 0.15, 0))]
     total = sum(int(s[3] * FPS) for s in FILM)
     f = 0
     for cap, a, b, secs in FILM:
+        a = b if bull else a
         for i in range(int(secs * FPS)):
             if f % parts == part:
                 for (arm, acts), name in zip(A, (a, b)):
@@ -139,7 +141,7 @@ def film(out, part, parts):
                     for p in arm.pose.bones:
                         p.matrix_basis = pose[p.name]
                 ang = math.radians(-62 + 400 * f / total)
-                aim(cam, (math.sin(ang), -math.cos(ang), 0.24), (0, -0.05, 0.56), 7.0)
+                aim(cam, (math.sin(ang), -math.cos(ang), 0.24), (0, -0.05, 0.56), 7.8 if bull else 7.0)
                 shoot(sc, os.path.join(out, "f%04d.png" % f))
             f += 1
 
@@ -181,6 +183,6 @@ if __name__ == "__main__":
     if a[0] == "stills":
         stills(*a[1:])
     elif a[0] == "film":
-        film(a[1], int(a[2]), int(a[3]))
+        film(a[1], int(a[2]), int(a[3]), *a[4:])
     else:
         join(a[1], a[2])

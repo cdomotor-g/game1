@@ -122,6 +122,14 @@ the pack's `sheep` and `cow` (`data/wildlife.json`), and every bull the pack's `
 pack has `Run` and no eating clip; the cow has `Gallop` and `Eating`. They are the first bodies with a
 normal map, and went in at the designer's word before anyone had looked at them in the running game.
 
+**The bull** (`build_bull.py`, sheet and spec `docs/art/sheets/animal-bull.png` and `.md`) is made the same way from the pack's `Bull`,
+whose bones match the cow's. `--px 256` paints a rough skin for a quick look at the shape. His head is sculpted at one size and
+stands a tenth bigger on him (`head_space`); the crest shares its weights evenly along the neck bones, so it does not fold when he runs.
+Pictures: `preview_animals.py -- stills OUTDIR bull`; film beside the cow: `film OUTDIR PART PARTS bull`.
+He is **staged only** (`staged/animal-bull.glb`), waiting for the designer's yes. To put him in: copy the file to
+`docs/world/models/animals/farm-bull.glb`, name `farm-bull` in `data/components.json` (`animalModel.heroes.models`) and as the male of the
+cattle in `data/husbandry.json`, then rebuild the data as for the cow.
+
 ## Wire it in (only after the designer approves the previews)
 
 1. `data/components.json animalModel.heroes.models`: add
