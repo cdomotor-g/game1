@@ -524,6 +524,7 @@
       if (recipe.wood === 'fell' && !woodFor(state)) blockers.push((state.woods || []).length ? 'only saplings are standing: wait for them to grow' : 'no wood is left standing');
       if (recipe.wood === 'clear' && !(state.woods || []).some((w) => !w.camp)) blockers.push('no wood on the town\'s own ground');
       if (recipe.weeds === 'pull' && !(state.weeds > 0)) blockers.push('no weeds to pull');
+      if (recipe.does) { const why = civicWhy(state, recipe); if (why) blockers.push(why); }
 
       if (recipe.tool && !findTool(state, recipe.tool)) {
         blockers.push(state.tools.some((t) => t.id === recipe.tool) ? `${D.name('tool', recipe.tool)} is worn out` : `needs a ${D.name('tool', recipe.tool)}`);
@@ -554,7 +555,7 @@
       // be resolved automatically. Sowing looks like one — no immediate output — but
       // it is not: it puts a crop marker on a field, which the engine does track.
       const producesSomething = recipe.outputs?.length || recipe.buildPointsPerHour ||
-        recipe.rollTable || recipe.cropStage || recipe.maturationRounds || recipe.wood || recipe.weeds || recipe.catch || recipe.taming;
+        recipe.rollTable || recipe.cropStage || recipe.maturationRounds || recipe.wood || recipe.weeds || recipe.catch || recipe.taming || recipe.does;
       if (recipe.brews) blockers.push(`say which ${recipe.brews} to make ("brew <id>")`);
       else if (!producesSomething && recipe.effect) {
         blockers.push('no automatic effect — resolve this one at the table');
@@ -592,6 +593,39 @@
   }
 
   const ripeCrop = (state, cropId) => state.pending.some((p) => p.kind === 'crop' && p.crop === cropId && p.roundsLeft <= 0);
+
+  /* ------------------------------------------------- four civic jobs (recipes.json `does`) */
+
+  /*
+   * The lighthouse, the observatory, the stables and the theatre each have one
+   * job, done once a round, and `state.civic[does]` is the round it was last
+   * done in. What the light and the fresh team do afterwards is read off that by
+   * the table (docs/js/table.js, docs/js/tableevents.js, docs/js/voyage.js).
+   */
+  const civicOf = (state, does) => (state.civic || {})[does];
+  /** What of the town's unrest a play cannot clear: an enslaved monster's own (Law 12.1.3, R-160). */
+  const heldUnrest = (state) => (state.thralls || []).reduce((n, th) => n + th.unrest, 0);
+  /** The stalled kinds (buildings.json `stallsFor`) a town with stables holds, head by head. */
+  const stallKinds = () => [...new Set(D.raw.buildings.buildings.flatMap((b) => b.stallsFor || []))];
+  function civicWhy(state, recipe) {
+    if (civicOf(state, recipe.does) === state.round) return { light: 'the lamp is lit already', watch: 'the watch has been kept this round', relay: 'the fresh team has been readied this round', play: 'there has been a play this round' }[recipe.does];
+    if (recipe.does === 'watch' && !(state.nextCard && state.nextCard())) return 'no event deck to read the sky by';
+    if (recipe.does === 'relay' && !stallKinds().some((k) => has(state, k, 1))) return 'no horse or donkey in the town';
+    if (recipe.does === 'play' && state.unrest <= heldUnrest(state)) return 'no unrest a play would clear';
+    return null;
+  }
+  function civicJob(state, recipe, hours) {
+    (state.civic = state.civic || {})[recipe.does] = state.round;
+    const head = `${recipe.name} (${hours}h)`;
+    if (recipe.does === 'light') return log(state, 'good', `${head}: the lamp is lit, tonight and through the next Events phase.`);
+    if (recipe.does === 'relay') return log(state, 'good', `${head}: a fresh team stands ready for one trip today.`);
+    if (recipe.does === 'watch') { const c = state.nextCard(); return log(state, 'good', `${head}: the next event card is ${c.name}. ${c.text || ''} It goes back on top.`.replace(/ {2,}/g, ' ')); }
+    const held = heldUnrest(state), eased = state.unrest - held;
+    state.unrest = held;
+    log(state, 'good', `${head}: a full house, and ${eased} unrest gone${held ? `; ${held} stays while the monster is kept` : ''}.`);
+  }
+  /** Is the town's lamp burning? Through the night it was lit, and (`dawn`) the Events phase after it. */
+  const lampLit = (state, dawn) => { const r = civicOf(state, 'light'); return r !== undefined && !!ownedBuilding(state, 'lighthouse') && r >= state.round - (dawn ? 1 : 0); };
 
   /* --------------------------------------------------------------- actions */
 
@@ -658,6 +692,7 @@
 
     if (recipe.catch) { catchAlive(state, recipe); return true; }
     if (recipe.taming === 'gentle') { gentle(state, recipe, hours); return true; }
+    if (recipe.does) { civicJob(state, recipe, hours); return true; }
 
     // Consume the ripe crop marker this harvest is drawing on.
     if (recipe.site?.ripeCrop) {
@@ -766,12 +801,17 @@
   const livestockIn = (list) => (list || []).filter((x) => isLivestock(x.commodity)).reduce((n, x) => n + x.qty, 0);
   /** Head of livestock in the stockpile: a coop of chickens is one. */
   const livestockHeld = (state) => Object.entries(state.stock).filter(([id, n]) => n > 0 && isLivestock(id)).reduce((n, [, q]) => n + q, 0);
-  /** The pasture's room left: its slots, less every head held, being tamed, on the rope or being raised (husbandry.json room). */
+  /** Head standing in stalls (buildings.json `stalls`, the stables): never more than there are of the kinds they take, and off the pasture's room. */
+  function stalled(state) {
+    const stalls = state.buildings.reduce((n, x) => n + ((D.byId.building.get(x.id) || {}).stalls || 0), 0);
+    return Math.min(stalls, stalls ? stallKinds().reduce((n, k) => n + (state.stock[k] || 0), 0) : 0);
+  }
+  /** The pasture's room left: its slots, less every head held outside a stall, being tamed, on the rope or being raised (husbandry.json room). */
   function pastureRoom(state) {
     const b = HB() && HB().room ? HB().room.building : 'pasture';
     const slots = state.buildings.filter((x) => x.id === b).reduce((n, x) => n + ((D.byId.building.get(x.id) || {}).livestockSlots || 0), 0);
     const raising = state.pending.filter((p) => p.kind === 'output').reduce((n, p) => n + livestockIn(p.outputs), 0);
-    return slots - livestockHeld(state) - (state.taming || []).length - (state.led || []).length - raising;
+    return slots - (livestockHeld(state) - stalled(state)) - (state.taming || []).length - (state.led || []).length - raising;
   }
   const tameOf = (id) => (HB() ? HB().kinds.find((k) => k.id === id) : null);
   const d6 = (state, n, faces) => Array.from({ length: n }, () => 1 + Math.floor(state.rng() * faces));
@@ -2067,7 +2107,7 @@
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
     openRound, labourRoll, drawCard, setAside, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed, feastTonight, larderFeeds,
-    pen, letGo, pastureRoom, livestockHeld,
+    pen, letGo, pastureRoom, livestockHeld, lampLit,
     trade, quote, freightLeft, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist, brew, stepDie,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, addPoints, raiseUnrest, takeThrall, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,

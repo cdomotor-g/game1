@@ -242,6 +242,11 @@
       const [px, pz] = signOf(D, id).stand || [room.w / 2 + S.post.aside, room.d / 2 + S.post.before];
       f.position.set(px, 0, pz);
       g.position.set(room.at[0], 0, room.at[1]); g.rotation.y = (room.turn * Math.PI) / 180;
+    } else if (signOf(D, id).stand) {
+      const sign = signOf(D, id);
+      /* a building whose front is not on +z and has no room to tell which way it faces: the sign's own place (buildings.json `sign.stand`, `turn`) */
+      f.position.set(sign.stand[0], 0, sign.stand[1]);
+      f.rotation.y = ((sign.turn || 0) * Math.PI) / 180;
     } else f.position.set(bounds.x1 + S.post.aside, 0, bounds.z1 + S.post.before);
     g.add(f); f.userData.post = true; g.userData.hung = { post: true };
     return g;

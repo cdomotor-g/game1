@@ -1291,6 +1291,7 @@ for (const b of buildings) {
      letter apiece would have spent half the strip on three cards. */
   const holds = [
     b.livestockSlots ? `${b.livestockSlots} animals` : null,
+    b.stalls ? `${b.stalls} horses or donkeys` : null,
     b.garrison ? `${b.garrison} soldiers` : null,
     b.fieldSlots ? `${b.fieldSlots} fields beside it` : null,
   ].filter(Boolean);

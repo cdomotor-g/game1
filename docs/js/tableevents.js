@@ -119,6 +119,7 @@
    * fraction rounds up (a thief takes the odd token). Highest value first.
    */
   function cargo(t, card, fx, ctx) {
+    const spared = lightOf() && lightOf().spares.includes(card.id);
     /* a hero's ship at sea is afloat too (docs/js/voyage.js) */
     if (global.Voyages) global.Voyages.cargo(t, card, fx);
     const targets = card.scope === 'global' || fx.target === 'all-players' ? t.seats.map((_, k) => k) : ctx.hit;
@@ -128,6 +129,7 @@
       if (fx.modes && !fx.modes.includes(tr.mode)) continue;
       const tokens = Object.entries(tr.pack.stock).flatMap(([id, n]) => Array(n).fill(id)).sort((a, b) => valueOf(b) - valueOf(a));
       if (!tokens.length) continue;
+      if (spared && inLight(t, k, tr, true)) { town.log.push({ round: t.round, kind: 'good', text: `${card.name}: the ${tr.mode} rides it out by the light of your lighthouse, and loses nothing.` }); continue; }
       const take = fx.unit === 'tokens' ? Math.min(tokens.length, fx.value) : Math.ceil(tokens.length * fx.value);
       const gone = {};
       for (const id of tokens.slice(0, take)) { gone[id] = (gone[id] || 0) + 1; tr.pack.stock[id] -= 1; if (!tr.pack.stock[id]) delete tr.pack.stock[id]; }
@@ -1126,6 +1128,19 @@
   const homeWater = (place, code) => ({ id: `water-${place}`, between: [place], ground: [code], water: [code] });
 
   /** The way a trader is on: its route, or the water it is fishing. */
+  /** What a lit lamp does: buildings.json lighthouse `light` { hexes, spares }. */
+  const lightOf = () => (D.byId.building.get('lighthouse') || {}).light || null;
+  /** How many hexes of water a seat's boat is from its own town: the last hex it entered, counted along its route from the town's end. */
+  function hexesFromHome(t, i, tr) {
+    const route = routeOf(tr.route), done = tr.plan.length - tr.legsLeft, home = t.seats[i].place;
+    const from = done ? tr.plan[done - 1][tr.plan[done - 1].length - 1] : null, n = route.ground.length;
+    if (from === null || from === undefined) return tr.from === home ? 0 : n + 1;
+    return route.between[0] === home ? from + 1 : n - from;
+  }
+  /** Is this boat on the water within reach of its own town's lit lamp? `dawn` counts the Events phase after the night it was lit. */
+  function inLight(t, i, tr, dawn) {
+    return !!(lightOf() && tr && !tr.fishing && tr.at === null && tr.plan && byWater(tr.mode) && E.lampLit(t.seats[i].town, dawn) && hexesFromHome(t, i, tr) <= lightOf().hexes);
+  }
   const wayOf = (tr) => (tr.fishing ? homeWater(tr.from, tr.fishing) : routeOf(tr.route));
 
   /** The discovery table read where a leg ends (Law 11.1): the rail's for a train, the water's for a boat, the road's or the rail's where one is laid, the ground's elsewhere. */
@@ -1347,5 +1362,5 @@
     return out;
   }
 
-  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, railsOf, roadCost, railCost, lay, layRail, missing, onRail, freeBerths, wayOf, homeWater, byWater, groundFor, standsAt, placeName, legToll, legTollOwed, monsterBand, state, dawn, discover, fabricOf };
+  global.TableEvents = { resolve, offer, choose, lapseChoices, stoppedBy, paceTonight, tollFor, ageHolds, roadsOf, railsOf, roadCost, railCost, lay, layRail, missing, onRail, freeBerths, wayOf, homeWater, byWater, groundFor, standsAt, placeName, legToll, legTollOwed, monsterBand, state, dawn, discover, fabricOf, inLight, lightOf };
 })(typeof window !== 'undefined' ? window : globalThis);

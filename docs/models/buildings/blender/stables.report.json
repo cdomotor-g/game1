@@ -97,7 +97,7 @@
  "pastBaseMaxMm": 0.0,
  "sheetMm2": 0.0,
  "fileBadEdges": 0,
- "file": "tools/blender/staged/prints/stables.stl",
+ "file": "docs/models/buildings/stables.stl",
  "bytes": 2127484,
  "ok": true
 }

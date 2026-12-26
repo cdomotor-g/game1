@@ -114,6 +114,14 @@ every box clickable.
 
 ![Embassy — what goes in and what comes out](../art/flows/embassy.svg)
 
+![Lighthouse — what goes in and what comes out](../art/flows/lighthouse.svg)
+
+![Observatory — what goes in and what comes out](../art/flows/observatory.svg)
+
+![Stables — what goes in and what comes out](../art/flows/stables.svg)
+
+![Theatre — what goes in and what comes out](../art/flows/theatre.svg)
+
 ![In the open country — what goes in and what comes out](../art/flows/field-gathering.svg)
 
 ![Gathering the arcane — what goes in and what comes out](../art/flows/field-arcane.svg)
@@ -795,6 +803,10 @@ A size used to multiply durability as well, and it does not any more. A bigger l
 | Harbour | infrastructure | 3 | 6 stone + 6 lumber + 2 rope | 22 | — |
 | Rail Depot | infrastructure | 3 | 4 brick + 2 steel + 2 lumber | 18 | — |
 | Embassy | civic | 2 | 4 brick + 2 lumber + 2 parchment + 1 fine-cloth | 14 | — |
+| Lighthouse | civic | 3 | 8 stone + 2 glass + 1 ironware | 18 | — |
+| Observatory | civic | 3 | 8 stone + 2 glass + 2 copper + 1 parchment | 20 | — |
+| Stables | civic | 2 | 8 lumber + 2 stone | 10 | — |
+| Theatre | civic | 3 | 10 lumber + 2 brick + 2 cloth | 24 | — |
 
 ## Peoples
 

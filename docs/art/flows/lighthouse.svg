@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 117" font-family="Georgia, 'Times New Roman', serif">
+<defs><marker id="f-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5F564C"/></marker></defs>
+<rect width="780" height="117" fill="#EDE4D1"/>
+<text x="16" y="24" font-size="15" font-weight="bold" fill="#1A1714" class="f-token" data-kind="buildings" data-id="lighthouse">Lighthouse</text><text x="16" y="40" font-size="8.5" fill="#3D3630">Build it from 8 Stone + 2 Glass + 1 Ironware — 18 build points</text>
+<g><rect x="16" y="69.5" width="116.06" height="18" rx="4" fill="none" stroke="#C0B7A9" stroke-width="1"/><text x="23" y="82" font-size="9" fill="#1A1714">nothing but the hours</text></g>
+<g class="f-token" data-kind="recipes" data-id="tend-light"><rect x="300" y="60" width="220" height="37" rx="5" fill="#e2cbb7" stroke="#A33B26" stroke-width="1.3"/><text x="410" y="74" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1A1714">Tend the Light</text><text x="410" y="86" text-anchor="middle" font-size="8" fill="#3D3630">1h effort</text></g>
+<text x="552" y="63" font-size="7.5" font-style="italic" fill="#5F564C">The lamp burns through this night and the</text>
+<text x="552" y="72" font-size="7.5" font-style="italic" fill="#5F564C">next Events phase. Your boats within the</text>
+<text x="552" y="81" font-size="7.5" font-style="italic" fill="#5F564C">lighthouse's reach sail on through the</text>
+<text x="552" y="90" font-size="7.5" font-style="italic" fill="#5F564C">night with no lantern and lose no cargo in</text>
+<text x="552" y="99" font-size="7.5" font-style="italic" fill="#5F564C">Storms at Sea. Once a round.</text>
+</svg>

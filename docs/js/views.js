@@ -1229,6 +1229,7 @@
           b.storage ? el('dt', 'Storage') : null, b.storage ? el('dd', `${b.storage} slots`) : null,
           b.fieldSlots ? el('dt', 'Fields') : null, b.fieldSlots ? el('dd', String(b.fieldSlots)) : null,
           b.livestockSlots ? el('dt', 'Livestock') : null, b.livestockSlots ? el('dd', String(b.livestockSlots)) : null,
+          b.stalls ? el('dt', 'Stalls') : null, b.stalls ? el('dd', `${b.stalls}, for ${b.stallsFor.map((k) => `${D.name('commodity', k).toLowerCase()}s`).join(' or ')}`) : null,
           b.victoryPoints ? el('dt', 'Victory points') : null, b.victoryPoints ? el('dd', b.victoryPoints.toLocaleString('en-GB')) : null,
           b.specialist ? el('dt', 'Specialist') : null, b.specialist ? el('dd', D.name('profession', b.specialist)) : null,
           b.requiresBuilding ? el('dt', 'Requires') : null, b.requiresBuilding ? el('dd', D.name('building', b.requiresBuilding)) : null,

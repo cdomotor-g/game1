@@ -534,6 +534,46 @@
       "workerSlots": 1, "requiresBuilding": "town-hall", "victoryPoints": 3000,
       "sign": { "mark": "scroll", "scale": 0.64, "at": [1.15, 2.28] }, "hero": "embassy-stone",
       "model": {"parts":[{"part":"hall","at":[0,-0.6],"size":[3.6,4.2],"front":"gable","storeys":2,"mat":"stone","roofMat":"tile","doors":1,"windows":2},{"part":"box","at":[0,1.95],"size":[1.5,0.45,0.9],"mat":"stone"},{"part":"crown","at":[0,1.45],"y":3.2,"sides":4,"r":0.05,"R":0.75,"h":0.5,"mat":"tile"},{"part":"leg","at":[0,0],"from":[0,4.2,1.2],"to":[0,5.9,2.8],"mat":"timber"},{"part":"box","at":[0,-2.6],"size":[0.92,8.6,0.8],"mat":"stone"},{"part":"box","at":[2.4,2],"size":[0.9,0.7,0.7],"mat":"timber"},{"part":"round","at":[1.5,2],"r":0.17,"h":0.45,"sides":8,"mat":"timber"},{"part":"round","at":[3.3,2],"r":0.17,"h":0.45,"sides":8,"mat":"timber"},{"part":"box","at":[-2.35,2],"size":[0.74,0.6,0.74],"mat":"stone"},{"part":"tree","at":[-2.35,2],"y":0.6,"h":2.2,"r":0.5}]}
+    },
+    {
+      "id": "lighthouse", "name": "Lighthouse", "shortName": "Beacon", "cardCode": "BLD-53", "category": "civic", "tier": 3,
+      "summary": "With its keeper at work, your boats within 3 hexes sail on through the night with no lantern and lose no cargo in Storms at Sea.",
+      "story": "A round tower with a fire in its hat, and a cottage at its foot for the one person in town who works while everybody sleeps. Nobody has ever thanked it for a wreck that did not happen.",
+      "cost": [{ "commodity": "stone", "qty": 8 }, { "commodity": "glass", "qty": 2 }, { "commodity": "ironware", "qty": 1 }], "buildPoints": 18, "minRounds": 2, "yard": "walls",
+      "workerSlots": 1, "waterside": "sea",
+      "light": {"hexes": 3, "spares": ["storms"]},
+      "$lightNote": "The lamp, lit by the job Tend the Light (docs/js/engine.js, docs/js/tableevents.js): within `hexes` of it a boat of its owner's makes a second leg the same night at its full pace with no lantern, and the event cards in `spares` take none of its cargo. One tending burns through that night and the Events phase after it.",
+      "sign": {"mark": "lamp", "wash": "oxide", "scale": 0.64, "at": [1.35, 1.95]}, "hero": "lighthouse-stone",
+      "model": {"parts":[{"part":"hall","at":[-2.45,0],"size":[4.6,4.3],"turn":-90,"front":"gable","mat":"stone","roofMat":"slate","doors":1,"windows":1},{"part":"round","at":[1.65,0],"r":2,"h":7.4,"sides":16,"mat":"stone"},{"part":"crown","at":[1.65,0],"sides":16,"r":1.5,"R":2.0,"h":0.5,"y":7.4,"mat":"stone"},{"part":"round","at":[1.65,0],"r":2,"h":0.8,"sides":16,"y":7.9,"mat":"stone"},{"part":"round","at":[1.65,0],"r":1.1,"h":1.9,"sides":8,"y":8.7,"mat":"iron"},{"part":"crown","at":[1.65,0],"sides":8,"r":1.1,"R":1.45,"h":0.35,"y":10.6,"mat":"iron"},{"part":"round","at":[1.65,0],"r":1.45,"h":1.0,"sides":8,"top":"cone","y":10.95,"mat":"tile"},{"part":"box","at":[-4.9,0],"size":[0.6,0.3,1.6],"mat":"stone"}]}
+    },
+    {
+      "id": "observatory", "name": "Observatory", "shortName": "Stardome", "cardCode": "BLD-54", "category": "civic", "tier": 3,
+      "summary": "Once a round, with a worker on night watch, look at the top card of the event deck and put it back.",
+      "story": "A round room with a roof that turns and a fat brass telescope looking out of it. The astronomer sleeps all day, eats at odd hours, and is the only person in town who is never surprised by the weather.",
+      "cost": [{ "commodity": "stone", "qty": 8 }, { "commodity": "glass", "qty": 2 }, { "commodity": "copper", "qty": 2 }, { "commodity": "parchment", "qty": 1 }], "buildPoints": 20, "minRounds": 2, "yard": "walls",
+      "workerSlots": 1,
+      "sign": {"mark": "telescope", "wash": "slate", "scale": 0.64, "at": [1.6, 1.9]}, "hero": "observatory-stone",
+      "model": {"parts":[{"part":"hall","at":[-3.376,0],"size":[5.4,4.752],"turn":-90,"front":"gable","mat":"stone","roofMat":"slate","doors":1,"windows":2},{"part":"round","at":[1.772,0],"r":2.7,"h":4.5,"sides":16,"top":"dome","mat":"stone","roofMat":"tile"},{"part":"box","at":[-6,0],"size":[0.6,0.3,1.6],"mat":"stone"}]}
+    },
+    {
+      "id": "stables", "name": "Stables", "cardCode": "BLD-55", "category": "civic", "tier": 2,
+      "summary": "Stalls for four horses or donkeys. Once a round a cart, a wagon or a rider passing through swaps to fresh horses and goes 1 pace further that day.",
+      "story": "A long warm building that smells of straw. The horse you leave is tired and the horse you take is not, and that is the whole trade.",
+      "cost": [{ "commodity": "lumber", "qty": 8 }, { "commodity": "stone", "qty": 2 }], "buildPoints": 10, "minRounds": 2, "yard": "works",
+      "workerSlots": 2, "stalls": 4, "stallsFor": ["horse", "donkey"],
+      "relay": {"addsPace": 1, "modes": ["cart", "caravan"]},
+      "$relayNote": "Fresh horses, got ready by the job Swap the Team (docs/js/engine.js, docs/js/table.js tripLegs): the next trader setting out from this town that round, by one of `modes`, has `addsPace` more on its first day. `stalls` are places for a horse or a donkey under a roof, which take none of the pasture's room.",
+      "sign": {"mark": "horseshoe", "wash": "verdigris", "scale": 0.76}, "hero": "stables-timber",
+      "model": {"parts":[{"part":"hall","at":[0,-1.62],"size":[5.06,11.04],"turn":-90,"front":"gable","mat":"timber","roofMat":"thatch","doors":1,"windows":4},{"part":"box","at":[-1.6,1.9],"size":[2.2,0.7,0.7],"mat":"stone"},{"part":"box","at":[2.6,2.0],"size":[1.9,1.0,0.6],"mat":"timber"}]}
+    },
+    {
+      "id": "theatre", "name": "Theatre", "cardCode": "BLD-56", "category": "civic", "tier": 3,
+      "summary": "Once a round, use 1 cloth for costumes and put on a play. It clears all the unrest in your town.",
+      "story": "Eight walls round an open yard, with a stage at one end and the sky for a ceiling. A town will forgive a thin winter for one good villain.",
+      "cost": [{ "commodity": "lumber", "qty": 10 }, { "commodity": "brick", "qty": 2 }, { "commodity": "cloth", "qty": 2 }], "buildPoints": 24, "minRounds": 2, "yard": "yard",
+      "workerSlots": 2,
+      "sign": {"mark": "masks", "wash": "oxide", "post": true, "stand": [-5.3, 1.75], "turn": -90}, "hero": "theatre-timber",
+      "model": {"parts":[{"part":"round","at":[-0.2,0],"r":4.1,"h":3.35,"sides":8,"mat":"timber","top":"cone","roofMat":"thatch"},{"part":"tower","at":[1.6,0],"size":[3.1],"storeys":2,"mat":"timber","roofMat":"thatch"},{"part":"box","at":[-4.3,0],"size":[1.2,2.0,1.8],"mat":"timber"}]}
     }
   ]
 }

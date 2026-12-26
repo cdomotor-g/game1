@@ -230,6 +230,11 @@ jobs:
       - name: Check the bank
         run: node tools/check-bank.mjs
 
+      # Law 6.6: the lighthouse, the observatory, the stables and the theatre -
+      # one job each, once a round, and what the lamp and a fresh team do next.
+      - name: Check the lighthouse, observatory, stables and theatre
+        run: node tools/check-civic.mjs
+
       # P-105 and P-109 (proposed): dig and discover, and the resident's start -
       # finds fixed by the seed, no dice moved, the council running the town,
       # standing for mayor, and a replay that comes out the same.

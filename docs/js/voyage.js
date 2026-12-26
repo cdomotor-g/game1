@@ -356,6 +356,20 @@
   /** A pseudo-route for the event cards' holds, which ask about a route's ground. */
   const seaRoute = (code) => ({ id: 'atlas', between: [], ground: [code, code, code] });
 
+  /** Is an Atlas hex [col, row] within reach of seat i's own lit lamp (buildings.json lighthouse `light`)? `dawn` counts the Events phase after the night it was lit. */
+  function nearLight(t, i, [c, r], dawn) {
+    const L = global.TableEvents.lightOf(), s = t.seats[i], home = hexOfPlace(s.place);
+    if (!L || !home || !E.lampLit(s.town, dawn)) return false;
+    const key = (a, b) => `${a},${b}`, seen = new Set([key(home.col, home.row)]);
+    let ring = [[home.col, home.row]];
+    for (let k = 0; k < L.hexes && !seen.has(key(c, r)); k++) {
+      const next = [];
+      for (const [x, y] of ring) for (const n of atlas().A.neighbours(x, y)) if (!seen.has(key(n.col, n.row))) { seen.add(key(n.col, n.row)); next.push([n.col, n.row]); }
+      ring = next;
+    }
+    return seen.has(key(c, r));
+  }
+
   function sail(t, i, gap) {
     const s = t.seats[i], h = s.hero, town = s.town, v = h.sea, at = atlas(), TE = global.TableEvents;
     const code = groundOf(h).code;
@@ -375,7 +389,10 @@
     if (held) return say(town, t, `${h.ship.name} ${held.replace('may not move', 'makes no way')}.`, 'bad');
     /* Fair Wind or Swiftfoot: more of a night's sailing. */
     const pace = TE.paceTonight(t, 'ship', seaRoute(code), i) + (global.Arcana ? global.Arcana.seaBoost(t, h) : 0);
-    v.made += at.moves * pace;
+    /* Within reach of the town's own lit lighthouse she sails on through the night: twice the way (Law 8, Night legs). */
+    const lit = nearLight(t, i, v.at);
+    v.made += at.moves * pace * (lit ? 2 : 1);
+    if (lit) say(town, t, `The lighthouse is lit: ${h.ship.name} sails on through the night.`, 'good');
     const start = v.next;
     while (v.next < v.steps.length && v.spent + v.steps[v.next] <= v.made + 1e-9) { v.spent += v.steps[v.next]; v.next += 1; }
     v.at = v.hexes[v.next];
@@ -562,9 +579,11 @@
    */
   function cargo(t, card, fx) {
     if (fx.modes && !fx.modes.includes('ship')) return;
-    t.seats.forEach((s) => {
+    const L = global.TableEvents.lightOf();
+    t.seats.forEach((s, i) => {
       const h = s.hero;
       if (s.quiet || !h || !h.sea || !h.ship) return;
+      if (L && L.spares.includes(card.id) && Object.keys(h.ship.hold).length && nearLight(t, i, h.sea.at, true)) { s.town.log.push({ round: t.round, kind: 'good', text: `${card.name}: ${h.ship.name} rides it out by the light of your lighthouse, and loses nothing.` }); return; }
       const tokens = Object.entries(h.ship.hold).flatMap(([id, n]) => Array(n).fill(id)).sort((a, b) => ((D.byId.commodity.get(b) || {}).baseValue || 0) - ((D.byId.commodity.get(a) || {}).baseValue || 0));
       if (!tokens.length) return;
       const take = fx.unit === 'tokens' ? Math.min(tokens.length, fx.value) : Math.ceil(tokens.length * fx.value);

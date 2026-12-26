@@ -65,6 +65,7 @@ Unrest clears slowly:
 | Serving ale at the town's inn | {{buildings.buildings[id=inn].drink.serves[commodity=ale].clearsUnrest}}, and any Strike on the town ends at once |
 | Serving wine, or mead, at the inn | {{buildings.buildings[id=inn].drink.serves[commodity=wine].clearsUnrest}}, or {{buildings.buildings[id=inn].drink.serves[commodity=mead].clearsUnrest}} |
 | A Draught of Forbearance broached at the inn | 2 |
+| A play at the town's theatre, once a round, for {{recipes.recipes[id=put-on-play].inputs[0].qty}} cloth | all of it, but what an enslaved monster holds up |
 | Each night the town is fed, while it has a finished cathedral | {{buildings.buildings[id=cathedral].calm}} more |
 
 {{fig:flow:inn|third|Serve Drinks at the inn, one hour and one barrel, is how unrest clears.}}

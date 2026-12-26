@@ -349,6 +349,7 @@
   /** The count at every place, and each town handed the hooks the engine's job list reads. */
   function newWild(t) {
     t.wild = {};
+    for (const s of t.seats) skyHook(t, s);
     if (!WL()) return;
     for (const pl of D.raw.places.places) {
       if (!pl.earth || !t.markets[pl.id]) continue;
@@ -356,6 +357,10 @@
       t.wild[pl.id] = wildCount(pl.earth, [...(g.terrain || E.startingGround.terrain), ...(g.waters || E.startingGround.waters)], t.seed, pl.id);
     }
     for (const s of t.seats) wildHooks(t, s);
+  }
+  /* The sky read from the observatory: the top of the event deck, looked at and put back (data/recipes.json night-watch; the traveller on the road does the same, Law 11.2.3). */
+  function skyHook(t, s) {
+    s.town.nextCard = () => { const deck = t.events && t.events.deck; return deck && deck.length ? D.byId.card.get(deck[deck.length - 1]) : null; };
   }
   function wildHooks(t, s) {
     s.town.wild = {
@@ -975,7 +980,7 @@
     if (fromPlace && route.between[0] !== fromPlace) order.reverse();
     const pace = move.pace + (o.pace || 0);
     const legs = [[]];
-    let left = pace;
+    let left = pace + (o.firstPace || 0);          // a fresh team from the stables, for the first day only
     for (const h of order) {
       /* A hex with a road on it costs the mode's road cost whatever lies under
          it - for a mode that has one (travel.json: "road"). */
@@ -983,7 +988,7 @@
       const railed = move.rail !== undefined && o.rails && o.rails[h] !== null && o.rails[h] !== undefined;
       const cost = laid ? move.road : railed ? move.rail : move.hexCost[ground[h]];
       if (cost === null || cost === undefined) return null;
-      if (left < cost && left < pace) { legs.push([]); left = pace; }
+      if (left < cost && (legs.length === 1 ? legs[0].length : left < pace)) { legs.push([]); left = pace; }
       legs[legs.length - 1].push(h);
       left = Math.max(0, left - cost);
     }
@@ -993,9 +998,16 @@
   /** What the town's own animals add to a mode's pace while they are hitched (transport.json upgrade.addsPace: a cart's horse, a caravan's pair). */
   const hitched = (town, mode) => (mode.upgrade && mode.upgrade.addsPace && (town.stock[mode.upgrade.commodity] || 0) >= mode.upgrade.qty ? mode.upgrade.addsPace : 0);
 
+  /** What the stables' fresh team adds to the first day of a trip setting out today (buildings.json stables `relay`; the job Swap the Team). */
+  function freshTeam(town, modeId) {
+    const b = D.raw.buildings.buildings.find((x) => x.relay);
+    return b && town.civic && town.civic.relay === town.round && !town.civic.relayUsed && b.relay.modes.includes(modeId) && E.ownedBuilding(town, b.id) ? b.relay.addsPace : 0;
+  }
+
   /** The day legs of a trip as seat `i` would make it today: the roads and rails that are laid, and the team its town hitches. Null where the mode cannot go. */
   function tripLegs(t, i, routeId, modeId, fromPlace) {
     const o = t.transport ? { rails: TE.railsOf(t, routeId), pace: hitched(t.seats[i].town, transportMode(modeId)) } : {};
+    if (fromPlace === t.seats[i].place) o.firstPace = freshTeam(t.seats[i].town, modeId);
     return planLegs(routeId, modeId, fromPlace, TE.roadsOf(t, routeId), o);
   }
 
@@ -1279,6 +1291,7 @@
     if (price) buyVehicle(t, i, mode);
     town.trader = { mode: mode.id, route: route.id, seat: i, from: s.place, to, at: null, legsLeft: legs, plan, progress: 0, pack: { stock: load, coin }, escort: escort ? { id: escort.id, name: escort.name, strength: escort.strength } : null, packaging: (mode.packaging || []).map((p) => ({ ...p })) };
     town.log.push({ round: r, kind: 'good', text: `Loaded a ${mode.name} for ${to}: ${describe({ ...load, coin })}; ${hours}h; ${legs} day${legs === 1 ? '' : 's'} on the road.` });
+    if (freshTeam(town, mode.id)) { town.civic.relayUsed = true; town.log.push({ round: r, kind: 'good', text: `The ${mode.name.toLowerCase()} goes out behind the fresh team from the stables: 1 more pace today.` }); }
     if (escort) town.log.push({ round: r, kind: '', text: `A ${escort.name} hired at the inn goes with the trader for ${escort.coinPerJourney}${R.currency.symbol} and eats nothing.` });
     town.log.push({ round: r, kind: '', text: `The trader packed ${meals} ${D.name('commodity', T.meal)} for the road there and back (${kgText(foodKg)}) and eats nothing at home while away.` });
     if (fuelKg) town.log.push({ round: r, kind: '', text: `Fuel for ${2 * route.ground.length} hexes there and back: ${describe(fuel)} (${kgText(fuelKg)}).` });
@@ -1386,17 +1399,23 @@
         unload(t, town, tr);
         continue;
       }
-      const hexes = (tr.plan || [])[tr.plan.length - tr.legsLeft] || [];
-      const line = TE.onRail(tr.mode) ? 'rail' : 'road';
-      for (const p of TE.legToll(t, tr, hexes)) {
-        town.log.push({ round: t.round, kind: 'bad', text: `Toll to ${t.seats[p.owner].name} for their ${line}: ${p.paid}${R.currency.symbol}${p.paid < p.owed ? ` of ${p.owed}${R.currency.symbol} owed (the pack ran out of coin)` : ''}.` });
-        t.seats[p.owner].town.log.push({ round: t.round, kind: 'good', text: `${p.paid}${R.currency.symbol} ${line} toll from ${s.name}'s trader.` });
-        /* P-27: what the pack could not pay is owed, and the town settles it at Feeding. */
-        if (p.paid < p.owed) (town.tollDebts = town.tollDebts || []).push({ owner: p.owner, coin: p.owed - p.paid });
+      /* One day leg - and, where it ends within reach of the town's own lit lighthouse, a second on through the night with no lantern (Law 8, Night legs). */
+      for (let night = false; ; night = true) {
+        const hexes = (tr.plan || [])[tr.plan.length - tr.legsLeft] || [];
+        const line = TE.onRail(tr.mode) ? 'rail' : 'road';
+        for (const p of TE.legToll(t, tr, hexes)) {
+          town.log.push({ round: t.round, kind: 'bad', text: `Toll to ${t.seats[p.owner].name} for their ${line}: ${p.paid}${R.currency.symbol}${p.paid < p.owed ? ` of ${p.owed}${R.currency.symbol} owed (the pack ran out of coin)` : ''}.` });
+          t.seats[p.owner].town.log.push({ round: t.round, kind: 'good', text: `${p.paid}${R.currency.symbol} ${line} toll from ${s.name}'s trader.` });
+          /* P-27: what the pack could not pay is owed, and the town settles it at Feeding. */
+          if (p.paid < p.owed) (town.tollDebts = town.tollDebts || []).push({ owner: p.owner, coin: p.owed - p.paid });
+        }
+        tr.legsLeft -= 1;
+        /* Where a leg ends on the road, the discovery roll (Law 11.1), or the lair on the hex. */
+        if (tr.legsLeft > 0) TE.discover(t, i, tr, hexes[hexes.length - 1]);
+        if (night || !(tr.legsLeft > 0) || town.trader !== tr || !TE.inLight(t, i, tr)) break;
+        town.log.push({ round: t.round, kind: 'good', text: `The lighthouse is lit: the ${transportMode(tr.mode).name.toLowerCase()} sails on through the night.` });
       }
-      tr.legsLeft -= 1;
-      /* Where a leg ends on the road, the discovery roll (Law 11.1), or the lair on the hex. */
-      if (tr.legsLeft > 0) TE.discover(t, i, tr, hexes[hexes.length - 1]);
+      if (town.trader !== tr) continue;
       if (tr.legsLeft > 0) { town.log.push({ round: t.round, kind: '', text: `Trader on the road to ${tr.to}: ${tr.legsLeft} day${tr.legsLeft === 1 ? '' : 's'} to go.` }); continue; }
       /* The last leg enters the place: a card's toll there is paid on the way in (R-76). */
       cardToll(t, i, tr, tr.to, 'entering');

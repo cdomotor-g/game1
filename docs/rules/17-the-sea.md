@@ -26,7 +26,7 @@ A dash is water that boat cannot enter. No boat enters land.
 
 {{fig:plate:event-storms|margin|Storms at Sea stop every boat on the surface; a submarine below goes on.}}
 
-A galley is rowed, so the wind does not hold it back. A **Gale** halves the pace of a ship, a barge and a fishing boat for a round, and a galley rows on at its full pace. A galley's crew eats: its upkeep is {{transport.modes[id=galley].upkeep}} a round, against a ship's {{transport.modes[id=ship].upkeep}}. Storms at Sea stop a galley like any boat on the surface, and pirates take from it like any other.
+A galley is rowed, so the wind does not hold it back. A **Gale** halves the pace of a ship, a barge and a fishing boat for a round, and a galley rows on at its full pace. A galley's crew eats: its upkeep is {{transport.modes[id=galley].upkeep}} a round, against a ship's {{transport.modes[id=ship].upkeep}}. Storms at Sea stop a galley like any boat on the surface, and pirates take from it like any other. A boat within {{buildings.buildings[id=lighthouse].light.hexes}} hexes of its owner's lit lighthouse is stopped by the storm but loses none of its cargo.
 
 ## Fishing
 

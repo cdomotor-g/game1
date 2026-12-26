@@ -12304,6 +12304,419 @@ window.GAME_DATA = {
             }
           ]
         }
+      },
+      {
+        "id": "lighthouse",
+        "name": "Lighthouse",
+        "shortName": "Beacon",
+        "cardCode": "BLD-53",
+        "category": "civic",
+        "tier": 3,
+        "summary": "With its keeper at work, your boats within 3 hexes sail on through the night with no lantern and lose no cargo in Storms at Sea.",
+        "story": "A round tower with a fire in its hat, and a cottage at its foot for the one person in town who works while everybody sleeps. Nobody has ever thanked it for a wreck that did not happen.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 8
+          },
+          {
+            "commodity": "glass",
+            "qty": 2
+          },
+          {
+            "commodity": "ironware",
+            "qty": 1
+          }
+        ],
+        "buildPoints": 18,
+        "minRounds": 2,
+        "yard": "walls",
+        "workerSlots": 1,
+        "waterside": "sea",
+        "light": {
+          "hexes": 3,
+          "spares": [
+            "storms"
+          ]
+        },
+        "$lightNote": "The lamp, lit by the job Tend the Light (docs/js/engine.js, docs/js/tableevents.js): within `hexes` of it a boat of its owner's makes a second leg the same night at its full pace with no lantern, and the event cards in `spares` take none of its cargo. One tending burns through that night and the Events phase after it.",
+        "sign": {
+          "mark": "lamp",
+          "wash": "oxide",
+          "scale": 0.64,
+          "at": [
+            1.35,
+            1.95
+          ]
+        },
+        "hero": "lighthouse-stone",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -2.45,
+                0
+              ],
+              "size": [
+                4.6,
+                4.3
+              ],
+              "turn": -90,
+              "front": "gable",
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 1,
+              "windows": 1
+            },
+            {
+              "part": "round",
+              "at": [
+                1.65,
+                0
+              ],
+              "r": 2,
+              "h": 7.4,
+              "sides": 16,
+              "mat": "stone"
+            },
+            {
+              "part": "crown",
+              "at": [
+                1.65,
+                0
+              ],
+              "sides": 16,
+              "r": 1.5,
+              "R": 2,
+              "h": 0.5,
+              "y": 7.4,
+              "mat": "stone"
+            },
+            {
+              "part": "round",
+              "at": [
+                1.65,
+                0
+              ],
+              "r": 2,
+              "h": 0.8,
+              "sides": 16,
+              "y": 7.9,
+              "mat": "stone"
+            },
+            {
+              "part": "round",
+              "at": [
+                1.65,
+                0
+              ],
+              "r": 1.1,
+              "h": 1.9,
+              "sides": 8,
+              "y": 8.7,
+              "mat": "iron"
+            },
+            {
+              "part": "crown",
+              "at": [
+                1.65,
+                0
+              ],
+              "sides": 8,
+              "r": 1.1,
+              "R": 1.45,
+              "h": 0.35,
+              "y": 10.6,
+              "mat": "iron"
+            },
+            {
+              "part": "round",
+              "at": [
+                1.65,
+                0
+              ],
+              "r": 1.45,
+              "h": 1,
+              "sides": 8,
+              "top": "cone",
+              "y": 10.95,
+              "mat": "tile"
+            },
+            {
+              "part": "box",
+              "at": [
+                -4.9,
+                0
+              ],
+              "size": [
+                0.6,
+                0.3,
+                1.6
+              ],
+              "mat": "stone"
+            }
+          ]
+        }
+      },
+      {
+        "id": "observatory",
+        "name": "Observatory",
+        "shortName": "Stardome",
+        "cardCode": "BLD-54",
+        "category": "civic",
+        "tier": 3,
+        "summary": "Once a round, with a worker on night watch, look at the top card of the event deck and put it back.",
+        "story": "A round room with a roof that turns and a fat brass telescope looking out of it. The astronomer sleeps all day, eats at odd hours, and is the only person in town who is never surprised by the weather.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 8
+          },
+          {
+            "commodity": "glass",
+            "qty": 2
+          },
+          {
+            "commodity": "copper",
+            "qty": 2
+          },
+          {
+            "commodity": "parchment",
+            "qty": 1
+          }
+        ],
+        "buildPoints": 20,
+        "minRounds": 2,
+        "yard": "walls",
+        "workerSlots": 1,
+        "sign": {
+          "mark": "telescope",
+          "wash": "slate",
+          "scale": 0.64,
+          "at": [
+            1.6,
+            1.9
+          ]
+        },
+        "hero": "observatory-stone",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -3.376,
+                0
+              ],
+              "size": [
+                5.4,
+                4.752
+              ],
+              "turn": -90,
+              "front": "gable",
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 1,
+              "windows": 2
+            },
+            {
+              "part": "round",
+              "at": [
+                1.772,
+                0
+              ],
+              "r": 2.7,
+              "h": 4.5,
+              "sides": 16,
+              "top": "dome",
+              "mat": "stone",
+              "roofMat": "tile"
+            },
+            {
+              "part": "box",
+              "at": [
+                -6,
+                0
+              ],
+              "size": [
+                0.6,
+                0.3,
+                1.6
+              ],
+              "mat": "stone"
+            }
+          ]
+        }
+      },
+      {
+        "id": "stables",
+        "name": "Stables",
+        "cardCode": "BLD-55",
+        "category": "civic",
+        "tier": 2,
+        "summary": "Stalls for four horses or donkeys. Once a round a cart, a wagon or a rider passing through swaps to fresh horses and goes 1 pace further that day.",
+        "story": "A long warm building that smells of straw. The horse you leave is tired and the horse you take is not, and that is the whole trade.",
+        "cost": [
+          {
+            "commodity": "lumber",
+            "qty": 8
+          },
+          {
+            "commodity": "stone",
+            "qty": 2
+          }
+        ],
+        "buildPoints": 10,
+        "minRounds": 2,
+        "yard": "works",
+        "workerSlots": 2,
+        "stalls": 4,
+        "stallsFor": [
+          "horse",
+          "donkey"
+        ],
+        "relay": {
+          "addsPace": 1,
+          "modes": [
+            "cart",
+            "caravan"
+          ]
+        },
+        "$relayNote": "Fresh horses, got ready by the job Swap the Team (docs/js/engine.js, docs/js/table.js tripLegs): the next trader setting out from this town that round, by one of `modes`, has `addsPace` more on its first day. `stalls` are places for a horse or a donkey under a roof, which take none of the pasture's room.",
+        "sign": {
+          "mark": "horseshoe",
+          "wash": "verdigris",
+          "scale": 0.76
+        },
+        "hero": "stables-timber",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                -1.62
+              ],
+              "size": [
+                5.06,
+                11.04
+              ],
+              "turn": -90,
+              "front": "gable",
+              "mat": "timber",
+              "roofMat": "thatch",
+              "doors": 1,
+              "windows": 4
+            },
+            {
+              "part": "box",
+              "at": [
+                -1.6,
+                1.9
+              ],
+              "size": [
+                2.2,
+                0.7,
+                0.7
+              ],
+              "mat": "stone"
+            },
+            {
+              "part": "box",
+              "at": [
+                2.6,
+                2
+              ],
+              "size": [
+                1.9,
+                1,
+                0.6
+              ],
+              "mat": "timber"
+            }
+          ]
+        }
+      },
+      {
+        "id": "theatre",
+        "name": "Theatre",
+        "cardCode": "BLD-56",
+        "category": "civic",
+        "tier": 3,
+        "summary": "Once a round, use 1 cloth for costumes and put on a play. It clears all the unrest in your town.",
+        "story": "Eight walls round an open yard, with a stage at one end and the sky for a ceiling. A town will forgive a thin winter for one good villain.",
+        "cost": [
+          {
+            "commodity": "lumber",
+            "qty": 10
+          },
+          {
+            "commodity": "brick",
+            "qty": 2
+          },
+          {
+            "commodity": "cloth",
+            "qty": 2
+          }
+        ],
+        "buildPoints": 24,
+        "minRounds": 2,
+        "yard": "yard",
+        "workerSlots": 2,
+        "sign": {
+          "mark": "masks",
+          "wash": "oxide",
+          "post": true,
+          "stand": [
+            -5.3,
+            1.75
+          ],
+          "turn": -90
+        },
+        "hero": "theatre-timber",
+        "model": {
+          "parts": [
+            {
+              "part": "round",
+              "at": [
+                -0.2,
+                0
+              ],
+              "r": 4.1,
+              "h": 3.35,
+              "sides": 8,
+              "mat": "timber",
+              "top": "cone",
+              "roofMat": "thatch"
+            },
+            {
+              "part": "tower",
+              "at": [
+                1.6,
+                0
+              ],
+              "size": [
+                3.1
+              ],
+              "storeys": 2,
+              "mat": "timber",
+              "roofMat": "thatch"
+            },
+            {
+              "part": "box",
+              "at": [
+                -4.3,
+                0
+              ],
+              "size": [
+                1.2,
+                2,
+                1.8
+              ],
+              "mat": "timber"
+            }
+          ]
+        }
       }
     ]
   },
@@ -14401,6 +14814,63 @@ window.GAME_DATA = {
           }
         ],
         "effect": "Remove unrest from this town as the inn's list of what it serves says (buildings.json inn drink.serves), and end any Strike affecting it."
+      },
+      {
+        "id": "tend-light",
+        "name": "Tend the Light",
+        "category": "civic",
+        "site": {
+          "building": "lighthouse"
+        },
+        "effortHours": 1,
+        "inputs": [],
+        "outputs": [],
+        "does": "light",
+        "effect": "The lamp burns through this night and the next Events phase. Your boats within the lighthouse's reach sail on through the night with no lantern and lose no cargo in Storms at Sea. Once a round."
+      },
+      {
+        "id": "night-watch",
+        "name": "Night Watch",
+        "category": "civic",
+        "site": {
+          "building": "observatory"
+        },
+        "effortHours": 1,
+        "inputs": [],
+        "outputs": [],
+        "does": "watch",
+        "effect": "Look at the top card of the event deck and put it back where it was. Once a round."
+      },
+      {
+        "id": "swap-team",
+        "name": "Swap the Team",
+        "category": "civic",
+        "site": {
+          "building": "stables"
+        },
+        "effortHours": 1,
+        "inputs": [],
+        "outputs": [],
+        "does": "relay",
+        "effect": "One cart, caravan or rider passing through the town this round changes to fresh horses and has 1 more pace that day. A horse or a donkey must stand in the town. Once a round."
+      },
+      {
+        "id": "put-on-play",
+        "name": "Put On a Play",
+        "category": "civic",
+        "site": {
+          "building": "theatre"
+        },
+        "effortHours": 2,
+        "inputs": [
+          {
+            "commodity": "cloth",
+            "qty": 1
+          }
+        ],
+        "outputs": [],
+        "does": "play",
+        "effect": "Clear all the unrest in this town, except what a monster kept there holds up. Once a round."
       },
       {
         "id": "tend-the-sick",
@@ -27538,7 +28008,7 @@ window.GAME_DATA = {
         }
       },
       "heroes": {
-        "$comment": "SCULPTED buildings: a model file worn on screen in place of the built one (docs/js/world.js sculptOf), named on the building as its `hero` (data/buildings.json); the built model stays the 3D print, the room inside and what you point at. `base` is where the files are, relative to docs/world/. A model's `walls` are its wall footprint [width, depth] in its own metres and `doorAt` its door's x, with glTF's y up and the door towards +z: with those it is scaled to the depth of the built hall its door is in, its front on the hall's front and its door slid as near the built door as the hall allows. A building with no room to fit a hall by (a well, an open pavilion) gives `fit` (the region of the model that stands for the building, [x0, x1, z0, z1] in its own metres) and optionally `onto` (the region of the built footprint it goes on; all of it by default) instead of `walls`. `blankSign` is where a model made with a blank sign of its own carries it ([x0, x1, y0, y1, z0, z1], its own metres): that is left off on screen, because the world hangs the building's real sign (world.shingle). `ownLook` true is a model made by our own Blender scripts (`script`, tools/blender/): it keeps its own baked textures and materials, a cutout drawn by alpha test. A model from a CC0 pack has no `ownLook` and is painted with the game's own surfaces. ?sculpt=off draws every building built. Looks only: nothing here is a rule.",
+        "$comment": "SCULPTED buildings: a model file worn on screen in place of the built one (docs/js/world.js sculptOf), named on the building as its `hero` (data/buildings.json); the built model stays the 3D print, the room inside and what you point at. `base` is where the files are, relative to docs/world/. A model's `walls` are its wall footprint [width, depth] in its own metres and `doorAt` its door's x, with glTF's y up and the door towards +z: with those it is scaled to the depth of the built hall its door is in, its front on the hall's front and its door slid as near the built door as the hall allows. A building with no room to fit a hall by (a well, an open pavilion) gives `fit` (the region of the model that stands for the building, [x0, x1, z0, z1] in its own metres) and optionally `onto` (the region of the built footprint it goes on; all of it by default) instead of `walls`. `turn` (degrees, -90: the model's front to the tile's -x) turns a `fit` model on its footprint, as a hall's own `turn` does. `moves` are pieces of the model that move by name, for looks: `turnS` seconds a turn after dark with an unlit `glow` at it, or a `swayDeg` either way every `swayS`. `blankSign` is where a model made with a blank sign of its own carries it ([x0, x1, y0, y1, z0, z1], its own metres): that is left off on screen, because the world hangs the building's real sign (world.shingle). `ownLook` true is a model made by our own Blender scripts (`script`, tools/blender/): it keeps its own baked textures and materials, a cutout drawn by alpha test. A model from a CC0 pack has no `ownLook` and is painted with the game's own surfaces. ?sculpt=off draws every building built. Looks only: nothing here is a rule.",
         "base": "models/buildings/",
         "fillMin": 0.97,
         "models": {
@@ -27666,6 +28136,90 @@ window.GAME_DATA = {
               4.4
             ],
             "doorAt": 0
+          },
+          "lighthouse-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_lighthouse.py",
+            "fit": [
+              -3,
+              3,
+              -4.95,
+              5.35
+            ],
+            "onto": [
+              -5.7,
+              4.6,
+              -3,
+              3
+            ],
+            "turn": -90,
+            "moves": {
+              "lamp": {
+                "turnS": 14,
+                "glow": {
+                  "colour": "#FFD27A",
+                  "sizeM": 9,
+                  "opacity": 0.85
+                }
+              }
+            }
+          },
+          "observatory-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_observatory.py",
+            "fit": [
+              -3,
+              3,
+              -5.68,
+              5.68
+            ],
+            "onto": [
+              -5.752,
+              4.472,
+              -2.7,
+              2.7
+            ],
+            "turn": -90
+          },
+          "stables-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_stables.py",
+            "fit": [
+              -3,
+              3,
+              -6,
+              6
+            ],
+            "onto": [
+              -5.52,
+              5.52,
+              -4.38,
+              1.14
+            ],
+            "turn": -90
+          },
+          "theatre-timber": {
+            "ownLook": true,
+            "script": "tools/blender/build_theatre.py",
+            "fit": [
+              -6.5,
+              6.5,
+              -6.5,
+              6.5
+            ],
+            "onto": [
+              -4.23,
+              3.83,
+              -4.03,
+              4.03
+            ],
+            "turn": -90,
+            "moves": {
+              "flag": {
+                "swayDeg": 14,
+                "swayS": 4.5
+              }
+            }
           },
           "shrine-canopy": {
             "ownLook": true,
@@ -31262,7 +31816,7 @@ window.GAME_DATA = {
       },
       "reach": 9,
       "shingle": {
-        "$note": "The sign hung on the front of a building (docs/js/shingles.js): a painted board with a picture of the trade and the name, on iron arms over the door, or on a post where there is no front wall. Metres; board is [wide, high]. What is on a sign is the building's own `sign` in data/buildings.json: a good (commodity) or one of `marks` here (mark), a wash, and only where working it out is not enough a cap on its size (scale) or its place on the front (at: its middle across and its foot up, metres), or post: true for a sign on a post where the front has no clear wall, with stand [x, z] for where the post goes if not by the front corner. hang: how far over the door (overDoor) or beside it (besideDoor, its foot besideY up) the board goes, climb how much higher it may be tried, clear the gap between it and whatever stands proudest behind it, reachMax the longest arm; a gable too small to hang one from has it fixed flat to the wall, its foot fixedOver from the door's head. aimM: how far off the pop-up still names a building you point at.",
+        "$note": "The sign hung on the front of a building (docs/js/shingles.js): a painted board with a picture of the trade and the name, on iron arms over the door, or on a post where there is no front wall. Metres; board is [wide, high]. What is on a sign is the building's own `sign` in data/buildings.json: a good (commodity) or one of `marks` here (mark), a wash, and only where working it out is not enough a cap on its size (scale) or its place on the front (at: its middle across and its foot up, metres), or post: true for a sign on a post where the front has no clear wall, with stand [x, z] for where the post goes if not by the front corner. A building with no room gives stand, and turn (degrees) where its front is not +z, in its own frame. hang: how far over the door (overDoor) or beside it (besideDoor, its foot besideY up) the board goes, climb how much higher it may be tried, clear the gap between it and whatever stands proudest behind it, reachMax the longest arm; a gable too small to hang one from has it fixed flat to the wall, its foot fixedOver from the door's head. aimM: how far off the pop-up still names a building you point at.",
         "noSign": [
           "road",
           "rail",
@@ -31326,6 +31880,86 @@ window.GAME_DATA = {
           "bruise": "#6B4C7D"
         },
         "marks": {
+          "lamp": [
+            {
+              "role": "body",
+              "d": "M36 40 H64 L72 92 H28 Z"
+            },
+            {
+              "role": "body",
+              "d": "M30 32 H70 V40 H30 Z"
+            },
+            {
+              "role": "body",
+              "d": "M38 16 H62 V32 H38 Z"
+            },
+            {
+              "role": "body",
+              "d": "M34 16 L50 5 L66 16 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M44 92 V78 Q50 70 56 78 V92 Z"
+            },
+            {
+              "role": "line",
+              "d": "M31 58 H69 M29.5 70 H70.5 M26 20 L10 14 M26 28 L8 30 M74 20 L90 14 M74 28 L92 30"
+            }
+          ],
+          "telescope": [
+            {
+              "role": "stalk",
+              "d": "M50 58 L30 92 M50 58 L70 92 M50 58 V90"
+            },
+            {
+              "role": "body",
+              "d": "M16 52 L70 22 L80 40 L26 70 Z"
+            },
+            {
+              "role": "body",
+              "d": "M68 18 L78 13 L91 36 L81 41 Z"
+            },
+            {
+              "role": "line",
+              "d": "M36 41 L46 59"
+            },
+            {
+              "role": "solid",
+              "d": "M12 58 L20 54 L25 63 L17 67 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M24 10 L27 18 L35 18 L29 23 L31 31 L24 26 L17 31 L19 23 L13 18 L21 18 Z"
+            }
+          ],
+          "horseshoe": [
+            {
+              "role": "body",
+              "d": "M26 90 L14 90 Q8 62 14 44 Q22 12 50 12 Q78 12 86 44 Q92 62 86 90 L74 90 L70 84 Q74 62 70 46 Q64 28 50 28 Q36 28 30 46 Q26 62 30 84 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M46 17 H54 V24 H46 Z M27 27 L33 23 L36 29 L31 33 Z M73 27 L67 23 L64 29 L69 33 Z M17 50 L24 51 L23 58 L16 57 Z M83 50 L76 51 L77 58 L84 57 Z M17 70 L24 70 L25 77 L18 77 Z M83 70 L76 70 L75 77 L82 77 Z"
+            }
+          ],
+          "masks": [
+            {
+              "role": "body",
+              "d": "M46 34 Q68 42 92 30 Q96 62 82 78 Q74 86 66 82 Q50 74 46 34 Z"
+            },
+            {
+              "role": "line",
+              "d": "M56 50 Q60 46 65 50 M76 47 Q80 43 85 46 M62 70 Q72 58 80 66"
+            },
+            {
+              "role": "body",
+              "d": "M8 14 Q32 24 56 14 Q58 46 46 62 Q36 72 28 66 Q10 54 8 14 Z"
+            },
+            {
+              "role": "solid",
+              "d": "M16 32 Q21 26 27 32 Q21 35 16 32 Z M37 32 Q43 26 48 32 Q43 35 37 32 Z M20 44 Q32 50 45 44 Q42 58 32 58 Q23 57 20 44 Z"
+            }
+          ],
           "anvil": [
             {
               "role": "body",
@@ -47226,6 +47860,50 @@ window.GAME_DATA = {
         "everyS": [
           15,
           35
+        ]
+      },
+      {
+        "building": "lighthouse",
+        "voices": [
+          "gull",
+          "bell"
+        ],
+        "everyS": [
+          14,
+          30
+        ]
+      },
+      {
+        "building": "observatory",
+        "voices": [
+          "door"
+        ],
+        "everyS": [
+          30,
+          70
+        ],
+        "night": true
+      },
+      {
+        "building": "stables",
+        "voices": [
+          "neigh",
+          "snort",
+          "hooves"
+        ],
+        "everyS": [
+          8,
+          20
+        ]
+      },
+      {
+        "building": "theatre",
+        "voices": [
+          "crowd"
+        ],
+        "everyS": [
+          8,
+          18
         ]
       }
     ],

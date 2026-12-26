@@ -140,7 +140,11 @@
     { "building": "glassworks", "voices": ["bellows"], "everyS": [6, 14] },
     { "building": "charcoal-kiln", "voices": ["shovel"], "everyS": [10, 25] },
     { "building": "tannery", "voices": ["shovel"], "everyS": [10, 25] },
-    { "building": "barracks", "voices": ["hammer"], "everyS": [15, 35] }
+    { "building": "barracks", "voices": ["hammer"], "everyS": [15, 35] },
+    { "building": "lighthouse", "voices": ["gull", "bell"], "everyS": [14, 30] },
+    { "building": "observatory", "voices": ["door"], "everyS": [30, 70], "night": true },
+    { "building": "stables", "voices": ["neigh", "snort", "hooves"], "everyS": [8, 20] },
+    { "building": "theatre", "voices": ["crowd"], "everyS": [8, 18] }
   ],
   "heardFor": 20,
   "$heardForNote": "How many seconds after it was last worked a building is still heard (and the market's crowd, after somebody last traded at the stall). The town's work is read off the crews (docs/js/scenelife.js), so an idle smithy is silent; a building nobody does a job at (the inn, the shrine, the harbour) is heard as before.",

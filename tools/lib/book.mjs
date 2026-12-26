@@ -330,6 +330,7 @@ export function openCatalogue(root, { data }) {
     const site = `${where.join(' ')}${over.length ? `, over ${orList(over)}` : ''}.`;
     const holds = [
       b.livestockSlots ? `${b.livestockSlots} animals` : null,
+      b.stalls ? `${b.stalls} horses or donkeys` : null,
       b.garrison ? `${b.garrison} soldiers` : null,
       b.fieldSlots ? `${b.fieldSlots} fields beside it` : null,
       b.storage ? `${kgText(b.storage)} of goods` : null,

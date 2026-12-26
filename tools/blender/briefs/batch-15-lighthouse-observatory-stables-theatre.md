@@ -1,12 +1,12 @@
 # Blender brief: batch 15 — lighthouse, observatory, stables, theatre
 
-Approved by the designer on 26 Dec 2026 (*Build all four, brass*). The models are **staged**: they go in
-`tools/blender/staged/`, not in `docs/world/models/`, and the buildings go in `data/` only on the designer's
-word on the models.
+Approved by the designer on 26 Dec 2026 (*Build all four, brass*). The models were staged in
+`tools/blender/staged/` until the designer's word on them (*Put all four in*, the same day), and are now in
+`docs/world/models/buildings/`.
 
 ## Fit first
 
-None of the four is in `data/buildings.json` yet, so there is no built hall to read a size from. The specs give the
+When these were made none of the four was in `data/buildings.json`, so there was no built hall to read a size from. The specs give the
 sizes; this table says how each model goes on its tile when it is wired in. Tiles were read from
 `tools/lib/tiles.mjs` (a hex is 8 m across; the narrowest place, where two hexes meet, is 4.6 m).
 

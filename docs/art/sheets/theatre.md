@@ -5,12 +5,12 @@
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approved bakery
 sheet as the style and layout reference. Left to right: front, right side, back. First drawing.
 
-**Status: approved by the designer, 26 Dec 2026** (*Build all four, brass*), with the proposed rule. Not in the
-game: that waits for the designer's word on the models.
+**Status: approved by the designer, 26 Dec 2026** (*Build all four, brass*), with the rule below. **In the game
+since the same day** (*Put all four in*).
 
-## Proposed rule
+## The rule
 
-Approved with the sheet. Not in the Law or in `data/` yet.
+In the Law (6.6, civic, military and arcane) and in `data/buildings.json` and `data/recipes.json`.
 
 | | |
 | --- | --- |

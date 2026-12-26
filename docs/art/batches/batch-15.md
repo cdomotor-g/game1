@@ -1,8 +1,7 @@
 # batch-15: lighthouse, observatory, stables, theatre
 
 Kind: building. Started 26 Dec 2026. Four new buildings, picked by the designer (*Mixed lot*).
-The sheets and rules are approved. None is in `data/buildings.json` yet: that waits for the designer's
-word on the models.
+All four are approved and in the game.
 
 ![The four look sheets](batch-15-sheets.png)
 
@@ -11,10 +10,10 @@ word on the models.
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets and rules | 26 Dec 2026 | Drawn and written. *Make telescope shorter and fatter*: the observatory is redrawn. Then *Build all four, brass*: all four approved, with the rules as proposed, a brass telescope, and the look at the event card once a round. |
-| B - cards, models, print files | 26 Dec 2026 | Made and shown. Waiting for the designer's word on the models. |
-| Wired in | | Only on the designer's yes. |
+| B - cards, models, print files | 26 Dec 2026 | Made and shown. *Brilliant. Put all four in.* |
+| Wired in | 26 Dec 2026 | In `data/`, the Law (6.6) and the live game. |
 
-## Proposed rules, in a line each
+## The rules, in a line each
 
 | Building | What it does | Tile |
 | --- | --- | --- |
@@ -23,8 +22,9 @@ word on the models.
 | [Stables](../sheets/stables.md) | Holds four horses or donkeys; once a round gives one cart or rider 1 more pace. | 3 hexes |
 | [Theatre](../sheets/theatre.md) | Once a round, 1 cloth puts on a play that clears unrest. | 3 hexes |
 
-Tile sizes are worked out by hand from each building's build points, workers and yard. `tools/tile-envelope.mjs`
-checks them once the buildings are in the data.
+Settled when they were wired in: each job is 1 hour, a play 2. One tending of the lamp burns through that night and the
+Events phase after it, and the night leg is at full pace. Fresh horses need a horse or a donkey in the town. A play leaves
+the unrest that an enslaved monster holds up. The table plays all of it but a rider's or a hero's own change of horses.
 
 ## Credits
 
@@ -40,13 +40,14 @@ checks them once the buildings are in the data.
 
 | Building | Model | Triangles | Size | Print (mm) | Leaning out past 45 degrees |
 | --- | --- | --- | --- | --- | --- |
-| Lighthouse | [contact sheet](../../../tools/blender/staged/previews/lighthouse-contact-sheet.png) | 9,574 | 768 KB | [32 x 19 x 30](../../../tools/blender/staged/prints/lighthouse-sheet.jpg) | 0.46 mm² |
-| Observatory | [contact sheet](../../../tools/blender/staged/previews/observatory-contact-sheet.png) | 8,718 | 710 KB | [32 x 19 x 19](../../../tools/blender/staged/prints/observatory-sheet.jpg) | 1.39 mm² |
-| Stables | [contact sheet](../../../tools/blender/staged/previews/stables-contact-sheet.png) | 9,617 | 980 KB | [32 x 32 x 14](../../../tools/blender/staged/prints/stables-sheet.jpg) | 2.63 mm² |
-| Theatre | [contact sheet](../../../tools/blender/staged/previews/theatre-contact-sheet.png) | 9,764 | 942 KB | [32 x 32 x 17](../../../tools/blender/staged/prints/theatre-sheet.jpg) | 0.05 mm² |
+| Lighthouse | [contact sheet](../../world/models/buildings/previews/lighthouse-contact-sheet.png) | 9,574 | 768 KB | [32 x 19 x 30](../../models/buildings/blender/lighthouse-sheet.jpg) | 0.46 mm² |
+| Observatory | [contact sheet](../../world/models/buildings/previews/observatory-contact-sheet.png) | 8,718 | 710 KB | [32 x 19 x 19](../../models/buildings/blender/observatory-sheet.jpg) | 1.39 mm² |
+| Stables | [contact sheet](../../world/models/buildings/previews/stables-contact-sheet.png) | 9,617 | 980 KB | [32 x 32 x 14](../../models/buildings/blender/stables-sheet.jpg) | 2.63 mm² |
+| Theatre | [contact sheet](../../world/models/buildings/previews/theatre-contact-sheet.png) | 9,764 | 942 KB | [32 x 32 x 17](../../models/buildings/blender/theatre-sheet.jpg) | 0.05 mm² |
 
 All four prints are one watertight piece with nothing in mid-air. All four have an `OVERRIDES` entry in
-`print_solid.py`. The models, their pictures and the prints wait in `tools/blender/staged/`.
+`print_solid.py`. The models are in
+`docs/world/models/buildings/`, the prints in `docs/models/buildings/`.
 
 The first four print files had a sheet of no thickness across the whole box around the model, 0.35 mm under the base's top and out past
 the tile. `print_solid.py` marked the whole bottom layer as solid, not only the part under the building, and its tile check looked only above
@@ -58,4 +59,4 @@ butcher, dairy and town hall in `docs/models/buildings/`, and bakery, market and
 
 - One drawing each, and one redraw, the observatory's telescope. The slips are in each spec and the spec wins.
 - Krea draws slate too blue, will not make an eight-sided ring, and turns a long side view to a three-quarter angle.
-- The cards wait in `docs/art/staged/`; the prompts and slips are in [batch-15-cards.md](batch-15-cards.md).
+- The cards are in `docs/art/renders/`; the prompts and slips are in [batch-15-cards.md](batch-15-cards.md).

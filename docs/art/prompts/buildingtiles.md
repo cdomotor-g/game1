@@ -2179,6 +2179,178 @@ the business of it fall to the right anyway - this is asking you to keep
 them there.
 ```
 
+## tile-lighthouse — two cells, 3:2 landscape
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **1084 px on the long side** (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2169 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-lighthouse.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A round stone lighthouse tower, tapering, with one broad band of red
+painted round its middle and two small round-headed windows. At the top a
+corbelled gallery with an iron rail, a many-sided glass lamp room with a
+great flame-shaped lamp lit inside it, and a green copper cap with a ball.
+Against its foot on the left a one-storey keeper's cottage of the same pale
+stone, slate roof with a red ridge, one red plank door in the gable that
+faces us, one small window. Two barrels, a coil of rope and a hand lantern
+by the wall. Wash: ochre on the stone, muted red on the band and the door,
+slate blue on the roof, verdigris on the cap, flat.
+
+FRAMING. Landscape 3:2, ground to all four edges. The tower just right of
+centre and the clear subject, the cottage at its left foot. Rough shore
+grass and a few stones round them, running out to left and right, and that
+grass at the lower left is ground the band may cover. No sea, no ship and
+no beam of light - the piece stands on ground.
+
+WINDOW. This plate is cut down to a tile, and the tile keeps the full width
+of the page but only the middle 87% of its height - everything that matters
+must sit between 7% and 93% down the page. Outside that band nothing can be
+relied on, whatever else this brief says. (Worked out from this tile's own
+pair footprint, 2 cells, on the 2112 x 1408 page it is drawn at. It is not
+a rule of thumb.) The cut piece reads ACROSS rather than up - the mass
+belongs in a wide band with ground running out to left and right; where the
+composition above says otherwise, this wins.
+
+LABEL BAND. A solid band carrying this tile's name is printed along the
+lower-left edge of the piece, running parallel to it and about 23% of the
+piece's height deep at its deepest. It is in the same corner on every tile
+in this set. Whatever is drawn under it is covered, so KEEP THE IMPORTANT
+DETAIL OUT OF THAT CORNER - not empty, which on a drawing this small looks
+like a mistake, but ground, water, wall, grass, spoil: something the piece
+can afford to lose. Never the door, the working end, the one thing the tile
+is of. The subject is drawn from above and to the left, so the lit face and
+the business of it fall to the right anyway - this is asking you to keep
+them there.
+```
+
+## tile-observatory — two cells, 3:2 landscape
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: A4 landscape, 3:2. At least **1084 px on the long side** (a 91.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2169 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-observatory.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A squat round tower of pale stone under a green copper dome ribbed like a
+melon, a wide slit open in the dome and a short, fat brass telescope leaning
+out of it with a broad glass. Joined to its left a one-storey astronomer's
+house of the same stone: slate roof, a red plank door in the gable with a
+star cut in the stone above it, small paned windows. On the grass a stone
+sundial. Wash: ochre on the stone, verdigris on the dome, warm brass on the
+telescope, slate blue on the roof, muted red on the door, flat.
+
+FRAMING. Landscape 3:2, ground to all four edges. The dome and telescope
+right of centre and the clear subject, the house running to the lower left
+so the piece reads across. Plain grass round it; the grass at the lower
+left is ground the band may cover. The telescope is short and thick, never
+a long thin tube, and there is no sky and no star but the carved one.
+
+WINDOW. This plate is cut down to a tile, and the tile keeps the full width
+of the page but only the middle 87% of its height - everything that matters
+must sit between 7% and 93% down the page. Outside that band nothing can be
+relied on, whatever else this brief says. (Worked out from this tile's own
+pair footprint, 2 cells, on the 2112 x 1408 page it is drawn at. It is not
+a rule of thumb.) The cut piece reads ACROSS rather than up - the mass
+belongs in a wide band with ground running out to left and right; where the
+composition above says otherwise, this wins.
+
+LABEL BAND. A solid band carrying this tile's name is printed along the
+lower-left edge of the piece, running parallel to it and about 23% of the
+piece's height deep at its deepest. It is in the same corner on every tile
+in this set. Whatever is drawn under it is covered, so KEEP THE IMPORTANT
+DETAIL OUT OF THAT CORNER - not empty, which on a drawing this small looks
+like a mistake, but ground, water, wall, grass, spoil: something the piece
+can afford to lose. Never the door, the working end, the one thing the tile
+is of. The subject is drawn from above and to the left, so the lit face and
+the business of it fall to the right anyway - this is asking you to keep
+them there.
+```
+
+## tile-stables — three cells, square
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **1095 px on the long side** (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2191 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-stables.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A long low timber-framed stable under one thick thatched roof, seen from the
+front corner. In the gable end two wide plank doors stand open on a straw
+floor, with a hay loft door above them, a bale hook on its pulley and a
+horseshoe nailed to the beam. Down the long side four red half doors in a
+row, a horse looking out of the first and a donkey out of the second. At
+the far end a stone water trough with a hitching rail. Wash: ochre on the
+thatch and the straw, bare paper on the plaster, brown on the frame, muted
+red on the half doors, flat.
+
+FRAMING. Square plate, ground to all four edges. The stable across the middle with
+its open gable at the left the clear subject and the row of half doors
+running back to the right. Trodden earth and thin grass in front; the lower
+left is ground the band may cover. No cart, no rider and no fenced field -
+the field is the pasture's.
+
+WINDOW. This plate is cut down to a tile, and the tile keeps only the
+middle 99% of its width - between 1% and 99% across. Outside that band
+nothing can be relied on, whatever else this brief says. (Worked out from
+this tile's own triad footprint, 3 cells, on the 1792 x 1792 page it is
+drawn at. It is not a rule of thumb.) The cut piece reads square - no long
+axis to compose along; where the composition above says otherwise, this
+wins.
+
+LABEL BAND. A solid band carrying this tile's name is printed along the
+lower-left edge of the piece, running parallel to it and about 13% of the
+piece's height deep at its deepest. It is in the same corner on every tile
+in this set. Whatever is drawn under it is covered, so KEEP THE IMPORTANT
+DETAIL OUT OF THAT CORNER - not empty, which on a drawing this small looks
+like a mistake, but ground, water, wall, grass, spoil: something the piece
+can afford to lose. Never the door, the working end, the one thing the tile
+is of. The subject is drawn from above and to the left, so the lit face and
+the business of it fall to the right anyway - this is asking you to keep
+them there.
+```
+
+## tile-theatre — three cells, square
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **1095 px on the long side** (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2191 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-theatre.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A round timber playhouse of eight sides, open to the sky in the middle, seen
+from high enough to look over its own ring of thatched roof into the yard
+and the galleries. At the back of the yard a tall stage house with its own
+thatched gable, the stage in front of it, and a small red pennant on a pole
+above. In the outer wall at the front a little thatched porch over red
+double doors, with two carved masks above them, one laughing and one
+crying. Shuttered windows in the timber frame, a brick footing, an outside
+stair at the right. Wash: ochre on the thatch, brown on the frame, bare
+paper on the plaster, muted red on the doors, the pennant and the brick,
+flat.
+
+FRAMING. Square plate, ground to all four edges. The ring across the middle and
+the clear subject, the stage house rising at the back right of centre, the
+porch and masks front left. Plain trodden ground round it; the lower left
+is ground the band may cover. No people and no play going on - the stage is
+bare.
+
+WINDOW. This plate is cut down to a tile, and the tile keeps only the
+middle 99% of its width - between 1% and 99% across. Outside that band
+nothing can be relied on, whatever else this brief says. (Worked out from
+this tile's own triad footprint, 3 cells, on the 1792 x 1792 page it is
+drawn at. It is not a rule of thumb.) The cut piece reads square - no long
+axis to compose along; where the composition above says otherwise, this
+wins.
+
+LABEL BAND. A solid band carrying this tile's name is printed along the
+lower-left edge of the piece, running parallel to it and about 13% of the
+piece's height deep at its deepest. It is in the same corner on every tile
+in this set. Whatever is drawn under it is covered, so KEEP THE IMPORTANT
+DETAIL OUT OF THAT CORNER - not empty, which on a drawing this small looks
+like a mistake, but ground, water, wall, grass, spoil: something the piece
+can afford to lose. Never the door, the working end, the one thing the tile
+is of. The subject is drawn from above and to the left, so the lit face and
+the business of it fall to the right anyway - this is asking you to keep
+them there.
+```
+
 ## tile-town-hall — two cells, 3:2 landscape
 
 > ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-town-hall.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.

@@ -3,85 +3,85 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 3415.7,
- "overhangAreaMm2": 0.46,
- "overhangShare": 0.00029,
- "worstLeanDeg": 64.8,
+ "volumeMm3": 3454.5,
+ "overhangAreaMm2": 0.05,
+ "overhangShare": 3e-05,
+ "worstLeanDeg": 53.7,
  "overhangSpots": [
   [
    [
-    0,
+    2,
+    2,
+    10
+   ],
+   0.03
+  ],
+  [
+   [
     4,
-    6
-   ],
-   0.16
-  ],
-  [
-   [
     0,
-    -6,
-    6
-   ],
-   0.12
-  ],
-  [
-   [
-    -12,
-    4,
-    6
-   ],
-   0.1
-  ],
-  [
-   [
-    -12,
-    -6,
-    6
-   ],
-   0.06
-  ],
-  [
-   [
-    -10,
-    -6,
-    4
+    16
    ],
    0.01
   ],
   [
    [
-    -10,
-    -6,
+    4,
+    -2,
+    16
+   ],
+   0.0
+  ],
+  [
+   [
+    -12,
+    -2,
     6
    ],
-   0.01
+   0.0
+  ],
+  [
+   [
+    4,
+    -2,
+    14
+   ],
+   0.0
+  ],
+  [
+   [
+    -4,
+    -10,
+    6
+   ],
+   0.0
   ]
  ],
  "sizeMm": [
   31.76,
-  18.74,
-  30.5
+  32.19,
+  17.19
  ],
- "heightMm": 30.5,
+ "heightMm": 17.19,
  "minZ": 0.0,
  "offTilePoints": 0,
- "maxOverTopMm": 0.036,
- "triangles": 42944,
+ "maxOverTopMm": 0.054,
+ "triangles": 40754,
  "ownMmPerM": 2.0875,
  "voxelMm": 0.1,
- "thinResidueMm3": 4.169,
- "thinResidueShare": 0.00195,
+ "thinResidueMm3": 6.065,
+ "thinResidueShare": 0.00397,
  "midAirLayers": 0,
  "midAirMm3": 0.0,
  "midAirAt": [],
- "bodyMm3": 2137.8,
+ "bodyMm3": 1529.2,
  "prunedMm3": 0.0,
- "seconds": 107.0,
+ "seconds": 83.4,
  "pastBaseTriangles": 0,
  "pastBaseMaxMm": 0.0,
  "sheetMm2": 0.0,
  "fileBadEdges": 0,
- "file": "tools/blender/staged/prints/lighthouse.stl",
- "bytes": 2147284,
+ "file": "docs/models/buildings/theatre.stl",
+ "bytes": 2037784,
  "ok": true
 }

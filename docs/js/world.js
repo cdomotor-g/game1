@@ -524,11 +524,15 @@
     } else if (S.fit) {
       /* a building with no room to fit a hall by (a well, an open pavilion): `fit` names the region of the model that stands for the building
          ([x0, x1, z0, z1] in the model's own metres: a well's kerb, a pavilion's paving) and `onto` the region of the built footprint it goes on
-         (all of it when `onto` is left out) - so a trough or a pennant pole may stand outside the footprint */
+         (all of it when `onto` is left out) - so a trough or a pennant pole may stand outside the footprint. `turn` (degrees, by quarter turns)
+         swings the model round to face the way the building's own front does, as its print was turned to fit the tile (tools/blender/print_solid.py) */
       const [fx0, fx1, fz0, fz1] = S.fit, bo = m.bounds, on = S.onto ? { x0: S.onto[0], x1: S.onto[1], z0: S.onto[2], z1: S.onto[3] } : bo;
-      s = Math.min((on.x1 - on.x0) / (fx1 - fx0), (on.z1 - on.z0) / (fz1 - fz0));
+      const side = (S.turn || 0) % 180 !== 0, fw = fx1 - fx0, fd = fz1 - fz0;
+      s = Math.min((on.x1 - on.x0) / (side ? fd : fw), (on.z1 - on.z0) / (side ? fw : fd));
       inner.scale.setScalar(s);
-      inner.position.set((on.x0 + on.x1) / 2 - ((fx0 + fx1) / 2) * s, 0, (on.z0 + on.z1) / 2 - ((fz0 + fz1) / 2) * s);
+      inner.position.set(-((fx0 + fx1) / 2) * s, 0, -((fz0 + fz1) / 2) * s);
+      outer.position.set((on.x0 + on.x1) / 2, 0, (on.z0 + on.z1) / 2);
+      outer.rotation.y = ((S.turn || 0) * Math.PI) / 180;
     } else {
       const bo = m.bounds, sz = box.getSize(new THREE.Vector3());
       s = Math.min((bo.x1 - bo.x0) / sz.x, (bo.z1 - bo.z0) / sz.z);
@@ -549,7 +553,28 @@
     body.traverse((o) => { if (o.isMesh || o.isLineSegments) o.visible = false; });
     g.add(worn);
     g.userData.sculpt = worn;
+    setMoving(id, g, worn);
     hangShingle(id, g, sc.group);
+  }
+  /** The named parts of a sculpted building that move (its hero's `moves`, data/components.json): the lighthouse's lamp, the theatre's flag. For looks only. */
+  let moving = [];
+  function setMoving(id, g, worn) {
+    const h = heroSpecOf(id), M = h && h.moves;
+    for (const [name, spec] of Object.entries(M || {})) {
+      const node = worn.getObjectByName(name);
+      if (!node) continue;
+      const glow = spec.glow && global.Trackside ? global.Trackside.glow(THREE, spec.glow) : null;
+      if (glow) { const k = node.getWorldScale(new THREE.Vector3()).x || 1; glow.scale.multiplyScalar(1 / k); node.add(glow); }
+      moving.push({ g, node, spec, glow, from: node.rotation.y });
+    }
+  }
+  function moveParts(clock, night, scene) {
+    moving = moving.filter((m) => { let o = m.g; while (o && o !== scene) o = o.parent; return !!o; });
+    for (const m of moving) {
+      if (m.spec.turnS) m.node.rotation.y = m.from + (night > 0.35 ? (clock / m.spec.turnS) * Math.PI * 2 : 0);
+      if (m.spec.swayDeg) m.node.rotation.y = m.from + Math.sin((clock / m.spec.swayS) * Math.PI * 2) * (m.spec.swayDeg * Math.PI) / 180;
+      if (m.glow) { const o = Math.max(0, (night - 0.35) / 0.65) * (m.spec.glow.opacity || 1); m.glow.material.opacity = o; m.glow.visible = o > 0.01; }
+    }
   }
   /** The sign on a building's front (docs/js/shingles.js), worked out once a model: hung on what is on view, and hung again when the sculpted model comes. */
   const shingles = new Map();
@@ -609,7 +634,7 @@
     const f = toward || { x: 0, z: 0 };
     g.lookAt(f.x, at.y || 0, f.z);
     /* a room turned in its building (its `turn`) has its door on that side of the building's frame: swing the building back so the DOOR faces the path */
-    { const R0 = !view.faint && roomOf(view.id); if (R0 && R0.I.room.turn) g.rotateY((-R0.I.room.turn * Math.PI) / 180); }
+    { const R0 = !view.faint && roomOf(view.id), h0 = heroSpecOf(view.id), turn = R0 ? R0.I.room.turn : !view.faint && h0 ? h0.turn : 0; if (turn) g.rotateY((-turn * Math.PI) / 180); }
     /* a finished building with a room is a doorway: world.mount looks for these */
     if (!view.faint && roomOf(view.id)) g.userData.doorway = { id: view.id, data, body };
     /* a finished building wears its sculpted model, now or when the file comes */
@@ -2931,6 +2956,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (tray) tray.update(dt);
       if (trackside) trackside.update(dt, 1 - dome.light, camera.position);
       if (airfield) airfield.update(clock, 1 - dome.light, camera.position);
+      if (moving.length) moveParts(clock, 1 - dome.light, scene);
       if (outing) outing.update(dt, 1 - dome.light, camera.position);
       if (along && along.drive) along.drive.update(dt, 1 - dome.light, camera.position);
       if (global.Steam && global.Steam.daylight) global.Steam.daylight.value = Math.max(0.12, dome.light);

@@ -55,9 +55,9 @@ What is missing is most of the rest of human knowledge. There is no bank, univer
 | --- | --- | --- | --- |
 | University | A town studies a discovery, and the study unlocks the thing the discovery was for | Science, medicine, method | P-42, P-43 |
 | Library | Keeps a copy of every study, so a fire cannot take it, and lets another town copy one without its trial | Why shared knowledge is not used up | P-42, L-59 |
-| Observatory | Foretells: a look at the top event card once a game; with another town, measures the Earth | Astronomy, geometry, navigation | L-19, L-22 |
+| Observatory (built, Law 6.6) | Foretells: a look at the top event card once a round; with another town, measures the Earth | Astronomy, geometry, navigation | L-19, L-22 |
 | Bank | Keeps coin safe, carries it by letter, lends it on a ladder that climbs | Interest, credit, insurance, density | P-44, L-04, L-40 |
-| Theatre | Stages a play from the world's repertory and clears unrest | Drama, history, power | P-45 |
+| Theatre (built, Law 6.6; its repertory still to come) | Stages a play from the world's repertory and clears unrest | Drama, history, power | P-45 |
 | Courthouse | Hears a dispute; whoever makes a claim must prove it | Law, evidence, reasoning | L-50 |
 
 Every one of them is an ordinary building to the rest of the game. Its footprint, its tile, its model and its plate come out of the same systems as the granary's, and nothing about its size is typed.

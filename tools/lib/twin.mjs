@@ -16,7 +16,7 @@ export function loadTwin() {
   const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
   shim.window = shim;
   for (const file of FILES) new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
-  return { E: shim.Engine, D: shim.GameData, T: shim.Table, B: shim.Bots, G: shim.WorldGame, H: shim.Heroes, A: shim.Arcana, Digs: shim.Digs, Residency: shim.Residency };
+  return { E: shim.Engine, D: shim.GameData, T: shim.Table, B: shim.Bots, G: shim.WorldGame, H: shim.Heroes, A: shim.Arcana, Digs: shim.Digs, Residency: shim.Residency, TE: shim.TableEvents, V: shim.Voyages };
 }
 
 /** What two copies of one game must agree on: the round, the phase, and every town's score, coin, stock, buildings and sites. */

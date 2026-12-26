@@ -69,7 +69,7 @@ Every hex you enter takes its **cost** off the P track: the cost for your way of
 
 A dash is ground that mode cannot enter at all. A fishing boat, a galley, a paddle steamer and a submarine pay their own costs for water, in [The sea](17-the-sea.md). Mounted travel needs a horse, either the commodity ridden or a horse card, and a horse card prints its own pace. A train runs only on rail, depot to depot, and a hex of rail costs it {{travel.modes.list[id=train].rail}} whatever the ground; a train card prints its pace and one with no card has {{travel.modes.list[id=train].pace}}. A pump cart runs on rail too, a hex of it for {{travel.modes.list[id=pump-cart].rail}} at pace {{travel.modes.list[id=pump-cart].pace}}, and needs no depot at either end. On a road, use the road cost whatever lies under it.
 
-Gear and peoples change the cost of ground. A dwarf pays 1 less for mountain and hills, and an elf pays 1 for forest. Boots take 1 off marsh and mountain, and a party with a coil of rope pays 1 less for hills and mountain. A travelling cloak, a staff, a map between two printed settlements and a Fair Wind each add pace as their cards say. Nothing makes a hex cost less than 1.
+Gear and peoples change the cost of ground. A dwarf pays 1 less for mountain and hills, and an elf pays 1 for forest. Boots take 1 off marsh and mountain, and a party with a coil of rope pays 1 less for hills and mountain. Fresh horses from a town's stables give a cart, a caravan or a rider {{buildings.buildings[id=stables].relay.addsPace}} more pace for a day ([The economy](06-the-economy.md)). A travelling cloak, a staff, a map between two printed settlements and a Fair Wind each add pace as their cards say. Nothing makes a hex cost less than 1.
 
 Every hex a leg enters that carries another player's road or rail pays that player a toll, below. When the leg ends, roll for discovery where you stopped — [Discovery and encounters](11-discovery.md).
 
@@ -79,7 +79,7 @@ Every hex a leg enters that carries another player's road or rail pays that play
 
 {{fig:plate:item-torch,plate:item-lantern|A torch spends its one use; a lantern takes a wear and goes on half your pace.}}
 
-After its day leg a party may push on into the dark, and only with a light in hand:
+After its day leg a party may push on into the dark, and only with a light:
 
 | Light | The night leg |
 | --- | --- |
@@ -88,6 +88,7 @@ After its day leg a party may push on into the dark, and only with a light in ha
 | A lantern | Set the P track again to half your pace, rounded up, and spend it as by day; the lantern takes 1 wear |
 | A lantern and a compass | Your full pace, and the second discovery roll is made at the ordinary monster band |
 | An Owl's Eye potion | As a lantern, for one round |
+| Your own lighthouse, its lamp lit | A boat of yours whose day leg ends within {{buildings.buildings[id=lighthouse].light.hexes}} hexes of it: your full pace, with nothing in hand |
 
 A train with a lantern fitted runs at night on its full pace; a ship with one rigged sails on half. A night leg is never free: where it ends the party makes a second discovery roll with the monster band widened by 1, and every figure in it loses 1 strength for the night without a camp (below).
 

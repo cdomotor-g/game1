@@ -451,6 +451,8 @@ The ladder, at five in a hundred a round: 20 · 21 · 22 · 23 · 24 · 26 · 27
 
 {{fig:plate:event-festival|margin|A festival lifts every spirit for a week; a theatre does it on purpose.}}
 
+**What is in the game already.** The Theatre itself, since 26 December 2026: a play once a round for 1 cloth clears the town's unrest (Law 6.6). The repertory below is still proposed.
+
 **The rule.** The **Theatre** is a civic building. Once a round, while it stands, its town may run the job **Stage a play**: workers spend the play's hours and the cloth for its costumes, and draw the top card of the REPERTORY deck. Staging a play clears unrest, as the table in *Unrest* says, and the card may do one more small thing, as it says. A play staged goes to the bottom of the deck. The first repertory, each card the real play and what it might do:
 
 | Play | Where and when | What it might do |

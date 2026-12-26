@@ -1,7 +1,7 @@
 # batch-15 cards: what was sent, and the slips
 
-Drawn 26 Dec 2026 with Krea 3 at 2K, one drawing each. They wait in [`docs/art/staged/`](../staged/) as
-`tile-<building>.png`: `tools/ship-art.mjs` only lands a plate for a building that is in the data.
+Drawn 26 Dec 2026 with Krea 3 at 2K, one drawing each. They are in [`docs/art/renders/`](../renders/) as
+`tile-<building>.png`.
 
 Every prompt began with the same paragraph:
 
