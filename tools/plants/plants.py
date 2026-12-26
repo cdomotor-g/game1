@@ -155,7 +155,7 @@ def baobab(rand):
 def flat_top(rand):
     """An umbrella thorn: a short trunk, a V of slender limbs, and two or three thin level plates of leaf with sky between."""
     a0 = rand.uniform(0, 6.28); lean = V(np.cos(a0), 0, np.sin(a0)) * .015; fork = lean + V(0, .17, 0); T = [line(rand, [(0, 0, 0), lean * .4 + V(0, .09, 0), fork], .006)]; L = []; b = rand.uniform(0, 6.28); off = V(np.cos(b), 0, np.sin(b))
-    pads = [(off * .04, .945, .56), (-off * .16, .790, .40)] + ([(V(off[2], 0, -off[0]) * .30, .86, .22)] if rand.random() < .7 else [])
+    pads = [(off * .03, .945, .49), (-off * .10, .800, .40)] + ([(V(off[2], 0, -off[0]) * .30, .86, .22)] if rand.random() < .7 else [])
     for c, y, R in pads:
         for ring, m in ((0, 1), (.36, 5), (.68, 10), (.95, 15)):
             for j in range(m): a = ring * 5 + j * 6.28 / m + rand.normal() * .15; q = R * ring * rand.uniform(.88, 1.08); w = rand.uniform(.075, .105); L.append((c + V(np.cos(a) * q, y - .040 * ring ** 2 + rand.normal() * .006, np.sin(a) * q), V(w, .021, w)))
@@ -277,14 +277,25 @@ PLANTS = {
                    leaf=dict(near=260, size=(.070, .105), out=.7, up=.45, spin=1.), mid=dict(cards=95, size=1.55), twig=dict(near=230, size=(.05, .085)), crown=(V(0, .70, 0), V(.42, .30, .42))),
     'date-palm': dict(form='palm', sheet='palm_frond', bark='stubs', trunk=.0205, tall=.64, reach=.36, wide=.30, fronds=dict(near=50, mid=28), over=.02),
     'creeping-thistle': dict(form='tuft', sheet='thistle_card', grass=dict(near=4, mid=3), straw=0, lean=.5, wide=.80, foot=.72),
+    'pampas-grass': dict(form='tuft', sheet='plume_card', grass=dict(near=5, mid=3), straw=.5, lean=.7, wide=1.02, foot=.60),
+    'stinging-nettle': dict(form='tuft', sheet='nettle_card', grass=dict(near=5, mid=3), straw=0, lean=.7, wide=.80, foot=.62),
+    'corn-poppy': dict(form='tuft', sheet='poppy_card', grass=dict(near=4, mid=3), straw=0, lean=.7, wide=.92, foot=.70),
+    'paper-daisy': dict(form='tuft', sheet='daisy_card', grass=dict(near=4, mid=3), straw=0, lean=.6, wide=.90, foot=.66),
+    'dandelion': dict(form='tuft', sheet='dandelion_card', grass=dict(near=4, mid=3), straw=0, lean=.8, wide=1.15, foot=.75),
+    'fireweed': dict(form='tuft', sheet='spire_card', grass=dict(near=4, mid=3), straw=0, lean=.6, wide=.88, foot=.62),
+    'dock': dict(form='tuft', sheet='dock_card', grass=dict(near=4, mid=3), straw=0, lean=.6, wide=.95, foot=.70),
+    'camelthorn': dict(form='tuft', sheet='wiry_card', grass=dict(near=5, mid=3), straw=0, lean=.9, wide=1.25, foot=.80),
+    'saw-palmetto': dict(form='palm', sheet='fan_frond', bark='stubs', trunk=.045, tall=.05, foot=(.2, .3), head=.2, reach=.86, wide=.80, fold=.12, arch=(1.50, 1.18, .40), fronds=dict(near=22, mid=14), bark_v=4, over=.02),
+    'heliconia': dict(form='palm', sheet='paddle_frond', bark='hoops', trunk=.030, tall=.05, reach=.92, wide=.95, fold=.12, arch=(1.50, .52, .62), fronds=dict(near=15, mid=10), bark_v=6, over=.02, bloom=True),
+    'giant-groundsel': dict(form='palm', sheet='strap_leaf', bark='shag', trunk=.050, tall=.62, bend=.03, foot=(.35, .16), head=.45, reach=.21, wide=.42, fold=.18, arch=(1.40, 1.75, .45), fronds=dict(near=26, mid=14), skirt=16, arms=4, bark_v=3, over=.02),
     'wild-oat': dict(form='tuft', sheet='grass_card', grass=dict(near=7, mid=3)),
     'umbrella-thorn': dict(form='flat top', shape=flat_top, sheet='acacia_spray', bark='cracked', trunk=.026, flare=.3, goals=1100, kill=.028, wander=.25, droop=0., step=.024, thin=.0060, fine=.0030, mid_fine=.0048, clear=.55, bark_v=5, dark=(.0060, .62),
-                           leaf=dict(near=760, size=(.100, .150), out=.80, up=.05, level=.3, spin=.6, lay=1.2), mid=dict(cards=165, size=1.65), twig=dict(near=230, size=(.07, .12)), crown=(V(0, .72, 0), V(.62, .30, .62))),
+                           leaf=dict(near=1050, size=(.105, .155), out=.62, up=.05, level=.55, spin=.9, lay=.7), mid=dict(cards=230, size=1.65), twig=dict(near=230, size=(.07, .12)), crown=(V(0, .72, 0), V(.62, .30, .62))),
     'white-willow': dict(form='weeping', shape=willow, sheet='willow_spray', bark='ridged', trunk=.041, flare=.45, goals=980, kill=.034, wander=.35, droop=.10, step=.026, fine=.0032, mid_fine=.0060, clear=.13, bark_v=4,
                          leaf=dict(near=430, size=(.105, .165), out=.46, up=-.46, spin=1.0, along=.25, drape=.1), mid=dict(cards=130, size=1.6), twig=dict(near=230, size=(.10, .16), hang=1), crown=(V(0, .55, 0), V(.42, .48, .42))),
     'tamarisk': dict(form='weeping', shape=wisps, sheet='wisp_spray', bark='cracked', trunk=.026, flare=.2, goals=820, kill=.036, wander=.45, droop=.05, step=.028, fine=.0036, mid_fine=.0062, clear=.16, bark_v=4, bloom=.34,
                      leaf=dict(near=380, size=(.125, .190), out=.50, up=-.24, spin=1.1, along=.5, drape=.3), mid=dict(cards=115, size=1.55), twig=dict(near=170, size=(.11, .17)), crown=(V(0, .52, 0), V(.46, .48, .46))),
-    'kapok': dict(form='emergent', shape=tiers, sheet='hand_spray', bark='thorns', trunk=.036, sides=36, sides_at=.9, flare=5.4, foot=.24, roots=6, hold=.3, goals=820, kill=.030, wander=.40, droop=-.02, step=.024, fine=.0034, mid_fine=.0060, clear=.58, bark_v=6,
+    'kapok': dict(form='emergent', shape=tiers, sheet='hand_spray', bark='thorns', trunk=.036, sides=36, sides_at=.9, flare=4.2, foot=.24, roots=6, hold=.3, goals=820, kill=.030, wander=.40, droop=-.02, step=.024, fine=.0034, mid_fine=.0060, clear=.58, bark_v=6,
                   leaf=dict(near=440, size=(.075, .110), out=.70, up=.25, spin=1., lay=.12), mid=dict(cards=120, size=1.7), twig=dict(near=200, size=(.06, .10)), crown=(V(0, .76, 0), V(.38, .24, .38))),
     'kauri': dict(form='emergent', shape=column, sheet='oval_spray', bark='scales', trunk=.036, flare=.25, goals=700, kill=.032, wander=.42, droop=-.05, step=.024, fine=.0034, mid_fine=.0060, clear=.55, bark_v=5,
                   leaf=dict(near=400, size=(.070, .105), out=.65, up=.35, spin=1.1), mid=dict(cards=110, size=1.7), crown=(V(0, .76, 0), V(.32, .23, .32))),

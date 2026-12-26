@@ -27,6 +27,14 @@ def shape(kind):
     if kind == 'finger': return np.c_[t, .155 * np.sin(np.pi * t ** 1.35) ** .85 + .006]
     if kind == 'spiny':  # a thistle's leaf: deep lobes, each drawn out to a spine
         k = np.abs((t * 5.5) % 1 - .5) * 2; return np.c_[t, np.sin(np.pi * np.clip(t * .97 + .02, 0, 1)) ** .6 * (.045 + .20 * k ** 2.2) + .006]
+    if kind == 'toothed':  # a nettle's: broad and round at the foot, drawn to a point, a saw edge all the way
+        return np.c_[t, .34 * np.sin(np.pi * np.clip(t * .97 + .03, 0, 1) ** .62) ** .8 * (.80 + .20 * ((t * 11) % 1)) + .004]
+    if kind == 'cut':  # a poppy's: narrow, with long blunt lobes on both sides
+        return np.c_[t, np.sin(np.pi * np.clip(t * .9 + .08, 0, 1)) ** .7 * (.05 + .24 * (.5 - .5 * np.cos(t * 2 * np.pi * 5)) ** 1.4) + .006]
+    if kind == 'hooked':  # a dandelion's: widest at the end, its teeth pointing back at the root
+        k = (t * 6) % 1; return np.c_[t, np.where(t < .84, (.035 + .19 * (1 - k)) * (.45 + .7 * t), .19 * ((1 - t) / .16) ** .8) + .004]
+    if kind == 'wavy': return np.c_[t, np.where(t < .12, .02, .20 * np.sin(np.pi * np.clip((t - .10) / .92, 0, 1) ** .85) ** .7 * (1 + .09 * np.cos(t * 52))) + .004]
+    if kind == 'strap': return np.c_[t, .035 + .15 * np.clip(t * 1.5 - .1, 0, 1) ** 1.2 * np.clip((1 - t) / .16, 0, 1) ** .5]
     raise KeyError(kind)
 
 
@@ -427,6 +435,190 @@ def fern_frond(rand, px):
             q = i / m
             for sd in (-1, 1): s.leaf('leaflet', p + u * L * (.05 + .95 * q), a + sd * (1.15 - .35 * q), (.046 - .030 * q) * min(1, L / .16 + .35), v * rand.uniform(.9, 1.04), 0, ink=.55, wide=1.15)
     s.line([(.5, 1.), (.5, .5)], .020, 175); s.line([(.5, .5), (.5, .03)], .010, 195); return s.done()
+
+
+def stalk(s, P, w, v):
+    """A stem drawn through its points; gives the place at any share of its way up."""
+    P = np.asarray(P, float); u = np.linspace(0, 1, len(P)); t = np.linspace(0, 1, 24); k = np.array([np.polyval(np.polyfit(u, P[:, i], min(len(P) - 1, 3)), t) for i in (0, 1)]).T
+    for i in range(23): s.line([k[i], k[i + 1]], w * (1 - .55 * t[i]), v)
+    return lambda q: np.array([np.interp(q, t, k[:, i]) for i in (0, 1)])
+
+
+def leaves_on(s, rand, jobs, kind, lo=140, hi=250, wide=1., bend=.45):
+    """Leaves in a mixed order, the last ones lightest: they are the ones in front."""
+    rand.shuffle(jobs)
+    for i, (p, a, L) in enumerate(jobs): s.leaf(kind, p, a, L, (lo + (hi - lo) * i / max(1, len(jobs) - 1)) * (.80 + .20 * min(1, 1.5 * (1 - p[1]))), rand.uniform(-bend, bend) + bend * .8 * np.sign(np.cos(a)), wide=wide)
+
+
+def plume_card(rand, px, k):
+    """A great tussock from the side: a fountain of narrow blades, and tall straight stems with a soft plume on each. Gives (blades, plumes)."""
+    s, b = Sheet(px), Sheet(px); n = 120; tops = []
+    for j in range([7, 5, 6, 4][k]): x = .5 + (j - [3, 2, 2.5, 1.5][k]) * .085 + rand.normal() * .02; tops.append((x, rand.uniform(.05, .20) + abs(x - .5) * .35))
+    for x, y in tops: s.line([(.5 + (x - .5) * .3, .95), (.5 + (x - .5) * .7, .5), (x, y + .12)], .0065, 205)
+    for j in range(n):
+        f = j / n; x = .5 + rand.normal() * .07; lean = rand.uniform(-1, 1); L = rand.uniform(.50, .74); t = np.linspace(0, 1, 14); c = np.c_[x + lean * L * .72 * t ** 1.5, 1 - L * (t * (1.12 - .30 * abs(lean)) - abs(lean) ** 1.2 * t ** 3 * .78)]; c[:, 1] = np.minimum(c[:, 1], .995); w = .0062 * np.sin(np.pi * (t * .9 + .09)) ** .5; m = np.gradient(c, axis=0); m = np.c_[-m[:, 1], m[:, 0]]; m /= np.linalg.norm(m, axis=1, keepdims=True); A, B = c + m * w[:, None], c - m * w[:, None]
+        for i in range(13): v = int((78 + 120 * f) * (.72 + .45 * t[i])); s.d.polygon([tuple(q * s.S) for q in (A[i], A[i + 1], B[i + 1], B[i])], fill=(min(v, 255),) * 3 + (255,))
+    for x, y in tops:
+        foot = np.array([.5 + (x - .5) * .86, y + .27]); top = np.array([x, y]); tip = np.sign(x - .5 + 1e-6) * rand.uniform(.0, .03)
+        for i in range(210): t = rand.uniform(0, 1); p = foot + (top - foot) * t; w = .034 * np.sin(np.pi * (t * .80 + .14)) ** .8; a = rand.uniform(-1, 1); q = p + np.array([a * w + tip * t, -rand.uniform(.025, .060)]); b.line([p, (p + q) / 2 + [a * w * .25, 0], q], .0034, int(np.clip(232 - 62 * abs(a) - 45 * (a < 0) * abs(a) + rand.normal() * 12, 120, 255)))
+    return s.done(), b.done()
+
+
+def nettle_card(rand, px, k):
+    """Straight stems with toothed leaves in pairs, smaller to the top, and tassels where the upper leaves join; its blossom small tufts at the tips. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs, tufts = [], []
+    for j in range([5, 4, 5, 3][k]):
+        x = .5 + (j - [2, 1.5, 2, 1][k]) * .15 + rand.normal() * .025; y = rand.uniform(.05, .11) if j == [2, 1, 3, 1][k] else rand.uniform(.14, .42); at = stalk(s, [(.5 + (x - .5) * .62, 1.), (.5 + (x - .5) * .85, .6), (x, y)], .011, 150); n = int(13 * (1 - y)) + 2
+        for i in range(n):
+            t = .12 + .86 * i / (n - 1); L = (.105 * np.sin(np.pi * np.clip(t * .74 + .20, 0, 1)) + .022) * rand.uniform(.8, 1.15); turn = 1 if i % 2 else .60
+            for sd in (-1, 1): jobs.append((at(t), np.pi / 2 - sd * (rand.uniform(.75, 1.25) if t < .8 else rand.uniform(1.6, 2.2)), L * turn))
+            if t > .5:
+                for sd in (-1, 1): p = at(t); q = p + np.array([sd * rand.uniform(.02, .035), rand.uniform(.035, .06) * (1.3 - t)]); [s.line([p + (q - p) * z, p + (q - p) * z + [.004, .004]], .0075, 236) for z in np.linspace(.2, 1, 6)]
+            if t > .74: tufts += [at(t) + np.array([sd * .045 * (1.25 - t) * 2.2, -.018]) for sd in (-1, 1)]
+        tufts.append(at(1.) - [0, .012])
+    leaves_on(s, rand, jobs, 'toothed', 128, 246, 1., .35)
+    for c in tufts:
+        for q in range(4):
+            e = np.clip(c + rand.normal(size=2) * [.016, .009], .02, .98); b.d.ellipse([tuple((e - .008) * b.S), tuple((e + .008) * b.S)], fill=(165,) * 3 + (255,)); [b.line([e, e + np.array([np.cos(a), np.sin(a)]) * rand.uniform(.009, .015)], .0034, int(rand.uniform(195, 255))) for a in rand.uniform(-3.3, .15, 12)]
+    return s.done(), b.done()
+
+
+def poppy_card(rand, px, k):
+    """Cut leaves near the ground, thin bare stems, and on each an open cup of four crumpled petals, a nodding bud or a seed pot. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs = []; cups = []
+    for j in range(20): a = -np.pi / 2 + rand.uniform(-1.25, 1.25); jobs.append((np.array([.5 + rand.normal() * .05, rand.uniform(.90, 1.)]), a, rand.uniform(.17, .29)))
+    m = [5, 4, 6, 4][k]
+    for j in range(m):
+        x = .5 + (j - (m - 1) / 2) * .155 + rand.normal() * .02; y = rand.uniform(.10, .15) if j == m // 2 else rand.uniform(.16, .44); at = stalk(s, [(.5 + (x - .5) * .30, 1.), (.5 + (x - .5) * .55 + rand.normal() * .02, .62), (x, y)], .0080, 165)
+        for t in (.22, .40, .56): jobs.append((at(t), -np.pi / 2 + rand.choice([-1, 1]) * rand.uniform(.5, .9), rand.uniform(.10, .17) * (1.25 - t)))
+        kind = 'cup' if j != (m - 1 if k % 2 else 0) else ('bud' if k % 2 else 'pot')
+        if kind == 'cup': cups.append((at(1.), rand.uniform(.070, .092)))
+        elif kind == 'pot': c = at(1.); s.leaf('petal', c + [0, .03], -np.pi / 2, .055, 190, 0, wide=1.3); s.line([c + [-.017, -.024], c + [.017, -.024]], .009, 150)
+        else: c = at(1.); s.line([c, c + [.025, -.012], c + [.036, .012]], .006, 165); s.leaf('oval', c + [.036, .006], np.pi / 2, .055, 185, 0, wide=1.3)
+    leaves_on(s, rand, jobs, 'cut', 120, 240, 1.15, .4)
+    for c, r in cups:
+        c = np.array(c); tilt = rand.uniform(-.25, .25); R2 = lambda q: np.array([q[0] * np.cos(tilt) - q[1] * np.sin(tilt), q[0] * np.sin(tilt) + q[1] * np.cos(tilt)])
+        for at_, half, up, v in (((0, 0), 1.0, 1.02, 176), ((-.42, .02), .74, .88, 214), ((.42, .02), .74, .92, 200), ((0, .10), .86, .58, 246)):
+            th = np.linspace(np.pi, 2 * np.pi, 26); crumple = 1 + .055 * np.sin(th * 9 + rand.uniform(0, 6)) + rand.normal(size=26) * .015; pts = [R2(np.array([at_[0] * r + np.cos(a) * half * r * z, at_[1] * r + np.sin(a) * up * r * z])) + c for a, z in zip(th, crumple)]; pts += [c + R2(np.array([at_[0] * r * .4 + half * r * .42, r * .24])), c + R2(np.array([0, r * .34])), c + R2(np.array([at_[0] * r * .4 - half * r * .42, r * .24]))]
+            b.d.polygon([tuple(p * b.S) for p in pts], fill=(v,) * 3 + (255,)); b.d.line([tuple(p * b.S) for p in pts[:26]], fill=(int(v * .80),) * 3 + (255,), width=max(1, int(b.S * .003)))
+            for a in np.linspace(3.5, 5.9, 7): b.line([c + R2(np.array([at_[0] * r * .5, r * .16])), c + R2(np.array([at_[0] * r + np.cos(a) * half * r * .82, at_[1] * r + np.sin(a) * up * r * .82]))], .0016, int(v * .88))
+        for _ in range(16): p = c + R2(rand.normal(size=2) * [r * .20, r * .07] + [0, -r * .42]); b.line([p, p + [0, .004]], .006, 40)
+    return s.done(), b.done()
+
+
+def rayed(b, s, rand, c, r, squash, v=235, cone=.36, rings=3):
+    """One head of many narrow petals seen from a little above its side, on a small green cup."""
+    c = np.array(c, float); s.leaf('petal', c + [0, r * .75], -np.pi / 2, r * .9, 165, 0, wide=1.4)
+    for ring in range(rings):
+        n = 20 - 3 * ring; q = r * (1 - .24 * ring); a0 = rand.uniform(0, 1)
+        for i in sorted(range(n), key=lambda i: np.sin((i + a0) / n * 6.283)):
+            a = (i + a0) / n * 6.283; d = np.array([np.cos(a), np.sin(a) * squash - .12 * ring]); L = np.hypot(*d); b.leaf('lance', c + [0, -r * .10 * ring], np.arctan2(d[1], d[0]), q * L * rand.uniform(.93, 1.04), v * (.80 + .07 * ring) * (1.05 if np.sin(a) > 0 else .90), 0, ink=.72, wide=2.1 / max(.5, L))
+    w = r * cone; e = c + [0, -r * .22]; b.d.ellipse([tuple((e - [w, w * squash]) * b.S), tuple((e + [w, w * squash]) * b.S)], fill=(int(v * .66),) * 3 + (255,))
+    for _ in range(26): p = e + rand.normal(size=2) * [w * .45, w * squash * .45]; b.line([p, p + [0, .002]], .0038, int(rand.uniform(.60, .95) * v))
+
+
+def daisy_card(rand, px, k):
+    """Stiff stems set with narrow leaves all the way, each ending in one or two broad papery heads. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs, heads = [], []; m = [4, 3, 5, 3][k]
+    for j in range(m):
+        x = .5 + (j - (m - 1) / 2) * .185 + rand.normal() * .02; y = rand.uniform(.09, .13) if j == m // 2 else rand.uniform(.17, .40); at = stalk(s, [(.5 + (x - .5) * .40, 1.), (.5 + (x - .5) * .72, .6), (x, y)], .011, 170); heads.append((at(1.), rand.uniform(.068, .085)))
+        if j % 2 == 0: p = at(.76); q = p + np.array([rand.choice([-1, 1]) * .085, -.10]); s.line([p, q], .007, 170); heads.append((q, rand.uniform(.034, .046)))
+        for i in range(17): t = .02 + .88 * i / 16; jobs.append((at(t), -np.pi / 2 + (1 if i % 2 else -1) * rand.uniform(.45, 1.05), rand.uniform(.13, .19) * (1.2 - .75 * t)))
+    leaves_on(s, rand, jobs, 'lance', 125, 245, 1.35, .35)
+    for c, r in heads: rayed(b, s, rand, np.clip(c, .09, .91), r, .52)
+    return s.done(), b.done()
+
+
+def dandelion_card(rand, px, k):
+    """A flat rosette of hooked leaves, and bare hollow stems with a golden head, one shut and one gone to a clock. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs = []; m = [5, 4, 6, 4][k]; heads = []
+    for j in range(17): a = -np.pi / 2 + rand.uniform(-1.42, 1.42); jobs.append((np.array([.5 + rand.normal() * .03, rand.uniform(.94, .99)]), a, rand.uniform(.28, .46) * (.62 + .38 * abs(np.sin(a + np.pi / 2)))))
+    leaves_on(s, rand, jobs, 'hooked', 130, 250, .95, .5)
+    for j in range(m): x = .5 + (j - (m - 1) / 2) * .16 + rand.normal() * .02; at = stalk(s, [(.5 + (x - .5) * .2, .97), (.5 + (x - .5) * .6, .6), (x, rand.uniform(.12, .42))], .013, 205); heads.append(at(1.))
+    for j, c in enumerate(heads):
+        if j == k % m and k % 2 == 0:
+            for _ in range(70): a = rand.uniform(0, 6.283); q = c + np.array([np.cos(a), np.sin(a)]) * .072 * rand.uniform(.82, 1.); s.line([c, q], .0020, 235); s.line([q - [.007, 0], q + [.007, 0]], .0030, 255)
+        else: rayed(b, s, rand, np.clip(c, .1, .9), .080, .50, 238, .20, 4)
+    return s.done(), b.done()
+
+
+def spire_card(rand, px, k):
+    """Tall stems, thick with narrow leaves below and a long tapering spire of open flowers above, buds at its tip. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs, fl = [], []; m = [4, 3, 5, 3][k]
+    for j in range(m):
+        x = .5 + (j - (m - 1) / 2) * .19 + rand.normal() * .03; y = rand.uniform(.03, .07) if j == m // 2 else rand.uniform(.12, .36); at = stalk(s, [(.5 + (x - .5) * .55, 1.), (.5 + (x - .5) * .82, .6), (x, y)], .010, 160)
+        for i in range(26): t = .03 + .60 * i / 25; sd = 1 if i % 2 else -1; jobs.append((at(t), -np.pi / 2 + sd * rand.uniform(.75, 1.30), rand.uniform(.12, .17) * (1.12 - .55 * t)))
+        for i in range(40): t = .60 + .36 * i / 39; f = (t - .60) / .36; p = at(t) + np.array([(1 if i % 2 else -1) * rand.uniform(.2, 1) * .046 * (1 - .80 * f), rand.normal() * .006]); fl.append((p, .026 * (1 - .52 * f)))
+        for i in range(12): t = .94 + .06 * i / 11; p = at(t); s.leaf('oval', p, -np.pi / 2 + (1 if i % 2 else -1) * .8, .022, 190, 0, wide=1.2)
+    leaves_on(s, rand, jobs, 'lance', 125, 246, 1.25, .30); rand.shuffle(fl)
+    for i, (c, r) in enumerate(fl): flower(b, np.clip(c, .03, .97), r, 175 + 78 * i / len(fl), rand, 4 + i % 2)
+    return s.done(), b.done()
+
+
+def dock_card(rand, px, k):
+    """Great crinkled leaves from the ground, and a branched rusty spike of small hanging seeds. Gives (leaf, seed)."""
+    s, b = Sheet(px), Sheet(px); jobs = []; beads = []
+    for j in range([1, 1, 1, 2][k]):
+        x = .5 + (0 if k < 3 else (j - .5) * .30) + rand.normal() * .02; at = stalk(s, [(.5 + (x - .5) * .3, 1.), (.5 + (x - .5) * .8, .5), (x, .05 + .13 * j)], .016, 150)
+        for i in range(9): t = .34 + .055 * i; p = at(t); sd = 1 if i % 2 else -1; q = p + np.array([sd * (.080 - .045 * i / 8), -(.19 - .09 * i / 8)]); s.line([p, p * .5 + q * .5 + [sd * .014, .01], q], .006, 150); beads += [(p + (q - p) * z, .0125) for z in np.linspace(.25, 1, 11)]
+        beads += [(at(t), .012) for t in np.linspace(.70, 1, 26)]
+        for t in (.16, .27, .38): jobs.append((at(t), -np.pi / 2 + rand.choice([-1, 1]) * .8, .20 * (1.2 - t)))
+    for j in range(13): a = -np.pi / 2 + rand.uniform(-1.32, 1.32); jobs.append((np.array([.5 + rand.normal() * .03, rand.uniform(.92, .99)]), a, rand.uniform(.36, .49) * (.75 + .25 * abs(np.cos(a)))))
+    leaves_on(s, rand, jobs, 'wavy', 120, 246, 1.05, .5); rand.shuffle(beads)
+    for i, (c, r) in enumerate(beads):
+        for _ in range(3): c2 = c + rand.normal(size=2) * [.007, .005]; b.leaf('oval', c2, np.pi / 2 + rand.normal() * .5, r * 1.45, 150 + 105 * rand.uniform(0, 1), 0, ink=.6, wide=1.5)
+    return s.done(), b.done()
+
+
+def wiry_card(rand, px, k):
+    """A low tangle of thin stems that fork and zigzag outwards, small oval leaves and a thorn at every bend, a few small flowers. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs, ends = [], []
+
+    def grow(p, a, L, w, deep):
+        n = 5
+        for i in range(n):
+            a += (.30 if i % 2 else -.30) + rand.normal() * .10; q = p + np.array([np.cos(a), np.sin(a)]) * L / n; q[1] = min(q[1], .985)
+            if not .04 < q[0] < .96 or q[1] < .04: break
+            s.line([p, q], w * (1 - .1 * i), 165); p = q; sd = rand.choice([-1, 1]); e = a + sd * rand.uniform(.6, 1.1); s.line([p, p + np.array([np.cos(e), np.sin(e)]) * .036], .0036, 225)
+            jobs.append((p, a - sd * rand.uniform(.5, 1.3), rand.uniform(.024, .038)))
+            if deep < 2 and i >= 1: grow(p, a + sd * rand.uniform(.35, .75), L * rand.uniform(.42, .60), w * .68, deep + 1)
+        ends.append(p)
+    m = [6, 5, 7, 5][k]
+    for j in range(m): a = -np.pi / 2 + (j - (m - 1) / 2) * .36 + rand.normal() * .08; grow(np.array([.5 + rand.normal() * .02, .99]), a, .30 + .24 * np.cos(a + np.pi / 2) ** 2, .0085, 0)
+    leaves_on(s, rand, jobs, 'oval', 135, 250, 1.1, .2); rand.shuffle(ends)
+    for c in ends[:len(ends) // 5]: flower(b, np.clip(c, .03, .97), .017, 235, rand, 5)
+    return s.done(), b.done()
+
+
+def fan_frond(rand, px):
+    """A stiff fan on a long thorny stalk: many pointed blades spread from one place, split half way in."""
+    s = Sheet(px); c = np.array([.5, .56]); s.line([(.5, 1.), (.5, .56)], .016, 165); n = 27; order = sorted(range(n), key=lambda i: -abs(i - n // 2))
+    for i in order: f = (i - n // 2) / (n // 2); a = -np.pi / 2 + f * 2.05; L = (.53 - .13 * abs(f) ** 1.5) * rand.uniform(.93, 1.03); L = min(L, .97 * min([abs(((0 if d < 0 else 1) - q) / d) if abs(d) > .05 else 9 for q, d in zip(c, (np.cos(a), np.sin(a)))])); s.leaf('sickle', c, a, L, 160 + 80 * (i % 2) * .5 + 45 * (1 - abs(f)), rand.normal() * .05, wide=.85)
+    return s.done()
+
+
+def paddle_frond(rand, px):
+    """One great paddle on a long stalk, split along its side veins by the wind; beside the stalk, now and then, a hanging chain of bright bracts. Gives (leaf, bracts)."""
+    s, b = Sheet(px), Sheet(px); n = 34; lo, hi = .60, .015; s.line([(.5, 1.), (.5, .55)], .022, 185); tear = {sd: set(rand.choice(np.arange(3, n - 2), 5, replace=False)) for sd in (-1, 1)}
+    W = lambda t: .175 * np.sin(np.pi * np.clip(t * .93 + .055, 0, 1)) ** .55 * (1 - .22 * t)
+    for sd in (-1, 1):
+        for i in range(n):
+            t0, t1 = i / n, (i + 1) / n; y0, y1 = lo + (hi - lo) * t0, lo + (hi - lo) * t1; g = .012 if i in tear[sd] else 0; rise = .055; v = (222 if sd > 0 else 190) * (.93 + .07 * (i % 2)) * rand.uniform(.97, 1.03); P = [(.5, y0 - g * .2), (.5 + sd * W(t0), y0 - rise - g), (.5 + sd * W(t1), max(.004, y1 - rise + (0 if i + 1 not in tear[sd] else .004))), (.5, y1)]
+            s.d.polygon([tuple(np.array(p) * s.S) for p in P], fill=(int(v),) * 3 + (255,)); s.line([P[0], P[1]], .0016, int(v * .80))
+    s.line([(.5, .62), (.5, .06)], .011, 246)
+    if rand.uniform() < .62:
+        x = .5 + rand.choice([-1, 1]) * .13; s.line([(.5, .70), (.5 + (x - .5) * .6, .54), (x, .51), (x, .56)], .009, 180); y = .545
+        for i in range(9): sd = 1 if i % 2 else -1; b.leaf('petal', (x, y), np.pi / 2 - sd * .95, .080 - .004 * i, 238 - 5 * i, sd * -.4, ink=.7, wide=.75); y += .026
+        b.line([(x, .535), (x, y)], .008, 215)
+    return s.done(), b.done()
+
+
+def strap_leaf(rand, px):
+    """One long thick leaf, broadest near its blunt end, with a pale rib."""
+    s = Sheet(px); s.leaf('strap', (.5, 1.), -np.pi / 2, .985, 215, rand.normal() * .03, ink=.62, wide=1.9); s.line([(.5, 1.), (.5, .06)], .022, 250)
+    for t in np.linspace(.2, .9, 11):
+        for sd in (-1, 1): s.line([(.5, 1 - t), (.5 + sd * .20 * min(1, t * 1.2), 1 - t - .07)], .004, 185)
+    return s.done()
 
 
 def cactus_flower(rand, px):

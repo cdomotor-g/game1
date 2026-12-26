@@ -82,10 +82,21 @@ def palm(R, rand):
             P = np.array(P); q = 3 if level == 'near' else 2; f = [t_ for i in range(seg) for j in range(q - 1) for t_ in ([i * q + j, i * q + j + 1, i * q + j + q], [i * q + j + 1, i * q + j + q + 1, i * q + j + q])]
             o = (P - head) / R['reach']; N = G.unit(o * [.8, .6, .8] + [0, .55, 0]); g = (.60 + .45 * np.clip(np.linalg.norm(o, axis=1), 0, 1)) * (1.06 - .34 * age) * rand.uniform(.92, 1.06); m.add(P, N, U, np.repeat(g[:, None], 3, 1), f)
         near = level == 'near'; out[level] = dict(wood=G.wood(pos, par, r, .001, lambda a: 10 if near else 5, .004 if near else .012, .35, R.get('bark_v', 9.), phase=ph), leaf=m); extras(R, np.random.default_rng(int(ph * 1e6)), out[level]['wood'], head, near)
+        if R.get('bloom'): out[level]['bloom'] = m
+        if R.get('arms'): arms(R, np.random.default_rng(int(ph * 1e6) + 7), out[level], head, near)
     k = 1 / (max(m_.arrays()[0][:, 1].max() for m_ in out['near'].values()) + R.get('over', 0))
     for lv in out.values():
-        for m_ in lv.values(): m_.p = [p * k for p in m_.p]
+        for m_ in {id(m_): m_ for m_ in lv.values()}.values(): m_.p = [p * k for p in m_.p]
     return out
+
+
+def arms(R, rand, out, head, near):
+    """Stout arms that leave the stem and turn up, each with a head like the stem's own, a little smaller."""
+    leaf = [np.array(q) for q in out['leaf'].arrays()]; a = rand.uniform(0, 6.28); r = R['trunk']
+    for k in range(R['arms']):
+        a += 2.4; d = np.array([np.cos(a), 0, np.sin(a)]); y = R['tall'] * rand.uniform(.40, .66); w = rand.uniform(.20, .29); top = R['tall'] * rand.uniform(.80, 1.02); size = rand.uniform(.66, .84); foot = head * (y / head[1]); tip = np.array([head[0], 0, head[2]]) + d * w + [0, top, 0]
+        t = np.linspace(0, 1, 9 if near else 5); mid = np.array([tip[0], y + .04, tip[2]]); P = (1 - t)[:, None] ** 2 * foot + (2 * t * (1 - t))[:, None] * mid + t[:, None] ** 2 * tip; pipe(out['wood'], P, r * (.62 + .42 * np.clip((t - .72) / .2, 0, 1)) * size ** .3, 8 if near else 5, np.array([.92, .92, .92]), R.get('bark_v', 9.) * 2.2)
+        c, s = np.cos(a), np.sin(a); T = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]); out['leaf'].add((leaf[0] - head) @ T * size + tip, leaf[1] @ T, leaf[2], leaf[3][:, :3], leaf[4]); extras({'skirt': R.get('skirt', 0) * 2 // 3}, rand, out['wood'], tip, near)
 
 
 def pipe(m, P, r, sides, tint, v=8., ribs=0, u=1., closed=False):
@@ -211,7 +222,7 @@ def grey(im):
 
 def look(name, all_v, S, folder):
     """A quick sheet: each variant near from two sides, then mid, then bare."""
-    LEAF = {'english-oak': '#74947B', 'scots-pine': '#688575', 'river-red-gum': '#769388', 'lentisk': '#637F70', 'wild-oat': '#A0A47B', 'stone-pine': '#6B8A70', 'rosemary': '#7F958F', 'beech': '#6E8A66', 'silver-birch': '#93A370', 'date-palm': '#74877A', 'creeping-thistle': '#6B8570', 'baobab': '#7E956F', 'umbrella-thorn': '#8B9A62', 'white-willow': '#94A797', 'tamarisk': '#8FA398', 'golden-wattle': '#77917F', 'coconut-palm': '#7E9A6B', 'bamboo': '#9FB070', 'banyan': '#567A64', 'tree-fern': '#6C9270'}.get(name, '#5F7C6C'); WOOD = {'scots-pine': '#876A5A', 'river-red-gum': '#C0BCB5', 'stone-pine': '#8A705C', 'oleander': '#9A9284', 'beech': '#A3A29B', 'silver-birch': '#E2DED4', 'date-palm': '#8A7A66', 'baobab': '#A8958B', 'saguaro': '#7F9C84', 'kapok': '#B9B4A6', 'coconut-palm': '#A89E8C', 'bamboo': '#A9B277', 'tree-fern': '#7A5A44', 'banyan': '#8C8274', 'white-willow': '#857B69', 'kauri': '#A69C8E'}; BLOOM = {'rosemary': '#8C86B8', 'creeping-thistle': '#A077A0', 'golden-wattle': '#E3B23C', 'saguaro': '#F4EEDC', 'tamarisk': '#E3BFC0'}.get(name, '#C98079'); WOOD = WOOD.get(name, '#625745'); rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+    LEAF = {'english-oak': '#74947B', 'scots-pine': '#688575', 'river-red-gum': '#769388', 'lentisk': '#637F70', 'wild-oat': '#A0A47B', 'stone-pine': '#6B8A70', 'rosemary': '#7F958F', 'beech': '#6E8A66', 'silver-birch': '#93A370', 'date-palm': '#74877A', 'creeping-thistle': '#6B8570', 'baobab': '#7E956F', 'umbrella-thorn': '#8B9A62', 'white-willow': '#94A797', 'tamarisk': '#8FA398', 'golden-wattle': '#77917F', 'coconut-palm': '#7E9A6B', 'bamboo': '#9FB070', 'banyan': '#567A64', 'tree-fern': '#6C9270', 'pampas-grass': '#7E9280', 'stinging-nettle': '#5F8468', 'corn-poppy': '#7C9A80', 'paper-daisy': '#7C9A7C', 'dandelion': '#7E9C64', 'fireweed': '#6E9074', 'dock': '#74906A', 'camelthorn': '#8A9C80', 'saw-palmetto': '#7C9A7C', 'heliconia': '#6C9A68', 'giant-groundsel': '#7E9684'}.get(name, '#5F7C6C'); WOOD = {'scots-pine': '#876A5A', 'river-red-gum': '#C0BCB5', 'stone-pine': '#8A705C', 'oleander': '#9A9284', 'beech': '#A3A29B', 'silver-birch': '#E2DED4', 'date-palm': '#8A7A66', 'baobab': '#A8958B', 'saguaro': '#7F9C84', 'kapok': '#B9B4A6', 'coconut-palm': '#A89E8C', 'bamboo': '#A9B277', 'tree-fern': '#7A5A44', 'banyan': '#8C8274', 'white-willow': '#857B69', 'kauri': '#A69C8E'}; BLOOM = {'rosemary': '#8C86B8', 'creeping-thistle': '#A077A0', 'golden-wattle': '#E3B23C', 'saguaro': '#F4EEDC', 'tamarisk': '#E3BFC0'}.get(name, '#C98079'); WOOD = WOOD.get(name, '#625745'); rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255
     tex = {k: np.asarray(im.convert('RGBA')).astype('f4') / 255 for k, im in S.items()}; row = []; hw = 1.0 if name in ('lentisk', 'tree-fern') else .80 if name in ('umbrella-thorn', 'banyan', 'white-willow', 'bamboo') else .72 if name == 'rosemary' else .68; leafy = ('wood', 'leaf', 'bloom')
     shots = [(v, 'near', 0., leafy) for v in all_v] + [(all_v[0], 'near', 1.6, leafy), (all_v[0], 'mid', 0., leafy)] + ([(all_v[0], 'near', 0., ('wood', 'twig'))] if 'twig' in S else [(all_v[0], 'near', 0., ('wood',))] if 'wood' in S else [])
     for v, lv, yaw, names in shots:

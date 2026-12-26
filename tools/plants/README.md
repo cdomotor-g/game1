@@ -80,6 +80,8 @@ Heights and widths are fractions of the plant's height, so 1 is the top.
 | `hold` | the sharpest a shoot may turn off its bough (.3), for thick pale boughs that show every kink |
 | `drape`, `level` in `leaf` | sprays that hang from their twigs (willow); sprays laid flat (umbrella thorn) |
 | `flare` over 1 | the foot stands out as planks (kapok) |
+| `arms`, `bloom` on a palm | a trunk that forks into armed heads (giant groundsel); flowers low among the fronds (heliconia) |
+| `bloomLight` (in `components.json`, on the model) | how bright its flowers are drawn; a true yellow needs 2 or 3 and a pull toward verdigris, or it reads orange |
 | `form: 'cactus'` | a ribbed column with arms; no leaf cards |
 | `form: 'tuft'` | cards standing from the ground: `straw`, `lean`, `wide`, `foot` |
 
@@ -157,8 +159,10 @@ loaded: 11 / 23 / 24 MB. The ten files are about 8.6 MB to download, and a game 
 With the third batch and the limit, the same wood is 10,000 / 63,000 / 253,000 triangles and 3.4 / 20.6 / 25.1 MB of
 pictures. The richest place there is takes 14 of the 16 MB on a phone's setting.
 
+With the low plants (batch 5) the wood weighs the same, 10,000 / 63,000 / 253,000 triangles: they are few and small.
+
 ## Still to do
 
-- Species with no model stay built and look plainer beside the grown ones: willows, wattles, coconut palms, kapok and the tall tropical trees, cactus, bamboo, tree ferns, most weeds.
+- One species is still built, on purpose: yareta, a cushion of moss-like green that the built lump already suits.
 - Oak crowns are a little solid, with small spiky tips.
 - The crops in a town's fields are still built.

@@ -170,19 +170,20 @@ def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, en
         u = unit(ref - T[0] * (ref @ T[0]))
         ring, nor, uv, col = [], [], [], []
         s, reps = 0., max(1, round(R[0] / .015)) if R[0] > .008 else 1
-        th = np.linspace(0, 2 * np.pi, n_side + 1)
+        if planks and par[first] < 0: n_side = max(1, round(n_side / roots)) * roots if n_side > roots else 2 * roots  # a side or more to every buttress, or some are missed
+        th = np.linspace(0, 2 * np.pi, n_side + 1) - (phase / roots if planks and par[first] < 0 else 0)
         for k in range(len(P)):
             u = unit(u - T[k] * (u @ T[k])); w = np.cross(T[k], u)
             if k: s += np.linalg.norm(P[k] - P[k - 1])
             rr = np.full(n_side + 1, R[k])
             if flare and par[first] < 0 and P[k][1] < foot:
                 g = (1 - P[k][1] / foot) ** 2.2; lobe = .55 + .45 * np.cos(roots * th + phase)
-                if planks: lobe = (.5 + .5 * np.cos(roots * th + phase)) ** 4.5 * (1 + .3 * np.cos(2 * th + phase * 3)) + .05
+                if planks: lobe = (.5 + .5 * np.cos(roots * th + phase)) ** 4.5 * (1 + .16 * np.cos(2 * th + phase * 3)) + .05
                 rr = rr * (1 + flare * g * lobe)
             d = np.cos(th)[:, None] * u + np.sin(th)[:, None] * w
             face = unit(d - (np.gradient(rr, th) / rr)[:, None] * (np.cos(th)[:, None] * w - np.sin(th)[:, None] * u)) if planks and par[first] < 0 and P[k][1] < foot else d
             ring.append(P[k] + d * rr[:, None]); nor.append(face)
-            uv.append(np.c_[th / (2 * np.pi) * reps, np.full(n_side + 1, s * bark_v)])
+            uv.append(np.c_[(th - th[0]) / (2 * np.pi) * reps, np.full(n_side + 1, s * bark_v)])
             c = np.ones((n_side + 1, 3)) * (.72 + .28 * min(1, P[k][1] / .1 + .35))
             if planks and par[first] < 0 and P[k][1] < foot: c = c * (1 - .5 * min(1, g * 3) * np.clip(1 - lobe * 1.8, 0, 1))[:, None]  # shade between the planks
             if tint is not None: c = c * tint(P[k], R[k])

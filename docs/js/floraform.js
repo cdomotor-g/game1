@@ -133,7 +133,7 @@
     let set = materials.get(uniforms); if (!set) { materials.set(uniforms, (set = new Map())); paints.push(set); }
     const leafy = part === 'leaf' || part === 'bloom', bloom = part === 'bloom', cut = part !== 'wood' || level === 'far', key = `${map.uuid}|${part}|${level === 'far'}`;
     if (set.has(key)) return set.get(key);
-    const S = SPEC(), gain = (S.gain || 1.4) * (bloom ? S.bloomLight || 1 : leafy ? S.leafLight || 1 : 1);
+    const S = SPEC(), gain = (S.gain || 1.4) * (bloom ? (S.models[id] || {}).bloomLight || S.bloomLight || 1 : leafy ? S.leafLight || 1 : 1);
     const E = S.edgeOn && (!S.edgeOn.waiting || asked === 'new') ? S.edgeOn : null, edge = E && (S.models[id] || {}).edgeOn !== false && cut && level !== 'far' ? E : null;
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: cut ? THREE.DoubleSide : THREE.FrontSide, alphaTest: cut ? 0.42 : 0 });
     m.color.setRGB(gain, gain, gain);
