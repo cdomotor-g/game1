@@ -22824,6 +22824,46 @@ window.GAME_DATA = {
           "spoils": false
         },
         "story": "Longer than a galley from fin to the tips of its two long arms, with an eye the size of a dinner plate that has never seen the sun. Whalers find its beaks in the bellies of sperm whales and the round scars of its suckers on their hides. Divers who have seen it alive mostly say so once and then stop talking about it."
+      },
+      {
+        "id": "minotaur",
+        "start": {
+          "burden": 0,
+          "charisma": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "mana": 0,
+          "coin": 0
+        },
+        "cardCode": "MON-21",
+        "name": "The Minotaur",
+        "element": "earth",
+        "strength": 7,
+        "armour": 2,
+        "pace": 4,
+        "health": 12,
+        "manaYield": 4,
+        "unique": true,
+        "terrains": [
+          "hills",
+          "mountain"
+        ],
+        "options": {
+          "enslave": false,
+          "befriend": false,
+          "domesticate": false
+        },
+        "story": "Born to the house of Minos with the head of a bull, and shut in a maze so nobody would have to look at him. He did not choose it and has never found the way out; one horn is broken from trying the walls. Come round the wrong corner and he will kill you, then sit down again to watch the light.",
+        "figure": {
+          "hero": "minotaur",
+          "form": {
+            "plan": "primate",
+            "length": 1.6,
+            "height": 2.6,
+            "coat": "#3A302A",
+            "belly": "#8A6A4C"
+          }
+        }
       }
     ]
   },
@@ -31958,6 +31998,21 @@ window.GAME_DATA = {
               "graze": "Idle_Loop",
               "down": "Death",
               "attack": "Sword_Attack",
+              "hit": "Hit"
+            }
+          },
+          "minotaur": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_minotaur.py",
+            "fit": "height",
+            "bodyShare": 0.4,
+            "clips": {
+              "idle": "Idle_Loop",
+              "walk": "Walk_Loop",
+              "run": "Jog_Fwd_Loop",
+              "graze": "Idle_Loop",
+              "down": "Death",
+              "attack": "Attack",
               "hit": "Hit"
             }
           },
@@ -79005,6 +79060,21 @@ window.GAME_DATA = {
         "focal": [
           0.655,
           0.325
+        ]
+      },
+      "monster-minotaur": {
+        "file": "art/renders/monster-minotaur.png",
+        "width": 1664,
+        "height": 2496,
+        "subject": [
+          0.08,
+          0.247,
+          0.84,
+          0.37
+        ],
+        "focal": [
+          0.475,
+          0.363
         ]
       },
       "monster-mire-strangler": {

@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the barrow troll's sheet as the style and layout reference. First drawing.
 
-**Status: approved by the designer, 26 Dec 2026**, who gave the go for the model the same day. The model is finished and staged (`tools/blender/monsters/staged/minotaur.glb`). Not in the game: that waits for their own yes.
+**Status: approved by the designer, 26 Dec 2026**, who gave the go for the model the same day. In the game since 27 Dec 2026, on the designer's word, as `minotaur` (MON-21).
 
 ## Spec
 
@@ -33,10 +33,10 @@ The spec wins over the sheet. Sizes and numbers are first guesses.
 
 ## Card picture
 
-![The Minotaur on a step of the Labyrinth](monster-minotaur-card.png)
+![The Minotaur on a step of the Labyrinth](../renders/monster-minotaur.png)
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs, 2:3, 1664 x 2496), first drawing, from this sheet and the barrow troll's plate as references.
-**Status: waiting for the designer.** It stands here and not in `docs/art/renders/` because he has no card yet; when he does, land it with `tools/ship-art.mjs`.
+**Status: on his card since 27 Dec 2026**, as `docs/art/renders/monster-minotaur.png`.
 Two colours were put right afterwards by script: his fur from blue-black to the spec's umber, and the cuff with its links from grey iron to bronze.
 His head, both hands and the cuff stand in the middle band a card window keeps. The horn tips stand above it and the ball of thread below it.
 

@@ -1,7 +1,7 @@
-# The monsters — A4 plates (monster-cinder-wolf … monster-sirens)
+# The monsters — A4 plates (monster-cinder-wolf … monster-minotaur)
 
-Nineteen full-page studies, one per monster card, in deck order (MON-01 … MON-19).
-MON-15 onward are the monsters of Homer's Odyssey (`data/campaigns.json`) and are
+Twenty-one full-page studies, one per monster card, in deck order (MON-01 … MON-21).
+MON-15 to MON-19 are the monsters of Homer's Odyssey (`data/campaigns.json`) and are
 drawn exactly as the rest are: observed, at a wary distance, doing what they do.
 Drawn like plates from a **field bestiary**: the creature observed from a safe
 distance and recorded honestly, not a battle scene. One creature per plate, in
@@ -62,7 +62,7 @@ shading, no lens effects, no magic particles. No text, no letters, no
 border rule.
 ```
 
-## Negative prompt — for all nineteen
+## Negative prompt — for all of them
 
 ```text
 coffee ring, cup ring, water ring, tea stain, circular stain, ring
@@ -605,6 +605,38 @@ a submarine with its row of lit round ports, which the squid is passing.
 A thin cloud of ink unfurls behind it as hatching. No gore, no ship in its
 arms, nothing staged as an attack. Wash: rust red and ochre on the squid,
 cold slate water, flat.
+
+FRAMING. A4 portrait, whole page drawn edge to edge.
+The creature's head and the scale object inside the middle 39% of the page
+height; the full width survives the crop. Terrain and sky may run to the
+margins.
+
+WINDOW. This plate is cut down to a card, and the card keeps the full width
+of the page but only the middle 39% of its height - everything that matters
+must sit between 30% and 70% down the page. Outside that band nothing can
+be relied on, whatever else this brief says. (Worked out from this deck's
+card window, 340.5 x 200, on the 1280 x 1920 page this deck is drawn at. It
+is not a rule of thumb.)
+```
+
+## monster-minotaur — The Minotaur *(earth, MON-21, unique)*
+
+> ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/monster-minotaur.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.
+
+```text
+[PREAMBLE]
+
+The Minotaur sitting alone on a low stone step at a turning of the
+Labyrinth, seen from a wary distance, three-quarter view facing right: heavy
+shoulders stooped, forearms resting on his knees, his great dark bull's head
+lifted a little to look at a thin shaft of daylight that falls from high on
+the wall. One horn, his left, is broken off short. A plain bronze ring in the
+nose, tired amber eyes, a ragged rust-red kilt with a wide leather belt, and
+on his left wrist a broken bronze cuff with two loose links. Pale stone walls
+curve away behind him with no door in sight. Scale object: a dropped ball of
+dull red thread by his hoof, its end trailing. He is frightening, and sad as
+well: he never chose the maze. Wash: dusty grey-green and oatmeal on the
+stone, umber on the hide, rust red on the kilt and the thread, flat.
 
 FRAMING. A4 portrait, whole page drawn edge to edge.
 The creature's head and the scale object inside the middle 39% of the page

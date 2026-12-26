@@ -130,7 +130,7 @@ Pictures: `preview_animals.py -- stills OUTDIR bull`; film beside the cow: `film
 before anyone had looked at him in the running game. After a rebuild, look at the pictures, then copy `staged/animal-bull.glb` over
 `docs/world/models/animals/farm-bull.glb`. To take him out, name `bull` there again and run `node tools/build-data.mjs`.
 
-## The Minotaur: a body and a skeleton of his own (26 Dec 2026, finished, staged, not in the game)
+## The Minotaur: a body and a skeleton of his own (in the game since 27 Dec 2026)
 
 Sheet and spec: `docs/art/sheets/monster-minotaur.md`. `build_minotaur.py` grows him with `sculpt.py` (his head is the bull's, a tenth broader, set on a
 man's neck), paints him and writes the file; `minotaur_moves.py` holds his skeleton and his six moves. The idle, the two-fisted smash and the flinch
@@ -145,7 +145,12 @@ It writes `staged/minotaur.glb` in about two minutes: 7,748 triangles, 1.04 MB, 
 
 Looked at from all sides in every move. Known and small: the back of a calf shows through the kilt's hem for a frame or two of the walk and the run (up to
 5 cm), and when he lies fallen his nose ring and one thumb go up to 5 cm into the ground. His head hair is painted, with a few tufts, so it is smoother than
-the drawing's. Not yet seen in the running game. He stays out of `docs/world/` until the designer says yes.
+the drawing's. Went in at the designer's word before anyone had looked at
+him in the running game.
+
+**He is in the game** as `minotaur` (MON-21). After a rebuild, look at the pictures, then copy `staged/minotaur.glb` over
+`docs/world/models/animals/minotaur.glb`. He belongs to no campaign, because the Labyrinth has none yet, and he is `unique`, so by Law 11.2.5 no
+ordinary roll on the road deals him: a hero meets him only when a quest, a campaign card or an event card names him.
 
 ## Wire it in (only after the designer approves the previews)
 

@@ -1091,6 +1091,7 @@ S = slay (always allowed), E = enslave, B = befriend, D = domesticate.
 | MON-18 | Charybdis *(unique)* | 14 | 7 | 3 | 1 | 4 | ![](../art/icons/element-water.svg) water | deep-water, shallow-water | S |
 | MON-19 | The Sirens *(unique)* | 4 | 2 | 0 | 1 | 3 | ![](../art/icons/element-air.svg) air | grassland, shallow-water | S |
 | MON-20 | The Great Squid | 9 | 4 | 1 | 5 | 2 | ![](../art/icons/element-water.svg) water | deep-water | S |
+| MON-21 | The Minotaur *(unique)* | 12 | 7 | 2 | 4 | 4 | ![](../art/icons/element-earth.svg) earth | hills, mountain | S |
 
 
 **In a fight:** Both sides total strength, gear and dice. The lower total loses health equal to the difference.
@@ -1120,7 +1121,7 @@ the way you came, lose your discovery roll, done — which made every monster op
 most of them decorative. A party may run only if its pace is GREATER than the monster's. Equal is not greater: a thing that matches you stays with you. A party that cannot outpace the monster may not decline the fight. It may still befriend it, or offer it something, or die.
 Monsters of strength 4 or more get one free round of the battle roll against a fleeing cargo vehicle, whatever its pace.
 
-13 of the 20 monsters above cannot be outrun by a hero of the commonest pace, 4, on open ground, and the P column tops out at
+14 of the 21 monsters above cannot be outrun by a hero of the commonest pace, 4, on open ground, and the P column tops out at
 **8** — the storm roc. That is what puts a road, a horse and a night's sleep
 into the same decision as a sword.
 
