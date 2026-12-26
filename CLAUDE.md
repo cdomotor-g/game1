@@ -703,7 +703,8 @@ on every page held every plate decoded at once and died. `tools/build-book-art.m
 writes `docs/book/art/<plate>.jpg` at the plate's own pixels and `<plate>-s.jpg`
 at `components.json book.figureLongSidePx` for the figures, thumbnails, friezes
 and inlined card windows that print under fifty millimetres, through the same
-headless Chromium `card-proof` uses; `index.json` beside them holds the digest of
+headless Chromium `card-proof` uses (or Python's Pillow, where there is no browser);
+`index.json` beside them holds the digest of
 the PNG each was made from, which is what `--check` compares on a fresh clone.
 They are committed like the card fronts. The PNG in `docs/art/renders/` is still
 the plate and nothing about it changes. A built card or tile draws its plate
@@ -1315,7 +1316,7 @@ node tools/build-tiles.mjs     # regenerate docs/tiles/ from buildingtiles + bui
 node tools/build-animals.mjs   # the sculpted animal bodies -> docs/world/models/animals/*.glb, only the clips the world plays
 node tools/build-models.mjs    # every building as a solid: docs/models/buildings/*.stl, printable with no supports
 node tools/build-ground.mjs    # the 3D world's real ground, classified and cleared -> docs/world/ground/
-node tools/build-book-art.mjs  # JPEG copies of new or changed plates -> docs/book/art/ (needs Chromium; --check does not)
+node tools/build-book-art.mjs  # JPEG copies of new or changed plates -> docs/book/art/ (needs Chromium or Python with Pillow; --check does not)
 node tools/build-book.mjs      # regenerate docs/book/ from docs/rules/, docs/review/, data/ and docs/design/
 node tools/build-law.mjs       # The Law of the Land - records any change to a rule as an amendment
 node tools/validate-framing.mjs # every crop against its deck's current window

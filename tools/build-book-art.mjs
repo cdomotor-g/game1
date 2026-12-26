@@ -18,7 +18,8 @@
  * the card fronts, regenerated from it and committed. The encoding is done by a
  * headless Chromium drawing the PNG onto a canvas, because that is the one
  * image codec this repository already leans on (card-proof, the item plates'
- * PNGs), and nothing else is a dependency.
+ * PNGs), and nothing else is a dependency. Where there is no Chromium but Python
+ * has Pillow, Pillow writes the same two copies at the same sizes and quality.
  *
  * docs/book/art/index.json records the digest of the PNG each copy was made
  * from, which is how --check tells a stale copy from a current one on a fresh
@@ -75,11 +76,31 @@ if (check) {
 const todo = force ? sources : sources.filter(stale);
 if (!todo.length) { console.log(`docs/book/art/ is up to date (${sources.length} plates)`); process.exit(0); }
 const chromium = findChromium();
-if (!chromium) { console.error(noBrowser('build-book-art', 'The copies are committed; only making new ones needs a browser.')); process.exit(2); }
+/** The same two copies written by Pillow, for a machine with Python and no browser: false if it has neither. */
+function byPillow() {
+  const py = `import sys, json, io, base64
+from PIL import Image
+for p in json.load(sys.stdin):
+    im = Image.open(p['png']).convert('RGB')
+    k = min(1, ${SMALL} / max(im.size))
+    small = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    row = [p['id']]
+    for i, q in ((im, ${QUALITY}), (small, ${SMALL_QUALITY})):
+        b = io.BytesIO(); i.save(b, 'JPEG', quality=round(q * 100), optimize=True)
+        row.append('data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode())
+    print('\\t'.join(row))`;
+  try { return execFileSync('python3', ['-c', py], { input: JSON.stringify(todo.map((s) => ({ id: s.id, png: s.png }))), stdio: ['pipe', 'pipe', 'ignore'], maxBuffer: 1024 * 1024 * 1024 }).toString('utf8').trim(); } catch (e) { return ''; }
+}
 mkdirSync(OUT, { recursive: true });
 
 /* One page draws every plate on a canvas twice and writes the JPEGs into the
    DOM as data URLs; --dump-dom hands the DOM back once the scripts are done. */
+const t = Date.now();
+let rows = '';
+if (!chromium) {
+  rows = byPillow();
+  if (!rows) { console.error(noBrowser('build-book-art', 'The copies are committed; only making new ones needs a browser (or Python with Pillow).')); process.exit(2); }
+} else {
 const work = join(tmpdir(), `book-art-${process.pid}`);
 mkdirSync(work, { recursive: true });
 const page = join(work, 'shrink.html');
@@ -101,7 +122,6 @@ const jpeg = (img, w, h, q) => { const c = document.createElement('canvas'); c.w
   document.getElementById('out').textContent = out.join('\\n');
 })();
 </script>`);
-const t = Date.now();
 const dom = execFileSync(chromium, [
   '--headless', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files',
   `--virtual-time-budget=${Math.max(60, todo.length) * 1000}`,
@@ -110,9 +130,11 @@ const dom = execFileSync(chromium, [
 rmSync(work, { recursive: true, force: true });
 const body = dom.match(/<pre id="out">([\s\S]*?)<\/pre>/);
 if (!body || !body[1].trim()) { console.error('the browser handed back no images'); process.exit(1); }
+rows = body[1].trim();
+}
 let n = 0; let bytes = 0;
 const fresh = { settings, plates: {} };
-for (const line of body[1].trim().split('\n')) {
+for (const line of rows.split('\n')) {
   const [id, full, small] = line.split('\t');
   if (!small || full.startsWith('ERR')) { console.error(`${id}: ${full}`); process.exit(1); }
   const a = Buffer.from(full.split(',')[1], 'base64'); const b = Buffer.from(small.split(',')[1], 'base64');
