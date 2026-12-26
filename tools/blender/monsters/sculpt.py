@@ -343,7 +343,7 @@ def texels(uv, tri_v, co, vn, size):
         nn = vn[tri_v[t]]
         P.append(w @ v)
         n = w @ nn
-        N.append(n / np.linalg.norm(n, axis=1, keepdims=True))
+        N.append(n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9))
         X.append(full[m])
         R.append(gy[m])
         C.append(gx[m])

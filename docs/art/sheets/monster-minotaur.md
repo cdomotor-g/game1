@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the barrow troll's sheet as the style and layout reference. First drawing.
 
-**Status: approved by the designer, 26 Dec 2026**, who gave the go for the model the same day. Not in the game: that waits for their own yes.
+**Status: approved by the designer, 26 Dec 2026**, who gave the go for the model the same day. The model is finished and staged (`tools/blender/monsters/staged/minotaur.glb`). Not in the game: that waits for their own yes.
 
 ## Spec
 

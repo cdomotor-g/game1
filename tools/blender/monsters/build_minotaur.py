@@ -25,20 +25,20 @@ from sculpt import sm, lay, rgb  # noqa: E402
 from minotaur_moves import TAIL, FINGERS  # noqa: E402
 
 FWD = (0, -1, 0)
-LO, HI = (-0.92, -0.72, -0.03), (0.92, 0.70, 2.74)
+LO, HI = (-0.92, -0.76, -0.03), (0.92, 0.70, 2.74)
 
 # ------------------------------------------------------------------ the head: the bull's skull in its own units, set on him
 HS = 0.300                                             # metres to one of the bull's units
-HT = np.radians(-10)                                   # and tipped this much nose down
+HT = np.radians(-3)                                    # and tipped this much (less than 0 is nose down)
 EYE_B = np.array((0, -4.12, 3.90))                     # this place on the bull's head ...
-EYE_M = np.array((0, -0.235, 2.325))                   # ... stands here on him
+EYE_M = np.array((0, -0.235, 2.342))                   # ... stands here on him
 _c, _s = np.cos(HT), np.sin(HT)
 HR = np.array(((1, 0, 0), (0, _c, -_s), (0, _s, _c)))  # him to the bull
 
 
 def pinch(y):
-    """His face draws in between the eyes and the muzzle more than the bull's, so that both eyes look forward."""
-    return 1 + 0.42 * sm(-3.88, -4.46, y) * sm(-4.98, -4.62, y)
+    """His face draws in between the eyes and the muzzle more than the bull's, so that both eyes look forward. The whole head is a tenth broader."""
+    return (1 + 0.33 * sm(-3.94, -4.34, y) * sm(-4.98, -4.62, y)) / 1.10
 
 
 def to_bull(p):
@@ -54,7 +54,7 @@ def from_bull(q):
 
 
 HORN = [(0.13, -0.095, 2.455), (0.24, -0.095, 2.445), (0.345, -0.105, 2.425), (0.440, -0.145, 2.435), (0.492, -0.205, 2.490), (0.496, -0.262, 2.565), (0.462, -0.300, 2.645)]
-HORN_R = [0.066, 0.064, 0.060, 0.053, 0.042, 0.026, 0.004]
+HORN_R = [0.055, 0.053, 0.050, 0.043, 0.034, 0.021, 0.003]
 BREAK = (np.array((0.498, -0.246, 2.545)), np.array((0.10, -0.62, 0.78)))         # the left horn ends here: a point and the way the tip went
 
 
@@ -77,7 +77,7 @@ def pleat(a, z):
 
 def kilt_radii(z):
     zs = [0.50, 0.62, 0.80, 1.00, 1.18, 1.30, 1.42]
-    return (np.interp(z, zs, [0.500, 0.488, 0.462, 0.430, 0.398, 0.390, 0.385]), np.interp(z, zs, [0.372, 0.362, 0.345, 0.326, 0.308, 0.302, 0.298]),
+    return (np.interp(z, zs, [0.502, 0.498, 0.488, 0.470, 0.448, 0.436, 0.430]), np.interp(z, zs, [0.372, 0.362, 0.345, 0.326, 0.308, 0.302, 0.298]),
             np.interp(z, zs, [-0.008, -0.004, 0.002, 0.004, 0.004, 0.004, 0.004]))
 
 
@@ -98,18 +98,19 @@ def shape(h, LO=LO, HI=HI):
     AR, L = S.Field(LO, HI, h), S.Field(LO, HI, h)
     # ---- trunk: belly, deep chest, the hump of the shoulders, a bull's neck
     T.loft([(0, 0.010, 1.00), (0, 0.010, 1.20), (0, 0.000, 1.40), (0, 0.010, 1.58), (0, 0.035, 1.76), (0, 0.075, 1.92), (0, 0.110, 2.06)],
-           [(0.350, 0.265, 0.270), (0.365, 0.290, 0.285), (0.360, 0.295, 0.290), (0.375, 0.290, 0.320), (0.430, 0.290, 0.360), (0.440, 0.260, 0.340), (0.330, 0.220, 0.250)],
+           [(0.385, 0.265, 0.270), (0.402, 0.290, 0.285), (0.402, 0.290, 0.290), (0.405, 0.275, 0.320), (0.440, 0.270, 0.360), (0.440, 0.260, 0.340), (0.330, 0.220, 0.250)],
            0.02, power=2.35, up=FWD, samples=72)
     T.loft([(0, 0.13, 1.90), (0, 0.10, 2.08), (0, 0.045, 2.23), (0, -0.035, 2.34), (0, -0.075, 2.40)],
            [(0.350, 0.270, 0.270), (0.285, 0.235, 0.265), (0.215, 0.190, 0.225), (0.185, 0.160, 0.175), (0.165, 0.10, 0.13)], 0.10, up=FWD)              # neck
     T.loft([(0.10, 0.10, 2.20), (0.30, 0.10, 2.095), (0.46, 0.085, 1.975)], [0.150, 0.140, 0.110], 0.10, mirror=True)                                      # the slope to the shoulders
-    T.ball((0.185, -0.175, 1.795), (0.200, 0.120, 0.145), 0.05, mirror=True)                                         # breast
+    T.ball((0.190, -0.178, 1.812), (0.205, 0.112, 0.138), 0.045, mirror=True)                                         # breast
     T.ball((0.300, 0.060, 1.700), (0.150, 0.250, 0.260), 0.08, mirror=True)                                          # the broad of the back
     T.ball((0.165, 0.270, 1.850), (0.150, 0.110, 0.180), 0.08, mirror=True)                                          # shoulder blade
     T.loft([(0, 0.415, 1.86), (0, 0.375, 1.68), (0, 0.325, 1.50), (0, 0.300, 1.38)], [0.018, 0.022, 0.022, 0.02], 0.06, mode="carve")                       # the line of the spine
     T.loft([(0, -0.300, 1.90), (0, -0.318, 1.78), (0, -0.320, 1.68)], [0.010, 0.014, 0.008], 0.05, mode="carve")       # between the breasts
     T.loft([(0, -0.330, 1.63), (0, -0.330, 1.50), (0, -0.322, 1.42)], [0.004, 0.006, 0.004], 0.035, mode="carve")
-    for z in (1.590, 1.500):
+    T.loft([(0.040, -0.318, 1.672), (0.140, -0.318, 1.640), (0.250, -0.285, 1.650), (0.360, -0.215, 1.715)], [0.006, 0.010, 0.010, 0.005], 0.032, mode="carve", mirror=True)     # under the breasts
+    for z in (1.560, 1.480):
         T.loft([(0.02, -0.330, z), (0.10, -0.318, z + 0.006), (0.19, -0.290, z + 0.02)], [0.004, 0.005, 0.002], 0.030, mode="carve", mirror=True)
     T.loft([(0.205, -0.310, 1.64), (0.225, -0.297, 1.52), (0.215, -0.292, 1.42)], [0.004, 0.006, 0.004], 0.05, mode="carve", mirror=True)
     T.ball((0, -0.318, 1.465), (0.010, 0.02, 0.013), 0.012, mode="carve")                                            # navel
@@ -119,12 +120,13 @@ def shape(h, LO=LO, HI=HI):
     AR.ball((0.560, 0.045, 1.765), (0.090, 0.090, 0.140), 0.05, mirror=True)                                         # biceps
     AR.ball((0.592, 0.215, 1.755), (0.085, 0.075, 0.150), 0.05, mirror=True)
     AR.loft([(0.634, 0.150, 1.56), (0.655, 0.115, 1.43), (0.650, 0.065, 1.29), (0.632, 0.022, 1.17), (0.624, 0.000, 1.09)],
-            [(0.098, 0.108), (0.116, 0.128), (0.098, 0.110), (0.070, 0.082), (0.058, 0.082)], 0.05, mirror=True)
+            [(0.102, 0.112), (0.126, 0.138), (0.109, 0.120), (0.078, 0.089), (0.064, 0.086)], 0.05, mirror=True)
     AR.ball((0.690, 0.070, 1.455), (0.055, 0.075, 0.120), 0.05, mirror=True)
     AR.ball((0.640, 0.245, 1.535), (0.040, 0.030, 0.050), 0.04, mirror=True)                                         # point of the elbow
-    AR.loft([(0.626, 0.000, 1.120), (0.632, -0.012, 1.050), (0.640, -0.026, 0.975)], [(0.048, 0.080), (0.050, 0.098), (0.040, 0.098)], 0.03, mirror=True)       # palm
+    AR.loft([(0.626, 0.000, 1.120), (0.632, -0.012, 1.050), (0.640, -0.026, 0.975)], [(0.054, 0.084), (0.056, 0.104), (0.045, 0.104)], 0.03, mirror=True)       # palm
     fr = {"index": (0.0285, 0.0265, 0.0245, 0.0195), "middle": (0.0295, 0.0275, 0.0250, 0.0200), "ring": (0.0285, 0.0265, 0.0240, 0.0190), "pinky": (0.0255, 0.0235, 0.0215, 0.0175),
           "thumb": (0.040, 0.0330, 0.0290, 0.0220)}
+    fr = {k: tuple(1.10 * x for x in v) for k, v in fr.items()}
     AX = grid(AR).reshape(-1, 3)
     AX[:, 0] = np.abs(AX[:, 0])
     in_hand = np.where(((AX > (0.47, -0.27, 0.71)) & (AX < (0.75, 0.15, 1.17))).all(1))[0]
@@ -139,19 +141,24 @@ def shape(h, LO=LO, HI=HI):
         arm[in_hand] = S.smin(arm[in_hand], H.sample(AX[in_hand]).astype(np.float32), 0.016 if f != "thumb" else 0.035)
     # ---- legs: a man's to the knee, then a bull's
     L.loft([(0.190, 0.010, 1.12), (0.215, -0.030, 0.92), (0.240, -0.075, 0.74), (0.250, -0.085, 0.66), (0.254, -0.040, 0.55), (0.258, 0.060, 0.43), (0.262, 0.118, 0.36)],
-           [(0.165, 0.180), (0.158, 0.175), (0.128, 0.135), (0.118, 0.122), (0.112, 0.128), (0.084, 0.098), (0.066, 0.078)], 0.03, mirror=True, samples=64, up=FWD)
-    L.ball((0.262, 0.165, 0.375), (0.036, 0.040, 0.060), 0.05, mirror=True)                                          # the point of the hock
+           [(0.165, 0.180), (0.158, 0.175), (0.128, 0.135), (0.118, 0.122), (0.114, 0.128), (0.097, 0.110), (0.084, 0.098)], 0.03, mirror=True, samples=64, up=FWD)
+    L.ball((0.262, 0.172, 0.375), (0.044, 0.046, 0.066), 0.05, mirror=True)                                          # the point of the hock
     L.loft([(0.262, 0.118, 0.38), (0.264, 0.085, 0.29), (0.266, 0.045, 0.20), (0.268, 0.020, 0.145), (0.270, -0.005, 0.085)],
-           [(0.066, 0.076), (0.060, 0.066), (0.068, 0.074), (0.088, 0.094), (0.092, 0.100)], 0.03, mirror=True, samples=48, up=FWD)
+           [(0.084, 0.096), (0.076, 0.084), (0.084, 0.090), (0.105, 0.110), (0.112, 0.120)], 0.03, mirror=True, samples=48, up=FWD)
     for s in (-1, 1):
         L.loft([(0.270 + s * 0.050, 0.000, 0.115), (0.270 + s * 0.057, -0.022, 0.060), (0.270 + s * 0.064, -0.040, -0.004)],
-               [(0.046, 0.088), (0.053, 0.108), (0.059, 0.128)], 0.006, power=2.5, mirror=True, up=FWD)              # the cleft hoof
-        L.ball((0.268 + s * 0.045, 0.120, 0.150), (0.022, 0.022, 0.032), 0.018, mirror=True)                         # dew claws
+               [(0.050, 0.092), (0.058, 0.113), (0.065, 0.134)], 0.006, power=2.5, mirror=True, up=FWD)              # the cleft hoof
+        L.ball((0.268 + s * 0.052, 0.140, 0.150), (0.024, 0.024, 0.034), 0.018, mirror=True)                         # dew claws
     # ---- skull and ears
     A = S.Field((-1.7, -5.45, 2.55), (1.7, -3.0, 5.0), 0.030)
     BULL.skull(A)
     # the lids hang heavier than the bull's: a fold over the outer half of each eye
     A.loft([BULL.EYE + np.array(v) for v in ((-0.02, 0.17, 0.055), (0.022, 0.05, 0.075), (0.0, -0.08, 0.055))], [0.020, 0.032, 0.018], 0.04, mirror=True)
+    # a thick brow over them, and a bag under each
+    A.loft([BULL.EYE + np.array(v) for v in ((-0.02, 0.20, 0.15), (0.03, 0.03, 0.20), (-0.03, -0.17, 0.17))], [0.035, 0.070, 0.035], 0.08, mirror=True)
+    A.loft([BULL.EYE + np.array(v) for v in ((-0.02, 0.14, -0.13), (0.0, -0.02, -0.18), (-0.04, -0.16, -0.17))], [0.012, 0.030, 0.012], 0.05, mirror=True)
+    A.ball((0, -4.79, 2.945), (0.27, 0.17, 0.125), 0.06)                                                             # his chin
+    A.ball((0, -3.80, 4.27), (0.42, 0.46, 0.29), 0.15)                                                              # and the crown his hair stands on
     P = grid(F)
     near = (P[..., 1] < 0.30) & (P[..., 2] > 1.92) & (np.abs(P[..., 0]) < 0.55)
     q = to_bull(P[near])
@@ -180,7 +187,7 @@ def shape(h, LO=LO, HI=HI):
     w = np.abs(hd) < 0.10
     qh = to_bull(p[w])
     m = poll(qh) + 0.55 * jowl(qh)
-    hd[w] -= m * (0.008 + 0.030 * locks(p[w]))
+    hd[w] -= m * (0.012 + 0.040 * locks(p[w]))
     head = hd.reshape(head.shape).astype(np.float32)
     F.d = S.smin(body, head, 0.050).astype(np.float32)
     F.skin = F.d.copy()
@@ -190,24 +197,24 @@ def shape(h, LO=LO, HI=HI):
     out = ring_dist(P, ra, rb, c) - pleat(a, z)
     hm = hem(a[:, :, 0])[:, :, None]
     ki = np.maximum(np.maximum(out, hm - z), z - 1.36)
-    inner = np.maximum(out + 0.034, z - 0.80)
+    inner = np.maximum(out + 0.056, z - 0.80)
     ki = np.maximum(ki, -inner)
     # the slit the tail comes through
     slit = np.maximum(np.hypot(x - 0.0, (z - 1.13) * 0.45) - 0.034, 0.18 - y)
     ki = S.smax(ki, -slit, 0.012)
     F.kilt = ki.astype(np.float32)
-    top = np.maximum(ring_dist(P, 0.394, 0.306, 0.004) - 0.010 * sm(0, 1, 0.5 + 0.5 * np.sin(a * 9)), np.abs(z - 1.415) - 0.022)      # a roll of the wool above the belt
+    top = np.maximum(ring_dist(P, 0.438, 0.306, 0.004) - 0.010 * sm(0, 1, 0.5 + 0.5 * np.sin(a * 9)), np.abs(z - 1.415) - 0.022)      # a roll of the wool above the belt
     F.kilt = S.smin(F.kilt, top.astype(np.float32), 0.01)
-    bl = np.maximum(ring_dist(P, 0.420, 0.332, 0.004), np.abs(z - 1.305) - 0.078)
-    rim = np.maximum(ring_dist(P, 0.430, 0.342, 0.004), np.minimum(np.abs(z - 1.374), np.abs(z - 1.236)) - 0.012)
+    bl = np.maximum(ring_dist(P, 0.464, 0.332, 0.004), np.abs(z - 1.305) - 0.078)
+    rim = np.maximum(ring_dist(P, 0.474, 0.342, 0.004), np.minimum(np.abs(z - 1.374), np.abs(z - 1.236)) - 0.012)
     F.belt = np.minimum(bl, rim).astype(np.float32)
     # ---- horns
     H = S.Field((-0.60, -0.42, 2.32), (0.60, 0.0, 2.70), h)
     H.loft(HORN, HORN_R, 0.0, mirror=True, samples=72)
     g = grid(H)
     c0, n0 = BREAK[0], BREAK[1] / np.linalg.norm(BREAK[1])
-    rag = 0.016 * S.cells(g.reshape(-1, 3), 0.030, 9)[0].reshape(H.d.shape) + 0.010 * S.noise(g.reshape(-1, 3), 0.02, 10, 1).reshape(H.d.shape)
-    H.d = np.where(g[..., 0] > 0, np.maximum(H.d, (g - c0) @ n0 + rag - 0.010), H.d).astype(np.float32)
+    rag = 0.042 * S.cells(g.reshape(-1, 3), 0.032, 9)[0].reshape(H.d.shape) + 0.010 * S.noise(g.reshape(-1, 3), 0.02, 10, 1).reshape(H.d.shape)
+    H.d = np.where(g[..., 0] > 0, np.maximum(H.d, (g - c0) @ n0 + rag - 0.026), H.d).astype(np.float32)
     hp = H.sample(np.clip(p, H.lo + 1e-4, H.lo + H.h * (H.n - 1) - 1e-4)).reshape(F.d.shape)
     far = (p < H.lo).any(1) | (p > H.lo + H.h * (H.n - 1)).any(1)
     hp[far.reshape(hp.shape)] = 9
@@ -254,6 +261,8 @@ def poll(q):
     """1 on the crown between the horns and down the back of the head (bull's units)."""
     ax, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]
     e = np.linalg.norm((np.stack([ax, y, z], 1) - (0, -3.86, 4.36)) / (0.46, 0.50, 0.42), axis=1)
+    lock = np.linalg.norm((np.stack([ax, y, z], 1) - (0, -4.02, 4.34)) / (0.44, 0.42, 0.33), axis=1)           # and hanging over the brow
+    e = np.minimum(e, lock + 0.10 * S.noise(q * (1, 0.3, 0.3), 0.07, 8, 1))
     return np.maximum(sm(1.10, 0.70, e + 0.10 * S.noise(q, 0.16, 6, 2)), sm(-3.80, -3.45, y) * sm(0.62, 0.50, ax))
 
 
@@ -387,6 +396,7 @@ def settle(W, f, part, rounds):
 
 # ------------------------------------------------------------------ colour
 HIDE, SKIN, WOOL, BRONZE, HORNC, HOOF, AMBER = (rgb(c) for c in ("#3A302A", "#8A6A4C", "#8C4A36", "#8A7440", "#A89468", "#40362E", "#B87A2C"))
+BRONZE, HORNC, AMBER, SKIN = BRONZE * (0.90, 0.79, 0.84), HORNC * (0.95, 0.86, 0.94), AMBER * (1.08, 0.86, 0.62), SKIN * (1.01, 0.93, 0.89)        # out in the game's daylight they lean green; this holds them where he is drawn
 SCARS = [((0.16, -0.31, 1.86), (0.30, -0.24, 1.70)), ((0.10, -0.31, 1.62), (0.27, -0.26, 1.55)), ((-0.24, -0.29, 1.80), (-0.10, -0.32, 1.66)), ((-0.30, -0.22, 1.60), (-0.16, -0.30, 1.48)),
          ((0.05, -0.32, 1.54), (0.13, -0.31, 1.44)), ((0.66, 0.03, 1.72), (0.70, 0.08, 1.58)), ((-0.68, 0.0, 1.45), (-0.72, 0.09, 1.33)), ((-0.62, 0.02, 1.78), (-0.69, 0.10, 1.66)),
          ((0.15, 0.36, 1.66), (0.31, 0.31, 1.50)), ((-0.14, 0.36, 1.60), (-0.30, 0.31, 1.70)), ((-0.22, 0.34, 1.50), (-0.10, 0.35, 1.42)), ((0.69, 0.05, 1.36), (0.67, -0.03, 1.24))]
@@ -410,7 +420,7 @@ def paint(P, N, F, ao, px=None):
     sparse = 0.85 * sm(0.30, 0.0, shag_edge(p)) * body
     arms = (near["arm"] < 0.015) * body
     out = sm(-0.2, 0.7, np.sign(p[:, 0]) * N[:, 0] + 0.5 * N[:, 1])
-    sparse = np.maximum(sparse, arms * out * 0.62 * sm(1.10, 1.25, z))
+    sparse = np.maximum(sparse, arms * out * 0.42 * sm(1.10, 1.25, z))
     shin = body * sm(0.72, 0.45, z)
     sparse = np.maximum(sparse, shin * 0.70)
     wisps = np.clip(sparse + 0.55 * n1 + 0.9 * (0.95 - hair) + 0.35 * n2 - 0.42, 0, 1) * (sparse > 0.02)
@@ -431,16 +441,24 @@ def paint(P, N, F, ao, px=None):
         r = np.linalg.norm((p - u - t[:, None] * (v - u)) * (1, 0.45, 1) + 0.010 * n1[:, None], axis=1)
         scar = np.maximum(scar, sm(0.0125, 0.004, r / (0.45 + 0.55 * np.sin(np.pi * np.clip(t, 0.03, 0.97)))))
     scar *= body * (1 - long)
-    relief = (body + head) * (1 - hoof) * (1 - muz) * (0.0030 * hair * (0.35 + coat + 0.6 * pl) + 0.0035 * (1 - coat) * lines.mean(1) + 0.0015 * n2)
-    relief = relief + kilt * (0.0007 * weave + 0.0035 * lines.mean(1)) + belt * (0.0028 * chase + 0.006 * stud) + scar * 0.0035 + tail * 0.004 * hair
+    st, fold, lid = np.zeros(len(p)), np.zeros(len(p)), np.zeros(len(p))
+    if head.any():
+        st[head] = face_hair(q[head], np.abs(N[head, 0]))
+        fold[head], lid[head] = folds(q[head])
+    leg_hair = S.noise(p * (1, 1, 0.16) + 0.02 * S.noise(p, 0.10, 55, 2)[:, None], 0.016, 54, 2) * sm(0.85, 0.6, z)
+    relief = (body + head) * (1 - hoof) * (1 - muz) * (0.0030 * hair * (0.35 + coat + 0.6 * pl) + 0.0020 * (1 - coat) * lines.mean(1) + 0.0015 * n2)
+    relief = relief + kilt * (0.0007 * weave + 0.0012 * S.noise(p * (1, 1, 0.07), 0.012, 58, 2) + 0.0015 * lines.mean(1)) + belt * (0.0028 * chase + 0.006 * stud) + scar * 0.0035 + tail * 0.004 * hair
     relief = relief + horn * 0.0010 * np.sin(ax * 210 + 5 * n1) * sm(0.42, 0.30, ax) + muz * 0.004 * S.cells(q, 0.05, 17)[0]
+    relief = relief + head * (1 - muz) * (1 - pl) * 0.0009 * st - head * 0.0055 * fold + body * (1 - hoof) * 0.0020 * leg_hair
     if ao is None:
         return None, relief
     # ---- skin: brown, warmer where the bones and muscles stand out, dusted and lined
-    c = SKIN * (0.45 + 0.55 * np.clip(sk, 0.3, 1.9)) * (0.55 + 0.45 * np.clip(lines, 0.4, 1.7)) * 1.08
+    c = SKIN * (0.62 + 0.38 * np.clip(sk, 0.3, 1.9)) * (0.72 + 0.28 * np.clip(lines, 0.4, 1.7)) * 1.04
     c = c * (1 + 0.16 * n1 + 0.10 * n3)[:, None]
-    c = lay(c, c * (1.12, 0.84, 0.72), sm(0.15, 0.75, n3 + 0.6 * n1) * 0.55)
+    c = lay(c, c * (1.10, 0.86, 0.76), sm(0.15, 0.75, n3 + 0.6 * n1) * 0.35)
     c = lay(c, c * (0.62, 0.58, 0.58), sm(0.15, 0.8, S.noise(p, 0.10, 44, 3)) * 0.45)
+    grain = S.noise(p * (1, 1, 0.30) + 0.03 * S.noise(p, 0.12, 56, 2)[:, None], 0.013, 57, 2)                        # the pen's short strokes on the drawing's skin
+    c = c * (1 - 0.30 * sm(0.05, 0.75, grain + 0.5 * n1))[:, None]
     c = lay(c, rgb("#B98C70")[None] * (1 + 0.1 * n2)[:, None], scar * 0.85)
     nip = np.hypot(ax - 0.225, z - 1.745)
     c = lay(c, c * (0.62, 0.45, 0.40), body * (y < -0.15) * sm(0.030, 0.018, nip) * 0.8)
@@ -449,8 +467,12 @@ def paint(P, N, F, ao, px=None):
     dk = HIDE * (0.40 + 1.15 * lit)[:, None] * np.array((1.0, 0.98, 0.96))
     dk = lay(dk, rgb("#6A5140") * (0.6 + 0.6 * lit)[:, None], sm(0.35, 0.9, n3 + 0.5 * n1) * 0.30)
     c = lay(c, dk, coat)
-    face = HIDE * (0.66 + 0.45 * np.clip(fine.mean(1), 0.3, 1.8) * 0.9)[:, None]
-    face = face * (1 + 0.18 * S.noise(q, 0.35, 52, 3))[:, None]
+    c = lay(c, rgb("#6E543E") * ((0.62 + 0.5 * np.clip(hair, 0.4, 1.7)) * (1 + 0.35 * leg_hair + 0.12 * n1 + 0.25 * sm(0.34, 0.14, z)))[:, None], sm(0.80, 0.52, z) * body * 0.85)
+    face = HIDE * (0.95 + 0.30 * st + 0.35 * (np.clip(fine.mean(1), 0.3, 1.8) - 1))[:, None]
+    face = lay(face, rgb("#6A5140") * (0.95 + 0.4 * st)[:, None], sm(0.35, 1.0, st + 0.8 * S.noise(q, 0.30, 53, 2)) * 0.35)
+    face = face * (1 + 0.20 * S.noise(q, 0.35, 52, 3))[:, None]
+    face = lay(face, face * 1.55, lid * 0.6)
+    face = face * (1 - 0.62 * np.clip(fold, 0, 1))[:, None]
     bone = head * sm(0.30, 0.10, np.abs(q[:, 0])) * sm(3.5, 3.9, q[:, 2]) * sm(-4.0, -4.3, q[:, 1])
     face = lay(face, face * 1.35, np.maximum(bone, 0) * 0.5)
     c = lay(c, face, head * 1.0)
@@ -459,12 +481,12 @@ def paint(P, N, F, ao, px=None):
     ear = head * sm(0.60, 0.70, qx) * sm(3.40, 3.5, q[:, 2]) * sm(-3.25, -3.35, q[:, 1]) * sm(-3.95, -3.86, q[:, 1])
     c = lay(c, rgb("#7A5444") * (0.55 + 0.45 * hair)[:, None], ear * sm(-0.1, -0.6, N[:, 1]) * 0.65)
     # ---- muzzle, nostrils, mouth
-    c = lay(c, rgb("#5C473E") * (1 + 0.12 * n2 + 0.25 * (S.cells(q, 0.05, 17)[0] - 0.5))[:, None], muz)
+    c = lay(c, rgb("#7E6351") * (1 + 0.12 * n2 + 0.25 * (S.cells(q, 0.05, 17)[0] - 0.5))[:, None], muz)
     N3 = F.nostril
     deep = np.where(head & (q[:, 1] < -4.6), N3.sample(q), 9)
     c = lay(c, rgb("#1A0F0E")[None], sm(0.020, -0.006, deep))
-    c = lay(c, rgb("#1D1412")[None], head * sm(0.028, 0.008, np.abs(q[:, 2] - 3.03)) * sm(-4.45, -4.60, q[:, 1]) * 0.9)
-    c = lay(c, rgb("#6E5A4C") * (0.6 + 0.4 * hair)[:, None], head * sm(3.01, 2.97, q[:, 2]) * sm(-4.55, -4.80, q[:, 1]) * 0.55)
+    c = lay(c, rgb("#1D1412")[None], head * sm(0.028, 0.008, np.abs(q[:, 2] - 3.03 - 0.03 * sm(-4.75, -4.35, q[:, 1]))) * sm(-4.30, -4.50, q[:, 1]))
+    c = lay(c, rgb("#80695A") * (0.6 + 0.4 * hair)[:, None], head * sm(3.01, 2.97, q[:, 2]) * sm(-4.45, -4.75, q[:, 1]) * 0.75)
     # ---- hooves, tail, horns
     c = lay(c, HOOF * (0.85 + 0.30 * S.noise(p * (0.25, 0.25, 3), 0.06, 46, 2))[:, None], hoof)
     rope = SKIN * (0.62, 0.60, 0.58) * (0.55 + 0.45 * hair)[:, None]
@@ -472,34 +494,72 @@ def paint(P, N, F, ao, px=None):
     tuft = sm(0.66, 0.56, z + 0.03 * n1)
     c = lay(c, lay(rope, HIDE * (0.75 + 0.55 * strands + 0.3 * lock)[:, None], tuft), tail)
     hc = HORNC * (1 + 0.10 * S.noise(p * (0.5, 1, 1), 0.03, 47, 3) + 0.03 * np.sin(ax * 210 + 5 * n1) * sm(0.42, 0.30, ax))[:, None]
-    along = np.interp(ax + 0.6 * np.clip(z - 2.47, 0, 1), [0.12, 0.20, 0.46, 0.60], [0.35, 0.05, 0.10, 0.80])
-    hc = lay(hc, rgb("#4A3A2A")[None], along)
+    along = np.interp(ax + 0.6 * np.clip(z - 2.47, 0, 1), [0.12, 0.20, 0.44, 0.56], [0.40, 0.05, 0.15, 0.88])
+    hc = lay(hc, rgb("#4A3A2A")[None], np.maximum(along, 0.92 * sm(2.47, 2.60, z)))
     c0, n0 = BREAK[0], BREAK[1] / np.linalg.norm(BREAK[1])
-    raw = horn * (p[:, 0] > 0) * sm(-0.030, -0.006, (p - c0) @ n0)
-    hc = lay(hc, rgb("#CDBB95") * (0.75 + 0.35 * S.cells(p, 0.016, 9)[0])[:, None], raw)
+    raw = horn * (p[:, 0] > 0) * sm(-0.075, -0.045, (p - c0) @ n0 + 0.03 * n2)
+    hc = lay(hc, rgb("#7E6A56") * (0.40 + 0.75 * S.cells(p, 0.022, 9)[0])[:, None], raw)
     core = np.linalg.norm(np.cross(p - c0, n0), axis=1)
-    hc = lay(hc, rgb("#5A4534")[None], raw * sm(0.020, 0.010, core) * 0.8)
+    hc = lay(hc, rgb("#5A4534")[None], raw * sm(0.024, 0.010, core) * 0.8)
     c = lay(c, hc, horn)
     # ---- kilt and belt
     wool = S.tri(S.shrink(S.swatch("wool"), 2), p, N, 0.34)
-    k = WOOL * (0.40 + 0.60 * np.clip(wool, 0.3, 1.8)) * (0.70 + 0.30 * np.clip(lines, 0.4, 1.7)) * (1 + 0.05 * weave + 0.14 * n1 + 0.12 * n3)[:, None] * 1.07
+    warp = S.noise(p * (1, 1, 0.07), 0.012, 58, 2)
+    k = WOOL * (0.86 + 0.14 * np.clip(wool, 0.3, 1.8) + 0.24 * warp[:, None]) * (0.70 + 0.30 * np.clip(lines, 0.4, 1.7)) * (1 + 0.05 * weave + 0.14 * n1 + 0.12 * n3)[:, None] * 0.90
+    k = k * (1 - 0.42 * sm(0.010, -0.016, pleat(np.arctan2(p[:, 0], -y), z)) * sm(1.24, 1.05, z))[:, None]                 # dark in the folds
     k = lay(k, k * (0.60, 0.52, 0.50), sm(0.76, 0.56, z + 0.07 * n1) * 0.55)
     k = lay(k, rgb("#6B5743")[None] * (0.8 + 0.3 * wool.mean(1))[:, None], sm(0.68, 0.55, z + 0.10 * n1) * sm(-0.1, 0.6, n2 + n1) * 0.5)
     inside = kilt * ((p[:, 0] * N[:, 0] / 0.45 ** 2 + y * N[:, 1] / 0.33 ** 2) < 0) * (z < 0.86)
     k = lay(k, k * 0.35, inside)
     c = lay(c, k, kilt)
-    b = BRONZE * (0.60 + 0.40 * S.tri(S.shrink(S.swatch("armour"), 2), p, N, 0.40)) * (1 + 0.30 * chase + 0.10 * n2)[:, None] * 1.02
-    b = lay(b, b * (0.50, 0.49, 0.45), sm(0.1, -0.8, chase) * 0.65 * (np.abs(z - 1.305) < 0.062))
+    b = BRONZE * (0.60 + 0.40 * S.tri(S.shrink(S.swatch("armour"), 2), p, N, 0.40)) * (1 + 0.18 * chase + 0.10 * n2)[:, None] * 0.98
+    b = lay(b, b * (0.50, 0.49, 0.45), sm(0.1, -0.8, chase) * 0.45 * (np.abs(z - 1.305) < 0.062))
     b = lay(b, b * 1.55, np.maximum(stud, sm(0.010, 0.003, np.abs(np.abs(z - 1.305) - 0.069))) * 0.55)
-    b = lay(b, rgb("#5E6B54")[None], sm(0.35, 0.9, n1 + 0.5 * n2) * 0.35)
+    b = lay(b, rgb("#5A5A48")[None], sm(0.35, 0.9, n1 + 0.5 * n2) * 0.25)
     c = lay(c, b, belt)
     # ---- shade in the hollows, then the eyes
-    s = 0.30 + 0.70 * ao
+    s = 0.22 + 0.78 * ao ** 1.25
     c = c * s[:, None] ** np.array((0.85, 1.0, 1.15))
     m = head & (q[:, 1] < -3.7)
-    e, _ = S.eye(c[m], q[m], BULL.EYE, (0.74, -0.66, 0.12), (0, -0.93, 0.30), (0.130, 0.030, 0.056), AMBER * 0.92, rgb("#5A3A26"), (0.040, 0.040), rgb("#120B09"), 0.40, duct=0.55)
+    e, _ = S.eye(c[m], q[m], BULL.EYE, EYE_OUT, EYE_NOSE, (0.130, 0.022, 0.050), AMBER * 0.92, rgb("#5A3A26"), (0.040, 0.040), rgb("#120B09"), 0.40, duct=0.55)
     c[m] = e
     return np.clip(c, 0, 1), relief
+
+
+def face_hair(q, side):
+    """-1 to 1: the short hair of his face as strokes, down the nose and fanning out, back and down over the cheeks (bull's units)."""
+    w = 0.055 * S.noise(q, 0.30, 60, 2)
+    ax = np.abs(q[:, 0])
+    down = -0.75 * q[:, 1] - 0.66 * q[:, 2]
+    a = S.noise(np.stack([ax + 0.22 * down * sm(0.05, 0.4, ax) + w, down * 0.32, 0 * ax], 1), 0.019, 61, 2) * 0.75
+    across, along = 0.80 * q[:, 1] + 0.60 * q[:, 2] + w, 0.60 * q[:, 1] - 0.80 * q[:, 2]
+    b = S.noise(np.stack([across, along * 0.20, 0 * ax + 5], 1), 0.019, 62, 2)
+    t = sm(0.45, 0.80, side)
+    return np.clip(1.35 * (a * (1 - t) + b * t) * (0.55 + 0.9 * np.clip(0.5 + S.noise(q, 0.09, 64, 2), 0, 1)), -1, 1)
+
+
+EYE_OUT, EYE_NOSE = (0.74, -0.66, 0.12), (0, -0.965, 0.17)
+
+
+def folds(q):
+    """The creases round his eyes and over his nose, 0 to 1 deep, and the heavy upper lid (bull's units)."""
+    d = np.stack([np.abs(q[:, 0]), q[:, 1], q[:, 2]], 1) - BULL.EYE
+    o = np.array(EYE_OUT) / np.linalg.norm(EYE_OUT)
+    u = np.array(EYE_NOSE) - o * (np.array(EYE_NOSE) @ o)
+    u /= np.linalg.norm(u)
+    v = np.cross(o, u) * np.sign(np.cross(o, u)[2])
+    a, b = d @ u, d @ v
+    near = sm(0.34, 0.24, np.abs(d @ o))
+    out = np.zeros(len(q))
+    for at, bow, half, wide, deep in ((0.078, 0.030, 0.17, 0.016, 1.0), (0.175, 0.050, 0.21, 0.018, 0.45), (0.265, 0.050, 0.17, 0.018, 0.35),      # over the eye
+                                      (-0.075, -0.030, 0.16, 0.014, 0.75), (-0.130, -0.055, 0.22, 0.018, 0.70), (-0.205, -0.075, 0.26, 0.018, 0.45)):        # and under it
+        t = a / half
+        out = np.maximum(out, deep * sm(wide, 0.25 * wide, np.abs(b - at - bow * (1 - t * t) + 0.02 * t)) * sm(1.0, 0.55, np.abs(t)) * near)
+    lid = sm(0.018, 0.036, b) * sm(0.105, 0.085, b) * sm(0.15, 0.08, np.abs(a)) * near
+    e = np.linalg.norm((np.stack([np.abs(q[:, 0]), q[:, 1], q[:, 2]], 1) - (0, -5.02, 3.27)) / (0.365, 0.21, 0.185), axis=1) + 0.06 * S.noise(q, 0.12, 63, 2)
+    for r_, deep in ((1.22, 0.55), (1.52, 0.40), (1.90, 0.28)):                 # wrinkles behind the nose
+        out = np.maximum(out, deep * sm(0.055, 0.015, np.abs(e - r_)) * sm(3.22, 3.36, q[:, 2]))
+    return out, lid
 
 
 def shag_edge(p):
@@ -543,8 +603,8 @@ def cuff():
     P, N, f = [], [], []
     tear = {0: (0.012, -0.010), 1: (0.002, 0.004), 15: (-0.004, 0.002), 16: (0.006, -0.014)}
     for i, t in enumerate(a):
-        o = u * np.cos(t) * 0.074 + v * np.sin(t) * 0.093 + c
-        n = u * np.cos(t) / 0.074 + v * np.sin(t) / 0.093
+        o = u * np.cos(t) * 0.083 + v * np.sin(t) * 0.099 + c
+        n = u * np.cos(t) / 0.083 + v * np.sin(t) / 0.099
         n /= np.linalg.norm(n)
         lo, hi = tear.get(i, (0, 0))
         for r, h, m in ((0.0, -0.036 + lo, -n), (0.0, 0.036 + hi, -n), (0.013, 0.036 + hi, n), (0.013, -0.036 + lo, n)):
@@ -573,8 +633,8 @@ def link(top, r, long, bar, face):
 def bronze():
     """[(points, normals, faces, bone)]"""
     s = from_bull((0, -5.06, 3.24))
-    a = np.radians(np.linspace(98, 442, 17))                 # the ring's ends go up into the nostrils
-    ring = tube([s + np.array((0.052 * np.cos(t), -0.012 - 0.010 * np.cos(t) ** 2 * 0, 0.050 * np.sin(t) - 0.046)) for t in a], 0.0078, 6, closed=False, up=(0, 1, 0))
+    a = np.radians(np.linspace(148, 392, 17))                 # the ring's ends go up into the nostrils
+    ring = tube([s + np.array((0.064 * np.cos(t), -0.014 + 0.020 * sm(0.0, 0.5, np.sin(t)), 0.062 * np.sin(t) - 0.030)) for t in a], 0.0100, 6, closed=False, up=(0, 1, 0))
     l1, l2 = V.J0[V.IX["link_01"]], V.J0[V.IX["link_02"]]
     return [(*ring, "Head"), (*cuff(), "lowerarm_l"), (*link(l1, 0.024, 0.016, 0.0088, (0, 1, 0)), "link_01"), (*link(l2, 0.024, 0.016, 0.0088, (1, 0, 0)), "link_02")]
 
@@ -588,7 +648,7 @@ def trim_picture():
     hh = h * 3 // 4
     A = np.zeros((h, w, 4), np.float32)
     y, x = np.mgrid[0:h, 0:w]
-    col = np.zeros((h, w, 3)) + HIDE * 0.9
+    col = np.zeros((h, w, 3)) + HIDE * 1.15
     for lockn in range(4):
         cx = (lockn + 0.5) * w / 4
         for _ in range(26):
@@ -598,14 +658,14 @@ def trim_picture():
             mid = x0 + (x1 - x0) * t ** 1.4 + 3 * np.sin(t * 4 + rng.uniform(0, 6)) * t
             wide = 3.4 * (1 - t) ** 0.55 + 0.5
             on = (np.abs(x - mid) < wide) & (y < end)
-            tone = HIDE * rng.uniform(0.60, 1.45) * np.array((1.03, 0.98, 0.94))
+            tone = HIDE * rng.uniform(0.90, 1.75) * np.array((1.03, 0.98, 0.94))
             col[on] = (tone * (0.80 + 0.35 * (1 - np.abs(x - mid)[on] / wide[on]))[:, None]) * (0.75 + 0.35 * t[on])[:, None]
             A[on, 3] = 1
     metal = y >= hh
     p = np.stack([x * 0.004, y * 0.004, 0 * x], -1).reshape(-1, 3).astype(float)
     n1, n2 = S.noise(p, 0.05, 61, 3).reshape(h, w), S.noise(p * (1, 6, 1), 0.02, 62, 2).reshape(h, w)
     b = BRONZE * (0.92 + 0.22 * n1 + 0.14 * n2)[..., None]
-    b = b + (rgb("#5E6B54") - b) * (0.35 * sm(0.3, 0.9, n1))[..., None]
+    b = b + (rgb("#5A5A48") - b) * (0.25 * sm(0.3, 0.9, n1))[..., None]
     col[metal] = b[metal]
     A[metal, 3] = 1
     A[..., :3] = np.clip(col, 0, 1)
@@ -641,25 +701,28 @@ def tufts(F, seed=8):
         return q[np.argmax(F.sample(q) < 0)]
     for x in np.linspace(-0.36, 0.36, 11):                   # the bib and the breast
         z = 1.985 - 0.17 * np.exp(-(x / 0.085) ** 2) - 0.13 * sm(0.30, 0.50, abs(x)) + rng.uniform(-0.01, 0.04)
-        add(ring(z, np.arcsin(np.clip(x / 0.42, -1, 1)) * 0.8), (0, 0, -1), 0.12, 0.085)
+        add(ring(z, np.arcsin(np.clip(x / 0.42, -1, 1)) * 0.8), (0, 0, -1), 0.12, 0.085, 0.2)
     for x in np.linspace(-0.38, 0.38, 11):                   # across the back
         z = 1.80 + 0.02 - 0.40 * np.exp(-(x / 0.10) ** 2) + rng.uniform(0.0, 0.05)
-        add(ring(z, np.pi - x * 1.9), (0, 0, -1), 0.12, 0.09)
+        add(ring(z, np.pi - x * 1.9), (0, 0, -1), 0.13, 0.08, 0.13)
     for z in (1.50, 1.58, 1.67, 1.76, 1.86):                 # down the spine
         for s in (-0.05, 0.05):
-            add(ring(z, np.pi - s * 3), (s, 0, -1), 0.11, 0.08)
-    for y, z in ((0.10, 2.42), (0.20, 2.30), (0.27, 2.17), (0.32, 2.04)):      # the mane's ridge
-        for s in (-0.045, 0.045):
-            add((s, y, z), (s * 3, 0.5, -1), 0.11, 0.09, 0.5)
-    for x, y, z in ((-0.05, -0.20, 2.475), (0.0, -0.205, 2.47), (0.05, -0.20, 2.475)):                           # the brow
-        add((x, y, z), (x, -0.4, -1), 0.085, 0.07, 0.3)
+            add(ring(z, np.pi - s * 3), (s, 0, -1), 0.13, 0.07, 0.13)
+    for x, y, z, l in ((-0.09, -0.17, 2.485, 0.08), (-0.045, -0.195, 2.475, 0.10), (0.0, -0.205, 2.47, 0.11), (0.045, -0.195, 2.475, 0.10), (0.09, -0.17, 2.485, 0.08)):      # the forelock
+        add((x, y, z), (x, -0.4, -1), l, 0.07, 0.3)
+    for x, y, d in ((-0.12, -0.09, -0.9), (-0.08, -0.13, -0.5), (-0.03, -0.15, -0.2), (0.03, -0.15, 0.3), (0.08, -0.13, 0.5), (0.12, -0.08, 0.9), (-0.09, -0.02, -0.7), (-0.03, 0.0, -0.2), (0.04, -0.01, 0.3),
+                    (0.09, -0.02, 0.7), (-0.06, -0.07, -0.4), (0.05, -0.07, 0.5)):    # and the wild top of it
+        add((x, y, 2.61), (d, -0.5 if y < -0.05 else 0.6, 0.2), 0.09, 0.055, 0.6)
     for s in (-1, 1):
         for y, z in ((-0.03, 1.80), (0.10, 1.77), (0.23, 1.80)):               # round the upper arm
             add((s * 0.72, y, z), (0, 0, -1), 0.12, 0.09)
         add((s * 0.655, 0.26, 1.53), (0, 0.2, -1), 0.10, 0.07)                 # elbow
-        add((s * 0.268, 0.125, 0.215), (0, 0.3, -1), 0.10, 0.075, 0.5)         # fetlock
-        add((s * 0.33, 0.06, 0.215), (s * 0.3, 0.1, -1), 0.09, 0.06, 0.4)
-        add((s * 0.20, 0.06, 0.215), (-s * 0.3, 0.1, -1), 0.09, 0.06, 0.4)
+        for k in range(8):                                                     # the hair that hangs over the hoof
+            a = 2 * np.pi * (k + 0.5) / 8
+            u, w = np.sin(a), -np.cos(a)
+            add((s * 0.270 + u * 0.12, 0.005 + w * 0.12, 0.150), (u * 0.45, w * 0.45, -1), 0.085, 0.095, 0.25)
+        for x, z in ((0.27, 2.355), (0.33, 2.335)):                            # the ears' lower edge
+            add((s * x, -0.10, z), (s * 0.5, -0.1, -1), 0.05, 0.05, 0.2)
     T = np.array(TAIL)
     for k, (dx, dy) in enumerate(((0.05, 0), (-0.05, 0), (0, 0.05), (0, -0.05))):
         add(T[6] + (dx, dy, 0.02 * k), (dx, dy, -3), 0.13, 0.08, 0.15)
@@ -794,7 +857,7 @@ def keep(co):
     k = np.maximum(k, 0.88 * sm(1.12, 1.05, z) * sm(0.50, 0.53, ax))
     k = np.maximum(k, 0.62 * sm(0.52, 0.40, z) * sm(0.40, 0.30, y))
     k = np.maximum(k, 0.72 * sm(0.17, 0.13, z))
-    hem_ = (np.abs(z - 0.60) < 0.05) & (ring_dist(co, 0.44, 0.33, 0) > -0.01)
+    hem_ = (np.abs(z - 0.60) < 0.05) & (ring_dist(co, 0.46, 0.33, 0) > -0.01)
     return np.maximum(k, 0.55 * hem_)
 
 
@@ -811,22 +874,39 @@ def group(c, part):
 SCALE = {0: 1.0, 1: 1.9, 2: 1.25, 3: 0.9, 4: 0.9, 5: 0.35}
 
 
+def shared(work, n):
+    """work(rows) for n rows, a quarter in each of four processes."""
+    import multiprocessing
+    shared.work = work
+    with multiprocessing.get_context("fork").Pool(4) as pool:
+        return np.concatenate(pool.map(_quarter, np.array_split(np.arange(n), 4)))
+
+
+def _quarter(rows):
+    return shared.work(rows)
+
+
 def pictures(F, D, co, f, uv, vn, px, relief=1.0, reach=0.35):
     """The colour and the fine shape, painted from the sculpt on to the thinned skin's flat."""
     R, C, P, N, U, W_ = S.texels(uv, f, co, vn, px)
     nh = D.grad(P, F.h * 0.8)
+    lost = ~(np.linalg.norm(nh, axis=1) > 0.5)
+    nh[lost] = N[lost]
+    flat = np.linalg.norm(N, axis=1) < 0.5                   # a sliver has no direction of its own: take the sculpt's
+    N[flat] = nh[flat]
+    N[np.linalg.norm(N, axis=1) < 0.5] = (0, 0, 1)
     nh = np.where(((nh * N).sum(1) < 0.1)[:, None], N, nh)
     mask = np.zeros((px, px), bool)
     mask[R, C] = True
     on = P - nh * np.clip(D.sample(P), -0.05, 0.05)[:, None]
     ao = D.ao(on, nh, reach)
     colour = np.zeros((px, px, 3), np.float32)
-    colour[R, C] = paint(P, nh, F, ao)[0]
+    colour[R, C] = shared(lambda i: paint(P[i], nh[i], F, ao[i])[0], len(P))
     t = U - N * (U * N).sum(1, keepdims=True)
     t /= np.maximum(np.linalg.norm(t, axis=1, keepdims=True), 1e-9)
     b = np.cross(N, t)
     s = 0.0035
-    hh = [paint(P + d * s, nh, F, None)[1] for d in (t, -t, b, -b)]
+    hh = [shared(lambda i: paint(P[i] + d[i] * s, nh[i], F, None)[1], len(P)) for d in (t, -t, b, -b)]
     nn = nh - relief * (t * ((hh[0] - hh[1]) / (2 * s))[:, None] + b * ((hh[2] - hh[3]) / (2 * s))[:, None])
     nn /= np.linalg.norm(nn, axis=1, keepdims=True)
     normal = np.zeros((px, px, 3), np.float32)

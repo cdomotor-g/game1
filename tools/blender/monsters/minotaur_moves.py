@@ -49,7 +49,7 @@ def skeleton():
         up = "tail_%02d" % (i + 1)
     for k in range(KILT):
         a = 2 * np.pi * k / KILT                           # 0 in front, round by his left
-        B.append(("kilt_%d" % k, "pelvis", (0.39 * np.sin(a), -0.302 * np.cos(a) + 0.004, 1.20)))
+        B.append(("kilt_%d" % k, "pelvis", (0.435 * np.sin(a), -0.302 * np.cos(a) + 0.004, 1.20)))
     B += [("link_01", "lowerarm_l", (0.722, 0.000, 1.122)), ("link_02", "link_01", (0.726, 0.000, 1.062))]
     return B
 
@@ -297,10 +297,10 @@ STAND = {"l": np.array((0.045, -0.100, 0)), "r": np.array((-0.045, 0.110, 0))}  
 
 
 def base():
-    """How he stands: heavy, a little stooped, head low, arms hanging wide of the kilt."""
+    """How he stands: heavy, upright, the head carried forward, arms hanging wide of the kilt."""
     G = {b: np.eye(3) for b in UPPER}
-    G["pelvis"], G["spine_01"], G["spine_02"], G["spine_03"] = RZ(-3) @ RX(2), RZ(-2) @ RX(4), RX(7), RX(10)
-    G["neck_01"], G["Head"] = RX(13), RX(9)
+    G["pelvis"], G["spine_01"], G["spine_02"], G["spine_03"] = RZ(-3) @ RX(1), RZ(-2) @ RX(2), RX(3), RX(4)
+    G["neck_01"], G["Head"] = RX(4), RX(3)
     for s, x in (("l", 1), ("r", -1)):
         G["clavicle_" + s] = RX(9)
         G["upperarm_" + s] = RY(-6 * x) @ RX(6 + 5 * x)
@@ -309,7 +309,7 @@ def base():
     return G
 
 
-def stand(mv, drop=0.02):
+def stand(mv, drop=0.012):
     mv.hip[:, 2] -= drop
     for s in "lr":
         step(mv, s, np.tile(TOE[s] + STAND[s], (mv.n, 1)), np.zeros(mv.n), yaw=8)
@@ -425,22 +425,22 @@ def death(T):
     mv = Move(1.9, False)
     B = base()
     at = [0, 0.28, 0.72, 1.00, 1.35, 1.55, 1.90]
-    X = {"pelvis": (0, -6, 4, 22, 86, 82, 83), "spine_01": (0, -9, 8, 26, 84, 80, 81), "spine_02": (0, -11, 10, 30, 80, 78, 78), "spine_03": (0, -13, 14, 34, 74, 73, 73),
-         "neck_01": (0, -22, 22, 26, 44, 52, 52), "Head": (0, -32, 26, 14, 2, 22, 24)}
+    X = {"pelvis": (0, -6, 4, 23, 86, 84, 84), "spine_01": (0, -8, 9, 28, 88, 88, 88), "spine_02": (0, -8, 13, 34, 90, 93, 93), "spine_03": (0, -8, 19, 40, 86, 93, 93),
+         "neck_01": (0, -14, 30, 35, 52, 62, 62), "Head": (0, -26, 32, 20, 4, 21, 22)}
     for b, k in X.items():
         a = keyed(mv.t, at, k)[:, 0]
         twist = keyed(mv.t, at, {"neck_01": (0, 4, -4, -6, 8, 14, 14), "Head": (0, 8, -8, -8, 14, 28, 30)}.get(b, (0, 3, -3, -4, 3, 3, 3)))[:, 0]
         mv.turn(b, RZ(twist) @ RX(a) @ B[b])
-    arms = {"l": {"upperarm": [(0, 0), (24, 16), (6, 12), (-30, 16), (-84, 16), (-93, 20), (-93, 21)], "lowerarm": [(0, 0), (4, 20), (-20, 10), (-64, 8), (-80, 2), (-79, -2), (-79, -2)],
+    arms = {"l": {"upperarm": [(0, 0), (24, 16), (6, 12), (-30, 16), (-82, 16), (-85, 20), (-85, 21)], "lowerarm": [(0, 0), (4, 20), (-20, 10), (-64, 8), (-76, 2), (-73, -2), (-73, -2)],
                   "hand": [(0, 0), (10, 10), (0, 0), (-40, 0), (-50, 0), (-78, 0), (-78, 0)]},
-            "r": {"upperarm": [(0, 0), (28, 20), (10, 14), (10, 26), (70, 40), (82, 28), (83, 28)], "lowerarm": [(0, 0), (-10, 24), (-8, 10), (0, 16), (72, 30), (86, 10), (87, 10)],
+            "r": {"upperarm": [(0, 0), (28, 20), (10, 14), (10, 26), (70, 40), (79, 28), (80, 28)], "lowerarm": [(0, 0), (-10, 24), (-8, 10), (0, 16), (72, 30), (84, 10), (85, 10)],
                   "hand": [(0, 0), (0, 10), (0, 0), (10, 0), (84, 10), (94, 0), (94, 0)]}}
     for s, x in (("l", 1), ("r", -1)):
         mv.turn("clavicle_" + s, mv.G[:, IX["spine_03"]] @ B["spine_03"].T @ B["clavicle_" + s])
         for b, k in arms[s].items():
             a = keyed(mv.t, at, k)
             mv.turn(b + "_" + s, RY(-x * a[:, 1]) @ RX(a[:, 0]) @ B[b + "_" + s])
-    h = keyed(mv.t, at, [(0.010, 1.10), (0.055, 1.07), (0.10, 0.62), (0.02, 0.60), (-0.16, 0.43), (-0.18, 0.40), (-0.18, 0.40)])
+    h = keyed(mv.t, at, [(0.010, 1.10), (0.055, 1.07), (0.10, 0.62), (0.02, 0.60), (-0.16, 0.41), (-0.18, 0.352), (-0.18, 0.350)])
     mv.hip[:, 1:] = h
     legs = {}
     for s in "lr":
@@ -450,19 +450,28 @@ def death(T):
         legs[s] = {b: mv.G[:, IX[b + "_" + s]].copy() for b in ("thigh", "calf", "foot", "ball")}
         w = sm(0.36, 0.72, mv.t)
         x = 1 if s == "l" else -1
-        for b, k in {"thigh": (0, 0, 14, 28, 96, 100, 100), "calf": (0, 0, 54, 55, 58, 57, 57), "foot": (0, 0, 108, 114, 114, 113, 113), "ball": (0, 0, 118, 130, 130, 128, 128)}.items():
+        for b, k in {"thigh": (0, 0, 14, 28, 90, 90, 90), "calf": (0, 0, 54, 55, 55, 53, 53), "foot": (0, 0, 108, 114, 114, 113, 113), "ball": (0, 0, 118, 130, 130, 128, 128)}.items():
             a = keyed(mv.t, at, k)[:, 0]
             M = RZ((6 if b == "thigh" else 9) * x * np.ones(mv.n)) @ RX(a)
             mv.turn(b + "_" + s, mix(legs[s][b], M, w))
         mv.turn("ball_leaf_" + s, mv.G[:, IX["ball_" + s]])
     P = mv.places()                                          # whatever is lowest rests on the ground, never under it
-    low = np.min([P[:, IX[b + "_" + s], 2] - r for s in "lr" for b, r in (("calf", 0.125), ("foot", 0.075), ("ball", 0.095), ("ball_leaf", 0.0))], axis=0)
+    low = np.min([P[:, IX[b + "_" + s], 2] - r for s in "lr" for b, r in (("calf", 0.125), ("foot", 0.090), ("ball", 0.110), ("ball_leaf", 0.0))], axis=0)
     mv.hip[:, 2] -= np.minimum(low, 0)
     mv.fist[:, 0] = keyed(mv.t, at, (0, 0.5, 0.4, 0.2, 0, 0.12, 0.12))[:, 0]
     mv.fist[:, 1] = keyed(mv.t, at, (0, 0.6, 0.5, 0.4, 0.3, 0.25, 0.25))[:, 0]
     down = sm(0.9, 1.5, mv.t)
-    lay = (0, 16, 38, 38, 26, 10)
-    return finish(mv, tail=lambda i: (10 * np.sin(2.2 * np.pi * np.clip(mv.t - 0.06 * i, 0, 1)) * (1 - down) + np.maximum(down, 0.8 * sm(0.35, 0.8, mv.t)) * np.cumsum(lay)[i], 5 * (1 - down) + down * (6 + 4 * i)))
+    finish(mv, tail=lambda i: (10 * np.sin(2.2 * np.pi * np.clip(mv.t - 0.06 * i, 0, 1)) + 0.8 * sm(0.35, 0.8, mv.t) * np.cumsum((0, 16, 38, 38, 26, 10))[i], 5 * np.ones(mv.n)))
+    for k in (0, 1, 7):                                      # the front of the kilt is pressed flat under him
+        a = 2 * np.pi * k / KILT
+        b = "kilt_%d" % k
+        mv.turn(b, mv.G[:, IX[b]] @ rot(np.cross((0, 0, -1), (np.sin(a), -np.cos(a), 0)), np.radians(-(9 if k == 0 else 6) * sm(0.80, 1.15, mv.t))))
+    for i, a in enumerate((94, 92, 91, 86, 66, 48)):         # and the tail comes down along the back of the kilt
+        d = np.subtract(TAIL[i + 1], TAIL[i])
+        b = "tail_%02d" % (i + 1)
+        flat = RZ(4 + 3 * i) @ RX(a - np.degrees(np.arctan2(d[1], -d[2])))
+        mv.turn(b, mix(mv.G[:, IX[b]], flat, sm(0.85 + 0.03 * i, 1.45 + 0.03 * i, mv.t)))
+    return mv
 
 
 def clips():
