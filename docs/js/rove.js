@@ -329,9 +329,9 @@
       looks(as) { const V = K.views[as || (inside() ? 'seat' : 'outside')], a = d.cam ? d.cam.aspect : (global.innerWidth || 1) / (global.innerHeight || 1); return V.tall && a < spec.views.tallUnder ? { ...V, ...V.tall } : V; },
       face() { const V = d.looks(d.view); you.yaw = yawOf(r.psi) + (V.yawDeg || 0) * DEG; you.pitch = (V.pitchDeg || 0) * DEG; },
       /** Is it the glass you look through (the hatch is shut), and is your eye under the water? */
-      glass: () => deep && inside() && r.s.lid === 1, get under() { return !!below && !!d.cam && d.cam.position.y < seaY - 0.03; },
+      glass: () => deep && inside() && r.s.lid === 1, get under() { return !!below && !!d.cam && d.cam.position.y < seaY; },
       /** The light under the water, over whatever the sky has just set (docs/js/world.js). True while your eye is below. */
-      water(scene, lights) { return below ? below.look(scene, lights, d.under ? d.cam : null) : false; },
+      water(scene, lights) { /* the water is seen from above only, so an eye just under it goes a hand's breadth down, clear of the roof */ if (d.under) d.cam.position.y = Math.min(d.cam.position.y, seaY - 0.06); return below ? below.look(scene, lights, d.under ? d.cam : null) : false; },
       /** How dark it is where she lies, for her own lamps: 0 in daylight, 1 far down. */
       gloom: () => (deep ? clamp((r.deep - 0.5) / 2.5, 0, 1) : 0),
       step(dt) {
