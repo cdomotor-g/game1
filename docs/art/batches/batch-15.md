@@ -1,8 +1,8 @@
 # batch-15: lighthouse, observatory, stables, theatre
 
 Kind: building. Started 26 Dec 2026. Four new buildings, picked by the designer (*Mixed lot*).
-None is in `data/buildings.json` yet: each sheet comes with a proposed rule, and both need the
-designer's word before a card or a model is made.
+The sheets and rules are approved. None is in `data/buildings.json` yet: that waits for the designer's
+word on the models.
 
 ![The four look sheets](batch-15-sheets.png)
 
@@ -10,7 +10,7 @@ designer's word before a card or a model is made.
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets and rules | 26 Dec 2026 | Drawn and written. *Make telescope shorter and fatter*: the observatory is redrawn. Waiting for the designer on all four. |
+| A - sheets and rules | 26 Dec 2026 | Drawn and written. *Make telescope shorter and fatter*: the observatory is redrawn. Then *Build all four, brass*: all four approved, with the rules as proposed, a brass telescope, and the look at the event card once a round. |
 | B - cards, models, print files | | |
 | Wired in | | Only on the designer's yes. |
 

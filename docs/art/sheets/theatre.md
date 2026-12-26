@@ -5,11 +5,12 @@
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approved bakery
 sheet as the style and layout reference. Left to right: front, right side, back. First drawing.
 
-**Status: waiting for the designer.** Nothing is modelled, and nothing in the game has changed.
+**Status: approved by the designer, 26 Dec 2026** (*Build all four, brass*), with the proposed rule. Not in the
+game: that waits for the designer's word on the models.
 
 ## Proposed rule
 
-A first guess for the designer to change. It is not in the Law or in `data/`.
+Approved with the sheet. Not in the Law or in `data/` yet.
 
 | | |
 | --- | --- |

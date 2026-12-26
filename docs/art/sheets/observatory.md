@@ -6,16 +6,17 @@ Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the approv
 sheet as the style and layout reference. Left to right: front, right side, back. Second drawing: the
 designer asked for the telescope to be made *shorter and fatter*, and nothing else changed.
 
-**Status: waiting for the designer.** Nothing is modelled, and nothing in the game has changed.
+**Status: approved by the designer, 26 Dec 2026** (*Build all four, brass*), with the proposed rule. Not in the
+game: that waits for the designer's word on the models.
 
 ## Proposed rule
 
-A first guess for the designer to change. It is not in the Law or in `data/`.
+Approved with the sheet. Not in the Law or in `data/` yet.
 
 | | |
 | --- | --- |
 | What it does | Once a round, with a worker on night watch, look at the top event card and put it back. |
-| The question | Design note 18 planned this look for once a game. Once a round is proposed, because once a game is little to get for a building this dear. Either is a one-line change. |
+| How often | Once a round, settled by the designer. Design note 18 had planned it for once a game. |
 | For later | Measuring the Earth with another town (design note 18) is left out of this first rule. |
 | Cost | 8 stone, 2 glass, 2 copper, 1 parchment; 20 build points; tier 3. |
 | Workers | 1, the astronomer. |
@@ -45,5 +46,5 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 
 1. **The slit**: open at the back in the side view, nearly shut and off to the right in the front and back views. There is one slit, and it is open and faces the back.
 2. **Telescope**: missing from the back view, where it would show. Blender keeps it.
-3. **Barrel**: the second drawing turned it to wooden staves with brass bands. The designer asked only for its shape, so it stays brass unless they say they like the wood.
+3. **Barrel**: the second drawing turned it to wooden staves with brass bands. The designer chose brass.
 4. **Slate**: drawn a violet blue. It is the same blue-grey as the game's other slate roofs.
