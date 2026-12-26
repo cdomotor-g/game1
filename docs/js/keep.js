@@ -1,6 +1,6 @@
 /*
  * game1 keep - what can be done in the middle castle, played by the table
- * (P-121, PROPOSED and switched off: only at a table set with `castle: true`).
+ * (P-121, PROPOSED and in the 3D game: only at a table set with `castle: true`).
  * Everything it knows is in data/castle.json; docs/js/castle.js draws it.
  *
  * Every seat has the castle to itself: what one player finds is still there for

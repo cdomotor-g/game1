@@ -1340,6 +1340,6 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 **Left for later.** The table with no screen, which needs the floor plan on a sheet and cards for the hiding places. The simple castle, the big one, and the rest of the map.
 
-**Played.** Built and switched off (`docs/js/keep.js`, `docs/js/castle.js`; `components.json world.castle.live` is false). `?castle=on` on the 3D page is a new game with it. `tools/check-castle.mjs` checks the rules and the walking, and `tools/nobrowser/castle-proof.cjs` walks it and photographs it.
+**Played.** In the 3D game since 27 December 2026 (`docs/js/keep.js`, `docs/js/castle.js`; `components.json world.castle.live`). Every new game on the 3D page has it, `?castle=off` starts one without it, and a game kept from before plays on as it was. `tools/check-castle.mjs` checks the rules and the walking, and `tools/nobrowser/castle-proof.cjs` walks it and photographs it.
 
 **The data.** `data/castle.json`, with the switch and the colours in `components.json`. The five cards stay out of `quests.json` until this is adopted, so the printed deck does not change.

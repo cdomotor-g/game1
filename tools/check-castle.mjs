@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The middle castle (P-121, PROPOSED and switched off), checked against
+ * The middle castle (P-121, PROPOSED and in the 3D game), checked against
  * data/castle.json and docs/js/keep.js:
  *
  *   - every room, door, ladder and thing to use can be walked to from the
@@ -136,7 +136,7 @@ const tomorrow = (t) => { const r = t.round; for (let n = 0; n < 60 && !(t.round
   check('no computer player is dealt a castle card', !t.quests.computer.some((id) => C.quests.some((q) => q.id === id)));
 }
 
-/* ------------------------------------------------------------ switched off */
+/* ------------------------------------------------------------ a table without it */
 {
   const ids = new Set(C.quests.map((q) => q.id)), run = (o) => { const t = table(o); for (let d = 0; d < 5; d++) tomorrow(t); return t; };
   const off = run({ castle: false }), t2 = table({ castle: undefined });
@@ -144,7 +144,7 @@ const tomorrow = (t) => { const r = t.round; for (let n = 0; n < 60 && !(t.round
   check('a table without the castle never holds a castle card', ![...off.quests.people, ...off.quests.computer, ...off.seats[0].quests.offers.map((o) => o.id)].some((id) => ids.has(id)));
   const deck = D.raw.castle; delete D.raw.castle; const bare = run({ castle: undefined }); D.raw.castle = deck;
   check('and plays exactly as it does with the castle\'s data taken away', JSON.stringify(bare) === JSON.stringify(run({ castle: undefined })));
-  check('it is switched off for everybody', S.live === false);
+  check('new games are set with it (world.castle.live)', S.live === true);
 }
 {
   const play = () => { const t = table({ seed: 9 }); act(t, { do: 'ask' }); act(t, { do: 'torch' }); for (const s of C.spots.filter((x) => x.hides).slice(0, 5)) act(t, { do: 'search', spot: s.id }); tomorrow(t); act(t, { do: 'wait' }); return JSON.stringify(t.seats[0]); };

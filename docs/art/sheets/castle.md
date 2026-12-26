@@ -6,7 +6,7 @@ Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from [a plain massing model](castle-
 [castle_massing.py](../../../tools/blender/castle_massing.py) and the observatory sheet as the style reference. Left to
 right: front, right side, back. Second drawing: in the first the three views did not agree on where the towers stood.
 
-**Status: approved 26 Dec 2026 (*Build it like this*), built, and switched off.** `?castle=on` on the 3D page is a new game with it; the rule is P-121, proposed. *Castle* is a working name.
+**Status: approved 26 Dec 2026 (*Build it like this*), built, weathered, and in the 3D game since 27 Dec 2026.** Every new game on the 3D page has it (`?castle=off` starts one without it); the rule is P-121, proposed. *Castle* is a working name.
 
 The designer asked for three castles, simple, medium and complex, *a location with multiple internal locations*, with
 treasures hidden inside and tasks that send the player there, and said *Middle castle first*. The other two are not drawn.

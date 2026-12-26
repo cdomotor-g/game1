@@ -1,7 +1,7 @@
 # batch-16: the middle castle
 
 Kind: building you walk through. Started 26 Dec 2026. The first of three castles (*Middle castle first*).
-**Built and switched off, waiting for the designer's word to go live.** `docs/world/?castle=on` is a new game with it.
+**Built, and in the 3D game since 27 Dec 2026.** Every new game on the 3D page has it; `docs/world/?castle=off` starts one without it.
 
 ![The castle from the air](../sheets/castle-rooms/from-the-air.jpg)
 
@@ -19,8 +19,9 @@ The look, the plan, the finds and the quests are in [the castle's sheet](../shee
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - pictures and plan | 26 Dec 2026 | *Build it like this* |
-| B - built, switched off | 26 Dec 2026 | Waiting. |
-| Live | | |
+| B - built, switched off | 26 Dec 2026 | *Looks great*, with weathered stone asked for. |
+| Weathered stone | 27 Dec 2026 | |
+| Live | 27 Dec 2026 | Yes, put it live. |
 
 ## Credits
 

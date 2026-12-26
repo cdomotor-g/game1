@@ -6,7 +6,7 @@
  *   xvfb-run -a node tools/nobrowser/castle-proof.cjs <folder> [part:walk|rooms|play|off] [w:1280x800] [town:<place id>] [hour:night]
  *
  * walk: from the path through the gate, the great hall and back out, on the W key alone, and the walls keep you out.
- * rooms: a picture of every room. play: the finds, the quests and the ways that open. off: no switch, no castle.
+ * rooms: a picture of every room. play: the finds, the quests and the ways that open. off: ?castle=off, no castle. The page is opened as a player has it.
  * It fails when the castle does not come, a door does not let you through, a thing is not offered, or a move does not show.
  */
 const { open } = require('./page.cjs'), fs = require('fs'), path = require('path');
@@ -20,7 +20,7 @@ const VIEWS = {
   secret: null, vault: [[2.4, -4, -8], [-1.5, -3, -13]], passage: null, tower: null, wall: null, towertop: [[15.2, 22, -14.6], [-10, 2, 22]],
 };
 (async () => {
-  const p = await open(`?seed=7${part === 'off' ? '' : '&castle=on&heroes=1'}&stand=castle${night ? '&hour=night' : ''}${town ? `&place=${town}` : ''}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
+  const p = await open(`?seed=7${part === 'off' ? '&castle=off' : '&heroes=1'}&stand=castle${night ? '&hour=night' : ''}${town ? `&place=${town}` : ''}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
   const W = p.W, cur = () => W.World.current, $ = (s) => W.document.querySelector(s), press = (k) => { W.dispatchEvent(new W.KeyboardEvent('keydown', { key: k, bubbles: true })); W.dispatchEvent(new W.KeyboardEvent('keyup', { key: k, bubbles: true })); };
   if (args.includes('why')) W.addEventListener('error', (e) => console.log('ERR', e.message, e.error && e.error.stack));
   for (let k = 0; k < 60 && !cur(); k++) await p.pump(1, 100);

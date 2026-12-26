@@ -387,7 +387,7 @@ window.GAME_DATA = {
         "file": "castle.json",
         "collection": "spots",
         "idField": "id",
-        "summary": "The middle castle (P-121, PROPOSED - no chapter prints it yet, and switched off): its rooms and where you may stand in them, the things in it you can use, its three finds and its five quest cards. Where the ring and the cup are hidden is fixed by the seed. Nothing multiplies."
+        "summary": "The middle castle (P-121, PROPOSED - no chapter prints it yet, but every new 3D game has it): its rooms and where you may stand in them, the things in it you can use, its three finds and its five quest cards. Where the ring and the cup are hidden is fixed by the seed. Nothing multiplies."
       },
       {
         "key": "digs",
@@ -35076,8 +35076,8 @@ window.GAME_DATA = {
         ]
       },
       "castle": {
-        "live": false,
-        "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` false keeps it off for everybody: ?castle=on puts it on one screen and deals it into a new game started there. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
+        "live": true,
+        "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?castle=off starts one without it. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
         "site": {
           "padHalfM": 27,
           "blendM": 9,

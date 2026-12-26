@@ -1,7 +1,7 @@
 /*
  * game1 castle - the middle castle on screen (docs/art/sheets/castle.md; P-121, PROPOSED).
  *
- * Switched off (data/components.json world.castle.live): `?castle=on` turns it on
+ * On for every new game (data/components.json world.castle.live): `?castle=off` starts one without it
  * on one screen, and a table then has to be set with it (docs/js/keep.js).
  *
  * It stands on a levelled pad in a free hex beside the village. The bridge, the
