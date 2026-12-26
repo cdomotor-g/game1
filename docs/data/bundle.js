@@ -32941,7 +32941,7 @@ window.GAME_DATA = {
         "wideDeg": 38
       },
       "observatory": {
-        "live": false,
+        "live": true,
         "$note": "The Observatory's own room: walk in at its red door, look through the telescope, and the real night sky of the real place your town stands on is over you (docs/js/nightsky.js the sums, docs/js/skydraw.js the drawing, docs/js/stargaze.js the controls, docs/js/observatory.js the room; words, tours and finds data/nightsky.json, stars docs/world/sky/). It changes nothing in the game: no resource, no card, no rule. `live` false keeps it off: ?observatory=on shows it on one screen, ?observatory=off hides it. eyepieces: how much sky each shows, degrees across (the square root of width times height). scope: tilt and turn are how fast a full lever moves it by eye, and it slows with the eyepiece; the dome follows the telescope and lags it. sky: how far the Sun is under the ground when it counts as dark, how long after that the dome opens, how low a thing can be and still be worth pointing at, and the faintest star drawn by eye and in the strongest eyepiece. play: the speeds of the time control, seconds of sky to one of yours.",
         "eyepieces": {
           "wide": {

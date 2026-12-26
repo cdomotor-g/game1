@@ -7,14 +7,14 @@
  *
  * It fails when the room is not the Observatory's, a thing in reach is not offered, a wall or the telescope lets you
  * through, the telescope does not get to what it was swung to, or stepping back does not give the room back.
- * `off`: the same building with the switch off, which must be the ordinary furnished room and fetch none of the sky.
+ * It opens the page as a player has it, with no switch in the address. `off`: the same building with the switch off, which must be the ordinary furnished room and fetch none of the sky.
  */
 const { open } = require('./page.cjs'), fs = require('fs'), path = require('path'), C = require('@napi-rs/canvas');
 const out = process.argv[2] || '/tmp/observatory-proof', args = process.argv.slice(3), opt = (k, d) => { const a = args.find((x) => x.startsWith(`${k}:`)); return a ? a.slice(k.length + 1) : d; };
 const off = args.includes('off'), [w, h] = opt('w', '1280x800').split('x').map(Number), town = opt('town', ''); fs.mkdirSync(out, { recursive: true });
 let bad = 0; const check = (n, ok, x) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${n}${x !== undefined ? ` - ${x}` : ''}`); if (!ok) bad++; };
 (async () => {
-  const p = await open(`?seed=7&stand=observatory${off ? '' : '&observatory=on'}${town ? `&place=${town}` : ''}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
+  const p = await open(`?seed=7&stand=observatory${off ? '&observatory=off' : ''}${town ? `&place=${town}` : ''}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
   const W = p.W, cur = () => W.World.current, $ = (s) => W.document.querySelector(s), press = (k) => { W.dispatchEvent(new W.KeyboardEvent('keydown', { key: k, bubbles: true })); W.dispatchEvent(new W.KeyboardEvent('keyup', { key: k, bubbles: true })); };
   for (let k = 0; k < 60 && !cur(); k++) await p.pump(1, 100);
   for (let k = 0; k < 20; k++) { if (cur().skipDice) cur().skipDice(); await p.pump(1, 40); }
