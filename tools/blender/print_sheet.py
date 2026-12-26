@@ -1,6 +1,6 @@
 """Contact sheet for a printable solid: the game model, today's STL and the new STL from the same angle, and a close-up of the new one.
 
-    blender --background --python tools/blender/print_sheet.py -- <building id> --new NEW.stl --old OLD.stl --out SHEET.png [--close x,y,z,size]
+    blender --background --python tools/blender/print_sheet.py -- <building id> --new NEW.stl [--old OLD.stl] [--scenery SPEC.json] --out SHEET.png [--close x,y,z,size]
 
 Every panel is the same camera, the same size, the same flat light (Blender's Workbench), so the three shapes compare
 directly. The game model is the hero glb fitted onto the tile the way the game stands it. Panels are written beside the
@@ -21,13 +21,13 @@ import print_solid as PS  # noqa: E402  (its main() runs only when it is the scr
 
 def args():
     argv = sys.argv[sys.argv.index("--") + 1:]
-    a = {"id": None, "new": None, "old": None, "out": None, "close": [], "view": "-0.85,-1.0,0.62", "back": True}
+    a = {"id": None, "new": None, "old": None, "out": None, "close": [], "view": "-0.85,-1.0,0.62", "back": True, "scenery": None, "engine": "workbench"}
     i = 0
     while i < len(argv):
         t = argv[i]
         if t == "--close":
             a["close"].append(argv[i + 1]); i += 1          # name:x,y,z,size  (millimetres, the STL frame)
-        elif t in ("--new", "--old", "--out", "--view"):
+        elif t in ("--new", "--old", "--out", "--view", "--scenery", "--engine"):
             a[t[2:]] = argv[i + 1]; i += 1
         else:
             a["id"] = t
@@ -48,10 +48,20 @@ def add_game(spec):
     """The hero glb, fitted onto the tile, as a mesh with its own materials."""
     G, T = PS.load_model(spec)
     P, s, fit = PS.fit_to_tile(G, spec)
+    for o in list(bpy.data.objects):                       # the copy load_model measured, at its own size
+        bpy.data.objects.remove(o)
     # re-import so the materials and uvs come along, then move the vertices to the fitted positions
-    bpy.ops.import_scene.gltf(filepath=os.path.join(PS.ROOT, "docs/world/models/buildings", spec["hero"] + ".glb"))
-    ob = [o for o in bpy.context.selected_objects if o.type == "MESH"][0]
-    ob.parent = None
+    bpy.ops.import_scene.gltf(filepath=spec.get("modelPath") or os.path.join(PS.ROOT, "docs/world/models/buildings", spec["hero"] + ".glb"))
+    obs = [o for o in bpy.context.selected_objects if o.type == "MESH"]
+    for ob in obs:                                         # moving parts (doors, a flag) are nodes of their own: one mesh here
+        mw = ob.matrix_world.copy(); ob.parent = None; ob.matrix_world = mw
+    ob = obs[0]
+    if len(obs) > 1:
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in obs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.join()
     me = ob.data
     co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
     mw = np.array(ob.matrix_world); co = co @ mw[:3, :3].T + mw[:3, 3]
@@ -83,6 +93,7 @@ def setup(frame_pts, view, size_pad=1.12, centre=None):
     ctr = Vector(centre) if centre is not None else Vector(frame_pts.mean(0))
     co.location = ctr + d * 200
     co.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.view_layer.update()                        # or the camera's own axes are still the old ones
     # fit: project the points on the camera's right/up and take the extent
     r = co.matrix_world.to_3x3()
     right, up = r @ Vector((1, 0, 0)), r @ Vector((0, 1, 0))
@@ -93,21 +104,48 @@ def setup(frame_pts, view, size_pad=1.12, centre=None):
     return co
 
 
+def cycles(samples=24):
+    """The same picture on a machine with no graphics card (--engine cycles)."""
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"; sc.cycles.samples = samples; sc.cycles.use_denoising = True
+    sc.world.use_nodes = True
+    bg = sc.world.node_tree.nodes.get("Background") or sc.world.node_tree.nodes.new("ShaderNodeBackground")
+    bg.inputs[0].default_value = (0.93, 0.92, 0.89, 1); bg.inputs[1].default_value = 0.65
+    d = sc.camera.matrix_world.to_3x3() @ Vector((-0.75, 0.55, 0.65))
+    for o in bpy.data.objects:
+        if o.type == "LIGHT":
+            o.data.energy = 2.6; o.data.angle = 0.05
+            o.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+
+
 def paint(ob, rgb):
     m = bpy.data.materials.new("flat"); m.diffuse_color = (*rgb, 1.0)
+    m.use_nodes = True
+    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*(c ** 1.8 for c in rgb), 1.0)
+    m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.7
     ob.data.materials.clear(); ob.data.materials.append(m)
 
 
 def render(path):
+    if ENGINE == "cycles":
+        if not any(o.type == "LIGHT" for o in bpy.data.objects):
+            so = bpy.data.objects.new("s", bpy.data.lights.new("s", "SUN")); bpy.context.scene.collection.objects.link(so)
+        bpy.context.view_layer.update()
+        cycles()
     bpy.context.scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
 
 
+ENGINE = "workbench"
+
+
 def main():
+    global ENGINE
     a = args()
+    ENGINE = a["engine"]
     import tempfile, subprocess, json
     tmp = tempfile.mkdtemp(prefix="sheet-")
-    spec, _ = PS.node_spec(a["id"], tmp)
+    spec = json.load(open(a["scenery"], encoding="utf8")) if a["scenery"] else PS.node_spec(a["id"], tmp)[0]
     out = a["out"]
     base = os.path.splitext(out)[0]
     panels = {}
@@ -118,6 +156,8 @@ def main():
     frame = co
     # game model: its own bounding box without the ground patch is the building; frame by the new STL so panels match
     for key, path in (("game", None), ("old", a["old"]), ("new", a["new"])):
+        if key == "old" and not path:                      # a building that has no STL yet
+            continue
         clear()
         if key == "game":
             ob = add_game(spec)

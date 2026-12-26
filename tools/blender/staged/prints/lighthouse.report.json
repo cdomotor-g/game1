@@ -1,0 +1,83 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3415.8,
+ "overhangAreaMm2": 0.46,
+ "overhangShare": 0.00022,
+ "worstLeanDeg": 64.8,
+ "overhangSpots": [
+  [
+   [
+    0,
+    4,
+    6
+   ],
+   0.16
+  ],
+  [
+   [
+    0,
+    -6,
+    6
+   ],
+   0.12
+  ],
+  [
+   [
+    -12,
+    4,
+    6
+   ],
+   0.1
+  ],
+  [
+   [
+    -12,
+    -6,
+    6
+   ],
+   0.06
+  ],
+  [
+   [
+    -10,
+    -6,
+    4
+   ],
+   0.01
+  ],
+  [
+   [
+    -10,
+    -6,
+    6
+   ],
+   0.01
+  ]
+ ],
+ "sizeMm": [
+  33.0,
+  19.9,
+  30.5
+ ],
+ "heightMm": 30.5,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.036,
+ "triangles": 42638,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 4.169,
+ "thinResidueShare": 0.00195,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 2137.8,
+ "prunedMm3": 0.0,
+ "seconds": 128.1,
+ "file": "tools/blender/staged/prints/lighthouse.stl",
+ "bytes": 2131984,
+ "ok": true
+}

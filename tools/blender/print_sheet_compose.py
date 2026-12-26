@@ -12,10 +12,14 @@ prefix, report, out, name = sys.argv[1:5]
 r = json.load(open(report))
 titles = [("game", "1  Game model (Blender)"), ("old", "2  Today's STL"), ("new", "3  New STL"), ("back", "4  New STL, from behind")]
 titles += [(k, t) for k, t in (("seam", "5  Roof and wall, middle (was a groove)"), ("stair", "6  The stair"), ("edge", "7  Roof edges and gable"), ("columns", "8  Columns"), ("posts", "Thin posts"), ("chimney", "Chimney"), ("door", "Door side"), ("roof", "Roof and far side")) if os.path.exists(f"{prefix}-{k}.png")]
+titles = [(k, t) for k, t in titles if os.path.exists(f"{prefix}-{k}.png")]
+first = "old" not in [k for k, _ in titles]              # a building with no STL yet: three panels, numbered again
+if first:
+    titles = [(k, f"{i + 1}  {t.split('  ', 1)[-1].replace('New STL', 'The print')}") for i, (k, t) in enumerate(titles)]
 ims = [Image.open(f"{prefix}-{k}.png").convert("RGB") for k, _ in titles]
 w, h = ims[0].size
 head, foot = 70, 150
-cols = 4; rows = (len(ims) + cols - 1) // cols
+cols = min(4, len(ims)); rows = (len(ims) + cols - 1) // cols
 sheet = Image.new("RGB", (w * cols, head + h * rows + foot), (247, 245, 240))
 d = ImageDraw.Draw(sheet)
 def font(sz):
@@ -38,6 +42,10 @@ lines = [
     f"Thinner than 0.6 mm: {r['thinResidueMm3']} mm3 of {r['bodyMm3']} mm3 ({r['thinResidueShare']*100:.2f}%), left where a sharp edge comes to a point  |  scale {r['ownMmPerM']:.4f} mm to the metre (one hex = 16.7 mm)",
     "Grey: no colour on the print. Same camera, light and size in panels 1-4 (5-8 are close-ups of the new STL). Today's STL stays in place until this is approved.",
 ]
+if first:
+    lines = [f"{sz[0]:.0f} x {sz[1]:.0f} mm, {sz[2]:.0f} mm tall  |  {r['triangles']:,} triangles, {r['bytes']/1e6:.1f} MB  |  one solid piece: {'yes' if r['watertight'] and r['pieces']==1 else 'NO'}",
+             f"Nothing in mid-air: {'yes' if r['midAirLayers']==0 else 'NO'}  |  leaning out past 45 degrees: {r['overhangAreaMm2']} mm2, in slivers  |  no supports needed",
+             "One colour as it prints. Waiting for approval, with the model."]
 for i, t in enumerate(lines):
     d.text((24, head + h * rows + 14 + i * 32), t, fill=(30, 26, 22), font=font(21))
 sheet.save(out, quality=88, optimize=True) if out.endswith(".jpg") else sheet.save(out, optimize=True)

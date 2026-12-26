@@ -39,9 +39,13 @@ FILES = {"house": ("house-timber-thatch.glb", ""), "hut": ("hut-log-thatch.glb",
          "charcoal-kiln": ("charcoal-kiln-timber.glb", "charcoal-kiln-"), "steelworks": ("steelworks-brick.glb", "steelworks-"),
          "rail-depot": ("rail-depot-brick.glb", "rail-depot-"),
          "quarry": ("quarry-stone.glb", "quarry-")}
+# models that wait for the designer's word: tools/blender/staged/<id>.glb, previews beside them
+STAGED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "staged")
+WAITING = ("lighthouse", "observatory", "stables", "theatre")
+FILES.update({m: (os.path.join(STAGED, m + ".glb"), m + "-") for m in WAITING})
 glb = os.path.abspath(arg("--glb", os.path.join(BUILDINGS, FILES[model][0])))
 prefix = FILES[model][1]
-outdir = os.path.abspath(arg("--outdir", os.path.join(BUILDINGS, "previews")))
+outdir = os.path.abspath(arg("--outdir", os.path.join(STAGED if model in WAITING else BUILDINGS, "previews")))
 engine = arg("--engine", "cycles")
 only = arg("--only", None)
 samples = int(arg("--samples", "48"))
@@ -93,6 +97,38 @@ sc.collection.objects.link(cam)
 sc.camera = cam
 
 SHOTS = {
+    "lighthouse": [
+        ("front-corner", (15.0, -20.0, 9.0), (0.0, -0.2, 6.0), 38),
+        ("back-corner", (-13.0, 21.0, 9.0), (0.0, 0.4, 6.0), 38),
+        ("front", (0.0, -26.0, 6.0), (0.0, 0.0, 6.3), 38),
+        ("right-side", (26.0, 0.0, 6.0), (0.0, 0.0, 6.3), 38),
+        ("door", (2.6, -10.2, 2.4), (0.0, -4.0, 1.9), 40),
+        ("lantern", (5.0, -7.0, 13.2), (0.0, 2.0, 10.9), 40),
+    ],
+    "observatory": [
+        ("front-corner", (13.0, -17.5, 7.5), (0.0, -0.2, 3.6), 38),
+        ("back-corner", (15.0, 16.0, 7.5), (0.0, 0.6, 3.8), 38),
+        ("front", (0.0, -21.0, 4.0), (0.0, 0.0, 4.0), 40),
+        ("right-side", (22.0, 0.4, 4.4), (0.0, 0.4, 4.0), 40),
+        ("telescope", (7.5, 12.5, 9.5), (0.0, 4.6, 6.4), 42),
+        ("door-and-star", (3.0, -12.4, 2.8), (0.0, -5.4, 2.1), 42),
+    ],
+    "stables": [
+        ("front-corner", (13.0, -17.5, 6.5), (0.4, -0.6, 2.5), 38),
+        ("back-corner", (-13.0, 17.5, 6.5), (0.0, 0.6, 2.5), 38),
+        ("front", (0.0, -18.0, 3.0), (0.0, 0.0, 2.8), 40),
+        ("right-side", (21.0, 0.0, 3.6), (0.0, 0.0, 2.7), 40),
+        ("stalls", (9.0, -4.0, 2.6), (2.6, 0.6, 1.3), 42),
+        ("back", (0.0, 18.0, 3.0), (0.0, 0.0, 2.8), 40),
+    ],
+    "theatre": [
+        ("front-corner", (17.0, -23.0, 14.0), (0.0, -0.3, 4.0), 38),
+        ("back-corner", (17.0, 23.0, 13.0), (0.0, 0.3, 4.2), 38),
+        ("front", (0.0, -28.0, 9.0), (0.0, 0.0, 4.6), 38),
+        ("right-side", (29.0, 0.0, 6.0), (0.0, 0.0, 4.6), 38),
+        ("stage", (0.0, -13.0, 11.0), (0.0, 4.0, 3.6), 36),
+        ("masks", (1.6, -12.8, 3.6), (0.0, -7.6, 2.9), 48),
+    ],
     "cathedral": [
         ("front-corner", (30.0, -40.0, 14.0), (0.0, 0.0, 10.5), 42),
         ("back-corner", (-30.0, 42.0, 15.0), (0.0, 1.0, 9.5), 42),

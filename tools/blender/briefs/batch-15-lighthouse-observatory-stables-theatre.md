@@ -15,7 +15,20 @@ sizes; this table says how each model goes on its tile when it is wired in. Tile
 | lighthouse | 4.6 x 4.5 | 1 | 0 | pair | `walls` [4.6, 4.5], tower behind |
 | observatory | 6 x 5.5 | 1 | 0 | pair | `walls` [6, 5.5], drum behind, hall set towards the front hex |
 | stables | 5.5 x 12 | 1 | 0 | triad | `walls` [5.5, 12] |
-| theatre | none (a ring) | 2 | 0 | triad | `fit` the 13 m ring onto the tile, so it is drawn at about 0.7 of its spec size, as the cathedral is at 0.46 |
+| theatre | none (a ring) | 2 | 0 | triad | `fit` the 13 m ring onto the tile, so it is drawn at 0.62 of its spec size, as the cathedral is at 0.46 |
+
+The values the print files were made with, for `hero` in the data when they are wired in (metres on the tile, `turn` -90,
+which puts the front at -x). The buildings are not in the data, so each spec was made with `build-models.mjs --print-base` on a scratch copy
+of the data and passed to `print_solid.py` with `--scenery`:
+
+| Building | `fit` | `onto` | Scale |
+|---|---|---|---|
+| lighthouse | [-3, 3, -4.95, 5.35] | [-5.7, 4.6, -3, 3] | 1 |
+| observatory | [-3, 3, -5.68, 5.68] | [-5.752, 4.472, -2.7, 2.7] | 0.9 |
+| stables | [-3, 3, -6, 6] | [-5.52, 5.52, -4.38, 1.14] | 0.92 |
+| theatre | [-6.5, 6.5, -6.5, 6.5] | [-4.23, 3.83, -4.03, 4.03] | 0.62 |
+
+All at `--voxel 0.10`, the observatory at 0.12 (0.14 left it not closed).
 
 ## Read first
 

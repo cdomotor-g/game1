@@ -1,6 +1,7 @@
 """One contact sheet per building: every preview of a model in one labelled PNG, under 1.5 MB.
 
     python tools/blender/contact_sheet.py [prefix ...]      (default: every model that has previews)
+    python tools/blender/contact_sheet.py --staged lighthouse     (tools/blender/staged/previews/: models waiting for approval)
     python tools/blender/contact_sheet.py --monster cinder-wolf   (tools/blender/monsters/previews/ -> <id>-contact-sheet.png)
 
 Reads docs/world/models/buildings/previews/<prefix>-<view>.png and writes <prefix>-contact-sheet.png beside them.
@@ -14,6 +15,9 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 PREV = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "world", "models", "buildings", "previews"))
+if "--staged" in sys.argv:
+    sys.argv.remove("--staged")
+    PREV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "staged", "previews")
 LIMIT = 1_500_000
 ORDER = ["front-corner", "back-corner", "front", "right-side", "long-side", "left-side", "gable", "back",
          "nave-to-organ", "gallery-to-transept", "transept-organ", "bellows-room", "behind-pipes", "cutaway"]

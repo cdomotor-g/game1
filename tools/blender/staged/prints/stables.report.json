@@ -1,0 +1,99 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 4202.4,
+ "overhangAreaMm2": 2.63,
+ "overhangShare": 0.00103,
+ "worstLeanDeg": 89.6,
+ "overhangSpots": [
+  [
+   [
+    -14,
+    2,
+    10
+   ],
+   0.69
+  ],
+  [
+   [
+    -4,
+    -4,
+    6
+   ],
+   0.41
+  ],
+  [
+   [
+    8,
+    -4,
+    6
+   ],
+   0.39
+  ],
+  [
+   [
+    -12,
+    8,
+    4
+   ],
+   0.31
+  ],
+  [
+   [
+    6,
+    -4,
+    6
+   ],
+   0.2
+  ],
+  [
+   [
+    10,
+    8,
+    4
+   ],
+   0.18
+  ],
+  [
+   [
+    -10,
+    -4,
+    6
+   ],
+   0.09
+  ],
+  [
+   [
+    12,
+    10,
+    6
+   ],
+   0.06
+  ]
+ ],
+ "sizeMm": [
+  33.0,
+  33.3,
+  13.58
+ ],
+ "heightMm": 13.58,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.059,
+ "triangles": 42130,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 8.898,
+ "thinResidueShare": 0.00391,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 2276.9,
+ "prunedMm3": 0.002,
+ "seconds": 90.2,
+ "file": "tools/blender/staged/prints/stables.stl",
+ "bytes": 2106584,
+ "ok": true
+}

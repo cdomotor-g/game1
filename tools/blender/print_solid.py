@@ -56,6 +56,20 @@ SLOPE_EVERY = 6        # an overhang's wedge steps in one voxel a layer except e
 # the general treatment only. `podium`: an open arcade/undercroft below this height (metres, model's own) is filled to one
 # block inside the walls (inset `inset`); `niches`: pointed-arch recesses cut back into it, `depth` deep, between
 # `z0` and `z1`, the arches springing at `spring` (metres).
+def _courses(top, half, pitch, n, thick, zs):
+    """A thatched or shingled roof as `n` plain courses a side, for `solids`: each a wedge, thick at its foot; and before them a cut that clears what
+    the model has above the roof's line. top = (gx, h) of the ridge, half = half the roof's width."""
+    out = []
+    for s in (-1, 1):
+        at = lambda u, up=0.0, s=s: (top[0] + s * u, top[1] - u * pitch + up)
+        out.append({"name": "off the roof", "along": "z", "z": [zs[0] - 0.6, zs[1] + 0.6], "cut": True,
+                    "poly": [at(0), at(half + 0.8), (top[0] + s * (half + 0.8), top[1] + 1.5), (top[0], top[1] + 1.5)]})
+        for i in range(n):
+            u0, u1 = half * i / n, half * (i + 1) / n
+            out.append({"name": "course", "along": "z", "z": zs, "poly": [at(u0, -0.35), at(u0), at(u1, thick), at(u1, -0.35)]})
+    return out
+
+
 OVERRIDES = {
     # the chimney's cap is thinner than a layer and hangs out past the stack, so it came out as a fork: one solid stack, cap cut off
     "bakery-brick": {"blocks": [{"x": [-0.55, 0.55], "z": [-2.25, -1.15], "h": [3.8, 5.0], "cut": True},
@@ -79,6 +93,64 @@ OVERRIDES = {
              "poly": [(c - 0.85, 0.8), (c + 0.85, 0.8), (c + 0.85, 0.95), (c, 0.95 + 0.85 * 1.1), (c - 0.85, 0.95)]}
             for i, c in enumerate((-2.2, 0.0, 2.2))
         ],
+    },
+    # The four below: gx is across the model gz towards the front door.
+    # the iron rail is a low wall, the glass room one solid drum with its bars standing on it
+    "lighthouse": {
+        "rounds": [
+            {"name": "rail off", "c": [0, -2.0], "r": [2.4, 2.4], "inner": 1.36, "h": [9.34, 10.5], "cut": True},
+            {"name": "rail wall", "c": [0, -2.0], "r": [2.04, 2.04], "inner": 1.68, "h": [9.0, 9.95]},
+            {"name": "glass room", "c": [0, -2.0], "r": [1.14, 1.14], "h": [9.0, 12.3]},
+        ],
+    },
+    # the dome is solid behind its slit, which stays as a groove
+    "observatory": {
+        "rounds": [
+            {"name": "drum", "c": [0, -2.68], "r": [2.9, 2.9], "h": [-0.3, 5.0]},
+            {"name": "dome", "c": [0, -2.68], "r": [2.6, 2.4], "h": [4.9, 6.3]},
+            {"name": "dome, upper", "c": [0, -2.68], "r": [2.4, 0.8], "h": [6.3, 7.5]},
+        ],
+        "solids": [{"name": "hall", "along": "z", "z": [-0.6, 5.5], "poly": [(-2.8, -0.3), (2.8, -0.3), (2.8, 2.6), (0, 4.2), (-2.8, 2.6)]}],
+    },
+    # the thatch is redrawn as four plain courses (its tufts came out as warts); the inside is solid behind a pointed doorway; the open wagon doors are
+    # two thick leaves; the hay hatch and the four stalls are shallow recesses
+    "stables": {
+        "blocks": [{"x": [-3.0, 3.0], "z": [6.06, 7.8], "h": [0.0, 4.4], "cut": True}]
+                  + [{"x": sorted((s * 1.18, s * 1.62)), "z": [5.8, 7.05], "h": [-0.3, 2.35]} for s in (-1, 1)],
+        "solids": [{"name": "inside", "along": "z", "z": [-6.0, 6.0], "poly": [(-2.75, -0.3), (2.75, -0.3), (2.75, 2.4), (0, 4.8), (-2.75, 2.4)]}]
+                  + _courses((0.0, 5.20), 3.38, 0.88, 4, 0.20, [-6.45, 6.45])
+                  + [{"name": "ridge", "along": "z", "z": [-6.5, 6.5], "cyl": {"c": [0.0, 5.18], "r": 0.34}}],
+        "cuts": [
+            {"name": "doorway", "along": "z", "z": [5.3, 6.3], "poly": [(-1.12, 0.05), (1.12, 0.05), (1.12, 1.55), (0, 2.6), (-1.12, 1.55)]},
+            {"name": "hay hatch", "along": "z", "z": [5.72, 6.3], "poly": [(-0.6, 2.95), (0.6, 2.95), (0.6, 3.4), (0, 4.0), (-0.6, 3.4)]},
+        ] + [{"name": "stall", "along": "x", "x": [2.42, 3.0], "poly": [(c - 0.56, 0.3), (c + 0.56, 0.3), (c + 0.56, 1.3), (c, 1.85), (c - 0.56, 1.3)]} for c in (-4.35, -1.45, 1.45, 4.35)],
+    },
+    # the galleries are solid behind a shallow opening. The stage house, the porch and the outside stair are redrawn plain: a stage under a pointed
+    # opening, a gabled porch with two discs for its masks, six solid steps. The flag is a thick pennant, sloped underneath so it holds itself up
+    "theatre": {
+        "blocks": [{"x": [-3.4, 3.4], "z": [-7.3, -2.4], "h": [6.2, 11.2], "cut": True},
+                   {"x": [-2.6, 2.6], "z": [6.7, 9.2], "h": [0.0, 5.2], "cut": True},
+                   {"x": [-0.28, 0.28], "z": [-3.28, -2.72], "h": [8.0, 11.0]}],
+        "rounds": [
+            {"name": "galleries", "c": [0, 0], "r": [6.3, 6.3], "inner": 4.55, "sides": 8, "h": [-0.3, 4.6]},
+            {"name": "yard", "c": [0, 0], "r": [3.72, 3.72], "sides": 8, "h": [0.9, 8.0], "cut": True},
+            {"name": "yard fronts", "c": [0, 0], "r": [4.6, 4.6], "inner": 4.0, "sides": 8, "h": [-0.3, 0.9]},
+        ],
+        "solids": [
+            {"name": "stage house", "along": "z", "z": [-6.62, -2.9], "poly": [(-2.55, -0.3), (2.55, -0.3), (2.55, 6.6), (0, 8.6), (-2.55, 6.6)]},
+            {"name": "stage house roof", "along": "z", "z": [-7.0, -2.6], "poly": [(-3.0, 6.25), (3.0, 6.25), (3.0, 6.6), (0, 9.0), (-3.0, 6.6)]},
+            {"name": "stage", "along": "z", "z": [-6.5, -1.6], "poly": [(-2.45, -0.3), (2.45, -0.3), (2.45, 1.45), (-2.45, 1.45)]},
+            {"name": "porch", "along": "z", "z": [6.2, 7.95], "poly": [(-1.32, -0.3), (1.32, -0.3), (1.32, 3.0), (0, 4.2), (-1.32, 3.0)]},
+            {"name": "porch roof", "along": "z", "z": [5.9, 8.15], "poly": [(-1.75, 2.7), (1.75, 2.7), (1.75, 2.95), (0, 4.6), (-1.75, 2.95)]},
+            {"name": "pennant", "along": "x", "x": [-0.24, 0.24], "poly": [(-2.8, 9.2), (-2.8, 10.9), (-4.4, 10.9), (-4.4, 10.8)]},
+            {"name": "stair off", "facing": [0.7071, -0.7071], "z": [6.56, 7.9], "poly": [(-3.2, 0.0), (2.4, 0.0), (2.4, 4.0), (-3.2, 4.0)], "cut": True},
+        ] + [{"name": "step", "facing": [0.7071, -0.7071], "z": [6.2, 7.5], "poly": [(x, -0.3), (1.8, -0.3), (1.8, h), (x, h)]}
+             for x, h in ((-2.6 + 0.56 * i, 2.5 * (i + 1) / 6) for i in range(6))],
+        "cuts": [
+            {"name": "stage opening", "along": "z", "z": [-4.7, -2.3], "poly": [(-1.85, 1.45), (1.85, 1.45), (1.85, 5.3), (0, 7.3), (-1.85, 5.3)]},
+            {"name": "porch doors", "along": "z", "z": [7.62, 8.3], "poly": [(-0.8, 0.1), (0.8, 0.1), (0.8, 1.7), (0, 2.55), (-0.8, 1.7)]},
+        ],
+        "discs": [{"name": "mask", "along": "z", "z": [7.9, 8.3], "cyl": {"c": [s * 0.42, 3.12], "r": 0.31}} for s in (-1, 1)],
     },
     "town-hall-arcade": {
         "trim_across": {"m": 0.02, "above": 5.70},   # no eaves: above this height nothing stands out sideways past the walls (the tile is narrowest where its hexes meet)
@@ -261,10 +333,13 @@ def fit_to_tile(G, spec):
         # no hall to fit by (a well, an open pavilion): `fit` is the part of the model that stands for the building (model metres)
         # and `onto` the part of the built footprint it goes on (stage metres), as in world.js sculptOf
         fx0, fx1, fz0, fz1 = hs["fit"]; ox0, ox1, oz0, oz1 = hs["onto"]
-        s = min((ox1 - ox0) / (fx1 - fx0), (oz1 - oz0) / (fz1 - fz0))
-        px = (ox0 + ox1) / 2 - (fx0 + fx1) / 2 * s; pz = (oz0 + oz1) / 2 - (fz0 + fz1) / 2 * s
-        P = np.stack([(G[:, 0] * s + px) * k, -(G[:, 2] * s + pz) * k, G[:, 1] * s * k + B], axis=1)
-        return P, s, dict(ww=fx1 - fx0, wd=fz1 - fz0, s=s, px=px, pz=pz, th=0.0, at=[0, 0])
+        th = math.radians(hs.get("turn", 0))                 # `turn`: the model turned on the tile, as a hall is (-90: its front to -x)
+        aw, ad = (fz1 - fz0, fx1 - fx0) if hs.get("turn", 0) % 180 else (fx1 - fx0, fz1 - fz0)
+        s = min((ox1 - ox0) / aw, (oz1 - oz0) / ad)
+        px, pz, at = -(fx0 + fx1) / 2 * s, -(fz0 + fz1) / 2 * s, [(ox0 + ox1) / 2, (oz0 + oz1) / 2]
+        rx, rz = G[:, 0] * s + px, G[:, 2] * s + pz
+        sx, sz = rx * math.cos(th) + rz * math.sin(th) + at[0], -rx * math.sin(th) + rz * math.cos(th) + at[1]
+        return np.stack([sx * k, -sz * k, G[:, 1] * s * k + B], axis=1), s, dict(ww=fx1 - fx0, wd=fz1 - fz0, s=s, px=px, pz=pz, th=th, at=at)
     ww, wd = hs["walls"]; dx = hs.get("doorAt", 0)
     s = min(room["d"] / wd, room["w"] / ww)
     door = room["doors"][0]["x"] if room["doors"] else 0
@@ -495,13 +570,29 @@ def main():
             else:
                 S2 |= reg
             log("block", bk["x"], bk["z"], bk["h"], "columns", int(colm.sum()), "voxels now", int(S2.sum()))
+        # 5a'. `rounds`: upright drums, cones and rings: {c: [gx, gz], r: [foot, top], inner: r, h: [foot, top], sides: n, cut: True}, in order
+        for rd in ov.get("rounds", []):
+            zr_b = (zc - B) / k / fit["s"]
+            dx_, dz_ = gx2 - rd["c"][0], gz2 - rd["c"][1]
+            if rd.get("sides"):                              # flat sides, one of them facing the front
+                dist = np.max([dx_ * math.sin(2 * math.pi * i / rd["sides"]) + dz_ * math.cos(2 * math.pi * i / rd["sides"]) for i in range(rd["sides"])], axis=0)
+            else:
+                dist = np.hypot(dx_, dz_)
+            (r0_, r1_), (h0_, h1_) = rd["r"], rd["h"]
+            rad = r0_ + (r1_ - r0_) * np.clip((zr_b - h0_) / (h1_ - h0_), 0, 1)
+            reg = (dist[:, :, None] <= rad[None, None, :]) & (dist >= rd.get("inner", 0))[:, :, None] & tile2d[:, :, None] & ((zr_b >= h0_) & (zr_b <= h1_))[None, None, :]
+            S2 = (S2 & ~reg) if rd.get("cut") else (S2 | reg)
+            log("round", rd.get("name", ""), "voxels", int(reg.sum()))
         # 5b. `solids` and `cuts` (scenery that no rule can read off a mesh): a convex polygon [(a, h), ...] in metres extruded along the other
-        #     horizontal axis. "along": "z" takes (gx, h) over the range "z"; "x" takes (gz, h) over the range "x". h is above the base's top. A
-        #     solid fills (a platform, the space under a canopy); a cut empties (a shallow pointed-arch recess); "cyl" is a disc {c: [a, h], r}.
-        for sd in ov.get("solids", []) + ov.get("cuts", []):
+        #     horizontal axis. "along": "z" takes (gx, h) over the range "z"; "x" takes (gz, h) over the range "x". h is above the base's top.
+        #     (`cut`: True in `solids` empties in its turn; `discs` go on after the cuts.) A solid fills (a platform, the space under a canopy); a cut empties (a shallow pointed-arch recess); "cyl" is a disc {c: [a, h], r}.
+        for sd in ov.get("solids", []) + ov.get("cuts", []) + ov.get("discs", []):
             hh_b = ((zc - B) / k / fit["s"])[None, None, :]
             across, rng_ax = (gx2, gz2) if sd.get("along", "z") == "z" else (gz2, gx2)
             lo_r, hi_r = sd["z"] if sd.get("along", "z") == "z" else sd["x"]
+            if "facing" in sd:                               # a wall at a slant: "z" runs out along its normal (gx, gz), the polygon along the wall
+                nx_, nz_ = sd["facing"]
+                across, rng_ax = gx2 * nz_ - gz2 * nx_, gx2 * nx_ + gz2 * nz_
             colm = (rng_ax >= lo_r) & (rng_ax <= hi_r) & tile2d
             a3 = across[:, :, None]
             if "cyl" in sd:
@@ -515,7 +606,7 @@ def main():
                 for p0, p1 in zip(pts, pts[1:] + pts[:1]):
                     inside = inside & ((p1[0] - p0[0]) * (hh_b - p0[1]) - (p1[1] - p0[1]) * (a3 - p0[0]) >= 0)
             reg = colm[:, :, None] & inside
-            if sd in ov.get("cuts", []):
+            if sd.get("cut") or sd in ov.get("cuts", []):
                 S2 &= ~reg
             else:
                 S2 |= reg

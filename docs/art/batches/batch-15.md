@@ -11,7 +11,7 @@ word on the models.
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - sheets and rules | 26 Dec 2026 | Drawn and written. *Make telescope shorter and fatter*: the observatory is redrawn. Then *Build all four, brass*: all four approved, with the rules as proposed, a brass telescope, and the look at the event card once a round. |
-| B - cards, models, print files | | |
+| B - cards, models, print files | 26 Dec 2026 | Made and shown. Waiting for the designer's word on the models. |
 | Wired in | | Only on the designer's yes. |
 
 ## Proposed rules, in a line each
@@ -35,6 +35,18 @@ checks them once the buildings are in the data.
 | Cards: lighthouse, observatory (Krea 3, 3:2 2K, sheet and a finished card as references) | 2 x 897 | 32.6 |
 | Cards: stables, theatre (Krea 3, 1:1 2K, the same) | 2 x 903 | 32.8 |
 | **Total** | 5,070 | 92.1 |
+
+## Models and print files
+
+| Building | Model | Triangles | Size | Print (mm) | Leaning out past 45 degrees |
+| --- | --- | --- | --- | --- | --- |
+| Lighthouse | [contact sheet](../../../tools/blender/staged/previews/lighthouse-contact-sheet.png) | 9,574 | 768 KB | [33 x 20 x 30](../../../tools/blender/staged/prints/lighthouse-sheet.jpg) | 0.46 mm² |
+| Observatory | [contact sheet](../../../tools/blender/staged/previews/observatory-contact-sheet.png) | 8,718 | 710 KB | [33 x 20 x 19](../../../tools/blender/staged/prints/observatory-sheet.jpg) | 1.38 mm² |
+| Stables | [contact sheet](../../../tools/blender/staged/previews/stables-contact-sheet.png) | 9,617 | 980 KB | [33 x 33 x 14](../../../tools/blender/staged/prints/stables-sheet.jpg) | 2.63 mm² |
+| Theatre | [contact sheet](../../../tools/blender/staged/previews/theatre-contact-sheet.png) | 9,764 | 942 KB | [33 x 33 x 17](../../../tools/blender/staged/prints/theatre-sheet.jpg) | 0.05 mm² |
+
+All four prints are one watertight piece with nothing in mid-air. All four have an `OVERRIDES` entry in
+`print_solid.py`. The models, their pictures and the prints wait in `tools/blender/staged/`.
 
 ## Notes
 
