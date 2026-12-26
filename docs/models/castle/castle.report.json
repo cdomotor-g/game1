@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 141043.1,
+ "overhangAreaMm2": 336.5,
+ "overhangShare": 0.00871,
+ "worstLeanDeg": 90.0,
+ "overhangSpots": [
+  [
+   [
+    24,
+    -6,
+    28
+   ],
+   13.97
+  ],
+  [
+   [
+    -26,
+    -28,
+    12
+   ],
+   11.91
+  ],
+  [
+   [
+    24,
+    2,
+    28
+   ],
+   11.69
+  ],
+  [
+   [
+    0,
+    -32,
+    24
+   ],
+   11.63
+  ],
+  [
+   [
+    -26,
+    2,
+    28
+   ],
+   10.48
+  ],
+  [
+   [
+    -2,
+    -34,
+    24
+   ],
+   10.05
+  ],
+  [
+   [
+    0,
+    -34,
+    14
+   ],
+   9.22
+  ],
+  [
+   [
+    -26,
+    -26,
+    12
+   ],
+   8.82
+  ]
+ ],
+ "sizeMm": [
+  102.6,
+  102.6,
+  54.11
+ ],
+ "heightMm": 54.11,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 89900,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.2,
+ "thinResidueMm3": 11.264,
+ "thinResidueShare": 0.0001,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 110047.1,
+ "prunedMm3": 0.176,
+ "seconds": 359.8,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.079,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/castle/castle.stl",
+ "bytes": 4495084,
+ "ok": true
+}

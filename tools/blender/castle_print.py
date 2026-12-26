@@ -53,7 +53,7 @@ def main():
     rep = R.mesh_and_check(g.S, g, spec, base, None, "castle-base")
     if not rep["ok"]:
         raise SystemExit("PRINT_FAILED castle base: " + json.dumps(rep))
-    sc = {"hero": "castle", "modelPath": glb, "mmPerM": k, "baseMm": B, "tops": spec["tops"], "baseHulls": [rep["triangles"]], "baseStl": base, "room": None,
+    sc = {"hero": "castle", "modelPath": glb, "mmPerM": k, "baseMm": B, "tops": spec["tops"], "baseHulls": [rep["triangles"]], "baseStl": base, "room": None, "keepWithin": [-h + 0.28, h - 0.28, -h + 0.28, h - 0.28],
           "heroSpec": {"fit": [-1, 1, -1, 1], "onto": [-1, 1, -1, 1]}}
     sp = os.path.join(out, "castle.scenery.json")
     json.dump(sc, open(sp, "w"))

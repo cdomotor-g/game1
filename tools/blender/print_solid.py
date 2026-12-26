@@ -762,6 +762,10 @@ def main():
         md = ob.modifiers.new("collapse", "DECIMATE"); md.decimate_type = "COLLAPSE"; md.ratio = a["target_tris"] / n1; md.use_collapse_triangulate = True
         bpy.ops.object.modifier_apply(modifier=md.name)
     log("body triangles", len(ob.data.polygons), round(time.time() - t0, 1), "s")
+    if spec.get("keepWithin"):   # thinning pulls a long straight edge out by a hair: a piece of scenery on a square base is held to it
+        x0, x1, y0, y1 = spec["keepWithin"]
+        for w in ob.data.vertices:
+            w.co.x, w.co.y = min(max(w.co.x, x0), x1), min(max(w.co.y, y0), y1)
 
     bmc = bmesh.new(); bmc.from_mesh(ob.data)
     bad_edges = sum(1 for e in bmc.edges if not e.is_manifold); bmc.free()
