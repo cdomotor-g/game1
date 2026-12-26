@@ -1,0 +1,101 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 6454.8,
+ "overhangAreaMm2": 2.8,
+ "overhangShare": 0.00102,
+ "worstLeanDeg": 88.8,
+ "overhangSpots": [
+  [
+   [
+    6,
+    0,
+    6
+   ],
+   0.23
+  ],
+  [
+   [
+    -8,
+    0,
+    6
+   ],
+   0.2
+  ],
+  [
+   [
+    6,
+    8,
+    6
+   ],
+   0.2
+  ],
+  [
+   [
+    4,
+    8,
+    6
+   ],
+   0.18
+  ],
+  [
+   [
+    -6,
+    8,
+    6
+   ],
+   0.18
+  ],
+  [
+   [
+    4,
+    -10,
+    6
+   ],
+   0.17
+  ],
+  [
+   [
+    6,
+    -2,
+    6
+   ],
+   0.14
+  ],
+  [
+   [
+    -8,
+    -2,
+    6
+   ],
+   0.14
+  ]
+ ],
+ "sizeMm": [
+  22.41,
+  43.11,
+  18.24
+ ],
+ "heightMm": 18.24,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.004,
+ "triangles": 70000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.09,
+ "thinResidueShare": 0.00097,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/vehicles-4/print/drebbels-folly.stl",
+ "bytes": 3500084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "DREBBEL'S / FOLLY cut under the base, 2.4 mm tall",
+ "looseDropped": 0,
+ "startsInAirVoxels": 0,
+ "solidMm3": 6489.4,
+ "leftOut": [
+  "drebbels-folly-far"
+ ]
+}

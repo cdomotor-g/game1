@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from her card's brief, with the approved sheet of the river barge for the style. Left to right: bow, side (bow to the left), stern.
 
-**Status: waiting for the designer.**
+**Status: approved 27 Dec 2026 (*Yes, build both*). Built, filmed and print file made the same day; not in the game.**
 
 ## Spec
 
@@ -24,7 +24,7 @@ The spec wins over the sheet.
 | Steering | A timber rudder with a tiller through a sleeve. One lantern on the stern post. |
 | Ballast | Round stones in rope nets along the bottom. |
 | Materials | Swatches in `docs/art/swatches/`: `timber`, `hide`, `stone`, `iron`. Rust red, cork and brass are tints. |
-| Moving pieces | `oars-left`, `oars-right` (each bank by itself), `rudder`, `hatch`, `tubes` (they lengthen as she dives). Empties: `helm`, `port-bow`, `lantern-stern`, `breath` (where the air bubbles out), `gangway`, `bow`, `stern`. |
+| Moving pieces | `oars-left`, `oars-right` (each bank by itself), `rudder`, `hatch`, `tubes` (they lengthen as she dives), `floats` (their corks, which stay on the water). Empties: `helm`, `port-bow`, `lantern-stern`, `breath` (where the air bubbles out), `gangway`, `bow`, `stern`. |
 | Weight | Near: 13,000 triangles at most and 1.25 MB, one 1024 px atlas, as the ships. Far: a copy under 1,500 triangles on the same atlas. |
 | Print | 4.175 mm to the metre, as the ships: 38 mm. On her stones, in a base; the oars thick and joined to the base; no cords standing free. |
 

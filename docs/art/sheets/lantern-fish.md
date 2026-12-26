@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), second drawing, made from the first; the first from her card's brief, with the approved sheet of Old Smoke for the style. Left to right: bow, side (bow to the left), stern.
 
-**Status: waiting for the designer.**
+**Status: approved 27 Dec 2026 (*Yes, build both*). Built, filmed and print file made the same day; not in the game.**
 
 ## Spec
 

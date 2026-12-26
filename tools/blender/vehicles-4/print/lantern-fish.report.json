@@ -1,0 +1,101 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 4902.3,
+ "overhangAreaMm2": 0.39,
+ "overhangShare": 0.00019,
+ "worstLeanDeg": 85.5,
+ "overhangSpots": [
+  [
+   [
+    -6,
+    22,
+    2
+   ],
+   0.11
+  ],
+  [
+   [
+    4,
+    22,
+    2
+   ],
+   0.09
+  ],
+  [
+   [
+    -2,
+    -2,
+    10
+   ],
+   0.08
+  ],
+  [
+   [
+    0,
+    -2,
+    10
+   ],
+   0.08
+  ],
+  [
+   [
+    0,
+    0,
+    14
+   ],
+   0.01
+  ],
+  [
+   [
+    -2,
+    -12,
+    8
+   ],
+   0.01
+  ],
+  [
+   [
+    -2,
+    0,
+    12
+   ],
+   0.0
+  ],
+  [
+   [
+    4,
+    -10,
+    4
+   ],
+   0.0
+  ]
+ ],
+ "sizeMm": [
+  17.46,
+  52.11,
+  16.53
+ ],
+ "heightMm": 16.53,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 70000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.09,
+ "thinResidueShare": 0.00111,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/vehicles-4/print/lantern-fish.stl",
+ "bytes": 3500084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "LANTERN FISH cut under the base, 2.4 mm tall",
+ "looseDropped": 21,
+ "startsInAirVoxels": 0,
+ "solidMm3": 4942.6,
+ "leftOut": [
+  "lantern-fish-far"
+ ]
+}

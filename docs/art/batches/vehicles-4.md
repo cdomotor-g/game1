@@ -8,8 +8,8 @@ Kind: vehicles. Both have cards already (Drebbel's Folly VEH-22, The Lantern Fis
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
-| A - sheets | | |
-| B - models, prints and videos | | |
+| A - sheets | 27 Dec 2026 | *Yes, build both* |
+| B - models, prints and videos | 27 Dec 2026 | made, waiting |
 | C - in the running game | | |
 
 ## Sizes
