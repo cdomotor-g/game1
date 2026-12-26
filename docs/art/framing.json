@@ -1650,45 +1650,6 @@
       ],
       "note": "The tower with its lit lamp and the red band, the keeper's cottage at its foot on the left. A tall subject on a wide piece: the ball on the lamp roof and the cottage step sit near the edges of the pair's band. Focal on the lamp. Drawn 26 Dec 2026 from the approved look sheet, docs/art/sheets/lighthouse.md."
     },
-    "tile-observatory": {
-      "subject": [
-        0.16,
-        0.1,
-        0.65,
-        0.78
-      ],
-      "focal": [
-        0.72,
-        0.24
-      ],
-      "note": "The domed round with the short fat brass telescope out of its slit, the astronomer's house running to the front left, a sundial on the grass. Focal on the telescope. Drawn 26 Dec 2026 from the approved look sheet, docs/art/sheets/observatory.md."
-    },
-    "tile-stables": {
-      "subject": [
-        0.065,
-        0.2,
-        0.865,
-        0.54
-      ],
-      "focal": [
-        0.42,
-        0.57
-      ],
-      "note": "The long thatched stable from the front left: the open cart doors under the hay loft on the gable, four half doors down the side with a horse and a donkey looking out, the trough at the far end. Drawn wide, so the triad trims the thatch at both ends. Focal on the horse and the doors. Drawn 26 Dec 2026 from the approved look sheet, docs/art/sheets/stables.md."
-    },
-    "tile-theatre": {
-      "subject": [
-        0.16,
-        0.065,
-        0.69,
-        0.76
-      ],
-      "focal": [
-        0.52,
-        0.45
-      ],
-      "note": "The round thatched playhouse seen over its own wall into the yard, the stage tower and its pennant at the back, the two masks over the red doors at the front. Focal on the yard and the stage. Drawn 26 Dec 2026 from the approved look sheet, docs/art/sheets/theatre.md."
-    },
     "tile-bank": {
       "subject": [
         0.19,
