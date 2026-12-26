@@ -4,10 +4,10 @@ A model waits here until the designer approves it. `living-test-villager-colab.g
 (the designer, 25 Dec 2026: "This will do. Put him in"): the same file is
 `assets/models/quaternius-universal-people/corin-vale.glb`. The others are earlier rounds and tests, not in the game.
 
-## penelope.glb: waiting for the designer (26 Dec 2026)
+## penelope.glb: in the game (26 Dec 2026)
 
-Penelope (CHR-16), built on `ranger-woman` by `build_penelope.py` from her approved sheet. 31,848 triangles, 2.98 MB, 65 bones, seven clips. Not in the game:
-waiting for the designer. Photographed in a private copy of the running game with `tools/nobrowser/hero-proof.cjs`; not tried on a phone.
+Penelope (CHR-16), built on `ranger-woman` by `build_penelope.py` from her approved sheet. 31,848 triangles, 2.98 MB, 65 bones, seven clips. Approved
+("Put her in the game"): the same file is `assets/models/quaternius-universal-people/penelope.glb`. Photographed in the running game with `tools/nobrowser/hero-proof.cjs`; not tried on a phone.
 
 Round 2, after the designer saw round 1 and said "Touch up first": an older, lined face; loose greying waves, a fuller coiled bun and stray wisps; the shawl
 laid close round the neck and shoulders, its point behind reaching the waist; no ragged line where the neck meets the body.

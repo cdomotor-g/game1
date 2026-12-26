@@ -23854,8 +23854,7 @@ window.GAME_DATA = {
         },
         "cardCode": "CHR-16",
         "figure": {
-          "model": "ranger-woman",
-          "cloak": "#8A3E2E"
+          "model": "penelope"
         },
         "name": "Penelope",
         "people": "human",
@@ -30963,6 +30962,12 @@ window.GAME_DATA = {
             "source": "odysseus.glb",
             "hair": "man",
             "$note": "Odysseus (CHR-09) as his approved sheet draws him (docs/art/sheets/character-odysseus.md, tools/blender/characters/build_odysseus.py), in the game since 26 Dec 2026, on the ranger-man body and clips. His own colours, so his figure names no cloak. Nothing is in his hand: the sword stays in its sheath."
+          },
+          "penelope": {
+            "source": "penelope.glb",
+            "hair": "woman",
+            "heightM": 1.66,
+            "$note": "Penelope (CHR-16) as her approved sheet draws her (docs/art/sheets/character-penelope.md, tools/blender/characters/build_penelope.py), in the game since 26 Dec 2026, on the ranger-woman body and clips. Her own colours, so her figure names no cloak. Nothing is in her hand."
           },
           "corin-vale": {
             "source": "corin-vale.glb",

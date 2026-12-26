@@ -40,5 +40,8 @@ copied here from `tools/blender/characters/staged/`. They are worn only while `p
 **`odysseus.glb` is ours as well**, on `ranger-man`'s body, skeleton and clips, by `tools/blender/characters/build_odysseus.py`
 (approved 26 Dec 2026), copied here from `tools/blender/characters/staged/`.
 
+**`penelope.glb` is ours as well**, on `ranger-woman`'s body, skeleton and clips, by `tools/blender/characters/build_penelope.py`
+(approved 26 Dec 2026), copied here from `tools/blender/characters/staged/`.
+
 The packs' earlier stand-ins, six chunky RPG characters, stay in
 `../quaternius-rpg-characters/`, kept and unused.

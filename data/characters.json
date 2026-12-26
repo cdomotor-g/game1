@@ -84,7 +84,7 @@
       "traits": ["Athena's charge: +1 on any roll while a character with the Mentor trait stands in his hex.", "Coming of age: the first time he wounds an enemy, add 1 strength for the rest of the game - the board has the room."],
       "startsWith": ["sword"],
       "story": "A boy when his father sailed and a young man of twenty when the poem opens, in a hall full of men eating his inheritance. The first four books are his: Athena sends him to Pylos and Sparta to find out whether he has a father, and he comes back with a spine." },
-    { "id": "penelope", "start": { "burden": 6, "charisma": 5, "wisdom": 6, "level": 0, "hunger": 0, "thirst": 0, "pace": 3 }, "cardCode": "CHR-16", "figure": {"model": "ranger-woman", "cloak": "#8A3E2E"}, "name": "Penelope", "people": "human", "calling": "Queen of Ithaca", "temperament": "hoarder", "campaign": "homers-odyssey",
+    { "id": "penelope", "start": { "burden": 6, "charisma": 5, "wisdom": 6, "level": 0, "hunger": 0, "thirst": 0, "pace": 3 }, "cardCode": "CHR-16", "figure": {"model": "penelope"}, "name": "Penelope", "people": "human", "calling": "Queen of Ithaca", "temperament": "hoarder", "campaign": "homers-odyssey",
       "strength": 2, "health": 9, "startingGold": 90, "manaCapacity": 0, "manaElement": "earth",
       "traits": ["The loom: once per round, undo one thing made this round - a die, a market roll, a suitor's demand - and nobody may object. Three years the shroud was woven by day and unpicked by night.", "The house is hers: resting in Ithaca costs nothing and mends 1 health while she holds it."],
       "startsWith": ["fine-robes"],
