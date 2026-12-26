@@ -32,9 +32,12 @@ checks them once the buildings are in the data.
 | --- | --- | --- |
 | Sheets: all four (Krea 3, 21:9 1K, one reference each) | 4 x 294 | 21.4 |
 | Redraw: observatory (Krea 3, its first sheet as the reference) | 294 | 5.3 |
-| **Total** | 1,470 | 26.7 |
+| Cards: lighthouse, observatory (Krea 3, 3:2 2K, sheet and a finished card as references) | 2 x 897 | 32.6 |
+| Cards: stables, theatre (Krea 3, 1:1 2K, the same) | 2 x 903 | 32.8 |
+| **Total** | 5,070 | 92.1 |
 
 ## Notes
 
 - One drawing each, and one redraw, the observatory's telescope. The slips are in each spec and the spec wins.
 - Krea draws slate too blue, will not make an eight-sided ring, and turns a long side view to a three-quarter angle.
+- The cards wait in `docs/art/staged/`; the prompts and slips are in [batch-15-cards.md](batch-15-cards.md).
