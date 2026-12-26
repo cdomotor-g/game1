@@ -705,6 +705,7 @@
       applyPixels(); applyShadows(); size(); build();
     }
     renderer.outputEncoding = THREE.sRGBEncoding;
+    if (global.FloraForm) global.FloraForm.card(renderer.capabilities.isWebGL2);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const scene = new THREE.Scene();

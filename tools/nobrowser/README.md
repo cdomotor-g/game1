@@ -12,6 +12,9 @@ mkdir -p ~/shot && cd ~/shot && npm init -y && npm install gl jsdom @napi-rs/can
 ln -s ~/shot/node_modules <the folder above the repository>/node_modules
 ```
 
+That `gl` is WebGL 1. Browsers use WebGL 2, so for anything that differs between them (the plants' two-number pictures) install
+`gl@10.0.0-rc.3` in a folder of its own and put `GL2=<that folder>/node_modules/gl` in front of a proof.
+
 It needs a display: run everything under `xvfb-run -a` (without it the page gets no WebGL and draws nothing).
 
 ```bash

@@ -318,6 +318,136 @@ def oleander_spray(rand, px):
     return s.done(), b.done()
 
 
+def acacia_spray(rand, px):
+    """A thorny twig with many small ferny leaves: each a stalk set with pairs of tiny blunt leaflets."""
+    s = Sheet(px); jobs = []; ends = []
+    s.line([(.5, 1.), (.5, .55), (.5 + rand.uniform(-.06, .06), .22)], .010, 105)
+    for k in range(9):
+        y = .90 - .075 * k; sd = -1 if k % 2 else 1; a = -np.pi / 2 + sd * rand.uniform(.75, 1.25); p = np.array([.5, y]); q = p + np.array([np.cos(a), np.sin(a)]) * rand.uniform(.24, .42); s.line([p, q], .006, 110); ends += [(p + (q - p) * u, a) for u in (.35, .62, .85, 1.)]
+        for z in (-.5, .5): s.line([p, p + np.array([np.cos(a + z), np.sin(a + z)]) * .07], .0030, 225)
+    ends += [(np.array([.5, y]), -np.pi / 2) for y in (.22, .34, .46)]
+    for q, a in ends:
+        for _ in range(3): jobs.append((q + rand.normal(size=2) * .018, a + rand.uniform(-1.5, 1.5), rand.uniform(.085, .135)))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs):
+        v = 135 + 118 * (k / len(jobs)) ** .8; u = np.array([np.cos(a), np.sin(a)]); s.line([p, p + u * L], .0034, int(v * .7))
+        for j in range(11):
+            t = .14 + .86 * j / 10; w = L * .22 * np.sin(np.pi * (.12 + .80 * t)) ** .7
+            for sd in (-1, 1): s.leaf('needle', p + u * L * t, a + sd * 1.12, w, v * rand.uniform(.92, 1.03), 0, ink=.75, wide=2.1)
+    return s.done()
+
+
+def willow_spray(rand, px):
+    """Drawn hanging from its stalk: whippy shoots that fall side by side, with slim leaves that point down along them."""
+    s = Sheet(px); jobs = []; s.line([(.5, 1.), (.5, .88)], .010, 110)
+    for k in range(8):
+        x = .5 + (k - 3.5) * .108 + rand.normal() * .02; end = rand.uniform(.05, .30); P = [np.array([.5 + (x - .5) * .25, .985]), np.array([.5 + (x - .5) * .80, .80 + rand.uniform(-.03, .05)]), np.array([x, (end + .8) / 2]), np.array([x + rand.normal() * .02, end])]; s.line(P, .0045, 135); n = int((.95 - end) / .038)
+        for j in range(n): t = .30 + 2.70 * j / max(1, n - 1); q = np.array([np.interp(t, range(4), [p[i] for p in P]) for i in (0, 1)]); sd = -1 if j % 2 else 1; jobs.append((q, -np.pi / 2 + sd * rand.uniform(.22, .62), rand.uniform(.125, .180)))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs): s.leaf('lance', p, a, min(L, max(.05, (p[1] - .01) / max(.05, -np.sin(a)))), 156 + 98 * (k / len(jobs)) ** .8, rand.uniform(-.35, .35), wide=1.25)
+    return s.done()
+
+
+def wisp_spray(rand, px):
+    """Thread-fine green shoots, forking and nodding over, and slim plumes of tiny flowers at their ends. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs = []
+    for k in range(11):
+        x = .5 + (k - 5) * .082 + rand.normal() * .02; end = rand.uniform(.05, .26) + abs(x - .5) * .45; P = np.array([[.5, 1.], [.5 + (x - .5) * .45, .66], [x, (end + .55) / 2], [x + np.sign(x - .5) * rand.uniform(.01, .06), end]]); s.line(P, .0055, 125); at = lambda t: np.array([np.interp(t, (0, .34, .7, 1), P[:, i]) for i in (0, 1)])
+        for j in range(16):
+            t = .16 + .84 * j / 15; p = at(t); a = -np.pi / 2 + (x - .5) * 1.4 + (-1 if j % 2 else 1) * rand.uniform(.30, .75); L = rand.uniform(.07, .15) * (1.15 - .5 * t); e = p + np.array([np.cos(a), np.sin(a)]) * L; jobs.append((p, e))
+            if t > .52:
+                for i in range(20): u = rand.random(); c = p + (e - p) * u * 1.1 + rand.normal(size=2) * .0055; w = rand.uniform(.0040, .0075); v = int(rand.uniform(165, 255)); b.d.ellipse([tuple((c - w) * b.S), tuple((c + w) * b.S)], fill=(v, v, v, 255))
+    rand.shuffle(jobs)
+    for k, (p, e) in enumerate(jobs):
+        v = int(130 + 122 * k / len(jobs)); s.line([p, e], .0062, v); a = np.arctan2(*(e - p)[::-1])
+        for u in (.35, .55, .75): q = p + (e - p) * u; z = a + rand.choice([-1, 1]) * .5; s.line([q, q + np.array([np.cos(z), np.sin(z)]) * .045], .0046, v)
+    return s.done(), b.done()
+
+
+def hand_spray(rand, px):
+    """A thick twig that forks, and at each end whole hands of seven leaflets, spread like a parasol."""
+    s = Sheet(px); s.line([(.5, 1.), (.5, .60)], .018, 125); hands = []
+    for x, y in ((.5, .17), (.32, .25), (.69, .24), (.19, .40), (.82, .39), (.42, .40), (.60, .41), (.27, .56), (.74, .56), (.50, .57), (.17, .70), (.84, .70), (.37, .74), (.64, .74)): p = np.array([x, y]) + rand.normal(size=2) * .022; s.line([(.5, max(.62, min(.95, y + .20))), p], .007, 135); hands.append(p)
+    rand.shuffle(hands); m = len(hands)
+    for k, p in enumerate(hands):
+        n = 7; a0 = rand.uniform(0, 6.28); sq = rand.uniform(.70, 1.)
+        for j in range(n): a = a0 + j * 6.28 / n + rand.normal() * .07; s.leaf('finger', p, a, rand.uniform(.105, .132) * (sq + (1 - sq) * abs(np.cos(a))), (150 + 103 * k / m) * (1 - .10 * np.sin(a)) * rand.uniform(.92, 1.), rand.uniform(-.25, .25), wide=1.05)
+    return s.done()
+
+
+def oval_spray(rand, px):
+    """A stout twig with side shoots, each ending in a rosette of broad blunt leaves with a pale middle rib."""
+    s = Sheet(px); jobs = []; s.line([(.5, 1.), (.5, .30)], .013, 115); ends = [(np.array([.5, .28]), -np.pi / 2)]
+    for y, sd in ((.88, -1), (.80, 1), (.70, -1), (.62, 1), (.52, -1), (.44, 1)): a = -np.pi / 2 + sd * rand.uniform(.70, 1.15); p = np.array([.5, y]); q = p + np.array([np.cos(a), np.sin(a)]) * rand.uniform(.19, .30); s.line([p, q], .008, 120); ends.append((q, a)); jobs.append((p + (q - p) * .45, a + rand.choice([-1, 1]) * .9, rand.uniform(.13, .17)))
+    for q, a in ends:
+        for j in range(8): z = (j - 3.5) * .62; jobs.append((q, a + z + rand.normal() * .12, rand.uniform(.145, .195) * (1.05 - .11 * abs(z))))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs): L = min(L, .98 * min([abs(((0 if d < 0 else 1) - c) / d) if abs(d) > .05 else 9 for c, d in zip(p, (np.cos(a), np.sin(a)))])); s.leaf('oval', p, a, L, 138 + 114 * (k / len(jobs)) ** .8, rand.uniform(-.3, .3), wide=1.12)
+    return s.done()
+
+
+def wattle_spray(rand, px):
+    """Drawn hanging: long curved leaves, thin as a sickle, and strings of round fluffy flowers among them. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs, balls = [], []; main = np.array([[.5, 1.], [.5 + rand.uniform(-.06, .06), .72], [.5 + rand.uniform(-.10, .10), .34]]); s.line(main, .009, 120); at = lambda t: np.array([np.interp(t, (0, .45, 1), main[:, i]) for i in (0, 1)])
+    for k in range(9):
+        t = .05 + .90 * k / 8; p = at(t); sd = -1 if k % 2 else 1; q = p + np.array([sd * rand.uniform(.16, .36), -rand.uniform(.05, .20)]); s.line([p, q], .006, 125)
+        for _ in range(7): u = rand.uniform(.10, 1.05); jobs.append((p + (q - p) * u, -np.pi / 2 + sd * .25 + rand.normal() * .50, rand.uniform(.21, .32)))
+        for j in range(2):
+            c = p + (q - p) * rand.uniform(.2, 1.); z = -np.pi / 2 + rand.normal() * .8; n = int(rand.integers(5, 9)); e = c + np.array([np.cos(z), np.sin(z)]) * n * .026; b.line([c, e], .0035, 150)
+            for i in range(n): balls.append(np.clip(c + (e - c) * (i + 1) / n + np.array([-np.sin(z), np.cos(z)]) * (.017 if i % 2 else -.017), .03, .97))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs): L = min(L, .98 * min([abs(((0 if d < 0 else 1) - c) / d) if abs(d) > .05 else 9 for c, d in zip(p, (np.cos(a), np.sin(a)))])); s.leaf('sickle', p, a, L, 146 + 108 * (k / len(jobs)) ** .8, rand.uniform(-1., 1.), wide=1.45)
+    for c in balls:
+        r = rand.uniform(.017, .023); b.d.ellipse([tuple((c - r * .8) * b.S), tuple((c + r * .8) * b.S)], fill=(196, 196, 196, 255))
+        for _ in range(34): z = rand.uniform(0, 6.28); q = r * rand.uniform(.55, 1.12); b.line([c, c + np.array([np.cos(z), np.sin(z)]) * q], .0030, int(np.clip(212 - 40 * np.sin(z) + rand.normal() * 16, 150, 255)))
+    return s.done(), b.done()
+
+
+def bamboo_spray(rand, px):
+    """Drawn hanging: wiry side shoots, each with a fan of pointed blades at its end."""
+    s = Sheet(px); jobs = []; s.line([(.5, 1.), (.5 + rand.uniform(-.05, .05), .45)], .008, 160); fans = [(np.array([.5, .45]), -np.pi / 2)]
+    for k in range(9): y = .93 - .058 * k; sd = -1 if k % 2 else 1; a = -np.pi / 2 + sd * rand.uniform(.55, 1.15); p = np.array([.5, y]); q = p + np.array([np.cos(a), np.sin(a)]) * rand.uniform(.14, .34); s.line([p, q], .005, 160); fans.append((q, a * .6 - np.pi / 2 * .4)); fans.append((p + (q - p) * .5, a))
+    for q, a in fans:
+        for j in range(5): jobs.append((q, a + (j - 2) * .42 + rand.normal() * .12, rand.uniform(.17, .26) * (1.05 - .10 * abs(j - 2))))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs): L = min(L, .98 * min([abs(((0 if d < 0 else 1) - c) / d) if abs(d) > .05 else 9 for c, d in zip(p, (np.cos(a), np.sin(a)))])); s.leaf('lance', p, a, L, 150 + 104 * (k / len(jobs)) ** .8, rand.uniform(-.4, .4), wide=.62)
+    return s.done()
+
+
+def fern_frond(rand, px):
+    """One great lacy frond, foot at the bottom: side fronds in pairs, each cut again into small toothed leaflets."""
+    s = Sheet(px); jobs = []; n = 25
+    for j in range(n):
+        t = .12 + .86 * j / (n - 1); y = 1 - t * .97; L = .46 * np.sin(np.pi * np.clip(t * .83 + .16, 0, 1)) ** .9 * rand.uniform(.92, 1.04) + .012
+        for sd in (-1, 1): jobs.append((np.array([.5, y]), -np.pi / 2 + sd * (1.32 - .42 * t), L))
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs):
+        v = 142 + 108 * (k / len(jobs)); m = max(5, int(L / .020)); u = np.array([np.cos(a), np.sin(a)]); s.line([p, p + u * L], .0045, int(v * .72))
+        for i in range(m):
+            q = i / m
+            for sd in (-1, 1): s.leaf('leaflet', p + u * L * (.05 + .95 * q), a + sd * (1.15 - .35 * q), (.046 - .030 * q) * min(1, L / .16 + .35), v * rand.uniform(.9, 1.04), 0, ink=.55, wide=1.15)
+    s.line([(.5, 1.), (.5, .5)], .020, 175); s.line([(.5, .5), (.5, .03)], .010, 195); return s.done()
+
+
+def cactus_flower(rand, px):
+    """Looking down on one waxy flower: rings of blunt petals round a full middle."""
+    s = Sheet(px); c = np.array([.5, .5]); a0 = rand.uniform(0, 6.28)
+    for ring, n, r, v in ((0, 11, .47, 205), (1, 10, .40, 232), (2, 7, .28, 250)):
+        for k in range(n): s.leaf('petal', c, a0 + ring * .3 + k * 6.28 / n, r * rand.uniform(.92, 1.), v, 0, ink=.8, wide=1.2)
+    for _ in range(60): p = c + rand.normal(size=2) * .055; w = rand.uniform(.008, .014); v = int(rand.uniform(190, 236)); s.d.ellipse([tuple((p - w) * s.S), tuple((p + w) * s.S)], fill=(v, v, v, 255))
+    return s.done()
+
+
+def cactus_skin(rand, px):
+    """One rib and one furrow, side by side, and a star of spines at every step up the rib: it repeats both ways."""
+    y, x = np.mgrid[0:px, 0:px] / px; rib = .5 + .5 * np.cos(2 * np.pi * x * 4); g = 112 + 108 * rib ** .8 + _noise(rand, px, 8, 8) * 4; im = Image.fromarray(np.clip(g, 0, 255).astype('u1')).convert('RGB').resize((px * OVER, px * OVER), Image.BICUBIC); d = ImageDraw.Draw(im); S = px * OVER
+    for k in range(5):
+        for j in range(12):
+            c = np.array([k / 4, (j + .5) / 12]) * S; w = .011 * S; d.ellipse([tuple(c - w), tuple(c + w)], fill=(176,) * 3)
+            for _ in range(9): a = rand.uniform(0, 6.28); L = rand.uniform(.022, .046) * S; d.line([tuple(c), tuple(c + np.array([np.cos(a), np.sin(a)]) * L)], fill=(255,) * 3, width=int(S * .0042))
+    return im.resize((px, px), Image.LANCZOS)
+
+
 def _noise(rand, n, fx, fy):
     """Smooth noise that repeats: a few waves of whole-number turns."""
     y, x = np.mgrid[0:n, 0:n] / n; out = np.zeros((n, n))
@@ -357,6 +487,18 @@ def bark(rand, kind, n=256):
         u, v = x * 7 + y * 9, x * 7 - y * 9; a, b = u % 1 - .5, v % 1 - .5; e = np.maximum(np.abs(a), np.abs(b)); g = 172 + 46 * np.clip((.5 - e) / .20, 0, 1) - 34 * np.clip((a - b) * 1.3 + .1, 0, 1) + _noise(rand, n, 22, 5) * 9 + _noise(rand, n, 4, 4) * 5
     elif kind == 'folds':     # baobab: a smooth hide, creased and dimpled
         w = _noise(rand, n, 3, 4) * .02; r = np.abs(np.sin(np.pi * 2 * (x + w * 2))); q = np.abs(np.sin(np.pi * 6 * (y + _noise(rand, n, 4, 3) * .025))); g = 200 + 16 * r ** .7 + _noise(rand, n, 3, 5) * 7 - 24 * np.exp(-(q / .10) ** 2) * np.clip(_noise(rand, n, 3, 5), 0, 1.5) + _noise(rand, n, 9, 9) * 5 + _noise(rand, n, 26, 26) * 3
+    elif kind == 'hoops':     # coconut: a pale grey stem, ringed by the scars of fallen fronds, and split here and there
+        w = _noise(rand, n, 2, 2) * .010; q = (y * 6 + w * 6) % 1; g = 205 + _noise(rand, n, 5, 6) * 6 + _noise(rand, n, 26, 5) * 5 - 62 * np.exp(-(np.minimum(q, 1 - q) / .055) ** 2) + 18 * np.exp(-((q - .16) / .07) ** 2)
+        for _ in range(9): px, py, h = rand.random(), rand.random(), rand.uniform(.03, .08); dx = np.abs(x - px); dx = np.minimum(dx, 1 - dx); dy = np.abs(y - py); dy = np.minimum(dy, 1 - dy); g -= 85 * np.exp(-(dx / .007) ** 2 - (dy / h) ** 4)
+    elif kind == 'thorns':    # kapok: smooth and pale, with fine upright lines and stout cones
+        g = 218 + _noise(rand, n, 3, 3) * 7 + _noise(rand, n, 16, 3) * 5
+        for _ in range(16):
+            px, py, w = rand.random(), rand.random(), rand.uniform(.014, .024); dx = (x - px + .5) % 1 - .5; dy = (y - py + .5) % 1 - .5; d = np.hypot(dx, dy) / w; g = np.where(d < 1, 236 - 95 * np.clip(d * .4 + (dx + dy) / w * .45, 0, 1), g - 55 * np.exp(-((np.hypot(dx - w * .5, dy - w * .6) / w) / .9) ** 4) * (d >= 1))
+    elif kind == 'shag':      # tree fern: a coat of coarse hair and the black stumps of old stalks
+        g = 128 + _noise(rand, n, 34, 5) * 26 + _noise(rand, n, 6, 6) * 10 + _noise(rand, n, 14, 12) * 14
+        for _ in range(26): px, py = rand.random(), rand.random(); dx = (x - px + .5) % 1 - .5; dy = (y - py + .5) % 1 - .5; g -= 70 * np.exp(-(dx / .016) ** 2 - (dy / .035) ** 2)
+    elif kind == 'cane':      # bamboo: smooth, with a raised ring and a pale bloom under it at every joint
+        d = np.minimum(y, 1 - y); g = 212 + _noise(rand, n, 14, 1) * 7 + 30 * np.exp(-((d - .055) / .030) ** 2) - 105 * np.exp(-(d / .016) ** 2)
     else:                     # cracked: small scales
         g = 165 + 40 * np.tanh(_noise(rand, n, 12, 14) * 1.4) + _noise(rand, n, 24, 20) * 10
     return Image.fromarray(np.clip(g, 30, 255).astype('u1')).convert('RGB')

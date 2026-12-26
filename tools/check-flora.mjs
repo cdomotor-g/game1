@@ -196,7 +196,7 @@ const fellN = (s, n) => { for (let k = 0; k < n; k++) E.runJob(s, 'fell-timber')
   const bad = ids.filter((id) => !ix[id] && !(ix.plants || {})[id] || !['near', 'mid', 'far'].every((l) => names(id).some((n) => n.split('.')[1] === l)));
   check('every grown model is built, near, mid and far', !bad.length, bad.join(', '));
   /* the memory its pictures take, read off the files themselves, and added up for the plants of every part of the Earth */
-  const weigh = (file) => { const b = readFileSync(join(ROOT, `docs/world/models/plants/${file}.glb`)), n = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + n).toString()); return J.images.reduce((m, im) => { const at = 28 + n + (J.bufferViews[im.bufferView].byteOffset || 0); return m + (b.readUInt32BE(at + 16) * b.readUInt32BE(at + 20) * 16) / 3 / 1048576; }, 0); };
+  const weigh = (file) => { const b = readFileSync(join(ROOT, `docs/world/models/plants/${file}.glb`)), n = b.readUInt32LE(12), J = JSON.parse(b.subarray(20, 20 + n).toString()); return J.images.reduce((m, im) => { const at = 28 + n + (J.bufferViews[im.bufferView].byteOffset || 0); return m + (b.readUInt32BE(at + 16) * b.readUInt32BE(at + 20) * (b[at + 25] === 0 ? 1 : 2) * 4) / 3 / 1048576; /* the byte says grey (bark: one channel) or colour (a cut-out: two) */ }, 0); };
   const off = ids.filter((id) => !Array.isArray(S.models[id].mb) || ['', '-s'].some((f, k) => { try { return Math.abs(weigh(id + f) - S.models[id].mb[k]) > 0.011; } catch { return true; } }));
   check('every grown model says what its two files take in memory, and says it right', !off.length, off.join(', '));
   const most = {};

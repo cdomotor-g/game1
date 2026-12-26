@@ -35,6 +35,9 @@ It all runs in a cloud session.
 | One distance at which leaves in your face fade | Scale it to the plant | A knee-high bush went bare whenever you walked up to it |
 | Judging a model by its own species | `species`: all the species that wear it, near and far, summer and winter | The fir's top broke into floating clumps from further off, and only the line-up showed it |
 | Loading every plant's full pictures | A small copy of each (`<id>-s.glb`) and a limit on the total (`pictures`) | The first ten took 24 MB, and an older iPhone closes a page that takes too much |
+| Storing a grey picture as full colour | Grey and outline as two numbers a dot, bark as one (`card()` in `floraform.js`) | Half the picture memory for the same look; on a page with only WebGL 1 it falls back by itself |
+| A flat-topped tree grown like a round one | Place every lump in one thin layer and lay the sprays level (`level`) | The first umbrella thorn was a ball on sticks |
+| Bark and leaf that are the same green | `wood.leaf` mixes the bark toward the leaf's colour (bamboo, saguaro) | Brown bamboo and a brown cactus |
 | One flat picture shape for every far-off plant | A picture as tall and narrow as the plant (`FAR` in `build.py`) | Young spruces on a phone were green blobs |
 
 ## The order
@@ -74,6 +77,10 @@ Heights and widths are fractions of the plant's height, so 1 is the top.
 | `swell`, `sides`, `roots` | a trunk that bellies, how round it is, how far its roots stand out (baobab) |
 | `twig.hang` | twigs that hang (birch) |
 | `form: 'palm'` | a stem and a head of fronds: `tall`, `reach`, `wide`, `fronds` near and further off |
+| `hold` | the sharpest a shoot may turn off its bough (.3), for thick pale boughs that show every kink |
+| `drape`, `level` in `leaf` | sprays that hang from their twigs (willow); sprays laid flat (umbrella thorn) |
+| `flare` over 1 | the foot stands out as planks (kapok) |
+| `form: 'cactus'` | a ribbed column with arms; no leaf cards |
 | `form: 'tuft'` | cards standing from the ground: `straw`, `lean`, `wide`, `foot` |
 
 A new kind of twig or bark is a new function in `leaves.py`, painted in grey: the game colours it.
@@ -99,7 +106,7 @@ nothing but height, width and colour changed: the oak is the beech and the plane
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> pairs   # today's plant beside the new one
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> wood    # four views of a wood, today's and new
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> close   # a leaf's length away, for streaks
-xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> species # every species in each waiting model, and in winter
+xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> species # every species in each waiting model (or each in ONLY), and in winter
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> weigh   # triangles and pictures at low, normal, high
 xvfb-run -a node tools/nobrowser/plants-proof.cjs <folder> small   # young trees and bushes at the phone setting
 ```

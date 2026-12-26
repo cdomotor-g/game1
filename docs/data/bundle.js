@@ -32715,8 +32715,8 @@ window.GAME_DATA = {
           "models": {
             "english-oak": {
               "mb": [
-                4.69,
-                1.31
+                2.26,
+                0.64
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32726,8 +32726,8 @@ window.GAME_DATA = {
             },
             "scots-pine": {
               "mb": [
-                2.79,
-                0.79
+                1.31,
+                0.38
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32737,8 +32737,8 @@ window.GAME_DATA = {
             },
             "river-red-gum": {
               "mb": [
-                2.79,
-                0.79
+                1.31,
+                0.38
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32748,8 +32748,8 @@ window.GAME_DATA = {
             },
             "lentisk": {
               "mb": [
-                2.92,
-                0.83
+                1.38,
+                0.4
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32759,8 +32759,8 @@ window.GAME_DATA = {
             },
             "wild-oat": {
               "mb": [
-                1.9,
-                0.52
+                0.95,
+                0.26
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32770,8 +32770,8 @@ window.GAME_DATA = {
             },
             "norway-spruce": {
               "mb": [
-                4.5,
-                1.25
+                2.17,
+                0.6
               ],
               "edgeOn": false,
               "leaf": {
@@ -32782,8 +32782,8 @@ window.GAME_DATA = {
             },
             "stone-pine": {
               "mb": [
-                2.79,
-                0.79
+                1.31,
+                0.38
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32798,8 +32798,8 @@ window.GAME_DATA = {
             },
             "italian-cypress": {
               "mb": [
-                2.67,
-                0.75
+                1.25,
+                0.35
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32809,8 +32809,8 @@ window.GAME_DATA = {
             },
             "rosemary": {
               "mb": [
-                4.88,
-                1.38
+                2.35,
+                0.67
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32825,8 +32825,8 @@ window.GAME_DATA = {
             },
             "oleander": {
               "mb": [
-                6.58,
-                1.83
+                3.21,
+                0.9
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32846,8 +32846,8 @@ window.GAME_DATA = {
             },
             "beech": {
               "mb": [
-                4.69,
-                1.31
+                2.26,
+                0.64
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32862,8 +32862,8 @@ window.GAME_DATA = {
             },
             "silver-birch": {
               "mb": [
-                4.5,
-                1.25
+                2.17,
+                0.6
               ],
               "leaf": {
                 "toward": "verdigris",
@@ -32878,8 +32878,8 @@ window.GAME_DATA = {
             },
             "date-palm": {
               "mb": [
-                2.79,
-                0.79
+                1.31,
+                0.38
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32894,8 +32894,8 @@ window.GAME_DATA = {
             },
             "creeping-thistle": {
               "mb": [
-                3.79,
-                1.04
+                1.9,
+                0.52
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32910,8 +32910,8 @@ window.GAME_DATA = {
             },
             "baobab": {
               "mb": [
-                4.69,
-                1.31
+                2.26,
+                0.64
               ],
               "leaf": {
                 "toward": "ochre",
@@ -32922,6 +32922,174 @@ window.GAME_DATA = {
                 "toward": "paper",
                 "by": 0.15,
                 "tone": 0.1
+              }
+            },
+            "umbrella-thorn": {
+              "mb": [
+                2.26,
+                0.64
+              ],
+              "leaf": {
+                "toward": "verdigris",
+                "by": 0.1,
+                "tone": 0.14
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.1,
+                "tone": 0.06
+              }
+            },
+            "white-willow": {
+              "mb": [
+                2.26,
+                0.64
+              ],
+              "leaf": {
+                "toward": "verdigris",
+                "by": 0.06,
+                "tone": 0.05
+              }
+            },
+            "tamarisk": {
+              "mb": [
+                3.21,
+                0.9
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.08,
+                "tone": 0.08
+              },
+              "bloom": {
+                "toward": "oxide",
+                "by": 0.22,
+                "tone": 0.05
+              }
+            },
+            "kapok": {
+              "mb": [
+                2.26,
+                0.64
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.1,
+                "tone": 0.06
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.35,
+                "tone": 0.12
+              }
+            },
+            "kauri": {
+              "mb": [
+                1.31,
+                0.38
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.1,
+                "tone": 0.05
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.2,
+                "tone": 0.12
+              }
+            },
+            "banyan": {
+              "mb": [
+                1.31,
+                0.38
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.08,
+                "tone": 0.05
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.2,
+                "tone": 0.12
+              }
+            },
+            "golden-wattle": {
+              "mb": [
+                2.26,
+                0.64
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.1,
+                "tone": 0.06
+              },
+              "bloom": {
+                "toward": "paper",
+                "by": 0.1,
+                "tone": 0.15
+              }
+            },
+            "bamboo": {
+              "mb": [
+                1.31,
+                0.38
+              ],
+              "leaf": {
+                "toward": "verdigris",
+                "by": 0.2,
+                "tone": 0.1
+              },
+              "wood": {
+                "leaf": 0.92,
+                "toward": "ochre",
+                "by": 0.1,
+                "tone": 0.22
+              }
+            },
+            "coconut-palm": {
+              "mb": [
+                1.31,
+                0.38
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.12,
+                "tone": 0.08
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.2,
+                "tone": 0.12
+              }
+            },
+            "tree-fern": {
+              "mb": [
+                1.31,
+                0.38
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.1,
+                "tone": 0.08
+              },
+              "wood": {
+                "toward": "paper",
+                "by": 0.1,
+                "tone": 0.1
+              }
+            },
+            "saguaro": {
+              "mb": [
+                1.25,
+                0.35
+              ],
+              "wood": {
+                "leaf": 0.94,
+                "toward": "ochre",
+                "by": 0.08,
+                "tone": 0.12
               }
             }
           },
@@ -40104,6 +40272,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "umbrella",
+        "model": "umbrella-thorn",
         "heightM": 12,
         "leaf": {
           "toward": "ochre",
@@ -40326,6 +40495,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "weeping",
+        "model": "white-willow",
         "heightM": 20,
         "leaf": {
           "toward": "slate",
@@ -40615,6 +40785,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "emergent",
+        "model": "kauri",
         "heightM": 40,
         "leaf": {
           "toward": "verdigris",
@@ -40642,6 +40813,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "umbrella",
+        "model": "kapok",
         "heightM": 55,
         "leaf": {
           "toward": "verdigris",
@@ -40667,6 +40839,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "emergent",
+        "model": "kauri",
         "heightM": 45,
         "leaf": {
           "toward": "verdigris",
@@ -40718,6 +40891,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "emergent",
+        "model": "kauri",
         "heightM": 40,
         "leaf": {
           "toward": "verdigris",
@@ -40817,6 +40991,7 @@ window.GAME_DATA = {
           "meadow"
         ],
         "form": "spreading",
+        "model": "banyan",
         "heightM": 25,
         "leaf": {
           "toward": "verdigris",
@@ -40846,6 +41021,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "palm",
+        "model": "coconut-palm",
         "heightM": 25,
         "leaf": {
           "toward": "ochre",
@@ -40872,6 +41048,7 @@ window.GAME_DATA = {
           "meadow"
         ],
         "form": "clump",
+        "model": "bamboo",
         "heightM": 15,
         "leaf": {
           "toward": "ochre",
@@ -40958,6 +41135,7 @@ window.GAME_DATA = {
           "dry-grass"
         ],
         "form": "ovoid",
+        "model": "golden-wattle",
         "heightM": 8,
         "leaf": {
           "toward": "slate",
@@ -40986,6 +41164,7 @@ window.GAME_DATA = {
           "dry-grass"
         ],
         "form": "weeping",
+        "model": "tamarisk",
         "heightM": 15,
         "leaf": {
           "kind": "needle",
@@ -41011,6 +41190,7 @@ window.GAME_DATA = {
           "forest"
         ],
         "form": "emergent",
+        "model": "kauri",
         "heightM": 45,
         "leaf": {
           "toward": "slate",
@@ -41117,6 +41297,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "umbrella",
+        "model": "stone-pine",
         "heightM": 35,
         "leaf": {
           "kind": "needle",
@@ -41171,6 +41352,7 @@ window.GAME_DATA = {
           "rock"
         ],
         "form": "spreading",
+        "model": "tamarisk",
         "heightM": 8,
         "leaf": {
           "toward": "slate",
@@ -41287,6 +41469,7 @@ window.GAME_DATA = {
           "dry-grass"
         ],
         "form": "weeping",
+        "model": "tamarisk",
         "heightM": 8,
         "leaf": {
           "kind": "scale",
@@ -41313,6 +41496,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "fern",
+        "model": "tree-fern",
         "heightM": 8,
         "leaf": {
           "toward": "verdigris",
@@ -41376,6 +41560,7 @@ window.GAME_DATA = {
           "meadow"
         ],
         "form": "ovoid",
+        "model": "golden-wattle",
         "heightM": 20,
         "leaf": {
           "toward": "slate",
@@ -41405,6 +41590,7 @@ window.GAME_DATA = {
           "marsh"
         ],
         "form": "palm",
+        "model": "coconut-palm",
         "heightM": 8,
         "leaf": {
           "toward": "verdigris",
@@ -41511,6 +41697,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "cactus",
+        "model": "saguaro",
         "heightM": 12,
         "leaf": {
           "toward": "verdigris",
@@ -41546,6 +41733,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "spreading",
+        "model": "english-oak",
         "heightM": 20,
         "leaf": {
           "toward": "slate",
@@ -41581,6 +41769,7 @@ window.GAME_DATA = {
           ]
         ],
         "form": "umbrella",
+        "model": "english-oak",
         "heightM": 15,
         "leaf": {
           "toward": "verdigris",
@@ -41686,6 +41875,7 @@ window.GAME_DATA = {
           "scrub"
         ],
         "form": "spreading",
+        "model": "english-oak",
         "heightM": 20,
         "leaf": {
           "toward": "verdigris",

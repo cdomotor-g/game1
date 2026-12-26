@@ -489,7 +489,7 @@ gl_Position = projectionMatrix * mvPosition;`);
   const tinted = (leaf, sp, id) => { const l = modelInk(id, 'leaf'), own = sp.leaf || {}; return l ? tone(l.toward ? mix(leaf, ink(l.toward), Math.max(0, (l.by || 0) - (own.toward === l.toward ? own.by || 0 : 0))) : leaf, l.tone || 0) : leaf; };
   const modelInk = (id, part) => ((KIT().sculpted.models || {})[id] || {})[part];
   /** Its bark or blossom, pulled toward its look sheet the same way. */
-  const pulled = (c, id, part) => { const l = c && modelInk(id, part); return l ? tone(l.toward ? mix(c, ink(l.toward), l.by || 0) : c, l.tone || 0) : c; };
+  const pulled = (c, id, part, leaf) => { const l = c && modelInk(id, part); return l ? tone([[l.leaf && leaf, l.leaf], [l.toward && ink(l.toward), l.by || 0]].reduce((d, [to, by]) => (to ? mix(d, to, by) : d), c), l.tone || 0) : c; };  // `leaf`: a green stem (bamboo, a cactus) takes that share of the leaf's colour
   function plant(THREE, items, uniforms, season, level) {
     const group = new THREE.Group(), lod = lodOf(level || 'normal');
     const buckets = new Map(), FF = global.FloraForm, worn = new Map(); // worn: model -> the plants that wear it
@@ -515,7 +515,7 @@ gl_Position = projectionMatrix * mvPosition;`);
       wears = FF ? FF.modelOf(it.sp) : null;
       if (wears) {
         if (!worn.has(wears)) worn.set(wears, []);
-        worn.get(wears).push({ item: it, leaf: tinted(leaf, it.sp, wears), wood: tone(pulled(col.bark, wears, 'wood'), shade), bloom: g >= 1 ? pulled(sc.bloom, wears, 'bloom') : null, scale: g, bare: sc.bare });
+        worn.get(wears).push({ item: it, leaf: tinted(leaf, it.sp, wears), wood: tone(pulled(col.bark, wears, 'wood', leaf), shade), bloom: g >= 1 ? pulled(sc.bloom, wears, 'bloom') : null, scale: g, bare: sc.bare });
         if (FF.isReady(wears)) continue;
       }
       /* a cactus is built all of leaf mass, so its body takes the leaf colour */

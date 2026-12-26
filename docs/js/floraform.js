@@ -13,7 +13,11 @@
  * the season and its own small shade tint it, exactly as they tint the built
  * plants; a flowering plant's blossom is a part of its own, in the species'
  * bloom colour, left out when it is not in flower. Nothing here names a species
- * or a model.
+ * or a model. Being grey, a picture needs one channel, and its cut-out a second:
+ * the file keeps the grey in red and the cut-out in green, and the graphics card
+ * is given those two alone (bark, the one), which is half the memory of the
+ * usual four for the very same picture. A card that knows only WebGL 1 is given
+ * all four.
  *
  * A model comes in two files: `<model>.glb`, and `<model>-s.glb`, its first
  * variant alone with pictures half the size. `choose` says which of the two each
@@ -75,7 +79,7 @@
       files.delete(file);
       for (const v of f.ready) for (const lv of Object.values(v)) for (const { geo, map } of Object.values(lv)) {
         geo.dispose(); map.dispose();
-        for (const set of paints) for (const [key, m] of set) if (m.map === map) { m.dispose(); set.delete(key); }
+        for (const set of paints) for (const [key, m] of set) if (m.map === map) { if (m.userData.shade) m.userData.shade.dispose(); m.dispose(); set.delete(key); }
       }
     }
   }
@@ -83,6 +87,17 @@
   /* ---------------------------------------------------------------- the files */
 
   const files = new Map(); // file -> { ready, parts, failed, waiting }
+  let two = false; // does the graphics card take pictures of one and two channels (WebGL 2)?
+  const card = (isWebGL2) => { two = !!isWebGL2; };
+  /** Ask for only the channels a picture has. The grey is turned into light in the shader (`paint`), as such pictures cannot be marked sRGB. */
+  function thin(THREE, map, bark) {
+    map.encoding = THREE.LinearEncoding; map.anisotropy = 4;
+    if (two) { map.format = bark ? THREE.RedFormat : THREE.RGFormat; map.needsUpdate = true; }
+    return map;
+  }
+  const PICTURE = (cut) => `vec4 fPic = texture2D(map, vUv);
+  fPic = vec4(vec3(mix(pow(fPic.r * 0.9478672986 + 0.0521327014, 2.4), fPic.r * 0.0773993808, step(fPic.r, 0.04045))), ${cut ? 'fPic.g' : '1.0'});
+  diffuseColor *= fPic;`;
   /** Fetch a model once. `then` is called when it can be stood up, at once if it already can. */
   function load(THREE, id, then) {
     const file = fileOf(id); let f = files.get(file);
@@ -94,7 +109,7 @@
           const m = o.isMesh && /^(\d+)(near|mid|far)([a-z]+)$/.exec(o.name.replace(/[^a-z0-9]/g, ''));
           if (!m) return;
           const v = (variants[+m[1]] = variants[+m[1]] || {});
-          (v[m[2]] = v[m[2]] || {})[m[3]] = { geo: o.geometry, map: o.material.map };
+          (v[m[2]] = v[m[2]] || {})[m[3]] = { geo: o.geometry, map: thin(THREE, o.material.map, /^wood/.test(o.material.name)) };
         });
         f.ready = variants.filter(Boolean);
         f.waiting.splice(0).forEach((w) => w(f));
@@ -120,7 +135,6 @@
     if (set.has(key)) return set.get(key);
     const S = SPEC(), gain = (S.gain || 1.4) * (bloom ? S.bloomLight || 1 : leafy ? S.leafLight || 1 : 1);
     const E = S.edgeOn && (!S.edgeOn.waiting || asked === 'new') ? S.edgeOn : null, edge = E && (S.models[id] || {}).edgeOn !== false && cut && level !== 'far' ? E : null;
-    map.anisotropy = 4;
     const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, side: cut ? THREE.DoubleSide : THREE.FrontSide, alphaTest: cut ? 0.42 : 0 });
     m.color.setRGB(gain, gain, gain);
     m.extensions = { derivatives: true };
@@ -147,7 +161,7 @@ ${level === 'far' ? `mat3 fFace() {
   transformed += fBy * (fY * fY) * length(instanceMatrix[1].xyz) * uFAmount * fSw;
 }`)
         .replace('#include <project_vertex>', '#include <project_vertex>\nvFNear = -mvPosition.z; vFReach = ' + (E ? 'min(1.0, length(instanceMatrix[1].xyz) / 8.0)' : '1.0') + ';');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFNear; varying float vFReach;').replace('#include <map_fragment>', `#include <map_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFNear; varying float vFReach;').replace('#include <map_fragment>', `${PICTURE(cut)}
 ${cut ? `{
   vec2 fDx = dFdx(vUv) * ${(map.image && map.image.width) || 512}.0, fDy = dFdy(vUv) * ${(map.image && map.image.height) || 512}.0;
   diffuseColor.a *= 1.0 + 0.16 * clamp(0.5 * log2(max(dot(fDx, fDx), dot(fDy, fDy))), 0.0, 5.0);
@@ -163,6 +177,12 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
       if (cut) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;');
     };
     m.customProgramCacheKey = () => `flora-form|${cut}|${leafy}|${!!E}|${!!edge}|${level === 'far'}|${map.image && map.image.width}`;
+    /* its shadow is cut to the same shape */
+    if (cut && level === 'near') {
+      const d = m.userData.shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.42 });
+      d.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a *= texture2D(map, vUv).g;'); };
+      d.customProgramCacheKey = () => 'flora-form-shade';
+    }
     set.set(key, m);
     return m;
   }
@@ -201,7 +221,7 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
           const at = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), tint = {};
           const meshes = Object.entries(parts).filter(([part]) => (part === 'leaf' ? dress !== 'bare' : part === 'bloom' ? dress === 'bloom' : part === 'twig' ? dress === 'bare' : true)).map(([part, { geo, map }]) => {
             const mesh = new THREE.InstancedMesh(geo, paint(THREE, uniforms, part, lv, map, id), 0), ink = part === 'leaf' || part === 'bloom' ? part : 'wood';
-            mesh.instanceMatrix = at;
+            mesh.instanceMatrix = at; if (mesh.material.userData.shade) mesh.customDepthMaterial = mesh.material.userData.shade;
             mesh.instanceColor = tint[ink] = tint[ink] || new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
             mesh.frustumCulled = false; mesh.count = 0;
             mesh.castShadow = lv === 'near' && part !== 'bloom' && S.shadows !== false; mesh.receiveShadow = lv === 'near' && part === 'wood';
@@ -246,7 +266,7 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
   }
 
   /** What the pictures of the plants on view may take, what they are counted at, and what is really held. */
-  const memory = () => { const seen = new Set(); let held = 0; for (const f of files.values()) for (const v of f.ready || []) for (const lv of Object.values(v)) for (const { map } of Object.values(lv)) if (!seen.has(map)) { seen.add(map); held += (map.image.width * map.image.height * 16) / 3 / 1048576; } return { worn: Object.fromEntries(here), counted: choose({}, ''), held }; };
+  const memory = () => { const seen = new Set(); let held = 0; for (const f of files.values()) for (const v of f.ready || []) for (const lv of Object.values(v)) for (const { map } of Object.values(lv)) if (!seen.has(map)) { seen.add(map); held += (map.image.width * map.image.height * 4 * (two ? (map.format === global.THREE.RedFormat ? 1 : 2) : 4)) / 3 / 1048576; } return { worn: Object.fromEntries(here), counted: choose({}, ''), held }; };
 
-  global.FloraForm = { on, modelOf, arrive, choose, settle, memory, load, isReady, stand };
+  global.FloraForm = { on, card, modelOf, arrive, choose, settle, memory, load, isReady, stand };
 })(typeof window !== 'undefined' ? window : globalThis);

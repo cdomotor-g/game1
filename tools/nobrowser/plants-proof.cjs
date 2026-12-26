@@ -101,7 +101,7 @@ function open_(at, x, z) {
       await g.look(x0, z0, 0, eye, 0, 44); group.position.y = g.cur().camera.position.y - eye; g.cur().scene.add(group); for (let k = 0; k < 10; k++) await g.p.pump(1, 60);
       await g.look(x0, z0 - dist, 0, eye, Math.atan((top * 0.5 - eye) / dist), 44, `species-${name}.png`); g.cur().scene.remove(group); console.log(`species-${name}: right to left ${list.map((s) => s.id).join(', ')}`);
     };
-    for (const id of MODELS.filter((m) => S[m].waiting)) {
+    for (const id of MODELS.filter((m) => S[m].waiting || process.env.ONLY)) {
       const wear = flora.filter((s) => s.model === id), drop = wear.filter((s) => !s.evergreen);
       for (let k = 0; k < wear.length; k += 4) await show(`${id}-${k / 4 + 1}`, wear.slice(k, k + 4), years[0]);
       if (drop.length) await show(`${id}-winter`, drop.slice(0, 4), years.find((s) => s.id === 'winter'));

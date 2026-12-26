@@ -27,8 +27,8 @@ def points_in(rand, lumps, n, shell=.55):
     return p[keep], pick[keep]
 
 
-def skeleton(rand, trunks, goals, step=.028, kill=.05, wander=.25, droop=0., reach=9.):
-    """Nodes and their parents, grown from the trunks to the goals."""
+def skeleton(rand, trunks, goals, step=.028, kill=.05, wander=.25, droop=0., reach=9., hold=None):
+    """Nodes and their parents, grown from the trunks to the goals. `hold`: a shoot never turns off its bough by more than this (a cosine), so a thick bough makes no hairpin."""
     pos, par = [], []
     for line in trunks:
         line = np.asarray(line, float)
@@ -54,6 +54,7 @@ def skeleton(rand, trunks, goals, step=.028, kill=.05, wander=.25, droop=0., rea
         for i in np.unique(near[live]):
             v = unit(G[live & (near == i)] - pos[i]).sum(0)
             v = unit(unit(v) + rand.normal(size=3) * wander * .5 + np.array([0, -droop, 0]))
+            if hold is not None and par[i] >= 0: h = unit(pos[i] - pos[par[i]]).ravel(); v = unit(v.ravel() + h * max(0, hold - float(v.ravel() @ h)) * 1.4).ravel()
             q = pos[i] + v * step
             key = (i, tuple(np.round(v, 1)))
             if grown.get(i, 0) >= 3 or q[1] < .01: near_i = live & (near == i); dist[near_i] = 1e9 if grown.get(i, 0) >= 3 else dist[near_i]; continue
@@ -91,6 +92,14 @@ def stub(pos, par, r, lines, thick):
     r = r.copy()
     for l in lines:
         d = np.linalg.norm(pos[:, None] - np.asarray(l)[None, 1:], axis=2).min(1); r[d < .02] = np.maximum(r[d < .02], thick)
+    return r
+
+
+def told(pos, r, lines, thick):
+    """Wood that is as thick as its shape says, whatever it carries: a cane, an aerial root. `thick` is {which line: (at its foot, at its end)}."""
+    r = r.copy()
+    for i, (a, b) in thick.items():
+        l = np.asarray(lines[i], float); d = np.linalg.norm(pos[:, None] - l[None], axis=2); at = d.argmin(1); on = d.min(1) < np.linalg.norm(np.diff(l, axis=0), axis=1).max() * .55; r[on] = np.maximum(r[on], a + (b - a) * at[on] / (len(l) - 1))
     return r
 
 
@@ -142,8 +151,9 @@ class Mesh:
     def tris(s): return sum(len(f) for f in s.f)
 
 
-def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, end_at=None, roots=5, phase=0., dome=None):
-    """Round wood along the skeleton: smooth normals, bark laid along it, a flare at the foot."""
+def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, end_at=None, roots=5, phase=0., dome=None, foot=.12):
+    """Round wood along the skeleton: smooth normals, bark laid along it, a flare at the foot, up to `foot` high; a flare over 1 stands out in planks, a buttress to each root."""
+    planks = flare > 1
     m = Mesh()
     for line in chains(pos, par, r):
         first = line[0]
@@ -152,7 +162,7 @@ def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, en
         P, R = pos[idx], r[idx].copy()
         if par[first] >= 0 or len(line) > 1 and par[line[1]] == first and first != line[1] and par[first] != -1: R[0] = min(R[0], R[1] * 1.15)  # a branch starts at its own thickness, inside its parent
         end = np.r_[np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1)[::-1])[::-1], 0]; R *= np.sqrt(np.clip(end / (1.9 * R[-1]), .02, 1)) if dome and R[0] > dome else np.clip(end / (9 * R[-1]), .12, 1)  # a bottle closes in a dome; for the rest, it runs out to a point where the thinner wood it carries is not drawn, never to a sawn end
-        keep = thin_line(np.c_[P, R * 2], tol)
+        keep = thin_line(np.c_[P, R * (2 + (flare * np.clip(1 - P[:, 1] / foot, 0, 1) ** 2.2 if planks and par[first] < 0 else 0))], tol)
         P, R = P[keep], R[keep]
         n_side = sides(R.max())
         T = unit(np.gradient(P, axis=0)) if len(P) > 2 else unit(np.repeat((P[-1:] - P[:1]), len(P), 0))
@@ -165,13 +175,16 @@ def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, en
             u = unit(u - T[k] * (u @ T[k])); w = np.cross(T[k], u)
             if k: s += np.linalg.norm(P[k] - P[k - 1])
             rr = np.full(n_side + 1, R[k])
-            if flare and par[first] < 0 and P[k][1] < .12:
-                g = (1 - P[k][1] / .12) ** 2.2
-                rr = rr * (1 + flare * g * (.55 + .45 * np.cos(roots * th + phase)))
+            if flare and par[first] < 0 and P[k][1] < foot:
+                g = (1 - P[k][1] / foot) ** 2.2; lobe = .55 + .45 * np.cos(roots * th + phase)
+                if planks: lobe = (.5 + .5 * np.cos(roots * th + phase)) ** 4.5 * (1 + .3 * np.cos(2 * th + phase * 3)) + .05
+                rr = rr * (1 + flare * g * lobe)
             d = np.cos(th)[:, None] * u + np.sin(th)[:, None] * w
-            ring.append(P[k] + d * rr[:, None]); nor.append(d)
+            face = unit(d - (np.gradient(rr, th) / rr)[:, None] * (np.cos(th)[:, None] * w - np.sin(th)[:, None] * u)) if planks and par[first] < 0 and P[k][1] < foot else d
+            ring.append(P[k] + d * rr[:, None]); nor.append(face)
             uv.append(np.c_[th / (2 * np.pi) * reps, np.full(n_side + 1, s * bark_v)])
             c = np.ones((n_side + 1, 3)) * (.72 + .28 * min(1, P[k][1] / .1 + .35))
+            if planks and par[first] < 0 and P[k][1] < foot: c = c * (1 - .5 * min(1, g * 3) * np.clip(1 - lobe * 1.8, 0, 1))[:, None]  # shade between the planks
             if tint is not None: c = c * tint(P[k], R[k])
             col.append(c)
         f = []
