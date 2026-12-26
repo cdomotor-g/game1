@@ -104,6 +104,9 @@ What is there to reuse:
 | `penelope_cloth.py` | A full skirt closed all round (`over_heels`), an apron on top of it with its own lining, a fringed shawl laid close over the shoulders and knotted in front (`Shawl`), `settle` (keeps cloth outside what is under it in every movement) |
 | `penelope_hair.py` | Loose greying waves drawn back into a coiled bun, stray wisps; `older`, which ages a face |
 | `penelope_paint.py`, `build_penelope.py` | A lined, weathered woman's face; plain wool and linen; rolled cuffs, a cord tied in a bow, plain shoes; a neck that joins the head without a seam |
+| `telemachus_head.py` | A young, clean-shaven face; short thick curls over the forehead and ears |
+| `telemachus_cloth.py` | `Cape`: cloth over **one** shoulder and arm, a fall in front and one behind; `clear` (pushes it outside what is under it in every movement), `press` (flattens it under a pack), `of` (does the same for any finished garment) |
+| `telemachus_paint.py`, `build_telemachus.py` | A big pack on two straps with a flap and buckle, a scarf wound round the neck, loose trousers gathered over shin wraps, laced boots, a shirt's tail, a seam round the shoulder |
 | `measure_body.py`, `preview_person.py`, `check_person.py`, `picture_sheet.py` | As they are, for anybody. `preview_person.py` hides the back of a one-sided material, as the game does |
 
 ### 5. Check it, then look at it
@@ -186,6 +189,7 @@ Each is new work for the next person who needs it. Put what you learn back on th
 | **Bare arms and legs** | Made twice: `athena_goddess_body.py`, and `odysseus_body.py` for a man (open chest, forearms, shins). All bare skin shares one picture, so the arms and legs match |
 | **Sandals, bare feet** | Made: laced sandals (`athena_goddess_body.py`), plain bare feet with toes and nails (`odysseus_body.py`) |
 | **Fur, goatskin** | A swatch exists (`docs/art/swatches/fur.png`). On a person, try solid tufts at the edge first; cards failed for hair |
+| **A pack** | Made (`build_telemachus.py`). See *A pack, a scarf and a cloak over one shoulder* below |
 | **Rope belt, pouch, brooch** | A leather belt, a sheathed sword and a coil of rope are made (`build_odysseus.py`). Pouch and brooch: small and new |
 | **A spear or anything longer than a staff** | Works like the staff. Look at its foot against the ground, and at doorways |
 | **Dwarf, elf, orc, halfling** | The game reshapes ears, tusks and build on the pack's own face. Not tried on a repainted one |
@@ -245,6 +249,20 @@ Each is new work for the next person who needs it. Put what you learn back on th
   weights. `clear` then steps through every movement and pushes it out wherever a sleeve shows. Leave out the gown it always hides.
 - **An older face is shape first, lines second.** Drop the cheeks and jowls a little, hollow under the cheekbone, sink the eyes, then
   paint soft lines, blush and mottled skin. Full strength read as past seventy, so the lines are eased (`EASE`), and the mouth's corners stay level.
+
+## A pack, a scarf and a cloak over one shoulder: what Telemachus taught
+
+- **A cloak over one shoulder is laid on, not hung**, with the arm down (`Cape`): over the shoulder, a fall in front and a fall behind, then taught to
+  the skeleton and cleared in every movement.
+- **Cloth must face outward before it is cleared.** `clear` pushes along the cloth's own outside. With its faces turned in, it pushed the cloak
+  into him: holes over the arm, and a pack standing 10 cm off his back.
+- **Fit a pack to the shirt, not to the cloak**, then flatten the cloak beneath it (`press`). Fitted over the cloak's folds it floats.
+- **A pack moves with the back, softly**: shared between the two upper spine bones, so it leans with him and does not cut into his neck in the jog.
+- **Straps end inside the pack** and under the scarf. Delete the strap faces the scarf always covers, or specks of leather show through it.
+- **Scarf round the neck**: let it out before the chest instead of raising it, or the chin meets it when he kneels or strikes.
+- **Where a separate sleeve meets the shirt** the line is ragged close up in the game. A narrow sewn band round the shoulder (`armhole`) covers it.
+- **Boots from the pack have loose rings and buckles** at the ankle. Drop those small pieces before lacing a new shaft, or a dark band shows behind.
+- **Tousled curls**: thick locks with a short tight wave, laid short of the shoulder. Thin loose ends read as wire.
 
 ## How Corin got here
 

@@ -4,6 +4,17 @@ A model waits here until the designer approves it. `living-test-villager-colab.g
 (the designer, 25 Dec 2026: "This will do. Put him in"): the same file is
 `assets/models/quaternius-universal-people/corin-vale.glb`. The others are earlier rounds and tests, not in the game.
 
+## telemachus.glb: waiting for the designer (26 Dec 2026)
+
+Telemachus (CHR-15), built on `ranger-man` by `build_telemachus.py` from his approved sheet. 32,701 triangles, 2.73 MB, 65 bones, seven clips. **Not in
+the game.** Photographed with `tools/nobrowser/hero-proof.cjs` in a private copy of the game where he was switched on, 1.74 m tall (`heightM`); not tried on
+a phone or in a real browser.
+
+Still off: his curls are chunkier than the sheet's; the scarf-cloak is plainer cloth than the drawing's and falls straighter; kneeling, the front of
+the cloak reaches the ground.
+
+**Licence.** The body, head and clips are CC0 (Quaternius); everything else was made in this repository.
+
 ## penelope.glb: in the game (26 Dec 2026)
 
 Penelope (CHR-16), built on `ranger-woman` by `build_penelope.py` from her approved sheet. 31,848 triangles, 2.98 MB, 65 bones, seven clips. Approved
