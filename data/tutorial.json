@@ -123,10 +123,11 @@
       }
     },
     "rove": {
-      "$note": "Driving the pump cart, dog sled, paddle steamer and galley (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
+      "$note": "Driving the pump cart, dog sled, paddle steamer, galley and submarines (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
       "toGo": "{m} m to {to}",
       "past": "{m} m past {to}",
       "speed": "{n} km/h",
+      "down": ", {m} m down",
       "buttons": {
         "view": {
           "name": "View",
@@ -328,6 +329,117 @@
             "stopHere": "Rest oars and stop here.",
             "past": "You are past it. Back water.",
             "aground": "You are touching the bank. Steer off."
+          }
+        },
+        "sculls": {
+          "button": "Row Drebbel's Folly to {to}",
+          "buttonHome": "Row Drebbel's Folly home",
+          "hint": "Call each side, and dive when you like. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+          "start": "Push both levers up to row. Once you are out in deep water, press Dive.",
+          "arrived": "You brought the Folly in at {to}. It took {days}, the same as sending her.",
+          "arrivedHome": "You brought the Folly home. It took {days}.",
+          "stops": {
+            "soft": "Alongside without a bump. The oarsmen take a bow.",
+            "fair": "A fair landing. The ropes just reach.",
+            "far": "A long throw for the ropes, but they have her.",
+            "bumped": "You gave the landing a knock. Greased leather squeaks, it turns out."
+          },
+          "act": {
+            "left": {
+              "name": "Left oars",
+              "hint": "Up rows, the middle rests, down backs water."
+            },
+            "right": {
+              "name": "Right oars",
+              "hint": "Up rows, the middle rests, down backs water."
+            },
+            "dive": {
+              "name": "Dive",
+              "hint": "Go down. Press again to go deeper, as far as her breathing tubes reach."
+            },
+            "rise": {
+              "name": "Come up",
+              "hint": "Come up a step. Press again for the top."
+            }
+          },
+          "depth": "Depth",
+          "notches": [
+            "back",
+            "rest",
+            "row"
+          ],
+          "say": {
+            "start": "Set both sides to row.",
+            "run": "Keep between the posts.",
+            "more": "Row both sides.",
+            "left": "Turn left: rest the left oars.",
+            "right": "Turn right: rest the right oars.",
+            "back": "Back water, both sides!",
+            "stopHere": "Rest oars and stop here.",
+            "comeUp": "The landing is near. Press Come up.",
+            "slow": "The landing is near. Ease off.",
+            "landing": "Come in beside the planks.",
+            "past": "You are past it. Back her up.",
+            "aground": "You are touching the bank. Steer off.",
+            "coming": "Coming up. Hold her steady.",
+            "dive": "Deep water. Time to dive!",
+            "under": "Keep between the lamps."
+          }
+        },
+        "screw": {
+          "button": "Take the Lantern Fish to {to}",
+          "buttonHome": "Take the Lantern Fish home",
+          "hint": "One lever for the engine, one for how deep, and hold Left or Right to steer. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+          "start": "Push the engine lever up to go. Once you are out in deep water, pull the depth lever down to dive.",
+          "arrived": "You brought the Lantern Fish in at {to}. It took {days}, the same as sending her.",
+          "arrivedHome": "You brought the Lantern Fish home. It took {days}.",
+          "stops": {
+            "soft": "Alongside like a feather. The lantern never swung.",
+            "fair": "A fair landing. The ropes just reach.",
+            "far": "A long throw for the ropes, but they have her.",
+            "bumped": "You gave the landing a knock. Brass rings like a bell."
+          },
+          "act": {
+            "engine": {
+              "name": "Engine",
+              "hint": "Up drives her ahead, down drives her back."
+            },
+            "deep": {
+              "name": "Depth",
+              "hint": "The top is up on the water. Pull it down to dive, as deep as you leave it."
+            },
+            "port": {
+              "name": "Left",
+              "hint": "Hold it to steer left."
+            },
+            "starboard": {
+              "name": "Right",
+              "hint": "Hold it to steer right."
+            },
+            "whistle": {
+              "name": "Whistle",
+              "hint": "Pull the whistle."
+            }
+          },
+          "steam": "Steam",
+          "depth": "Depth",
+          "say": {
+            "start": "Push the engine lever up.",
+            "run": "Keep between the posts.",
+            "more": "Push the engine lever up for more speed.",
+            "left": "Hold Left to turn left.",
+            "right": "Hold Right to turn right.",
+            "back": "Engine lever down to stop her.",
+            "stopHere": "Stop here, engine lever in the middle.",
+            "comeUp": "The landing is near. Depth lever to the top.",
+            "air": "Steam is low. Come up and let the fire breathe.",
+            "slow": "The landing is near. Ease off.",
+            "landing": "Come in beside the planks.",
+            "past": "You are past it. Back her up.",
+            "aground": "You are touching the bank. Steer off.",
+            "coming": "Coming up. Hold her steady.",
+            "dive": "Deep water. Time to dive!",
+            "under": "Keep between the lamps."
           }
         }
       }

@@ -32729,6 +32729,165 @@ window.GAME_DATA = {
             ],
             "$note": "VEH-18 The Concordia, the galley (docs/art/sheets/concordia.md, tools/blender/vehicles-3). Approved by the designer on 26 Dec 2026. `banks`: a bank of oars is one piece, 14 blades; strokeM is how far she goes to a stroke, drive the share of a stroke in the water, reach how far fore and aft the blades swing for each metre out from the port."
           },
+          "drebbels-folly": {
+            "lengthM": 9.27,
+            "heightM": 3.6,
+            "beamM": 4.6,
+            "rudders": [
+              "rudder"
+            ],
+            "sculls": {
+              "left": "oars-left",
+              "right": "oars-right",
+              "strokeM": 4,
+              "drive": 0.42,
+              "upRad": 0.66,
+              "deepRad": 0.42,
+              "downRad": 0.1,
+              "reach": 1,
+              "along": 0.165,
+              "drop": 0.25,
+              "restLift": 0.45
+            },
+            "dives": {
+              "lids": {
+                "hatch": 108
+              },
+              "tubes": "tubes",
+              "tubeM": 0.7245,
+              "floats": "floats"
+            },
+            "lamps": {
+              "lantern-stern": {
+                "colour": "#FFC873",
+                "sizeM": 0.8
+              },
+              "port-bow": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              }
+            },
+            "pieces": [
+              "drebbels-folly",
+              "drebbels-folly-far",
+              "hatch",
+              "oars-left",
+              "oars-right",
+              "rudder",
+              "tubes",
+              "floats"
+            ],
+            "marks": [
+              "bow",
+              "stern",
+              "helm",
+              "gangway",
+              "breath",
+              "port-bow",
+              "lantern-stern"
+            ],
+            "$note": "VEH-22 Drebbel's Folly, the rowed submarine (docs/art/sheets/drebbels-folly.md, tools/blender/vehicles-4). Approved by the designer on 27 Dec 2026. Her y = 0 is the waterline when she is up. `sculls`: six oars a side, one piece each side; strokeM is how far she goes to a stroke, drive the share of it spent pulling, upRad and deepRad how high the blades lift on the water and under it, along and drop how far the blades swing for each metre out and down. `dives`: the lids and how many degrees each opens, the breathing tubes (tubeM long as made, stretched as she goes down) and the floats that hold their tops on the water."
+          },
+          "lantern-fish": {
+            "lengthM": 10.95,
+            "heightM": 4.3,
+            "beamM": 2.9,
+            "rudders": [
+              "rudder"
+            ],
+            "screw": {
+              "piece": "propeller",
+              "turnM": 2.2
+            },
+            "dives": {
+              "lids": {
+                "hatch": 112,
+                "funnel-lid": 105
+              },
+              "planes": {
+                "planes-bow": -1,
+                "planes-stern": 1
+              },
+              "hung": "lantern"
+            },
+            "lamps": {
+              "lamp": {
+                "colour": "#FFD58A",
+                "sizeM": 1.5
+              },
+              "port-1": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-2": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-3": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-4": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-5": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-6": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-7": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-8": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-9": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-10": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-11": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              },
+              "port-12": {
+                "colour": "#FFC873",
+                "sizeM": 0.5
+              }
+            },
+            "pieces": [
+              "lantern-fish",
+              "lantern-fish-far",
+              "hatch",
+              "funnel-lid",
+              "propeller",
+              "rudder",
+              "planes-bow",
+              "planes-stern",
+              "lantern"
+            ],
+            "marks": [
+              "bow",
+              "stern",
+              "helm",
+              "gangway",
+              "funnel",
+              "bubbles",
+              "lamp",
+              "port-1",
+              "port-7"
+            ],
+            "$note": "VEH-23 The Lantern Fish, the steam submarine (docs/art/sheets/lantern-fish.md, tools/blender/vehicles-4). Approved by the designer on 27 Dec 2026. Her y = 0 is the waterline when she is up. `screw.turnM`: how far she goes to a turn of her propeller. `dives`: the lids and how many degrees each opens, the fins that tip her nose (bow and stern opposite ways) and the lantern that hangs and swings."
+          },
           "nine-and-the-drum": {
             "lengthM": 3.2,
             "heightM": 1.5,
@@ -33936,10 +34095,11 @@ window.GAME_DATA = {
           },
           "submarine": {
             "shape": "submarine",
-            "lengthM": 10,
+            "lengthM": 11,
             "colour": "#8A6A3A",
             "port": "#C9D6CF",
-            "awashM": 0.25
+            "awashM": 0.25,
+            "hero": "lantern-fish"
           }
         },
         "creep": {
@@ -36065,7 +36225,7 @@ window.GAME_DATA = {
         }
       },
       "rove": {
-        "$note": "Driving the pump cart, the dog sled, the paddle steamer and the galley yourself (docs/js/rove.js, docs/js/roveboard.js, docs/js/world.js roveStart). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the same days however you drive. Metres, seconds and degrees. `kinds` by what drives them: pump (a push of the bar each turn, best at the half of the turn; `window` is how much of a turn either side of it still counts, `offBeat` what a wrong push leaves of the speed), sled (paces the dogs are called up to), paddles (a lever for each wheel off one boiler) and oars (a drum and two sides). `channel`: the water a boat goes down, winding bendM either side. A boat starts past the edge of the place's own ground, edgeM out. `platform`: within reachM of either station the outside view keeps within clearM of the line, easing out over easeM.",
+        "$note": "Driving the pump cart, the dog sled, the paddle steamer, the galley and the two submarines yourself (docs/js/rove.js, docs/js/undersea.js, docs/js/roveboard.js, docs/js/world.js roveStart). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the same days however you drive. Metres, seconds and degrees. `kinds` by what drives them: pump (a push of the bar each turn, best at the half of the turn; `window` is how much of a turn either side of it still counts, `offBeat` what a wrong push leaves of the speed), sled (paces the dogs are called up to), paddles (a lever for each wheel off one boiler), oars (a drum and two sides), sculls (two sides and three depths) and screw (an engine, a wheel and a depth lever; her steam rises while she is up and only falls while she is down). `dive`: the depths in metres, keelM the water she keeps under y = 0, topM her highest point, shutS the time her hatch takes, crewM when the crew go down (metres out) and how far from the landing they come up, upAtM where the panel says to, glass and glassAt where you look out from with the hatch shut. A kind's own `channel` changes the water it goes down: a shelf shelfM deep at each side and a slope slopeM wide to the deep. `undersea`: what is down there. `channel`: the water a boat goes down, winding bendM either side. A boat starts past the edge of the place's own ground, edgeM out. `platform`: within reachM of either station the outside view keeps within clearM of the line, easing out over easeM.",
         "live": true,
         "fog": 1.5,
         "land": {
@@ -36076,19 +36236,25 @@ window.GAME_DATA = {
             "pump": 7,
             "sled": 8,
             "paddles": 12,
-            "oars": 14
+            "oars": 14,
+            "sculls": 12,
+            "screw": 12
           },
           "stillMps": {
             "pump": 0.05,
             "sled": 0.05,
             "paddles": 0.5,
-            "oars": 0.5
+            "oars": 0.5,
+            "sculls": 0.5,
+            "screw": 0.5
           },
           "pastM": {
             "pump": 9,
             "sled": 9,
             "paddles": 30,
-            "oars": 30
+            "oars": 30,
+            "sculls": 30,
+            "screw": 30
           },
           "stars": {
             "pump": [
@@ -36106,6 +36272,14 @@ window.GAME_DATA = {
             "oars": [
               3.5,
               8
+            ],
+            "sculls": [
+              3,
+              7
+            ],
+            "screw": [
+              3,
+              7
             ]
           }
         },
@@ -36281,6 +36455,153 @@ window.GAME_DATA = {
                 }
               }
             }
+          },
+          "sculls": {
+            "beamM": 4.6,
+            "halfLongM": 4.7,
+            "topMps": 3.6,
+            "asternTimes": 0.6,
+            "turnDegPerS": 16,
+            "wheelS": 0.7,
+            "gatherS": 2.4,
+            "runOnS": 3.4,
+            "swingS": 1,
+            "surge": 0.18,
+            "strokeM": 4,
+            "heel": 0.08,
+            "seat": "hatch",
+            "seatAt": [
+              0,
+              -1,
+              0.5
+            ],
+            "dive": {
+              "notches": [
+                0,
+                2.7,
+                4.2
+              ],
+              "sinkMps": 0.7,
+              "riseMps": 0.8,
+              "easeS": 0.7,
+              "shutS": 1.4,
+              "keelM": 2,
+              "topM": 2.1,
+              "spillM": 3.4,
+              "nose": 0.12,
+              "crewM": [
+                45,
+                100
+              ],
+              "upAtM": 75,
+              "glass": "port-bow",
+              "glassAt": [
+                0,
+                0.05,
+                0.75
+              ]
+            },
+            "channel": {
+              "halfM": 38,
+              "deepM": 10,
+              "shelfM": 2.4,
+              "slopeM": 17
+            },
+            "views": {
+              "seat": {
+                "eyeM": 1.72,
+                "backM": 0.1,
+                "pitchDeg": -9,
+                "tall": {
+                  "pitchDeg": -12
+                }
+              },
+              "outside": {
+                "yawDeg": 36,
+                "pitchDeg": -12,
+                "awayM": 13.5,
+                "upM": 1.4,
+                "tall": {
+                  "awayM": 20
+                }
+              }
+            }
+          },
+          "screw": {
+            "beamM": 3.2,
+            "halfLongM": 5.5,
+            "topMps": 5.6,
+            "asternTimes": 0.5,
+            "turnDegPerS": 17,
+            "wheelS": 0.9,
+            "rudderS": 0.45,
+            "wash": 1.2,
+            "biteMps": 2.4,
+            "gatherS": 3,
+            "runOnS": 4,
+            "swingS": 0.9,
+            "chuffM": 2.2,
+            "heel": 0.14,
+            "seat": "hatch",
+            "seatAt": [
+              0,
+              -0.78,
+              0.33
+            ],
+            "steam": {
+              "start": 0.8,
+              "risePerS": 0.03,
+              "usePerS": 0.0085,
+              "fullAbove": 0.3,
+              "floor": 0.04
+            },
+            "dive": {
+              "deepM": 6.5,
+              "sinkMps": 0.95,
+              "riseMps": 1.2,
+              "easeS": 0.7,
+              "shutS": 1.4,
+              "keelM": 2.2,
+              "topM": 3,
+              "spillM": 4.2,
+              "nose": 0.16,
+              "crewM": [
+                45,
+                110
+              ],
+              "upAtM": 80,
+              "glass": "bow",
+              "glassAt": [
+                0,
+                0.35,
+                0.9
+              ]
+            },
+            "channel": {
+              "halfM": 38,
+              "deepM": 10,
+              "shelfM": 2.4,
+              "slopeM": 17
+            },
+            "views": {
+              "seat": {
+                "eyeM": 1.72,
+                "backM": 0.1,
+                "pitchDeg": -11,
+                "tall": {
+                  "pitchDeg": -14
+                }
+              },
+              "outside": {
+                "yawDeg": 36,
+                "pitchDeg": -12,
+                "awayM": 15.5,
+                "upM": 1.6,
+                "tall": {
+                  "awayM": 23
+                }
+              }
+            }
           }
         },
         "channel": {
@@ -36333,6 +36654,15 @@ window.GAME_DATA = {
             "lifeS": 4.5,
             "riseMps": 1.6,
             "alpha": 0.5
+          },
+          "bubbles": {
+            "many": 140,
+            "colour": "#E6F6F4",
+            "fromM": 0.07,
+            "toM": 0.34,
+            "lifeS": 4.5,
+            "riseMps": 1.5,
+            "alpha": 0.6
           },
           "snow": {
             "many": 40,
@@ -36423,6 +36753,233 @@ window.GAME_DATA = {
               "gain": 0.25,
               "pitch": 1.5
             }
+          },
+          "sculls": {
+            "stroke": {
+              "voice": "oars",
+              "gain": 0.8
+            },
+            "tap": {
+              "voice": "handbell",
+              "gain": 0.25,
+              "pitch": 1.2
+            },
+            "shut": {
+              "voice": "bucket",
+              "gain": 0.8,
+              "pitch": 0.7
+            },
+            "open": {
+              "voice": "bucket",
+              "gain": 0.5,
+              "pitch": 1
+            },
+            "dive": {
+              "voice": "vent",
+              "gain": 0.8
+            },
+            "blow": {
+              "voice": "vent",
+              "gain": 0.7,
+              "pitch": 1.2
+            },
+            "up": {
+              "voice": "lapping",
+              "gain": 0.9
+            }
+          },
+          "screw": {
+            "chuff": {
+              "voice": "chuff",
+              "gain": 0.6
+            },
+            "thrum": {
+              "voice": "chuff",
+              "gain": 0.3,
+              "pitch": 0.5
+            },
+            "whistle": {
+              "voice": "steam-whistle",
+              "gain": 1,
+              "everyS": 1.6
+            },
+            "shut": {
+              "voice": "anvil",
+              "gain": 0.6,
+              "pitch": 0.6
+            },
+            "open": {
+              "voice": "anvil",
+              "gain": 0.4,
+              "pitch": 0.8
+            },
+            "dive": {
+              "voice": "vent",
+              "gain": 1
+            },
+            "blow": {
+              "voice": "vent",
+              "gain": 0.9,
+              "pitch": 1.2
+            },
+            "up": {
+              "voice": "lapping",
+              "gain": 0.9
+            }
+          }
+        },
+        "undersea": {
+          "eyeUnderM": 1.6,
+          "eyeS": 1.1,
+          "water": {
+            "shallow": "#4FA3A8",
+            "deep": "#14505F",
+            "night": 0.16,
+            "nearM": 5,
+            "farM": [
+              62,
+              30
+            ],
+            "hemi": [
+              0.82,
+              0.3
+            ]
+          },
+          "light": {
+            "colour": "#CFF3E6",
+            "roof": "#7FC4C2",
+            "floor": 0.17,
+            "skin": 0.3,
+            "shafts": 16,
+            "shaft": 0.2
+          },
+          "floor": {
+            "stepM": 3,
+            "tileM": 6,
+            "bumpM": 0.5,
+            "sand": "#D9C79A",
+            "silt": "#8E9A78"
+          },
+          "weed": {
+            "bedEveryM": 6,
+            "least": 7,
+            "most": 18,
+            "tallM": 5.5,
+            "colours": [
+              "#5E7A2E",
+              "#7E8E34",
+              "#3F6B3A",
+              "#8A6A2C",
+              "#7A3E3A"
+            ]
+          },
+          "rocks": {
+            "everyM": 8,
+            "mostM": 1.9,
+            "colour": "#7C8078"
+          },
+          "life": [
+            "#D9653B",
+            "#E3A63A",
+            "#B4487A",
+            "#E8D9B0",
+            "#7B5AA6"
+          ],
+          "lost": {
+            "fromM": 85,
+            "everyM": 78,
+            "offM": 3,
+            "liftM": 13,
+            "size": {
+              "hall": [
+                7,
+                6.4
+              ],
+              "wreck": [
+                6,
+                4.4
+              ],
+              "jars": [
+                2,
+                0.6
+              ]
+            },
+            "stone": "#C9C3AE",
+            "moss": "#7F9468",
+            "timber": "#5B4633",
+            "clay": "#B9683F",
+            "gold": "#E0B040"
+          },
+          "lamps": {
+            "pale": "#FFF3CF",
+            "red": "#FF6A4A"
+          },
+          "specks": {
+            "many": 260,
+            "colour": "#DDF3E8",
+            "sizeM": 0.045,
+            "roomM": 16
+          },
+          "fish": {
+            "model": "fishing-gear",
+            "aheadM": [
+              18,
+              62
+            ],
+            "behindM": 26,
+            "shyM": 10,
+            "shoals": [
+              {
+                "fish": "fish-sardine",
+                "many": 90,
+                "longM": 0.2,
+                "size": 1.3,
+                "wideM": 2.6,
+                "mps": 1.4,
+                "roundM": 7,
+                "beat": 16
+              },
+              {
+                "fish": "fish-bream",
+                "many": 26,
+                "longM": 0.4,
+                "size": 1.2,
+                "wideM": 2.4,
+                "mps": 0.8,
+                "roundM": 6,
+                "beat": 9
+              },
+              {
+                "fish": "fish-trout",
+                "many": 22,
+                "longM": 0.5,
+                "size": 1.1,
+                "wideM": 2.8,
+                "mps": 1.1,
+                "roundM": 8,
+                "beat": 10
+              },
+              {
+                "fish": "fish-carp",
+                "many": 9,
+                "longM": 0.6,
+                "size": 1.3,
+                "wideM": 2.4,
+                "mps": 0.6,
+                "roundM": 5,
+                "beat": 6
+              },
+              {
+                "fish": "fish-tunny",
+                "many": 5,
+                "longM": 2,
+                "size": 1,
+                "wideM": 4,
+                "mps": 2.6,
+                "roundM": 16,
+                "beat": 7
+              }
+            ]
           }
         }
       },
@@ -48395,10 +48952,11 @@ window.GAME_DATA = {
         }
       },
       "rove": {
-        "$note": "Driving the pump cart, dog sled, paddle steamer and galley (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
+        "$note": "Driving the pump cart, dog sled, paddle steamer, galley and submarines (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
         "toGo": "{m} m to {to}",
         "past": "{m} m past {to}",
         "speed": "{n} km/h",
+        "down": ", {m} m down",
         "buttons": {
           "view": {
             "name": "View",
@@ -48600,6 +49158,117 @@ window.GAME_DATA = {
               "stopHere": "Rest oars and stop here.",
               "past": "You are past it. Back water.",
               "aground": "You are touching the bank. Steer off."
+            }
+          },
+          "sculls": {
+            "button": "Row Drebbel's Folly to {to}",
+            "buttonHome": "Row Drebbel's Folly home",
+            "hint": "Call each side, and dive when you like. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+            "start": "Push both levers up to row. Once you are out in deep water, press Dive.",
+            "arrived": "You brought the Folly in at {to}. It took {days}, the same as sending her.",
+            "arrivedHome": "You brought the Folly home. It took {days}.",
+            "stops": {
+              "soft": "Alongside without a bump. The oarsmen take a bow.",
+              "fair": "A fair landing. The ropes just reach.",
+              "far": "A long throw for the ropes, but they have her.",
+              "bumped": "You gave the landing a knock. Greased leather squeaks, it turns out."
+            },
+            "act": {
+              "left": {
+                "name": "Left oars",
+                "hint": "Up rows, the middle rests, down backs water."
+              },
+              "right": {
+                "name": "Right oars",
+                "hint": "Up rows, the middle rests, down backs water."
+              },
+              "dive": {
+                "name": "Dive",
+                "hint": "Go down. Press again to go deeper, as far as her breathing tubes reach."
+              },
+              "rise": {
+                "name": "Come up",
+                "hint": "Come up a step. Press again for the top."
+              }
+            },
+            "depth": "Depth",
+            "notches": [
+              "back",
+              "rest",
+              "row"
+            ],
+            "say": {
+              "start": "Set both sides to row.",
+              "run": "Keep between the posts.",
+              "more": "Row both sides.",
+              "left": "Turn left: rest the left oars.",
+              "right": "Turn right: rest the right oars.",
+              "back": "Back water, both sides!",
+              "stopHere": "Rest oars and stop here.",
+              "comeUp": "The landing is near. Press Come up.",
+              "slow": "The landing is near. Ease off.",
+              "landing": "Come in beside the planks.",
+              "past": "You are past it. Back her up.",
+              "aground": "You are touching the bank. Steer off.",
+              "coming": "Coming up. Hold her steady.",
+              "dive": "Deep water. Time to dive!",
+              "under": "Keep between the lamps."
+            }
+          },
+          "screw": {
+            "button": "Take the Lantern Fish to {to}",
+            "buttonHome": "Take the Lantern Fish home",
+            "hint": "One lever for the engine, one for how deep, and hold Left or Right to steer. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you drive.",
+            "start": "Push the engine lever up to go. Once you are out in deep water, pull the depth lever down to dive.",
+            "arrived": "You brought the Lantern Fish in at {to}. It took {days}, the same as sending her.",
+            "arrivedHome": "You brought the Lantern Fish home. It took {days}.",
+            "stops": {
+              "soft": "Alongside like a feather. The lantern never swung.",
+              "fair": "A fair landing. The ropes just reach.",
+              "far": "A long throw for the ropes, but they have her.",
+              "bumped": "You gave the landing a knock. Brass rings like a bell."
+            },
+            "act": {
+              "engine": {
+                "name": "Engine",
+                "hint": "Up drives her ahead, down drives her back."
+              },
+              "deep": {
+                "name": "Depth",
+                "hint": "The top is up on the water. Pull it down to dive, as deep as you leave it."
+              },
+              "port": {
+                "name": "Left",
+                "hint": "Hold it to steer left."
+              },
+              "starboard": {
+                "name": "Right",
+                "hint": "Hold it to steer right."
+              },
+              "whistle": {
+                "name": "Whistle",
+                "hint": "Pull the whistle."
+              }
+            },
+            "steam": "Steam",
+            "depth": "Depth",
+            "say": {
+              "start": "Push the engine lever up.",
+              "run": "Keep between the posts.",
+              "more": "Push the engine lever up for more speed.",
+              "left": "Hold Left to turn left.",
+              "right": "Hold Right to turn right.",
+              "back": "Engine lever down to stop her.",
+              "stopHere": "Stop here, engine lever in the middle.",
+              "comeUp": "The landing is near. Depth lever to the top.",
+              "air": "Steam is low. Come up and let the fire breathe.",
+              "slow": "The landing is near. Ease off.",
+              "landing": "Come in beside the planks.",
+              "past": "You are past it. Back her up.",
+              "aground": "You are touching the bank. Steer off.",
+              "coming": "Coming up. Hold her steady.",
+              "dive": "Deep water. Time to dive!",
+              "under": "Keep between the lamps."
             }
           }
         }

@@ -2099,7 +2099,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!force && key === along.key) return;
       along.key = key;
       /* a boat has its own water and the country either side of it (docs/js/rove.js) */
-      if (along.rove === 'paddles' || along.rove === 'oars') { const ug = stage.getObjectByName('unknown-ground'); if (ug) ug.visible = false; return; }
+      if (along.rove && global.Rove && global.Rove.wet(along.rove)) { const ug = stage.getObjectByName('unknown-ground'); if (ug) ug.visible = false; return; }
       if (along.pieces) stage.remove(along.pieces);
       if (along.gate) { stage.remove(along.gate); along.gate = null; }
       /* driving, the line runs on into a last hex past the road's own, where the far station stands */
@@ -2229,12 +2229,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       placeTraffic();
     }
     /*
-     * ---- driving the pump cart, the dog sled, the paddle steamer or the galley (components.json world.rove,
+     * ---- driving the pump cart, the dog sled, the paddle steamer, the galley or a submarine (components.json world.rove,
      * docs/js/rove.js): the same ride and the same trip. The cart keeps to its rails and the sled to the road; a boat puts
      * out past the edge of the place's own ground and has its own water from there to the landing at the far end.
      */
     function roveStart() {
-      const f = traders.get(`${seat}`), tp = along.trip, RV = w.rove, J = JR(), kind = along.rove, boat = kind === 'paddles' || kind === 'oars', HEX = SQ3 * R;
+      const f = traders.get(`${seat}`), tp = along.trip, RV = w.rove, J = JR(), kind = along.rove, boat = !!global.Rove && global.Rove.wet(kind), HEX = SQ3 * R;
       if (!f || !f.vehicle || !RV || !global.Rove) { along.wants = false; along.rove = null; return; }
       const out = at === tp.from, edge = ground ? ground.half : R * SQ3 * 1.05, seaY = ground ? ground.seaY : -0.6, wet = [].concat(D.raw.ground.covers || []).find((c) => c.id === 'water') || null, gap = w.station ? w.station.bufferGapM : 3;
       const near = boat ? -(edge + RV.channel.edgeM) : kind === 'pump' ? (station ? station.endZ - gap - RV.kinds.pump.lengthM / 2 - 0.6 : signAt.z - gap) : signAt.z - (out ? 7 : 16); // past the stall and the signpost, dogs and all
@@ -2246,6 +2246,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         seed: `${tp.route}|${tp.to}|${tp.total}|${t.round}`, kit: D.raw.components.vehicleModel, line: DRV().line, stones: global.Surfaces ? roadSurface(DRV().line.surface, DRV().line.colour, DRV().line.surface.tileM) : null, nearStands: !!station,
         gate: (p, name, H0) => { const g = J.gate(THREE, RA(), p, H0, RA().gate.colour, (txt) => labelTexture(txt, true), name); g.position.x = p.x; return g; },
         names: { near: placeName(at), far: placeName(out ? tp.to : tp.from) },
+        load: (h, cb) => global.VehicleForm.load(THREE, { base: D.raw.components.vehicleModel.heroes.base, ...h }, cb),
         driver: kind === 'pump' ? null : driverFigure(), sound: (id, x) => { if (ws) ws.play(id, x); },
       });
       actors.add(along.drive.group);
@@ -3061,7 +3062,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (dome.setSeason) { const e = earthOf(at), sn = FLR && FLR.seasonOf ? FLR.seasonOf(t.round, e ? e.lat : null) : null, sk = sn ? sn.id : ''; if (sk !== seasonKey) { seasonKey = sk; dome.setSeason(sk); } }
       const sc = sceneNow();
       if (sc !== sceneKey) { sceneKey = sc; dome.setScene(sc); }
-      dome.update(dt, { camera, ground: H, inside: !!inside, fog: scene.fog });
+      dome.update(dt, { camera, ground: H, inside: !!inside || !!(along && along.drive && along.drive.under), fog: scene.fog });
       if (sound) sound.update(dt, dome, !!inside);
       if (ws) ws.update(dt, (heardScene = soundScene(dt)));
       /* the plants lean with the wind and sway, harder under cloud and hardest in rain */
@@ -3095,9 +3096,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (outing) outing.update(dt, 1 - dome.light, camera.position);
       if (along && along.drive) along.drive.update(dt, 1 - dome.light, camera.position);
       if (global.Steam && global.Steam.daylight) global.Steam.daylight.value = Math.max(0.12, dome.light);
-      if (global.VehicleForm) for (const f of traders.values()) if ((f.rail || f.air || f.boat) && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, 1 - dome.light, camera.position);
+      if (global.VehicleForm) for (const f of traders.values()) if ((f.rail || f.air || f.boat) && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, Math.max(1 - dome.light, along && along.drive && along.drive.gloom && along.figs && along.figs.includes(f) ? along.drive.gloom() : 0), camera.position);
       if (magic) magicShake = magic.update(dt).shake;
       look3();
+      /* and under the water with your submarine, the water's own light (docs/js/undersea.js) */
+      if (along && along.drive && along.drive.water) along.drive.water(scene, { hemi, sun, light: dome.light * dome.lightScale, dome: dome.mesh });
       if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
       for (const part of [stage, actors]) part.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
       if (now - grandScan > 2000) { grandScan = now; for (const g of doorways()) { const p = g.position; if (Math.hypot(p.x - you.x, p.z - you.z) < R * 0.6) grandOf(g.userData.doorway.id, true); } }

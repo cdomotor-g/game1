@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), first drawing, from her card's brief, with the approved sheet of the river barge for the style. Left to right: bow, side (bow to the left), stern.
 
-**Status: approved 27 Dec 2026 (*Yes, build both*). Built, filmed and print file made the same day; not in the game.**
+**Status: approved 27 Dec 2026 (*Yes, build both*). Built, filmed and print file made the same day. In the game to drive since 27 Dec 2026 (*Both, to drive*).**
 
 ## Spec
 

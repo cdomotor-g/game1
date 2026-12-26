@@ -144,6 +144,7 @@
 <script src="../js/helm.js"></script>
 <script src="../js/rove.js"></script>
 <script src="../js/roveboard.js"></script>
+<script src="../js/undersea.js"></script>
 <script src="../js/vehicleform.js"></script>
 <script src="../js/runabouts.js"></script>
 <script src="../js/trackside.js"></script>
@@ -1341,8 +1342,8 @@
   const canFly = () => !!(window.Fly && Fly.on() && window.Helm);
   const byAir = (tp) => Traffic.lookOf(D, tp.mode).spec.shape === 'airship';
   const FLW = () => D.raw.tutorial.wayfinding.fly;
-  /* and the pump cart, the dog sled, the paddle steamer and the galley (docs/js/rove.js, docs/js/roveboard.js, components.json world.rove) */
-  const byRove = (tp) => (window.Rove && Rove.on() && window.RoveBoard ? Rove.kindOf(Traffic.lookOf(D, tp.mode).spec) : null);
+  /* and the pump cart, the dog sled, the paddle steamer, the galley and the submarines (docs/js/rove.js, docs/js/roveboard.js, components.json world.rove) */
+  const byRove = (tp) => (window.Rove && Rove.on() && window.RoveBoard ? Rove.kindOf(Traffic.specOf(D, Traffic.lookOf(D, tp.mode), t.seats[me].town)) : null);
   const RVW = (kind) => D.raw.tutorial.wayfinding.rove.kinds[kind];
   /* going out in your town's fishing boat yourself (docs/js/fishing.js, docs/js/tackle.js, components.json world.fish; P-118) */
   const canFish = () => handsOn().hands && !!window.Tackle;

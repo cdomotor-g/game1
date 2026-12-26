@@ -141,6 +141,7 @@
   /** The working parts of a sculpted hull. `v.helm` ({ left, right } metres a second each side is going) says how, and with nobody at the helm both sides go as fast as she does. */
   function boat(THREE, v, m, h) {
     const P = h.spec.paddles, B = h.spec.banks, at = (n) => m.getObjectByName(n);
+    if (h.spec.dives) { submarine(THREE, v, m, h); return; }
     if (!P && !B) return;
     const rud = [].concat(h.spec.rudders || []).map(at).filter(Boolean), base = rud.map((r) => r.rotation.y);
     const side = (k, s) => (v.helm && v.helm[k] !== undefined ? v.helm[k] : s), steer = () => rud.forEach((r, i) => { r.rotation.y = base[i] + ((v.helm && v.helm.rudder) || 0); });
@@ -154,6 +155,35 @@
       };
       v.works(0, 0);
     }
+  }
+
+  /**
+   * A submarine (heroes `dives`, with `sculls` or a `screw`). `v.helm`: { deep } metres down, { lid } 1 with the hatch shut,
+   * { pitch, planes } her nose and her fins, and the rest as any boat. Lying at her mooring she has her hatch shut and her oars in.
+   */
+  function submarine(THREE, v, m, h) {
+    const at = (n) => m.getObjectByName(n), S = h.spec.sculls, W = h.spec.screw, D = h.spec.dives, first = (n) => (n ? at(n) : null);
+    const rud = [].concat(h.spec.rudders || []).map(at).filter(Boolean), lids = Object.entries(D.lids || {}).map(([id, deg]) => ({ o: at(id), open: -deg * DEG })).filter((x) => x.o), fins = Object.entries(D.planes || {}).map(([id, k]) => ({ o: at(id), k })).filter((x) => x.o);
+    const tubes = first(D.tubes), floats = first(D.floats), floatY = floats ? floats.position.y : 0, screw = W && at(W.piece), hung = first(D.hung);
+    const oars = S ? ['left', 'right'].map((k) => { const o = at(S[k]); o.updateMatrix(); o.matrixAutoUpdate = false; return { o, at: o.position.clone(), side: Math.sign(o.position.x), t: 0, out: 0, shear: new THREE.Matrix4() }; }) : null, sw = { x: 0, vx: 0, z: 0, vz: 0 };
+    v.works = (dt, s) => {
+      const H = v.helm || {}, deep = H.deep || 0, lid = H.lid === undefined ? 1 : H.lid, open = 1 - lid;
+      for (const l of lids) l.o.rotation.x = l.open * (3 * open * open - 2 * open * open * open);
+      for (const f of fins) f.o.rotation.x = (H.planes || 0) * f.k; for (const r of rud) r.rotation.y = H.rudder || 0;
+      /* her floats stay on the water while she goes down under them, and the tubes stretch between */
+      const up = floats ? Math.max(0, deep - floatY + 0.02) : 0; if (floats) { floats.position.y = floatY + up; if (tubes) tubes.scale.y = 1 + up / D.tubeM; }
+      if (screw) screw.rotation.z += ((H.left === undefined ? s : H.left) * dt * Math.PI * 2) / W.turnM;
+      if (hung) for (const [a, w] of [['x', -v.hull.rotation.x], ['z', -v.hull.rotation.z]]) { const k = `v${a}`; sw[k] += ((w - sw[a]) * 11 - sw[k] * 1.1) * dt; sw[a] += sw[k] * dt; hung.rotation[a] = clamp(sw[a], -0.6, 0.6); }
+      if (oars) {
+        const below = clamp(deep, 0, 1), up2 = mix(S.upRad, S.deepRad, below), rest = mix(S.restLift, 0.12, below);
+        oars.forEach((b, i) => {
+          const sp = H[i ? 'right' : 'left'] === undefined ? s : H[i ? 'right' : 'left'], on = Math.abs(sp) > 0.08 ? 1 : 0; b.out += clamp(on - b.out, -dt / 0.8, dt / 0.8); b.t += (sp * dt) / S.strokeM;
+          const [sweep, li] = stroke(b.t, S.drive), lift = mix(rest, li, b.out), k = mix(0, sweep, b.out) * S.reach, e = b.shear.elements;
+          b.o.matrix.makeRotationZ((lift > 0 ? up2 : S.downRad) * lift * b.side); b.shear.identity(); e[2] = k * S.along * b.side; e[6] = -k * S.drop; b.o.matrix.premultiply(b.shear); b.o.matrix.setPosition(b.at); b.o.matrixWorldNeedsUpdate = true;
+        });
+      }
+    };
+    v.works(0, 0);
   }
 
   /* ------------------------------------------------------------ the dog sled */

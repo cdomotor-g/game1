@@ -197,5 +197,5 @@
   /** A way of carrying that runs on rails, and so is drawn on a track beside the road rather than walked along it. */
   const onRails = (spec) => spec.shape === 'train' || spec.shape === 'pump-cart', inAir = (spec) => spec.shape === 'airship';
 
-  global.Traffic = { onRoad, moored, idleTrains, idleAirships, ownsAirship, inAir, vehicle, lookOf, onWater, onRails, teamOf, holdOf };
+  global.Traffic = { onRoad, moored, idleTrains, idleAirships, ownsAirship, inAir, vehicle, lookOf, specOf, onWater, onRails, teamOf, holdOf };
 })(typeof window !== 'undefined' ? window : globalThis);

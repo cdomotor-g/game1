@@ -1,15 +1,18 @@
 /**
- * Driving the four that are neither a train nor an airship: the pump cart on its rails, the dog sled on the road, and the
- * paddle steamer and the galley down their own water. Looks and feel only, as docs/js/drive.js and docs/js/fly.js are: the
+ * Driving what is neither a train nor an airship: the pump cart on its rails, the dog sled on the road, and the paddle
+ * steamer, the galley and the two submarines down their own water. Looks and feel only, as docs/js/drive.js and docs/js/fly.js are: the
  * trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes
  * the same days however you drive. Every number is components.json world.rove; the words are tutorial.json wayfinding.rove;
  * the controls are docs/js/roveboard.js.
  *
  *   Rove.on()            is it live (world.rove.live, and ?rove=off for the ride as it was)
- *   Rove.kindOf(spec)    'pump' | 'sled' | 'paddles' | 'oars' for a look of townLife.traffic.looks, or null
+ *   Rove.kindOf(spec)    'pump' | 'sled' | 'paddles' | 'oars' | 'sculls' | 'screw' for a look of townLife.traffic.looks, or null
+ *   Rove.wet(kind)       does it go by water; Rove.dives(spec, kind) does it go under it
  *   Rove.run(o)          a trip with no picture: what tools/check-rove.mjs drives
  *   Rove.stage(o)        the same trip in the world
  *   Rove.advice(run)     the one line that says what to do next, a key of the words
+ *
+ * What is under the water is docs/js/undersea.js. `deep` is how many metres down a submarine is.
  *
  * u is how far along the way you are, w how far to the right of the middle, psi how far round to the right you head.
  */
@@ -25,7 +28,15 @@
   function kindOf(look) {
     if (!look) return null; if (look.shape === 'pump-cart') return 'pump';
     const m = global.GameData.raw.components.vehicleModel.heroes.models[look.hero]; if (!m) return null;
-    return look.shape === 'sled' ? 'sled' : m.paddles ? 'paddles' : m.banks ? 'oars' : null;
+    return look.shape === 'sled' ? 'sled' : m.paddles ? 'paddles' : m.banks ? 'oars' : m.sculls ? 'sculls' : m.screw ? 'screw' : null;
+  }
+  const WET = ['paddles', 'oars', 'sculls', 'screw'], wet = (kind) => WET.includes(kind), dives = (spec, kind) => !!spec.kinds[kind].dive;
+  /** The water this kind goes down: components.json world.rove channel, and what the kind changes in it. */
+  const channelOf = (spec, kind) => ({ ...spec.channel, ...(spec.kinds[kind].channel || {}) });
+  /** How deep the water is `e` metres outside the bank (less than nothing: inside it): a shelf along each side, and the deep down the middle when it has a `slopeM`. */
+  function deepOf(C, e) {
+    const shelf = C.shelfM || C.deepM; if (C.slopeM && e < -5) return mix(shelf, C.deepM, ease(clamp((-5 - e) / C.slopeM, 0, 1)));
+    return e < -5 ? shelf : e < 4 ? mix(shelf, -C.bankM, ease((e + 5) / 9)) : -C.bankM;
   }
 
   /* ------------------------------------------------------------ what each one does with your hands */
@@ -116,7 +127,51 @@
         slower(r) { r.c.drum = Math.max(0, r.c.drum - 1); r.heard.push('tap'); },
       },
     },
+    /* six oars a side through leather sleeves, on the water or under it, and as deep as her breathing tubes will reach */
+    sculls: {
+      start: () => ({ left: 0, right: 0, deep: 0 }),
+      state: () => ({ l: 0, r: 0, beat: 0, lid: 0, vs: 0 }),
+      go(r, dt, K) {
+        const m = r.s; if (r.crew === 'crew' && !r.arrived) { steer(r, K); r.c.deep = crewDeep(r, K) ? K.dive.notches.length - 1 : 0; }
+        const lag = Math.min(1, dt / K.wheelS), swing = Math.max(Math.abs(m.l), Math.abs(m.r)), surge = 1 + K.surge * Math.sin(m.beat * Math.PI * 2);
+        m.l += (r.c.left - m.l) * lag; m.r += (r.c.right - m.r) * lag; afloat(r, dt, K, m.l * surge, m.r * surge); r.sides = [m.l * K.topMps, m.r * K.topMps];
+        const was = Math.floor(m.beat); m.beat += (swing * K.topMps * dt) / K.strokeM; if (Math.floor(m.beat) !== was) r.heard.push('stroke');
+        sink(r, dt, K, K.dive.notches[r.c.deep]);
+      },
+      does: {
+        dive(r, K) { r.c.deep = Math.min(K.dive.notches.length - 1, r.c.deep + 1); r.heard.push('tap'); },
+        rise(r) { r.c.deep = Math.max(0, r.c.deep - 1); r.heard.push('tap'); },
+      },
+    },
+    /* a screw off one boiler, a rudder, and a lever that is how deep you want to be. Her fire is banked while she is under, so what steam she took down is what she has */
+    screw: {
+      hands: ['engine', 'wheel'],
+      start: () => ({ engine: 0, wheel: 0, deep: 0 }),
+      state: (K) => ({ steam: K.steam.start, l: 0, r: 0, w: 0, beat: 0, lid: 0, vs: 0 }),
+      go(r, dt, K) {
+        const m = r.s, S = K.steam; if (r.crew === 'crew' && !r.arrived) { steer(r, K); r.c.engine = clamp((r.c.left + r.c.right) / 2, -1, 1); r.c.wheel = clamp((r.c.left - r.c.right) * 0.9, -1, 1) * (r.v < -0.3 ? -1 : 1); r.c.deep = crewDeep(r, K) ? 1 : 0; }
+        const shut = m.lid > 0.5; m.steam = clamp(m.steam + ((shut ? 0 : S.risePerS) - Math.abs(r.c.engine) * (shut ? S.usePerS : S.usePerS * 0.4)) * dt, S.floor, 1);
+        const has = clamp(m.steam / S.fullAbove, 0.4, 1); m.l += (r.c.engine * has - m.l) * Math.min(1, dt / K.wheelS); m.r = m.l; m.w += (r.c.wheel - m.w) * Math.min(1, dt / K.rudderS);
+        /* a rudder bites on the water going past it, and a little on the wash of the screw */
+        const bite = clamp((r.v + m.l * K.wash) / K.biteMps, -1, 1), want = m.l * K.topMps * (m.l < 0 ? K.asternTimes : 1), turn = m.w * bite * K.turnDegPerS * DEG;
+        r.v += (want - r.v) * Math.min(1, dt / (Math.abs(want) > Math.abs(r.v) ? K.gatherS : K.runOnS)); r.turn += (turn - r.turn) * Math.min(1, dt / K.swingS); r.psi = wrap(r.psi + r.turn * dt); r.sides = [m.l * K.topMps, m.r * K.topMps];
+        m.beat += Math.abs(m.l) * K.topMps * dt; if (m.beat > K.chuffM) { m.beat = 0; r.heard.push(shut ? 'thrum' : 'chuff'); }
+        sink(r, dt, K, r.c.deep * K.dive.deepM);
+      },
+      does: { whistle(r) { r.s.steam = Math.max(0, r.s.steam - 0.02); r.heard.push(r.deep > 0.6 ? 'thrum' : 'whistle'); } },
+    },
   };
+  /** The crew go under once she is in the deep water, and come up in good time for the landing. */
+  const crewDeep = (r, K) => r.u > K.dive.crewM[0] && r.togo() > K.dive.crewM[1];
+  /** Down or up towards `want` metres: the hatch shut first and open again after, and never nearer the bottom than her keel allows. */
+  function sink(r, dt, K, want) {
+    const D = K.dive, m = r.s, most = Math.max(0, r.floor() - D.keelM), shut = want > 0.02 || r.deep > 0.04, lid = m.lid;
+    m.lid = clamp(m.lid + ((shut ? 1 : -1) * dt) / D.shutS, 0, 1); if (lid < 1 && m.lid === 1) r.heard.push('shut'); if (lid === 1 && m.lid < 1) r.heard.push('open');
+    const to = m.lid === 1 ? Math.min(want, most) : 0, v = clamp((to - r.deep) * 1.1, -D.riseMps, D.sinkMps), was = r.deep; m.vs += (v - m.vs) * Math.min(1, dt / D.easeS);
+    r.deep = Math.max(0, r.deep + m.vs * dt); if (r.deep > most) r.deep += (most - r.deep) * Math.min(1, dt * 1.6); if (r.deep === 0) m.vs = 0;
+    if (m.vs > 0.1 && !r.going) { r.going = 1; r.heard.push('dive'); } else if (m.vs < -0.1 && r.going === 1) { r.going = 0; r.heard.push('blow'); } else if (r.deep < 0.04) r.going = 0;
+    if (r.deep > 1) r.dived = true; if (was > 0.25 && r.deep <= 0.25) r.heard.push('up');
+  }
   const o0 = (r, k, x) => (r.o[k] ? r.o[k](x) : 0);
   /** A hull with a push on each side: both ways on, one of each and she turns where she lies. */
   function afloat(r, dt, K, l, k) {
@@ -141,15 +196,17 @@
    * slopeAt(u) for rails, halfM how wide the way is.
    */
   function run(o) {
-    const K = o.spec.kinds[o.kind], Q = KINDS[o.kind], L = o.spec.land, h0 = o.along(o.tp, o.legs), n = o.tp.n;
+    const K = o.spec.kinds[o.kind], Q = KINDS[o.kind], L = o.spec.land, h0 = o.along(o.tp, o.legs), n = o.tp.n, HANDS = Q.hands || ['left', 'right'], CH = channelOf(o.spec, o.kind);
     const r = {
-      o, kind: o.kind, K, c: Q.start(K), s: Q.state(K), crew: 'me', u: (o.span * h0) / n, w: 0, psi: 0, v: 0, turn: 0, best: 0, hit: 0, still: 0, arrived: false, left: false, heard: [], sides: o.kind === 'paddles' || o.kind === 'oars' ? [0, 0] : null,
+      o, kind: o.kind, K, c: Q.start(K), s: Q.state(K), crew: 'me', u: (o.span * h0) / n, w: 0, psi: 0, v: 0, turn: 0, best: 0, hit: 0, still: 0, arrived: false, left: false, heard: [], deep: 0, dived: false, sides: wet(o.kind) ? [0, 0] : null,
       mid: o.mid || (() => 0),
       togo: () => o.span - r.u,
+      over: null,
+      floor: () => { const d = deepOf(CH, Math.abs(r.w - r.mid(r.u)) - (o.halfM || K.halfM)); return r.over ? Math.min(d, r.over()) : d; },
       hexes: () => (r.arrived ? n : n * clamp(r.best / o.span, 0, 1) * 0.9999),
       last: (trip) => trip.legsLeft <= 1,
       due(trip) { const done = trip.total - trip.legsLeft; return r.last(trip) ? r.arrived : r.hexes() >= Math.min(o.along(trip, done + 1), n * 0.999) - 1e-6; },
-      setCrew(name) { r.crew = CREWS.includes(name) ? name : CREWS[(CREWS.indexOf(r.crew) + 1) % CREWS.length]; if (r.crew === 'me' && r.sides) { r.c.left = r.c.right = 0; } if (r.crew === 'me' && r.kind === 'pump') r.c.brake = 0; return r.crew; },
+      setCrew(name) { r.crew = CREWS.includes(name) ? name : CREWS[(CREWS.indexOf(r.crew) + 1) % CREWS.length]; if (r.crew === 'me' && r.sides) for (const h of HANDS) r.c[h] = 0; if (r.crew === 'me' && r.kind === 'pump') r.c.brake = 0; return r.crew; },
       step(dt) { const k = Math.max(1, Math.ceil(dt / 0.034)); for (let i = 0; i < k; i++) one(dt / k); },
       /** Stars for the stop: how near the mark, and nothing hit on the way in. */
       score() {
@@ -161,7 +218,7 @@
     for (const [id, f] of Object.entries(Q.does)) r[id] = () => { if (r.arrived && id !== 'bell' && id !== 'whistle') return null; return f(r, K); };
     const side = o.kind === 'pump' ? 0 : (o.halfM || K.halfM) - (K.beamM || 0) / 2;
     function one(dt) {
-      if (r.arrived) { r.v += -r.v * Math.min(1, dt / 0.6); r.turn = 0; if (r.sides) { r.c.left = r.c.right = 0; r.s.l += -r.s.l * dt; r.s.r += -r.s.r * dt; r.sides = [r.s.l * K.topMps, r.s.r * K.topMps]; } if (r.kind === 'sled') r.s.pace = 0; return; }
+      if (r.arrived) { r.v += -r.v * Math.min(1, dt / 0.6); r.turn = 0; if (r.sides) { for (const h of HANDS) r.c[h] = 0; r.s.l += -r.s.l * dt; r.s.r += -r.s.r * dt; r.sides = [r.s.l * K.topMps, r.s.r * K.topMps]; } if (r.kind === 'sled') r.s.pace = 0; if (K.dive) sink(r, dt, K, 0); return; }
       Q.go(r, dt, K); if (r.c.bell > 0) r.c.bell -= dt;
       if (o.kind === 'pump') r.u += r.v * dt; else { r.u += r.v * Math.cos(r.psi) * dt; r.w += r.v * Math.sin(r.psi) * dt; }
       if (r.v > 0.5) r.left = true;
@@ -172,7 +229,7 @@
       const end = o.span + L.pastM[o.kind]; if (r.u >= end) { r.u = end; if (r.v > 0.05) { r.hit = Math.max(r.hit, r.v); r.heard.push('bump'); r.v = 0; } }
       r.best = Math.max(r.best, r.u);
       /* standing still by the landing for a moment is having arrived */
-      const by = Math.abs(r.togo()) < L.withinM[o.kind] && (!r.sides || !o.target || Math.abs(r.w - o.target.w) < L.wideM), idle = r.kind === 'sled' ? r.s.pace === 0 : r.sides ? Math.abs(r.sides[0]) + Math.abs(r.sides[1]) < 0.9 || r.crew === 'crew' : true;
+      const by = Math.abs(r.togo()) < L.withinM[o.kind] && (!r.sides || !o.target || Math.abs(r.w - o.target.w) < L.wideM) && r.deep < 0.3, idle = r.kind === 'sled' ? r.s.pace === 0 : r.sides ? Math.abs(r.sides[0]) + Math.abs(r.sides[1]) < 0.9 || r.crew === 'crew' : true;
       r.by = by; r.still = by && idle && Math.abs(r.v) < L.stillMps[o.kind] ? r.still + dt : 0; if (r.still > L.settleS) { r.arrived = true; r.heard.push('landed'); }
     }
     return r;
@@ -185,9 +242,10 @@
       if (room < (r.v * r.v) / (2 * K.brake) + 10) return r.v > 0.6 ? 'brake' : room > L.stars.pump[1] ? 'inch' : 'stopHere'; if (r.v < K.startMps) return 'start'; return r.s.mark === 'off' ? 'off' : r.s.streak > 3 ? 'keep' : 'beat';
     }
     if (r.kind === 'sled') { if (room < 0) return 'whoa'; if (room < r.v * r.v / (2 * K.brake) + 6 && r.v > 0.5) return 'brake'; if (room < 26 && r.s.pace > 1) return 'slow'; if (!r.s.pace) return room < L.withinM.sled ? 'inch' : 'start'; return Math.abs(r.w - r.mid(r.u)) > K.roadM ? 'deep' : r.s.pace < 3 && room > 60 ? 'hike' : 'run'; }
-    if (r.aground) return 'aground'; if (r.kind === 'paddles' && r.s.steam < 0.3) return 'stoke';
+    const D = K.dive, down = !!D && (r.c.deep > 0 || r.deep > 0.3); if (down && room < D.upAtM) return r.c.deep > 0 ? 'comeUp' : 'coming';
+    if (r.aground) return 'aground'; if (r.kind === 'paddles' && r.s.steam < 0.3) return 'stoke'; if (r.kind === 'screw' && r.s.steam < 0.25 && down) return 'air';
     if (r.by) return Math.abs(r.v) > 0.6 ? 'back' : 'stopHere'; if (room < -L.withinM[r.kind]) return 'past'; if (room < 55) return r.v > 2.2 ? 'slow' : 'landing'; if (!r.left) return 'start';
-    const ahead = r.mid(r.u + 34) - r.w, psi = wrap(Math.atan2(ahead, 34) - r.psi); return Math.abs(psi) > 0.4 ? (psi > 0 ? 'right' : 'left') : r.v < K.topMps * 0.45 ? 'more' : 'run';
+    const ahead = r.mid(r.u + 34) - r.w, psi = wrap(Math.atan2(ahead, 34) - r.psi); return Math.abs(psi) > 0.4 ? (psi > 0 ? 'right' : 'left') : r.v < K.topMps * 0.45 && !(r.kind === 'screw' && r.s.steam < 0.3) ? 'more' : down ? 'under' : D && !r.dived && r.u > D.crewM[0] && room > D.crewM[1] + 25 ? 'dive' : 'run';
   }
 
   /* ------------------------------------------------------------ in the world */
@@ -200,7 +258,7 @@
     return {
       group: g,
       add(p, dx, dz, k) { const f = all[next++ % all.length]; f.t = 0; f.dx = dx || 0; f.dz = dz || 0; f.k = k || 1; f.m.position.copy(p); f.m.visible = true; },
-      step(dt) { for (const f of all) { if (f.t >= 1) continue; f.t += dt / spec.lifeS; if (f.t >= 1) { f.m.visible = false; continue; } const s = mix(spec.fromM, spec.toM, Math.sqrt(f.t)) * f.k; f.m.scale.set(s, spec.flat ? 1 : s, spec.flat ? s : 1); f.m.position.y += spec.riseMps * dt; f.m.position.x += f.dx * dt; f.m.position.z += f.dz * dt; f.m.material.opacity = spec.alpha * (1 - f.t) * Math.min(1, f.t * 12); } },
+      step(dt) { for (const f of all) { if (f.t >= 1) continue; f.t += dt / spec.lifeS; if (f.t >= 1) { f.m.visible = false; continue; } const s = mix(spec.fromM, spec.toM, Math.sqrt(f.t)) * f.k; f.m.scale.set(s, spec.flat ? 1 : s, spec.flat ? s : 1); f.m.position.y += spec.riseMps * dt; f.m.position.x += f.dx * dt; f.m.position.z += f.dz * dt; if (spec.topY !== undefined && f.m.position.y > spec.topY) { f.t = 1; f.m.visible = false; continue; } f.m.material.opacity = spec.alpha * (1 - f.t) * Math.min(1, f.t * 12); } },
       dispose() { map.dispose(); flat.dispose(); for (const f of all) f.m.material.dispose(); },
     };
   }
@@ -221,7 +279,7 @@
    * water { map, tileM, colour }, gate(at, name) an arch with a name on it, names { near, far }, driver, load, sound, you.
    */
   function stage(o) {
-    const { THREE, spec, you } = o, K = spec.kinds[o.kind], v = o.vehicle.userData.vehicle, way = o.out ? -1 : 1, boat = o.kind === 'paddles' || o.kind === 'oars', rail = o.kind === 'pump', HEX = Math.sqrt(3) * o.radius, C = spec.channel;
+    const { THREE, spec, you } = o, K = spec.kinds[o.kind], v = o.vehicle.userData.vehicle, way = o.out ? -1 : 1, boat = wet(o.kind), deep = !!K.dive, rail = o.kind === 'pump', HEX = Math.sqrt(3) * o.radius, C = channelOf(spec, o.kind);
     const group = new THREE.Group(); group.name = 'rove-way';
     const farZ = o.near - o.span, x0 = rail ? o.lineX : 0, z0 = o.out ? o.near : farZ, world = (u, w) => ({ x: x0 - way * w, z: z0 + way * u }), yawOf = (psi) => Math.atan2(-way * Math.sin(psi), way * Math.cos(psi));
     /* a boat's water winds between the two landings, and lies straight beside each */
@@ -230,11 +288,11 @@
     const noise = (x, z) => 0.5 + 0.25 * Math.sin(x * 0.043 + z * 0.021) + 0.25 * Math.sin(z * 0.05 - x * 0.017 + 1.3);
     function bed(x, z) {
       const over = Math.max(0, farZ - C.pastM - z), d = Math.hypot(Math.max(0, Math.abs(x - bendX(z))), over * 1.2), e = d - C.halfM;
-      const y = e < -5 ? seaY - C.deepM : e < 4 ? mix(seaY - C.deepM, seaY + C.bankM, ease((e + 5) / 9)) : seaY + C.bankM + (1 - Math.exp(-(e - 4) / 55)) * C.riseM * noise(x, z);
+      const y = e < 4 ? seaY - deepOf(C, e) : seaY + C.bankM + (1 - Math.exp(-(e - 4) / 55)) * C.riseM * noise(x, z);
       const past = Math.max(Math.abs(x), Math.abs(z)) - o.edge; return past < 16 ? mix(o.heightAt(x, z), y, ease(clamp(past / 16, 0, 1))) : y;
     }
     const H = boat ? (x, z) => (o.real(x, z) ? o.heightAt(x, z) : bed(x, z)) : o.heightAt;
-    let pr = null, land = null; const made = [];
+    let pr = null, land = null, below = null; const made = [];
     if (rail) {
       const t = o.kit.train; pr = global.Drive.profile(H, x0, o.near + 1.5, farZ - K.lengthM - spec.land.pastM.pump - 1.5, t.segmentM, o.line);
       const pts = []; for (let i = 0; i < pr.n; i++) pts.push({ x: x0, y: pr.y[i], z: pr.z(i) }); const stones = global.Drive.stonesOf(THREE, o.stones, o.line.surface.tileM);
@@ -243,7 +301,9 @@
       for (const [z, skip] of [[farZ + 1, false], [o.near - 1, o.nearStands]]) if (!skip) { const y = pr.at(z) + 0.62, g = jetty(THREE, spec.wood, x0 - 1.25, z, 6, -2.6, y, (x, zz) => H(x, zz) - 0.3); group.add(g); }
     }
     if (boat) {
-      land = global.Fly.country(THREE, { ...o, heightAt: bed, spec: { country: spec.country }, stand: [] }); group.add(land.group);
+      /* the country's own cells are too wide for a deep channel, so there it lies well under the sea floor docs/js/undersea.js lays */
+      land = global.Fly.country(THREE, { ...o, heightAt: deep ? (x, z) => { const y = bed(x, z); return y - 1.8 * clamp((seaY - 0.2 - y) / 1.5, 0, 1); } : bed, spec: { country: spec.country }, stand: [] }); group.add(land.group);
+      if (deep && global.Undersea) { below = global.Undersea.stage(THREE, { spec: spec.undersea, C, bed, bendX, seaY, nearZ: -o.edge - 6, near: o.near, farZ, endZ: farZ - C.pastM, seed: o.seed, way, wood: spec.wood, load: o.load, deepOf: (x, z) => seaY - bed(x, z) }); group.add(below.group); }
       const w = C.halfM * 2 + C.bendM * 2 + 24, l = o.span + C.pastM + (o.edge + o.near) * -1 + C.halfM + 12, g = new THREE.PlaneGeometry(w, l, 1, 1).rotateX(-Math.PI / 2), map = o.water.map ? o.water.map.clone() : null; if (map) { map.needsUpdate = true; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(w / o.water.tileM, l / o.water.tileM); }
       const m = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ map, color: map ? '#ffffff' : o.water.colour, transparent: true, opacity: C.alpha, shininess: 60, specular: '#8899a0' })); m.position.set(0, seaY, -o.edge - l / 2); m.receiveShadow = true; m.name = 'rove-water'; group.add(m); made.push(() => { g.dispose(); m.material.dispose(); if (map) map.dispose(); }); o.water.mesh = map;
       for (const z of [o.near, farZ]) { const jx = landX + K.beamM / 2 + 0.7; group.add(jetty(THREE, spec.wood, jx, z, C.jettyLongM, C.halfM + 5 - jx, seaY + C.deckM, bed)); }
@@ -256,8 +316,9 @@
 
     const uOf = (z) => way * (z - z0), midW = (u) => (boat ? -way * bendX(z0 + way * u) : 0), jw = boat ? -way * landX : 0;
     const r = run({ kind: o.kind, spec, tp: o.tp, along: o.along, legs: o.legs, span: o.span, start: { w: jw }, target: { w: jw }, mid: midW, halfM: boat ? C.halfM : K.halfM, slopeAt: pr ? (u) => { const z = z0 + way * u; return (pr.at(z + way) - pr.at(z - way * K.lengthM)) / (1 + K.lengthM); } : null });
+    if (below) r.over = () => { const p = world(r.u, r.w); return below.clearAt(p.x, p.z); };
     const node = (n) => (v.model ? v.model.getObjectByName(n) : null), V3 = THREE.Vector3, tmp = new V3(), S = spec.sounds;
-    const foam = boat || o.kind === 'sled' ? puffs(THREE, spec.puffs[boat ? 'foam' : 'snow']) : null, smoke = o.kind === 'paddles' ? puffs(THREE, spec.puffs.smoke) : null; for (const p of [foam, smoke]) if (p) group.add(p.group);
+    const foam = boat || o.kind === 'sled' ? puffs(THREE, spec.puffs[boat ? 'foam' : 'snow']) : null, smoke = o.kind === 'paddles' || o.kind === 'screw' ? puffs(THREE, spec.puffs.smoke) : null, bubbles = deep ? puffs(THREE, { ...spec.puffs.bubbles, topY: seaY - 0.05 }) : null; for (const p of [foam, smoke, bubbles]) if (p) group.add(p.group);
     /* the way the lead dog has come: the pairs and the sled follow round it */
     const trail = [];
     const d = {
@@ -267,11 +328,18 @@
       setCrew(name) { return r.setCrew(name); },
       looks(as) { const V = K.views[as || (inside() ? 'seat' : 'outside')], a = d.cam ? d.cam.aspect : (global.innerWidth || 1) / (global.innerHeight || 1); return V.tall && a < spec.views.tallUnder ? { ...V, ...V.tall } : V; },
       face() { const V = d.looks(d.view); you.yaw = yawOf(r.psi) + (V.yawDeg || 0) * DEG; you.pitch = (V.pitchDeg || 0) * DEG; },
+      /** Is it the glass you look through (the hatch is shut), and is your eye under the water? */
+      glass: () => deep && inside() && r.s.lid === 1, get under() { return !!below && !!d.cam && d.cam.position.y < seaY - 0.03; },
+      /** The light under the water, over whatever the sky has just set (docs/js/world.js). True while your eye is below. */
+      water(scene, lights) { return below ? below.look(scene, lights, d.under ? d.cam : null) : false; },
+      /** How dark it is where she lies, for her own lamps: 0 in daylight, 1 far down. */
+      gloom: () => (deep ? clamp((r.deep - 0.5) / 2.5, 0, 1) : 0),
       step(dt) {
         const was = yawOf(r.psi); r.step(dt); d.t = (d.t || 0) + dt; const yaw = yawOf(r.psi); if (o.kind !== 'sled') you.yaw += wrap(yaw - was);
         place(dt, yaw); works(dt);
         for (const id of r.heard.splice(0)) say(id);
         man(dt); mess(dt); if (land) land.lay(Math.floor(-o.fig.position.z / HEX - 0.5), o.out); if (o.water && o.water.mesh) { o.water.mesh.offset.y -= dt * 0.012; o.water.mesh.offset.x += dt * 0.007; }
+        if (deep) { const go = r.deep > spec.undersea.eyeUnderM ? 1 : -1; d.sunk = clamp((d.sunk || 0) + (go * dt) / spec.undersea.eyeS, 0, 1); } if (below) below.step(dt, o.fig.position, d.cam);
         const e = seat(); you.x = e.x; you.z = e.z;
       },
       update() {},
@@ -279,13 +347,13 @@
       say: () => advice(r),
       dispose() {
         v.helm = null; if (d.cam) { d.cam.fov = d.fov; d.cam.updateProjectionMatrix(); } if (d.driver && d.driver.parent) d.driver.parent.remove(d.driver); if (v.men) for (const q of v.men) q.visible = true;
-        if (land) land.dispose(); for (const p of [foam, smoke]) if (p) p.dispose(); for (const f of made) f();
+        if (land) land.dispose(); if (below) below.dispose(); for (const p of [foam, smoke, bubbles]) if (p) p.dispose(); for (const f of made) f();
       },
     };
     function place(dt, yaw) {
       const p = world(r.u, r.w), F = o.fig;
       if (rail) { const a = pr.at(p.z), b = pr.at(p.z - way * K.lengthM); F.position.set(p.x, mix(a, b, 0.08), p.z); F.rotation.set(Math.atan2(b - a, K.lengthM), o.out ? Math.PI : 0, 0); d.yaw = F.rotation.y; return; }
-      if (boat) { F.position.set(p.x, seaY, p.z); F.rotation.set(0, yaw, 0); d.yaw = yaw; return; }
+      if (boat) { F.position.set(p.x, seaY - r.deep, p.z); F.rotation.set(0, yaw, 0); d.yaw = yaw; return; }
       /* the sled: every dog stands where the lead dog's way had it, and the sled at the back of that */
       if (!trail.length || Math.hypot(trail[0].x - p.x, trail[0].z - p.z) > 0.25) { trail.unshift({ x: p.x, z: p.z }); if (trail.length > 90) trail.pop(); }
       const back = (n) => {
@@ -302,6 +370,7 @@
     function works(dt) {
       if (rail) v.helm = { brake: r.c.brake, ring: Math.max(0, r.c.bell) };
       if (boat) v.helm = { left: r.sides[0], right: r.sides[1], rudder: clamp(-r.turn * 3, -0.5, 0.5), roll: r.turn * K.heel };
+      if (deep) { const D = K.dive; Object.assign(v.helm, { deep: r.deep, lid: r.s.lid, pitch: clamp(r.s.vs * D.nose, -0.3, 0.3), planes: clamp(r.s.vs * 0.7, -0.45, 0.45) }); v.sea = 1 - 0.8 * clamp(r.deep / 2, 0, 1); if (o.kind === 'screw') v.helm.rudder = -r.s.w * 0.5; }
       if (o.kind === 'sled') { v.helm = { crouch: r.c.brake ? 0.45 : 0.15 }; const b = node('brake'); if (b) b.rotation.x = (r.c.brake ? 0.5 : 0); }
       global.VehicleForm.animate(o.vehicle, dt, r.v);
     }
@@ -309,9 +378,10 @@
     /** You at your place, seen from outside; the pump cart's two are its own. */
     function man(dt) {
       if (rail) { if (v.men && v.men[1]) v.men[1].visible = !inside(); return; }
-      const q = node(K.seat); if (!q || !o.driver) return;
-      if (!d.driver) { d.driver = o.driver; d.driver.position.copy(q.position); d.driver.rotation.set(0, 0, 0); q.parent.add(d.driver); }
-      d.driver.visible = !inside(); const b = d.driver.userData.body; if (!d.driver.visible || !b) return;
+      const q = node(K.seat), A = K.seatAt; if (!q || !o.driver) return;
+      if (!d.driver) { d.driver = o.driver; d.driver.position.copy(q.position); if (A) d.driver.position.add(tmp.set(...A)); d.driverY = d.driver.position.y; d.driver.rotation.set(0, 0, 0); q.parent.add(d.driver); }
+      if (deep) d.driver.position.y = d.driverY - 1.5 * ease(clamp(r.s.lid * 1.5, 0, 1));      // down the hatch before it shuts
+      d.driver.visible = !inside() && !(deep && r.s.lid > 0.7); const b = d.driver.userData.body; if (!d.driver.visible || !b) return;
       if (o.kind === 'sled') global.Runabouts.loose(b); global.TownLife.animate(b, { walking: false }, dt); if (o.kind === 'sled') global.Runabouts.stand(THREE, o.vehicle, b);
     }
     function mess(dt) {
@@ -321,17 +391,30 @@
         if (boat && v.model) {
           o.fig.updateMatrixWorld(true); const back = [-Math.sin(d.yaw), -Math.cos(d.yaw)];
           if (o.kind === 'paddles') r.sides.forEach((q, i) => { const f = (d[`w${i}`] = (d[`w${i}`] || 0) + Math.abs(q) * dt * 1.7); if (f > 1) { d[`w${i}`] = 0; const m = node(i ? 'churn-right' : 'churn-left'); if (m) { m.getWorldPosition(tmp); tmp.y = seaY + 0.05; foam.add(tmp, back[0] * q * 0.35, back[1] * q * 0.35, 1.3); } } });
+          else if (deep) under(dt, s, back);
           else r.sides.forEach((q, i) => { const st = r.s.beat % 1, on = Math.abs(q) > 0.3 && st < 0.42; if (on && !d[`o${i}`]) for (let k = 0; k < 7; k++) { v.model.localToWorld(tmp.set((i ? -1 : 1) * 4.6, 0, 5.2 - k * 1.55)); tmp.y = seaY + 0.05; foam.add(tmp, 0, 0, 0.55); } d[`o${i}`] = on; });
-          d.wake = (d.wake || 0) + s * dt * 0.8; if (d.wake > 1) { d.wake = 0; v.model.localToWorld(tmp.set((Math.random() - 0.5) * 1.6, 0, -K.halfLongM)); tmp.y = seaY + 0.04; foam.add(tmp, 0, 0, 1.2); }
+          d.wake = (d.wake || 0) + (r.deep > 1 ? 0 : s * dt * 0.8); if (d.wake > 1) { d.wake = 0; v.model.localToWorld(tmp.set((Math.random() - 0.5) * 1.6, 0, -K.halfLongM)); tmp.y = seaY + 0.04; foam.add(tmp, 0, 0, 1.2); }
         }
-        foam.step(dt);
+        foam.step(dt); if (bubbles) bubbles.step(dt);
       }
-      if (smoke) { const f = node('funnel'), k = 0.35 + (Math.abs(r.sides[0]) + Math.abs(r.sides[1])) * 0.35; d.smoke = (d.smoke || 0) + dt * (1 + k * 2.4); if (f && d.smoke > 1) { d.smoke = 0; f.getWorldPosition(tmp); smoke.add(tmp, inside() ? way * 2.4 : 0.5, 0.2, (0.6 + k * 0.4) * (inside() ? 0.45 : 1)); } smoke.step(dt); }
+      if (smoke && !(deep && r.s.lid > 0)) { const f = node('funnel'), k = 0.35 + (Math.abs(r.sides[0]) + Math.abs(r.sides[1])) * 0.35; d.smoke = (d.smoke || 0) + dt * (1 + k * 2.4); if (f && d.smoke > 1) { d.smoke = 0; f.getWorldPosition(tmp); smoke.add(tmp, inside() ? way * 2.4 : 0.5, 0.2, (0.6 + k * 0.4) * (inside() ? 0.45 : 1)); } smoke.step(dt); } else if (smoke) smoke.step(dt);
+    }
+    /** Round a submarine: splashes off the blades while they are out of the water, and air wherever it gets away below. */
+    function under(dt, s, back) {
+      const at = (x, y, z) => v.model.localToWorld(tmp.set(x, y, z)), air = (k) => { if (tmp.y < seaY - 0.1) bubbles.add(tmp, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3, k); }, rnd = Math.random;
+      if (o.kind === 'sculls') r.sides.forEach((q, i) => {
+        const on = Math.abs(q) > 0.3 && r.s.beat % 1 < 0.42; if (on && !d[`o${i}`]) for (let k = 0; k < 6; k++) { at((i ? -1 : 1) * 2.3, -0.75, 2.2 - k * 0.88); if (r.deep > 1) { if (rnd() < 0.6) air(0.6 + rnd() * 0.6); } else { tmp.y = seaY + 0.05; foam.add(tmp, 0, 0, 0.32); } } d[`o${i}`] = on;
+      });
+      else { d.wash = (d.wash || 0) + Math.abs(r.sides[0]) * dt * 2.2; while (d.wash > 1) { d.wash -= 1; at((rnd() - 0.5) * 0.7, 0.42 + (rnd() - 0.5) * 0.7, -5.7); if (r.deep > 0.9) air(0.5 + rnd() * 0.8); else { tmp.y = seaY + 0.05; foam.add(tmp, back[0] * 0.6, back[1] * 0.6, 0.6); } } }
+      /* going down and coming up she spills air all along her back */
+      const spill = r.deep > 0.02 && r.deep < K.dive.spillM ? Math.abs(r.s.vs) : 0; d.spill = (d.spill || 0) + dt * (spill * 34 + (r.deep > 1 ? 1.6 : 0)); while (d.spill > 1) { d.spill -= 1; const z = spill ? (rnd() - 0.5) * K.halfLongM * 1.8 : (o.kind === 'screw' ? -0.1 : 2.27); at((rnd() - 0.5) * (spill ? 2.4 : 0.3), K.dive.topM * (spill ? 0.8 : 1), z); if (tmp.y < seaY - 0.1) air(0.6 + rnd()); else { tmp.y = seaY + 0.05; foam.add(tmp, 0, 0, 0.5); } }
     }
     function say(what) { const s = (S[o.kind] || {})[what] || S[what]; if (!s || !o.sound) return; if (s.everyS && d.t - ((d.last = d.last || {})[what] === undefined ? -9 : d.last[what]) < s.everyS) return; (d.last = d.last || {})[what] = d.t; o.sound(s.voice, { x: o.fig.position.x, z: o.fig.position.z, moving: true, gain: (s.gain || 1) * (d.view === 'outside' ? 1 : S.onBoard), pitch: s.pitch }); }
     /** Where your eyes are: at your place aboard, or the middle of the thing when you look from outside. */
     function seat() {
-      const V = d.looks(), q = inside() ? node(K.seat) : null; o.fig.updateMatrixWorld(true);
+      const V = d.looks(), q = inside() ? node(d.glass() ? K.dive.glass : K.seat) : null; o.fig.updateMatrixWorld(true);
+      if (q && d.glass()) return q.parent.localToWorld(tmp.copy(q.position).add(new V3(...K.dive.glassAt)));
+      if (q && K.seatAt) return q.parent.localToWorld(tmp.copy(q.position).add(new V3(K.seatAt[0], K.seatAt[1] + V.eyeM - 1.3 * ease(r.s.lid), K.seatAt[2] - (V.backM || 0))));
       if (q) return q.parent.localToWorld(tmp.copy(q.position).add(new V3(V.rightM ? -V.rightM : 0, V.eyeM, -(V.backM || 0))));
       return o.fig.localToWorld(tmp.set(0, V.upM || 0, V.midM === undefined ? 0 : V.midM));
     }
@@ -341,7 +424,9 @@
         /* between the platforms there is no room beside the line: there the view keeps close behind, and swings out once clear */
         const P = V.platform, tight = P ? 1 - ease(clamp((Math.min(Math.max(0, r.u), Math.abs(r.togo())) - P.reachM) / P.easeM, 0, 1)) : 0;
         if (tight > 0) { const flat = Math.hypot(dir.x, dir.z), most = V.awayM * flat * (1 - tight) + P.clearM * tight, x = clamp(-dir.x * V.awayM, -most, most), z = Math.sqrt(Math.max(0, (V.awayM * flat) ** 2 - x * x)) * (dir.z > 0 ? -1 : 1); dir.set(-x / V.awayM, dir.y, -z / V.awayM); }
-        cam.position.addScaledVector(dir, -V.awayM); cam.position.y = Math.max(cam.position.y, Math.max(H(cam.position.x, cam.position.z), boat ? seaY : -99) + 0.7); }
+        cam.position.addScaledVector(dir, -V.awayM); const y = cam.position.y, floor = H(cam.position.x, cam.position.z) + 0.7, over = Math.max(y, floor, (boat ? seaY : -99) + 0.7);
+        /* the watcher goes under with her, and comes up again after her */
+        cam.position.y = d.sunk ? mix(over, Math.max(Math.min(y, seaY - 0.5), Math.min(floor, over)), ease(d.sunk)) : over; }
       cam.lookAt(cam.position.clone().add(dir)); const W = spec.views, wide = at ? Math.min(W.tallestDeg, 2 * Math.atan(Math.tan(W.widthDeg * DEG / 2) / cam.aspect) / DEG) : 0; d.fov = d.fov || cam.fov; const f = Math.max(d.fov, wide); if (Math.abs(cam.fov - f) > 0.01) { cam.fov = f; cam.updateProjectionMatrix(); } d.cam = cam;
     }
     o.fig.rotation.order = 'YXZ'; if (o.kind === 'sled') for (let i = 1; i < 60; i++) { const q = world(r.u - i * 0.25, r.w); trail.push({ x: q.x, z: q.z }); }
@@ -349,5 +434,5 @@
     return d;
   }
 
-  global.Rove = { on, kindOf, run, stage, advice, CREWS, VIEWS };
+  global.Rove = { on, kindOf, wet, dives, channelOf, deepOf, run, stage, advice, CREWS, VIEWS };
 })(typeof window !== 'undefined' ? window : globalThis);

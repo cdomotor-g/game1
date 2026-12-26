@@ -775,10 +775,10 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .helm-rope { bottom: calc(var(--low) + 76px); }
 }
 
-/* the pump cart, dog sled, paddle steamer and galley (docs/js/roveboard.js): the cab's plates, with a lever for each side, or
+/* the pump cart, dog sled, paddle steamer, galley and submarines (docs/js/roveboard.js): the cab's plates, with a lever for each side, or
    big buttons under the thumbs */
 .rove .cab-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rove .cab-buttons button { min-height: 50px; } .rove .cab-buttons button b { font-size: 14px; }
-.rove-left { left: var(--edge); } .rove-right { right: var(--edge); }
+.rove-left, .rove-engine { left: var(--edge); } .rove-right, .rove-deep { right: var(--edge); }
 .rove-side .fill { bottom: 50%; height: calc(max(0, var(--at, .5) - .5) * 100%); } .rove-side.back .fill { bottom: auto; top: 50%; height: calc((.5 - var(--at, .5)) * 100%); background: var(--cab-stop); }
 .rove-side .notch { position: absolute; left: -7px; right: -7px; bottom: 50%; height: 3px; margin-bottom: -1.5px; border-radius: 2px; background: var(--cab-edge); }
 .rove-side b { text-align: center; }
@@ -795,5 +795,16 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .rove-hold { min-height: 56px; border: var(--cab-key-rim); border-radius: var(--cab-key-round); background: var(--cab-key); color: var(--cab-key-ink); box-shadow: var(--cab-key-shade); touch-action: none; } .rove-hold b { font: 700 16px/1.1 var(--cab-face); } .rove-hold.on, .rove-hold:active { background: var(--cab-stop); color: #fff; }
 .rove .rove-calls { grid-template-columns: repeat(6, minmax(0, 1fr)); } .rove .rove-calls button { grid-column: span 2; min-height: 56px; } .rove .rove-calls button b { font-size: 16px; } .rove .rove-calls [data-rove=whoa], .rove .rove-calls .rove-hold { grid-column: span 3; } .rove .rove-calls .go { background: #3f8f4c; color: #fff; }
 .rove button.now { background: #3f8f4c; color: #fff; }
+/* a submarine: the depth lever fills from the top down, the depth gauge has the bottom marked on it, and the wheel is two buttons you hold */
+.rove-deep .fill, .rove-deep.back .fill { top: 0; bottom: auto; height: calc((1 - var(--at, 1)) * 100%); background: linear-gradient(#8fd0d8, #1f6676); } .rove-deep .notch { bottom: 100%; margin-bottom: -2px; }
+.rove-gauge.depth > i { position: relative; } .rove-gauge.depth > i > i { background: linear-gradient(90deg, #8fd0d8, #1f6676); } .rove-gauge.depth u { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(115deg, #b99a5e 0 4px, #94784a 4px 8px); border-left: 2px solid #e9d9b0; }
+.rove-screw .rove-gauge, .rove-sculls .rove-gauge { flex-direction: row; align-items: center; gap: 8px; } .rove-screw .rove-gauge > b, .rove-sculls .rove-gauge > b { flex: none; width: 44px; } .rove-screw .rove-gauge > i, .rove-sculls .rove-gauge > i { flex: 1; }
+.rove-wheel .rove-hold { min-height: 58px; } .rove-screw .cab-mid > .cab-buttons:last-child { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rove-sculls .cab-buttons button { min-height: 62px; }
+/* with the hatch shut you look out through a round brass port */
+.rove-port { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .45s; --r: min(47vw, 46vh); --y: 46%;
+  background: radial-gradient(circle at 50% var(--y), transparent calc(var(--r) - 1px), #3a2a12 var(--r), #e9c477 calc(var(--r) + 5px), #a9782f calc(var(--r) + 16px), #6e4a1b calc(var(--r) + 30px), #c99a4b calc(var(--r) + 34px), #4a3213 calc(var(--r) + 40px), #1b1712 calc(var(--r) + 48px), #0f0d0b 100%); }
+.rove-port::after { content: ''; position: absolute; left: 50%; top: var(--y); width: calc(2 * var(--r)); height: calc(2 * var(--r)); transform: translate(-50%, -50%); border-radius: 50%; box-shadow: inset 0 0 60px 14px rgba(4, 24, 30, .55); background: radial-gradient(ellipse at 32% 20%, rgba(255, 255, 255, .13), transparent 34%); }
+.rove.under .rove-port { opacity: 1; }
+@media (orientation: portrait) { .rove-port { --r: 62vw; --y: 43%; } }
 @media (pointer: coarse) { .rove kbd { display: none; } }
 @media (max-height: 480px) { .rove-pad { width: min(620px, calc(100vw - 2 * var(--edge))); padding: 7px; gap: 6px; } .rove-big { width: 100px; height: 100px; } .rove-pump .rove-pad { grid-template-columns: minmax(0, 1fr) 104px; } .rove-hold { min-height: 42px; } .rove .cab-buttons button, .rove .rove-calls button { min-height: 42px; } .rove-sled .rove-pad { grid-template-columns: 150px minmax(0, 1fr); } .rove-sled .rove-small { grid-template-columns: minmax(0, 1fr); } }

@@ -660,6 +660,7 @@
     let seasonC = null, seasonBy = 0, seasonLight = 1;
 
     const handle = {
+      mesh: dome,
       horizon: cur.horizonC.clone(), light: 1, sunDir: dirOf(1, az), sunColour: cur.sunC.clone(), rain: 0, cover: 0, overcast: 0, fogScale: 1, lightScale: 1,
       flash: 0, shake: 0, bolts: [], state: null, climate: wx.climate.id, ground: groundU,
       sky(name) { target = phases[name] || phases.day; },

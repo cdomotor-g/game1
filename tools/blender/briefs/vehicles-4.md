@@ -39,4 +39,6 @@ python tools/blender/vehicles-4/contact.py                  # the drawing above,
 
 ## Stop here
 
+Passed: the designer said *Both, to drive* on 27 Dec 2026, and copies of both went to `docs/world/models/vehicles/`.
+
 Staged files stay in `tools/blender/vehicles-4/staged/`, never in `docs/world/models/`: a file nothing names there fails `build-animals --check`.
