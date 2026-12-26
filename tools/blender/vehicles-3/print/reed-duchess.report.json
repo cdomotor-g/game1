@@ -1,0 +1,102 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 15436.7,
+ "overhangAreaMm2": 2.33,
+ "overhangShare": 0.00037,
+ "worstLeanDeg": 87.4,
+ "overhangSpots": [
+  [
+   [
+    -2,
+    -10,
+    20
+   ],
+   0.32
+  ],
+  [
+   [
+    0,
+    -10,
+    20
+   ],
+   0.26
+  ],
+  [
+   [
+    2,
+    -8,
+    20
+   ],
+   0.18
+  ],
+  [
+   [
+    -2,
+    20,
+    6
+   ],
+   0.15
+  ],
+  [
+   [
+    -4,
+    -8,
+    20
+   ],
+   0.12
+  ],
+  [
+   [
+    -2,
+    28,
+    10
+   ],
+   0.08
+  ],
+  [
+   [
+    -2,
+    22,
+    8
+   ],
+   0.08
+  ],
+  [
+   [
+    0,
+    20,
+    6
+   ],
+   0.07
+  ]
+ ],
+ "sizeMm": [
+  30.33,
+  64.62,
+  27.62
+ ],
+ "heightMm": 27.62,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 80000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.09,
+ "thinResidueShare": 0.00061,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/vehicles-3/print/reed-duchess.stl",
+ "bytes": 4000084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "THE REED / DUCHESS cut under the base, 2.4 mm tall",
+ "looseDropped": 0,
+ "startsInAirVoxels": 0,
+ "solidMm3": 15510.9,
+ "leftOut": [
+  "reed-duchess-far",
+  "cargo-half"
+ ]
+}

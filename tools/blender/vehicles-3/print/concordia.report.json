@@ -1,0 +1,102 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 19467.1,
+ "overhangAreaMm2": 8.92,
+ "overhangShare": 0.00105,
+ "worstLeanDeg": 89.1,
+ "overhangSpots": [
+  [
+   [
+    -2,
+    36,
+    16
+   ],
+   0.53
+  ],
+  [
+   [
+    -2,
+    24,
+    10
+   ],
+   0.53
+  ],
+  [
+   [
+    0,
+    24,
+    10
+   ],
+   0.46
+  ],
+  [
+   [
+    -4,
+    38,
+    16
+   ],
+   0.36
+  ],
+  [
+   [
+    -2,
+    32,
+    10
+   ],
+   0.32
+  ],
+  [
+   [
+    0,
+    32,
+    10
+   ],
+   0.3
+  ],
+  [
+   [
+    -16,
+    -4,
+    28
+   ],
+   0.3
+  ],
+  [
+   [
+    6,
+    20,
+    8
+   ],
+   0.29
+  ]
+ ],
+ "sizeMm": [
+  42.1,
+  86.3,
+  39.99
+ ],
+ "heightMm": 39.99,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 79772,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00138,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/vehicles-3/print/concordia.stl",
+ "bytes": 3988684,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "CONCORDIA cut under the base, 2.4 mm tall",
+ "looseDropped": 1017,
+ "startsInAirVoxels": 0,
+ "solidMm3": 19577.8,
+ "leftOut": [
+  "concordia-far",
+  "oars-*"
+ ]
+}

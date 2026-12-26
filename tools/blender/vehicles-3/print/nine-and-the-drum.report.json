@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 19807.3,
+ "overhangAreaMm2": 20.32,
+ "overhangShare": 0.00285,
+ "worstLeanDeg": 89.7,
+ "overhangSpots": [
+  [
+   [
+    -4,
+    24,
+    16
+   ],
+   1.71
+  ],
+  [
+   [
+    2,
+    24,
+    16
+   ],
+   1.63
+  ],
+  [
+   [
+    -4,
+    24,
+    28
+   ],
+   1.2
+  ],
+  [
+   [
+    -4,
+    26,
+    28
+   ],
+   1.2
+  ],
+  [
+   [
+    2,
+    24,
+    28
+   ],
+   1.19
+  ],
+  [
+   [
+    2,
+    26,
+    28
+   ],
+   1.18
+  ],
+  [
+   [
+    -4,
+    -28,
+    8
+   ],
+   0.72
+  ],
+  [
+   [
+    -2,
+    -28,
+    8
+   ],
+   0.64
+  ]
+ ],
+ "sizeMm": [
+  29.5,
+  73.6,
+  32.68
+ ],
+ "heightMm": 32.68,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 70000,
+ "ownMmPerM": 20.0,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00124,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/vehicles-3/print/nine-and-the-drum.stl",
+ "bytes": 3500084,
+ "ok": true,
+ "scaleMmPerM": 20.0,
+ "label": "NINE AND / THE DRUM cut under the base, 2.4 mm tall",
+ "looseDropped": 0,
+ "startsInAirVoxels": 0,
+ "solidMm3": 19958.4,
+ "leftOut": [
+  "cargo-half",
+  "lantern",
+  "brake"
+ ]
+}

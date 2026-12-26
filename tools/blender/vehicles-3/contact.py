@@ -31,18 +31,26 @@ def tag(d, xy, t, n=26):
 def built(k, title, line, views):
     S = Image.open(os.path.join(G, "docs/art/sheets", k + ".png")).convert("RGB")
     S = S.resize((1600, round(S.height * 1600 / S.width)), Image.LANCZOS)
-    im = Image.new("RGB", (1600, 96 + S.height + 800 + 1068), PAPER)
+    B = Image.open(os.path.join(P, "%s-hero.png" % k)).convert("RGB")
+    B = B.resize((1600, round(B.height * 1600 / B.width)), Image.LANCZOS)
+    im = Image.new("RGB", (1600, 96 + S.height + B.height + 1070), PAPER)
     d = ImageDraw.Draw(im)
     d.text((24, 10), title, font=F(38), fill=INK)
     d.text((24, 60), line, font=F(20), fill=INK)
     im.paste(S, (0, 96))
     tag(d, (0, 96), "The drawing you approved")
     y = 96 + S.height
-    im.paste(fit(os.path.join(P, "%s-hero.png" % k), 1600, 800), (0, y))
+    im.paste(B, (0, y))
     tag(d, (0, y), "Built")
     for i, (n, t) in enumerate(views):
-        x, yy = (i % 2) * 802, y + 802 + (i // 2) * 534
-        im.paste(fit(os.path.join(P, "%s-%s.png" % (k, n)), 798, 532), (x, yy))
+        x, yy = (i % 2) * 802, y + B.height + 2 + (i // 2) * 534
+        pic = os.path.join(P, "%s-%s.png" % (k, n))
+        wide = Image.open(pic).convert("RGB")
+        if wide.width > 1.8 * wide.height:                  # the whole team, uncut
+            wide = wide.resize((798, round(wide.height * 798 / wide.width)), Image.LANCZOS)
+            im.paste(wide, (x, yy + 532 - wide.height))
+        else:
+            im.paste(fit(pic, 798, 532), (x, yy))
         tag(d, (x, yy), t)
     im.save(os.path.join(P, k + "-contact-sheet.jpg"), quality=88)
 
@@ -67,7 +75,7 @@ if __name__ == "__main__":
     if "sheets" in what:
         built("hob-and-nob", "Hob and Nob, the pump cart", "2.4 m long. Two people pump, the wheels turn twice a stroke.", (("side", "Side"), ("works", "The works under the deck"), ("front", "Front"), ("deck", "Close up")))
         built("reed-duchess", "The Reed Duchess, the paddle steamer", "14 m long. Fourteen boards on each wheel, and either wheel can turn by itself.", (("side", "Side"), ("wheel", "The wheel at work"), ("stern", "Stern"), ("bow", "Bow and cargo")))
-        built("nine-and-the-drum", "Nine and the Drum, the dog sled", "3.2 m sled, 13 m with the team. Ten dogs in harness, every line made fast.", (("side", "Side"), ("sled", "The sled and driver"), ("team", "The team"), ("stern", "From behind")))
+        built("nine-and-the-drum", "Nine and the Drum, the dog sled", "3.2 m sled, 14 m with the team. Nine dogs pull and a spare runs loose beside them.", (("side", "Side"), ("sled", "The sled and driver"), ("team", "The team"), ("stern", "From behind")))
         built("concordia", "The Concordia, the great galley", "20 m long. 84 oars in three banks a side, and either side can back water.", (("side", "Side"), ("oars", "The oars"), ("fan", "The stern"), ("ram", "The bow")))
     if "prints" in what:
         prints()
