@@ -135,6 +135,7 @@ before anyone had looked at him in the running game. After a rebuild, look at th
 Sheet and spec: `docs/art/sheets/monster-minotaur.md`. `build_minotaur.py` grows him with `sculpt.py` (his head is the bull's, a tenth broader, set on a
 man's neck), paints him and writes the file; `minotaur_moves.py` holds his skeleton and his six moves. The idle, the two-fisted smash and the flinch
 are the barrow troll's, turned onto his bones; the walk, the jog and the fall are his own, because a bull's legs bend the other way below the knee.
+His mouth turns down and shows under the nose ring from the front, as drawn: keep the ring's foot on the mouth line, because any lower it reads as a smile.
 Kilt bones swing out ahead of his thighs, and the two links on his left wrist hang down in every move. Python needs `bpy`, `numpy` and `pillow`.
 
     ~/bv/bin/python tools/blender/bpy_run.py tools/blender/monsters/build_minotaur.py -- --work DIR

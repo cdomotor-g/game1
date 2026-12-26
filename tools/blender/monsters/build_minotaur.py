@@ -158,6 +158,7 @@ def shape(h, LO=LO, HI=HI):
     A.loft([BULL.EYE + np.array(v) for v in ((-0.02, 0.20, 0.15), (0.03, 0.03, 0.20), (-0.03, -0.17, 0.17))], [0.035, 0.070, 0.035], 0.08, mirror=True)
     A.loft([BULL.EYE + np.array(v) for v in ((-0.02, 0.14, -0.13), (0.0, -0.02, -0.18), (-0.04, -0.16, -0.17))], [0.012, 0.030, 0.012], 0.05, mirror=True)
     A.ball((0, -4.79, 2.945), (0.27, 0.17, 0.125), 0.06)                                                             # his chin
+    mouth(A)
     A.ball((0, -3.80, 4.27), (0.42, 0.46, 0.29), 0.15)                                                              # and the crown his hair stands on
     P = grid(F)
     near = (P[..., 1] < 0.30) & (P[..., 2] > 1.92) & (np.abs(P[..., 0]) < 0.55)
@@ -269,6 +270,19 @@ def poll(q):
 def jowl(q):
     ax, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]
     return sm(-4.15, -3.70, y) * sm(3.75, 3.35, z) * sm(0.66, 0.5, ax)
+
+
+def mouth_line(ax):
+    """The height of his mouth, out from the middle (bull's units): level under the nose, then turned down at the corners. Never a smile."""
+    return np.interp(ax, (0, 0.10, 0.20, 0.29, 0.36, 0.42), (3.050, 3.040, 3.000, 2.935, 2.880, 2.850))
+
+
+def mouth(A):
+    """His own mouth in place of the bull's: the upper lip hangs over it at the sides, and a full lower lip stands out under it."""
+    A.loft([(0, -5.03, 3.115), (0.18, -5.02, 3.105), (0.29, -4.93, 3.055), (0.345, -4.76, 2.995), (0.36, -4.55, 3.03)], [0.075, 0.080, 0.097, 0.095, 0.07], 0.05, mirror=True)
+    A.loft([(0, -4.955, 2.915), (0.12, -4.945, 2.918), (0.21, -4.885, 2.912), (0.275, -4.76, 2.900), (0.27, -4.52, 2.960)], [0.105, 0.098, 0.072, 0.045, 0.03], 0.05, mirror=True)
+    cut = [(x, BULL.front(A, x, mouth_line(x)) - 0.004, mouth_line(x)) for x in (0, 0.10, 0.20, 0.29)] + [(0.385, -4.76, mouth_line(0.36)), (0.41, -4.58, mouth_line(0.42))]
+    A.loft(cut, [0.024, 0.024, 0.024, 0.022, 0.018, 0.008], 0.030, mode="carve", mirror=True)
 
 
 # ------------------------------------------------------------------ which bone carries what
@@ -485,8 +499,13 @@ def paint(P, N, F, ao, px=None):
     N3 = F.nostril
     deep = np.where(head & (q[:, 1] < -4.6), N3.sample(q), 9)
     c = lay(c, rgb("#1A0F0E")[None], sm(0.020, -0.006, deep))
-    c = lay(c, rgb("#1D1412")[None], head * sm(0.028, 0.008, np.abs(q[:, 2] - 3.03 - 0.03 * sm(-4.75, -4.35, q[:, 1]))) * sm(-4.30, -4.50, q[:, 1]))
-    c = lay(c, rgb("#80695A") * (0.6 + 0.4 * hair)[:, None], head * sm(3.01, 2.97, q[:, 2]) * sm(-4.45, -4.75, q[:, 1]) * 0.75)
+    up = q[:, 2] - mouth_line(qx)                              # above the line of his mouth, and below it
+    face_ = head * sm(-4.40, -4.72, q[:, 1] + 0.06 * n2)
+    spot = 1 + 0.16 * n2 + 0.35 * (S.cells(q, 0.05, 17)[0] - 0.5)
+    c = lay(c, rgb("#7A604E") * spot[:, None], face_ * sm(-0.01, 0.02, up) * sm(0.25, 0.12, up + 0.05 * n2) * sm(0.10, 0.20, qx) * (deep > 0.02) * 0.9)
+    c = lay(c, rgb("#46362D") * spot[:, None], face_ * sm(0.0, 0.02, up) * sm(0.17, 0.12, up) * sm(0.19, 0.13, qx))        # in shadow under the nose, behind the ring
+    c = lay(c, rgb("#846C5A") * (0.6 * spot + 0.4 * hair)[:, None], face_ * sm(-0.015, -0.04, up) * sm(-0.23, -0.11, up + 0.06 * n2) * sm(0.33, 0.25, qx))
+    c = lay(c, rgb("#140C0B")[None], head * sm(0.034, 0.016, np.abs(up)) * sm(-4.42, -4.60, q[:, 1]))
     # ---- hooves, tail, horns
     c = lay(c, HOOF * (0.85 + 0.30 * S.noise(p * (0.25, 0.25, 3), 0.06, 46, 2))[:, None], hoof)
     rope = SKIN * (0.62, 0.60, 0.58) * (0.55 + 0.45 * hair)[:, None]
@@ -632,9 +651,9 @@ def link(top, r, long, bar, face):
 
 def bronze():
     """[(points, normals, faces, bone)]"""
-    s = from_bull((0, -5.06, 3.24))
-    a = np.radians(np.linspace(148, 392, 17))                 # the ring's ends go up into the nostrils
-    ring = tube([s + np.array((0.064 * np.cos(t), -0.014 + 0.020 * sm(0.0, 0.5, np.sin(t)), 0.062 * np.sin(t) - 0.030)) for t in a], 0.0100, 6, closed=False, up=(0, 1, 0))
+    s = from_bull((0, -5.06, 3.21))                           # it hangs in front of his mouth, no lower than the line of it, so that the mouth shows
+    a = np.radians(np.linspace(150, 390, 17))                 # the ring's ends go up into the nostrils
+    ring = tube([s + np.array((0.055 * np.cos(t), -0.037 + 0.024 * (1 + np.sin(t)) + 0.018 * sm(0.12, 0.50, np.sin(t)), 0.050 * np.sin(t))) for t in a], 0.0100, 6, closed=False, up=(0, 1, 0))
     l1, l2 = V.J0[V.IX["link_01"]], V.J0[V.IX["link_02"]]
     return [(*ring, "Head"), (*cuff(), "lowerarm_l"), (*link(l1, 0.024, 0.016, 0.0088, (0, 1, 0)), "link_01"), (*link(l2, 0.024, 0.016, 0.0088, (1, 0, 0)), "link_02")]
 
@@ -852,6 +871,7 @@ def keep(co):
     k = np.maximum(k, 0.60 * sm(1.92, 2.02, z) * sm(0.45, 0.30, ax))
     k = np.maximum(k, 0.80 * sm(-3.8, -4.1, q[:, 1]) * (z > 2.0))
     k = np.maximum(k, 0.92 * sm(-4.75, -4.9, q[:, 1]) * (z > 2.0))
+    k = np.maximum(k, 0.97 * sm(-4.70, -4.80, q[:, 1]) * (z > 2.0) * sm(0.17, 0.12, np.abs(q[:, 2] - mouth_line(np.abs(q[:, 0])))))
     k = np.maximum(k, 0.86 * (ax > 0.30) * (z > 2.36))
     k = np.maximum(k, 0.98 * ((np.linalg.norm(qa - BULL.EYE, axis=1) < 0.20) | (np.linalg.norm(qa - BULL.NOSTRIL, axis=1) < 0.17)))
     k = np.maximum(k, 0.88 * sm(1.12, 1.05, z) * sm(0.50, 0.53, ax))
