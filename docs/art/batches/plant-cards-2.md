@@ -1,13 +1,13 @@
 # plant-cards-2: the other 123 pictures
 
-Kind: a new deck, staged. Nothing the live game reads. 26 Dec 2026. Follows [plant-cards-1](plant-cards-1.md).
+Kind: a new deck, in the live game since 26 Dec 2026. Follows [plant-cards-1](plant-cards-1.md).
 The designer said *"Yes, draw the rest"* to the plan: one plant used a round, naming earns a gold leaf only, and only
 plants known to spread run wild.
 
 ## How they were drawn
 
 Each plant's features, use, clues and story were checked against botanical sources first (`sources` on its card in
-`data/staged/plantcards.json`). Its picture was then drawn by ElevenLabs (GPT Image 2.5, 3:2, 1536 x 1024) with the
+`data/plantcards.json`). Its picture was then drawn by ElevenLabs (GPT Image 2.5, 3:2, 1536 x 1024) with the
 accepted English oak as the style reference and the card's own `art` words as the brief: a large sprig on the left, the
 whole plant on the right. Every picture was compared by eye with the card's `features`; a wrong one was put right by an
 edit of that picture. 142 pictures were drawn for the 123, about 45,900 credits of the 53,000 allowed.
@@ -99,10 +99,12 @@ plant), so their card says what they are and which of the three they play as (`i
 
 ## Played
 
-The four ways to play them are built and switched off (P-119, `?botany=on` on the 3D page). Playing them changed 40
+The four ways to play them are built and in the game (Law 18, from P-119). Playing them changed 40
 cards' USE: a card for a sale pays once a sale (it paid for every unit, with no ceiling), a card that mended a ship or a
 cart mends a tool as well, a boat on foot is a hex more, and water, sand and sacks give 2 or 3 (one was worth a coin or two).
 
-## Not decided
+## Landed
 
-Whether any of it goes into the game.
+The designer, 26 Dec 2026: *Put in the cards and rules now*. All 128 pictures landed in one commit rather than one at a time
+through `ship-art`: each was checked whole and over the pixel floor first, and read back from `main` with a matching
+SHA-256 after. The cards' powers were evened out before then; computer players do not play them yet.

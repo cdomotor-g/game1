@@ -1,0 +1,2093 @@
+{
+  "$comment": "What each plant card's picture was checked against, where the facts came from, and any doubt left (docs/art/batches/plant-cards-1.md and -2.md). For the person checking a card; not in data/manifest.json, so no page loads it.",
+  "plants": {
+    "holm-oak": {
+      "features": [
+        "Evergreen oak with a broad, dense, rounded, very dark crown, often on a short trunk",
+        "Leaves alternate, leathery, 3 to 7 cm long, lance-shaped to oval; edges smooth or gently wavy, spiny only on young trees and low shoots",
+        "Upper side glossy blackish green, underside pale grey and felted with hairs",
+        "Twigs and buds covered in grey down",
+        "Acorns 1.5 to 2 cm, brown, one to three on a short downy stalk, a third to a half inside a pale grey-green cup of flat, pressed-down scales",
+        "Bark brownish black, cracked into small, thin, square plates; never thick or corky"
+      ],
+      "doubt": "'Three thousand years' of feeding pigs was not found in a source. The pasture oak of inland Spain is often split off as Quercus rotundifolia. Britain does not list holm oak as invasive officially, but it spreads there and goats are used to hold it back.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://forest.jrc.ec.europa.eu/media/atlas/Quercus_ilex.pdf",
+        "https://en.wikipedia.org/wiki/Quercus_ilex",
+        "https://kosmossociety.org/trees-and-wood-part-2-theophrastus-on-the-uses-of-timber",
+        "https://plantpono.org/hpwra/quercus-ilex/",
+        "https://www.nationaltrust.org.uk/visit/isle-of-wight/ventnor-downs/goats-on-ventnor-downs"
+      ]
+    },
+    "cork-oak": {
+      "features": [
+        "Bark thick, spongy, grey and deeply furrowed, up to 5 cm deep; where it has been cut the lower trunk is smooth and red-brown",
+        "Evergreen, with an open, spreading, irregular crown on heavy twisting branches",
+        "Leaves alternate, stiff, 3 to 7 cm long, oval, often bulging upward, with 4 to 7 pairs of side veins ending in tiny sharp teeth",
+        "Leaves dark glossy green above, grey-felted below",
+        "Acorns 1.5 to 4.5 cm, red-brown, single or in pairs, half inside the cup",
+        "Cup grey and hairy, its upper scales long, narrow and standing up, so the rim looks shaggy"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://treesandshrubsonline.org/articles/quercus/quercus-suber/",
+        "https://arboretum.harvard.edu/arnoldia-stories/cork-structure-properties-applications/",
+        "https://en.wikipedia.org/wiki/Cork_oak"
+      ]
+    },
+    "aleppo-pine": {
+      "features": [
+        "Needles in pairs, very slender (about 1 mm wide), 6 to 12 cm long, soft yellowish green, sparse and tufted at the shoot ends",
+        "Cones narrow and cone-shaped, 6 to 12 cm long, glossy red-brown, with flat, smooth scales and no prickles",
+        "Each cone sits on a thick stalk of about 1 cm and points back down the branch",
+        "Old closed grey cones stay on the branches for years",
+        "Young bark and branches smooth and silvery grey; the old trunk red-brown and deeply cracked",
+        "Open, airy, uneven crown, often on a leaning or bent trunk"
+      ],
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Pinus_halepensis",
+        "https://conifers.org/pi/Pinus_halepensis.php",
+        "https://en.wikipedia.org/wiki/Retsina",
+        "https://www.fabinet.up.ac.za/publication/pdfs/4937-martin_2024_managing_wildinling_pines.pdf"
+      ]
+    },
+    "stone-pine": {
+      "features": [
+        "Old trees have a wide, flat-topped or gently domed umbrella crown on a tall bare trunk; young ones are round and bushy",
+        "Needles in pairs, stiff, mid-green, 10 to 18 cm long",
+        "Cones heavy and nearly round, 8 to 12 cm long, shiny chestnut brown, with broad, thick, bulging scales",
+        "Seeds large, 15 to 20 mm long, pale brown under a sooty black powder, two to a scale, with almost no wing",
+        "Bark red-brown to orange in big flat plates with dark cracks between",
+        "Limbs rise like umbrella ribs and turn up at the tips"
+      ],
+      "doubt": "Roman use of pine nuts is well known, but the page I found for it would not open, so the story does not name the Romans.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www-archiv.fdm.uni-hamburg.de/b-online/earle/pi/pin/pinea.htm",
+        "https://www.fabinet.up.ac.za/publication/pdfs/4937-martin_2024_managing_wildinling_pines.pdf"
+      ]
+    },
+    "italian-cypress": {
+      "features": [
+        "Planted trees are often a narrow, dark, pointed column; wild ones spread wider, with level branches",
+        "Leaves are tiny scales, 2 to 5 mm long, dark green, blunt, pressed tight to the twig in four rows, never needles",
+        "Twigs thin and cord-like, branching in all directions, not in flat fans",
+        "Cones round to egg-shaped, 2 to 4 cm, with 8 to 14 shield-shaped scales meeting edge to edge, each with a small central point",
+        "Cones green at first, then shiny brown, then grey, and stay on for years",
+        "Bark grey-brown in long, thin, stringy ridges"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://forest.jrc.ec.europa.eu/media/atlas/Cupressus_sempervirens.pdf"
+      ]
+    },
+    "wild-olive": {
+      "features": [
+        "Small, bushy evergreen tree with a twisted grey trunk and stiff, tangled twigs, spiny at the tips on wild plants",
+        "Leaves opposite, in pairs, leathery, narrow, smooth-edged, 2 to 7 cm long, smaller than on orchard trees",
+        "Leaves grey-green above, silvery white below",
+        "Flowers tiny, cream-white, with 4 petals and 2 stamens, in small bunches where leaf meets twig",
+        "Fruits small, oval, about 1 cm long, thin-fleshed, green ripening to black, with one big stone"
+      ],
+      "doubt": "Two thousand years is a common claim, but Wikipedia's dated trees come out at about 300 to 700 years. Leaves turning from the sun was not checked. The spiny twig tips come from general knowledge of the wild form (var. sylvestris), not a page I read.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.treesandshrubsonline.org/articles/olea/olea-europaea/",
+        "https://en.wikipedia.org/wiki/Olive",
+        "https://en.wikipedia.org/wiki/Olea_oleaster",
+        "https://kosmossociety.org/trees-and-wood-part-2-theophrastus-on-the-uses-of-timber"
+      ]
+    },
+    "carob": {
+      "features": [
+        "Broad, dense, rounded evergreen crown reaching low on a thick, rough brown trunk",
+        "Leaves alternate, feather-like, with about 4 pairs of leaflets and usually no leaflet at the tip",
+        "Leaflets oval to nearly round, 3 to 7 cm, leathery, glossy dark green, with slightly wavy edges",
+        "Flowers tiny, without petals, green to red, in short catkin-like spikes growing straight from old branches and trunk",
+        "Pods 10 to 30 cm long and 1.5 to 3.5 cm wide, flat, thick-edged, hanging; green, then leathery and dark brown"
+      ],
+      "doubt": "Sources differ on the number of leaflet pairs (one says 4 to 10); about 4 pairs suits all.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Carob",
+        "https://scalar.usc.edu/works/plants-and-people/carob-tree-vegetative-morphology",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC1686184"
+      ]
+    },
+    "greek-fir": {
+      "features": [
+        "Tall, broad pyramid with long level branches, up to 30 m",
+        "Needles single, flat, stiff, 15 to 35 mm long, ending in a sharp point, set all round the twig",
+        "Needles shiny dark green above, with two pale greenish-white bands below",
+        "Cones stand straight up on the top branches, narrow cylinders 12 to 16 cm long, brownish and resinous",
+        "Small, golden-brown, pointed bracts just stick out between the cone scales",
+        "Bark grey-brown and smooth, cracking into plates with age; twigs smooth and red-brown"
+      ],
+      "doubt": "Theophrastus wrote of 'elate' (fir) in general, which would include this species in southern Greece; no page I read tied a ship to Abies cephalonica by name.",
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://conifers.org/pi/Abies_cephalonica.php",
+        "https://kosmossociety.org/trees-and-wood-part-2-theophrastus-on-the-uses-of-timber"
+      ]
+    },
+    "oriental-plane": {
+      "features": [
+        "Very wide, spreading crown on a massive short trunk with thick, often twisted limbs",
+        "Bark flaking in patches of brown, cream and whitish",
+        "Leaves alternate, 10 to 25 cm, cut more than halfway into 5 to 7 long, narrow lobes, each with a few big teeth",
+        "Leaves bright green, on long stalks",
+        "Fruit balls 2 to 2.5 cm wide and bristly, usually 3 to 6 strung along one hanging stalk"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.treesandshrubsonline.org/articles/platanus/platanus-orientalis/",
+        "https://greekreporter.com/2026/09/03/greek-village-plane-tree-square/"
+      ]
+    },
+    "white-poplar": {
+      "features": [
+        "Leaves alternate, 4 to 15 cm, many with 3 to 5 blunt lobes like a small maple leaf, with uneven teeth",
+        "Leaf underside, young twigs and buds thickly covered in pure white down; upper side dark green",
+        "Bark pale greyish white with rows of black diamond-shaped marks; dark and cracked at the base of old trees",
+        "Broad, rounded, often uneven crown, with young shoots coming up around it from the roots",
+        "Catkins hang; male ones grey with red stamens, female ones greenish, 8 to 10 cm, with small capsules that shed white fluff"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Populus_alba",
+        "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/white-poplar/",
+        "https://chestofbooks.com/architecture/Building-Construction-3-3/Poplar-Populus.html"
+      ]
+    },
+    "date-palm": {
+      "features": [
+        "One tall, straight, unbranched trunk, up to about 20 m, rough with the stubs of old leaves; sometimes a few shoots at its foot",
+        "Crown of long, arching, feather-shaped leaves, 3 to 6 m long, grey-green",
+        "Many stiff, narrow, pointed leaflets along both sides, folded into a V and set at different angles",
+        "Sharp spines, up to 24 cm, on the lower part of each leaf stalk where leaflets would be",
+        "Fruit in big hanging bunches of many yellow to orange strands",
+        "Dates oblong, 2 to 11 cm, yellow or red, ripening to brown, with one grooved seed"
+      ],
+      "doubt": "Weed status rests on Australia, where it has invaded springs at Millstream and Dalhousie.",
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://www.fao.org/3/Y4360E/y4360e05.htm",
+        "https://www.nparks.gov.sg/florafaunaweb/flora/3/4/3414",
+        "https://cdu.edu.au/news/ecologist-links-more-weeds-camels",
+        "https://www.nhm.ac.uk/discover/date-palm-the-cornerstone-of-civilisation.html"
+      ]
+    },
+    "umbrella-thorn": {
+      "features": [
+        "Wide, flat-topped, umbrella-shaped crown on one or a few trunks, 5 to 20 m tall",
+        "Thorns in pairs of two kinds: long, straight and white, and short, brown and hooked, mixed on the same twig",
+        "Leaves tiny and feathery, twice divided, with about 4 to 10 pairs of side stalks and many minute leaflets",
+        "Flowers in small, round, cream-white, scented balls",
+        "Pods twisted into tight coils like springs, 6 to 10 mm wide, pale khaki brown, in bunches",
+        "Bark rough, grey to nearly black, with long twisting cracks"
+      ],
+      "doubt": "One study found that pods can give cows' milk an unpleasant smell; the claim of more milk rests on one source (Winrock).",
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://pza.sanbi.org/node/9642",
+        "https://winrock.org/factnet/fact-net-fact-sheets/acacia-tortilis-fodder-tree-for-desert-sands/",
+        "https://apps.worldagroforestry.org/treedb/AFTPDFS/Acacia_tortilis.PDF",
+        "https://feedipedia.review.fao.org/node/339"
+      ]
+    },
+    "english-oak": {
+      "features": [
+        "leaves nearly stalkless, bunched at the twig tip",
+        "4 to 5 deep rounded lobes a side, smooth edge",
+        "two small ear-shaped lobes at the leaf base",
+        "acorns on a long bare stalk",
+        "broad crown, fissured grey-brown bark"
+      ],
+      "check": "Passes, third picture.",
+      "sources": [
+        "https://www.ucc.ie/en/tree-explorers/trees/a-z/quercusrobur/",
+        "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak",
+        "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/pedunculate-oak"
+      ]
+    },
+    "beech": {
+      "features": [
+        "Bark thin, smooth and silver-grey even on big old trunks",
+        "Leaves alternate, oval, 4 to 10 cm, with 5 to 9 pairs of straight side veins",
+        "Leaf edge wavy with a fringe of fine silky hairs when young, not saw-toothed",
+        "Buds long, slim, sharply pointed and red-brown, standing out from the twig",
+        "Fruit case woody, covered in soft bristles, splitting into four lobes",
+        "One or two shiny brown, sharply three-sided nuts in each case"
+      ],
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://forest.jrc.ec.europa.eu/media/atlas/Fagus_sylvatica.pdf",
+        "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/common-beech",
+        "https://en.wikipedia.org/wiki/Forest_glass"
+      ]
+    },
+    "ash": {
+      "features": [
+        "Leaves opposite, each with 9 to 13 leaflets: pairs along the stalk and one at the tip",
+        "Leaflets oval, pointed, stalkless, 3 to 12 cm long, with fine teeth",
+        "Buds fat, velvety and jet black, in opposite pairs; twigs smooth, grey and flattened where the buds sit",
+        "Fruits are single-winged keys, 2 to 5 cm long, hanging in thick bunches",
+        "Flowers small, purple, without petals, in tufts before the leaves open",
+        "Bark pale grey, smooth when young, later cracked into a net of ridges; tall, open, domed crown"
+      ],
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://ies-ows.jrc.ec.europa.eu/efdac/download/Atlas/pdf/Fraxinus_excelsior.pdf",
+        "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/ash",
+        "https://www.ecan.govt.nz/pest-search/european-ash"
+      ]
+    },
+    "sweet-chestnut": {
+      "features": [
+        "Leaves alternate, long and narrow, 8 to 28 cm by 5 to 9 cm, glossy, ending in a point",
+        "About 20 pairs of straight side veins, each running out to a sharp, bristle-like tooth",
+        "Flowers in long, upright or spreading, creamy yellow catkins in summer",
+        "Husk a green ball densely covered in fine, sharp, branching spines, splitting open in autumn",
+        "Usually 1 to 3 shiny red-brown nuts in a husk, each flat on one side with a small pointed tuft at the tip",
+        "Old bark grey-brown with deep cracks that spiral round the trunk"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://ies-ows.jrc.ec.europa.eu/efdac/download/Atlas/pdf/Castanea_sativa.pdf",
+        "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/sweet-chestnut",
+        "https://www.medievalists.net/2016/04/when-bread-grew-on-trees/"
+      ]
+    },
+    "silver-birch": {
+      "features": [
+        "Bark silvery white and papery with dark cross lines; black, rough and cracked at the foot of old trees",
+        "Slim, light crown with thin branches that hang down at the ends",
+        "Twigs thin, hairless, dark, dotted with small, pale, wart-like bumps",
+        "Leaves alternate, 3 to 7 cm, triangular, long-pointed, with big teeth that carry smaller teeth",
+        "Seed catkins hang, small and cylinder-shaped, 1 to 4 cm, and fall apart into tiny winged seeds",
+        "Next year's pollen catkins sit closed and slim at the twig tips from late summer"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://forest.jrc.ec.europa.eu/media/atlas/Betula_spp.pdf",
+        "https://en.wikipedia.org/wiki/Birch_sap",
+        "https://nzflora.info/factsheet/Taxon/Betula-pendula.html",
+        "https://core.ac.uk/download/386369625.pdf"
+      ]
+    },
+    "scots-pine": {
+      "features": [
+        "needles in twisted pairs, 3 to 8 cm, dull grey-green",
+        "upper trunk thin, flaky and orange",
+        "lower bark thick, plated, grey-brown",
+        "small cones, young green and older grey-brown together",
+        "open, irregular, flat-tiered crown"
+      ],
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://www.ucc.ie/en/tree-explorers/trees/a-z/pinussylvestris/",
+        "https://www.nationalhistoricships.org.uk/sites/default/files/pine_tar_history_and_its_uses_-_april_2011.pdf"
+      ]
+    },
+    "alder": {
+      "features": [
+        "Leaves alternate, nearly round, 4 to 10 cm, widest near the end, dark green and shiny",
+        "Leaf tip blunt or notched, never pointed; edge toothed, with 5 to 7 pairs of side veins",
+        "Fruits like tiny woody cones, 1 to 2 cm, in clusters of 3 to 8 on a branched stalk, green then dark brown, staying all winter",
+        "Buds purple-grey, blunt, on short stalks",
+        "Pollen catkins long and hanging, 5 to 10 cm when open, closed and stubby in autumn",
+        "Bark dark grey-brown, cracked into small square plates; grows at the water's edge"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://forest.jrc.ec.europa.eu/media/atlas/Alnus_glutinosa.pdf",
+        "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/alder/",
+        "https://www.ucc.ie/en/tree-explorers/trees/a-z/alnusglutinosa",
+        "https://www.iucngisd.org/gisd/speciesname/Alnus+glutinosa"
+      ]
+    },
+    "white-willow": {
+      "features": [
+        "Large tree, 10 to 30 m, with rising branches, drooping tips and an uneven, often leaning crown",
+        "Leaves alternate, long and very narrow, 5 to 10 cm by 0.5 to 1.5 cm, pointed at both ends, with very fine teeth",
+        "Leaves covered in silky, silvery white hairs, thickest below, so the whole tree looks pale grey-green",
+        "Twigs slender, bendy, silky at first, then brown; buds flat against the twig",
+        "Catkins upright on short leafy shoots, slim, about 4 cm; male ones yellow with two stamens to a flower, on separate trees from the green female ones",
+        "Bark grey-brown with deep criss-cross ridges"
+      ],
+      "doubt": "Aspirin itself was first made from meadowsweet, one source says. White willow is a second-rate basket willow; osier (Salix viminalis) is the usual one.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Salix_alba",
+        "https://www.treesandshrubsonline.org/articles/salix/salix-alba",
+        "https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/white-willow/",
+        "https://weeds.org.au/profiles/willows-except-weeping"
+      ]
+    },
+    "norway-spruce": {
+      "features": [
+        "Tall, narrow, pointed cone shape; upper branches rise, lower ones droop",
+        "Needles single, stiff, four-sided, 1 to 2.5 cm long, dark green on every side",
+        "Each needle sits on a small woody peg, so bare twigs feel rough",
+        "Twigs orange-brown, mostly hairless",
+        "Cones hang down, long and cylinder-shaped, 9 to 17 cm, brown, with thin, stiff, diamond-shaped scales with ragged tips",
+        "Bark orange-brown and finely flaky, later grey-brown and scaly"
+      ],
+      "doubt": "'A hundred years to grow as tall as a house' in the far north was not checked. Wikipedia says it is considered invasive in some places in the northern US and Canada; I left the weed line off because no second source was read.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/norway-spruce",
+        "https://www-archiv.fdm.uni-hamburg.de/b-online/earle/pi/pic/abies.htm",
+        "https://en.wikipedia.org/wiki/Picea_abies"
+      ]
+    },
+    "siberian-larch": {
+      "features": [
+        "Conifer that turns bright yellow and drops all its needles in autumn; tall, open, narrow crown",
+        "Needles soft, light green, 2 to 5 cm long, in tufts of 15 to 40 on short knobbly spurs",
+        "On this year's long shoots the needles sit singly, in a spiral",
+        "Cones small, egg-shaped, 2 to 5 cm, standing upright on the twig",
+        "Cone scales broad, rounded, slightly curved inward and finely downy outside; old grey cones stay on for years",
+        "Bark grey to red-brown, thick and cracked; young shoots pale straw-yellow"
+      ],
+      "doubt": "No source for boats of Siberian larch planks (only bark canoes; an Arkhangelsk boat find was pine), so the effect moved to building. The very coldest Siberia belongs to another larch (Larix gmelinii). Shoot and bark colour come from general knowledge.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Larix_sibirica",
+        "https://www.conifers.org/pi/Larix_sibirica.php",
+        "https://journal.archaeology.nsc.ru/jour/article/download/1022/734",
+        "https://cyberleninka.ru/article/n/the-indigenous-watercraft-of-northern-eurasia"
+      ]
+    },
+    "sugar-maple": {
+      "features": [
+        "leaves in opposite pairs, about 12 cm long and a little wider, on stalks as long as the blade",
+        "each leaf has 5 pointed lobes, the 3 upper ones large and squarish, the 2 at the base small",
+        "edges smooth between a few big points, with U-shaped notches, never finely saw-toothed",
+        "underside paler green",
+        "hanging paired keys: two round seeds joined, two papery wings about 2.5 cm long in a U",
+        "grey-brown bark in long hard ridges; a large dense rounded crown"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.minnesotawildflowers.info/tree/sugar-maple",
+        "https://www.thecanadianencyclopedia.ca/en/article/maple"
+      ]
+    },
+    "white-oak": {
+      "features": [
+        "leaves alternate, bunched near the twig tip, 10 to 18 cm long, widest above the middle",
+        "7 to 10 rounded finger-like lobes with no bristle on any tip; wedge-shaped base",
+        "blue-green above, whitish below",
+        "acorns about 2 cm long, oblong, the bowl-shaped warty cap covering only the top quarter",
+        "small round red-brown buds clustered at the twig tip",
+        "pale ash-grey bark in loose scaly plates; stout trunk and wide rugged crown"
+      ],
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=35",
+        "https://research.fs.usda.gov/silvics/white-oak",
+        "https://www.fpl.fs.usda.gov/documnts/usda/amwood/247oak.pdf"
+      ]
+    },
+    "eastern-white-pine": {
+      "features": [
+        "needles in bundles of 5, soft, slender, 7 to 13 cm long, blue-green with white lines",
+        "cones hang on long stalks, slim and slightly curved, 10 to 20 cm long",
+        "cone scales thin and rounded with no prickles, tipped with white drops of resin",
+        "young bark smooth and grey-green; old bark dark with broad flat ridges",
+        "very straight tall trunk",
+        "layers of flat, feathery branches that sweep up at the ends"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.maine.gov/dacf/mfs/publications/handbooks_guides/forest_trees/pdf/eastern_white_pine.pdf",
+        "https://dendro.cnre.vt.edu/DENDROLOGY/carddetail.cfm?ID=111",
+        "https://arboretum.psu.edu/?p=18678",
+        "https://www.worldatlas.com/forests/the-tallest-tree-east-of-the-mississippi.html"
+      ]
+    },
+    "douglas-fir": {
+      "features": [
+        "flat soft needles set singly all round the twig, 2 to 3 cm long, blunt or barely pointed",
+        "two pale bands under each needle",
+        "slender, sharply pointed, shiny red-brown buds",
+        "cones hang down, 6 to 10 cm long, egg-shaped and light brown",
+        "from under every cone scale sticks a thin three-pointed bract, like a mouse's back feet and tail",
+        "old bark very thick, corky, dark brown, with deep upright cracks"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://landscapeplants.oregonstate.edu/plants/pseudotsuga-menziesii",
+        "https://en.wikipedia.org/wiki/Douglas-fir"
+      ]
+    },
+    "live-oak": {
+      "features": [
+        "leaves alternate, stiff and leathery, long-oval, 4 to 10 cm long, with smooth, slightly rolled edges and no lobes",
+        "shiny dark green above, pale grey and finely felted below",
+        "acorns slender, 1.5 to 2.5 cm long, dark brown to nearly black, in ones to threes on a shared stalk",
+        "bowl-shaped grey scaly cap over the top third",
+        "dark, thick, deeply furrowed bark on a short stout trunk",
+        "crown much wider than tall, lower limbs sweeping down, hung with grey Spanish moss"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Quercus_virginiana",
+        "https://www.nps.gov/guis/learn/historyculture/the-live-oak-story.htm",
+        "https://usnhistory.navylive.dodlive.mil/Recent/Article-View/Article/3114710/to-procure-the-most-durable-wood-in-the-world-the-live-oak-of-georgia-building"
+      ]
+    },
+    "bald-cypress": {
+      "features": [
+        "soft flat needles 1 to 2 cm long, in two neat rows like a feather, set singly, not in opposite pairs",
+        "light green above and whitish below, turning rust-orange and falling with their twiglets",
+        "round wrinkled cones about 2.5 cm across, purplish green, then brown",
+        "red-brown to grey fibrous bark peeling in long strips",
+        "trunk flares into a wide fluted base",
+        "cone-shaped woody knees standing up from the roots around it"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/taxodium-distichum/",
+        "https://tpwd.texas.gov/huntwild/wild/species/baldcypress",
+        "https://libraryexhibits.uvm.edu/omeka/exhibits/show/uvmtrees/bald-cypress-intro/uses-bald-cypress",
+        "https://arboretum.harvard.edu/stories/cypress-knees-an-enduring-enigma/"
+      ]
+    },
+    "black-spruce": {
+      "features": [
+        "stiff blunt four-sided needles 6 to 15 mm long, set singly all round the twig, dull blue-green",
+        "each needle sits on a tiny woody peg",
+        "young twigs orange-brown and finely hairy",
+        "small egg-shaped cones 1.5 to 3.5 cm long, dark purple when young, grey-brown and nearly round when old",
+        "old cones crowd near the top for years",
+        "very narrow, thin crown with short drooping branches, often a thick club-like tuft at the top; scaly grey-brown bark"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.maine.gov/DACF/mfs/publications/handbooks_guides/forest_trees/pdf/black_spruce.pdf",
+        "https://en.wikipedia.org/wiki/Black_spruce",
+        "https://en.wikipedia.org/wiki/Spruce_beer",
+        "https://colonialbrewer.com/2023/07/12/why-spruce-beer/"
+      ]
+    },
+    "paper-birch": {
+      "features": [
+        "bright white bark with thin dark sideways dashes, peeling in papery curls that show pinkish-orange beneath",
+        "leaves alternate, 5 to 10 cm long, oval with a pointed tip and rounded base",
+        "double-toothed edges, dull dark green above, paler yellow-green below",
+        "slender drooping seed catkins 3 to 5 cm long, brown when ripe",
+        "next year's male catkins, stiff and brown, in twos and threes at the twig tips",
+        "young twigs dark red-brown with pale dots"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Paper_Birch",
+        "https://dnr.state.mn.us/trees/paper-birch.html",
+        "https://thecanadianencyclopedia.ca/en/article/birchbark-canoe"
+      ]
+    },
+    "big-leaf-mahogany": {
+      "features": [
+        "leaves alternate, 20 to 45 cm long, split into 3 to 6 pairs of leaflets with none at the tip",
+        "leaflets pointed ovals with smooth edges and lopsided bases, glossy green; new leaves pinkish red",
+        "tiny greenish-white flowers, 8 mm wide, 5 petals, in loose sprays",
+        "upright woody pod like a big upside-down club, 12 to 20 cm long, grey-brown, on a stout stalk",
+        "pod splits from the base into 5 thick valves, showing packed brown seeds",
+        "seeds flat with one long brown wing, 7 to 12 cm; bark dark and flaking in small patches"
+      ],
+      "doubt": "The wild line rests on one paper: listed as an invader in tropical Asia and spreading on Dominica, but the harm is unproven.",
+      "check": "Passes, third picture.",
+      "sources": [
+        "https://apps.worldagroforestry.org/treedb2/AFTPDFS/Swietenia_macrophylla.PDF",
+        "https://npn.rngr.net/publications/ttsm/species/PDF.2004-03-16.3348/at_download/file",
+        "https://nparks.gov.sg/florafaunaweb/flora/3/1/3150",
+        "https://en.wikipedia.org/wiki/Swietenia_macrophylla",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC3076449"
+      ]
+    },
+    "kapok": {
+      "features": [
+        "leaves like an open hand: 5 to 9 narrow pointed leaflets, 8 to 20 cm long, from the top of one long stalk",
+        "leaflet edges smooth",
+        "hanging pods like small cucumbers, 10 to 25 cm long, brown and leathery, splitting into 5 parts",
+        "pods packed with silky grey-white fluff round small dark round seeds",
+        "flowers 3 cm long, 5 creamy petals, 5 stamens, in clusters on bare branches",
+        "smooth grey trunk with tall thin buttresses, blunt cone-shaped spines on young trunks; flat, wide crown"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.floridamuseum.ufl.edu/caribarch/education/ceiba/",
+        "https://www.nparks.gov.sg/florafaunaweb/flora/2/7/2797"
+      ]
+    },
+    "brazil-nut": {
+      "features": [
+        "leaves set singly near the twig tips, oblong, 17 to 36 cm long, leathery, wavy-edged, with a tiny point",
+        "flowers 3 cm across with 6 pale cream petals",
+        "a thick yellow and white hood curls over the middle of each flower",
+        "round woody brown pod 10 to 12.5 cm across, like a cannonball, with a small lid mark at one end",
+        "10 to 25 three-sided brown nuts, 4 to 5 cm long, packed inside like orange segments",
+        "very tall straight trunk with dark, deeply cracked bark and no buttresses"
+      ],
+      "doubt": "The art shows flowers and a ripe pod together, because flowers come October to December and pods are gathered in January. No page says outright that both hang together.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://sweetgum.nybg.org/science/projects/lp/taxon-details?irn=133412",
+        "https://sweetgum.nybg.org/science/projects/lp/monograph-details/?irn=28468",
+        "https://en.wikipedia.org/wiki/Brazil_nut",
+        "https://www.smithsonianmag.com/science-nature/tasty-brazil-nuts-stun-harvesters-and-scientists-165792030/"
+      ]
+    },
+    "baobab": {
+      "features": [
+        "huge swollen trunk, smooth, shiny grey-brown and folded, up to 28 m round",
+        "thick branches that taper fast, like roots in the air",
+        "leaves like an open hand, 5 to 7 smooth-edged leaflets from one point",
+        "one hanging white flower on a long stalk, up to 20 cm across, 5 broad crumpled petals",
+        "a round brush of hundreds of white stamens under the petals",
+        "egg-shaped fruit 12 to 25 cm long, hard, covered in yellow-brown velvet"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://pza.sanbi.org/node/9652",
+        "https://en.wikipedia.org/wiki/Adansonia_digitata"
+      ]
+    },
+    "african-mahogany": {
+      "features": [
+        "leaves with 4 to 7 pairs of leaflets and none at the tip, crowded at the twig ends",
+        "leaflets oblong, smooth-edged, 7 to 14 cm long, 3 to 4 cm wide, with a long narrow tip",
+        "many small white flowers in loose sprays at the branch ends",
+        "round upright woody pod 5 to 8 cm across, grey-brown, splitting from the top into 5 valves",
+        "flat round brown seeds 2.5 cm wide with a narrow papery wing all the way round",
+        "thick, coarse red-brown bark; tall straight trunk with blunt buttresses"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://apps.worldagroforestry.org/treedb2/AFTPDFS/Khaya_ivorensis.PDF",
+        "https://cites.org/sites/default/files/eng/cop/19/prop/as_received/E-Khaya_spp.pdf",
+        "https://en.wikipedia.org/wiki/Khaya_ivorensis"
+      ]
+    },
+    "oil-palm": {
+      "features": [
+        "single thick trunk wrapped in a spiral of old leaf stumps, often with ferns growing in them",
+        "20 to 40 arching leaves, 3 to 5 m long, with 100 to 160 pairs of narrow leaflets",
+        "leaflets stick out at several angles, so each leaf looks ragged, not flat",
+        "leaf stalks edged with sharp spines",
+        "tight, heavy, spiny bunches of 200 to 2,000 fruits wedged between the leaf bases",
+        "plum-sized oval fruits, 3 to 4 cm long, orange-red below and nearly black at the tip"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://apps.worldagroforestry.org/treedb/AFTPDFS/Elaeis_guineensis.PDF",
+        "https://theconversation.com/red-gold-the-rise-and-fall-of-west-africas-palm-oil-empire-179112",
+        "https://gracesguide.co.uk/Engineers_and_Mechanics_Encyclopedia_1839:_Railways:_Henry_Booth",
+        "https://www.africanhistoryextra.com/p/the-oil-economies-of-pre-colonial",
+        "https://www.iucngisd.org/gisd/pdf.php?sc=377"
+      ]
+    },
+    "teak": {
+      "features": [
+        "very large leaves in opposite pairs, broad ovals 30 to 50 cm long, rough, with smooth edges",
+        "underside pale and hairy with a raised net of veins",
+        "young twigs square, with fine hairs",
+        "big loose upright sprays, up to 45 cm long, of tiny white or pale mauve flowers 8 mm wide",
+        "round fruit inside a puffed-up, papery, pale green husk 2 to 3 cm wide that turns brown",
+        "straight trunk with grey-brown fibrous bark in shallow cracks"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://apps.worldagroforestry.org/treedb/AFTPDFS/Tectona_grandis.PDF",
+        "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=1104",
+        "https://www.nparks.gov.sg/FloraFaunaWeb/Flora/3/1/3178",
+        "https://en.wikipedia.org/wiki/HMS_Trincomalee"
+      ]
+    },
+    "sal": {
+      "features": [
+        "leaves set singly, broad oval, 10 to 25 cm long, shiny and leathery, with a rounded or heart-shaped base and long tip",
+        "smooth edges and 12 to 14 pairs of straight side veins",
+        "new leaves coppery red",
+        "large loose sprays of creamy yellow flowers about 2 cm across, 5 narrow petals",
+        "nut-like fruit 1 cm long with 5 papery wings 5 to 7.5 cm long, 3 longer and 2 shorter",
+        "tall straight trunk, dark brown bark with deep upright cracks"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://apps.worldagroforestry.org/treedb/AFTPDFS/Shorea_robusta.PDF",
+        "https://en.wikipedia.org/wiki/Shorea_robusta",
+        "https://www.nparks.gov.sg/florafaunaweb/flora/6/7/6720",
+        "https://ucost.uk.gov.in/plants/409"
+      ]
+    },
+    "banyan": {
+      "features": [
+        "long brown roots hang from the branches; some have reached the ground and thickened into trunks",
+        "leaves set singly, thick, leathery broad ovals 10 to 25 cm long, blunt-tipped, smooth-edged",
+        "shiny green above, finely hairy below, with pale veins, 3 or more meeting at the base",
+        "stout hairy leaf stalks 2 to 7 cm long",
+        "round figs 1.5 to 2.5 cm wide, stalkless, in pairs where leaf joins twig, orange-red when ripe",
+        "very wide low crown on many smooth grey trunks"
+      ],
+      "doubt": "The University of Florida says it has been listed as invasive in some tropical regions but is not a problem in Florida, so there is no wild line.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://powo.science.kew.org/taxon/852482-1/general-information",
+        "https://en.wikipedia.org/wiki/Banyan",
+        "https://www.nparks.gov.sg/florafaunaweb/flora/2/8/2899",
+        "https://plant-directory.ifas.ufl.edu/plant-directory/ficus-benghalensis"
+      ]
+    },
+    "coconut-palm": {
+      "features": [
+        "single slender grey trunk, often leaning and swollen at the base, ringed with leaf scars",
+        "20 to 40 feather-shaped leaves, 4 to 6 m long, in a loose crown",
+        "80 to 100 pairs of long narrow leaflets lying flat along each leaf",
+        "branched cream-yellow flower sprays about 1.3 m long from a boat-shaped woody sheath",
+        "smooth oval fruits up to 30 cm long, green, yellow or orange, then brown, hanging in bunches",
+        "thick stringy husk round a hard brown shell with 3 dark eyes; white flesh and clear water inside"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://nparks.gov.sg/florafaunaweb/flora/5/6/5618",
+        "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:666160-1/general-information",
+        "https://source.washu.edu/2011/06/deep-history-of-coconuts-decoded/"
+      ]
+    },
+    "bamboo": {
+      "features": [
+        "a dense clump of many canes growing close together, 6 to 18 m tall",
+        "canes 3 to 8 cm thick, pale blue-green with a white bloom when young, dull green to yellow later",
+        "slightly swollen joints every 30 to 45 cm",
+        "many thin branches at each joint, one thicker than the rest, starting low down",
+        "narrow pointed leaves 5 to 25 cm long, 1 to 3 cm wide, smooth-edged, on tiny stalks",
+        "papery straw-brown sheaths round new shoots; flowers only after many years"
+      ],
+      "doubt": "flora.json only says Bamboo. I chose Dendrocalamus strictus (male bamboo): Indian, forms clumps, about 15 m tall.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dendrocalamus_strictus",
+        "https://www.guaduabamboo.com/blog/dendrocalamus-strictus",
+        "https://www.discoverwildlife.com/plant-facts/whats-the-fastest-growing-plant"
+      ]
+    },
+    "river-red-gum": {
+      "features": [
+        "smooth bark shedding white and grey, rough at the base",
+        "hanging, lance-shaped, stalked, dull green leaves",
+        "buds in bunches of 7, each with a beaked cap",
+        "white to cream flowers with no petals",
+        "small gumnuts with 4 pointed teeth sticking out"
+      ],
+      "check": "Passes in every form, third picture. One count is off: the bunch shows 6 buds where the flora says 7. Buds do drop, so it was let stand.",
+      "sources": [
+        "https://vicflora.rbg.vic.gov.au/flora/taxon/b81ef7c6-89a0-45d7-9b2b-cebb16c7033a",
+        "https://apps.lucidcentral.org/plants_se_nsw/text/entities/eucalyptus_camaldulensis_subsp._camaldulensis.htm",
+        "https://sea.museum/2016/12/15/australias-first-watercraft/canoes",
+        "https://collections.sea.museum/objects/33588/murray-river-indigenous-bark-canoe",
+        "https://en.wikipedia.org/wiki/Eucalyptus_camaldulensis (where it runs wild)"
+      ]
+    },
+    "mountain-ash": {
+      "features": [
+        "very tall straight trunk, rough grey-brown fibrous bark on the lowest 15 m or so",
+        "smooth cream to pale grey bark above, with long ribbons of shed bark hanging in the crown",
+        "leaves set singly, hanging, curved like a sickle, 9 to 23 cm long, glossy green on both sides, lopsided at the base",
+        "flower clusters in pairs where leaf joins twig, 9 to 15 in each",
+        "white flowers with a brush of stamens and no petals; small club-shaped buds with a round cap",
+        "small cup-shaped woody fruits 5 to 9 mm long, with 3 valves, on short stalks"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://vicflora.rbg.vic.gov.au/flora/taxon/dd6d3616-c231-429b-a75a-decff7a1661b",
+        "https://keys.lucidcentral.com/euclid/pdf/entities/eucalyptus_regnans.pdf",
+        "https://www.woodsolutions.com.au/wood-species/hardwood/ash-mountain",
+        "https://en.wikipedia.org/wiki/Menara_(tree)",
+        "https://www.guinnessworldrecords.com/world-records/572236-tallest-flowering-plant-angiosperm"
+      ]
+    },
+    "golden-wattle": {
+      "features": [
+        "no true leaves: flat, leathery, sickle-shaped leaf stalks, 9 to 15 cm long, 1 to 3.5 cm wide, set singly",
+        "shiny dark green, smooth-edged, with one main vein",
+        "fluffy bright golden balls, 40 to 100 tiny flowers in each",
+        "the balls grow in long branching sprays, many together",
+        "flat, nearly straight pods 5 to 14 cm long, 5 to 8 mm wide, dark brown when ripe",
+        "small open tree 3 to 8 m tall with smooth dark brown to grey bark"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Acacia_pycnantha",
+        "https://anbg.gov.au/acacia/species/A-pycnantha.html",
+        "https://austehc.unimelb.edu.au/tia/236.html"
+      ]
+    },
+    "she-oak": {
+      "features": [
+        "drooping grey-green jointed twigs 23 to 38 cm long and only 1 mm thick, like horsetail",
+        "leaves only tiny pale teeth, 7 or 8 in a ring at each joint, joints 5 to 8 mm apart",
+        "male flowers in slim brown spikes 1 to 4 cm long at the twig tips",
+        "female flowers in small round dark red tufts on short side stalks",
+        "woody oval cones 1 to 2.4 cm long with rows of small open beaks",
+        "grey-brown bark, rough and furrowed, flaking in oblong pieces"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://trees.stanford.edu/ENCYC/CASeq.htm",
+        "https://apps.worldagroforestry.org/treedb2/AFTPDFS/Casuarina_equisetifolia.PDF",
+        "https://pursuit.unimelb.edu.au/articles/restoring-australias-she-oaks-means-listening-to-indigenous-knowledges",
+        "https://en.wikipedia.org/wiki/Filao_tree"
+      ]
+    },
+    "kauri": {
+      "features": [
+        "huge smooth grey column of a trunk, 3 to 4 m thick, with no low branches",
+        "blue-grey bark flaking in thick round scales, leaving a hammered pattern, rust brown beneath",
+        "thick leathery flat leaves 2 to 3.5 cm long, oblong with a blunt tip, no stalk, alternate to nearly opposite",
+        "round female cones 5 to 7.5 cm across, green turning brownish red",
+        "stout finger-shaped male cones 2 to 5 cm long",
+        "massive upswept branches in a broad crown above the other trees"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://nzpcn.org.nz/flora/species/agathis-australis",
+        "https://www.teara.govt.nz/en/kauri-forest/print",
+        "https://teara.govt.nz/en/zoomify/33222/kauri-spars"
+      ]
+    },
+    "southern-beech": {
+      "features": [
+        "tiny stiff leaves 0.6 to 2 cm long, set alternately, triangular to nearly round",
+        "coarse blunt teeth along each leaf edge, dark glossy green above",
+        "new spring leaves golden bronze, pink or orange",
+        "small hanging rusty male flowers, one by one, each a six-lobed bell with 8 to 12 stamens",
+        "woody fruit cup 6 mm long with rows of curved-back scales, holding 3 small winged nuts",
+        "rough dark trunk covered in moss, sometimes with round orange fungus balls"
+      ],
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://flora.tmag.tas.gov.au/pdf/Nothofagaceae_2019_1.pdf",
+        "https://pft.tas.gov.au/tree-species/myrtle-beech",
+        "https://en.wikipedia.org/wiki/Nothofagus_cunninghamii"
+      ]
+    },
+    "snow-gum": {
+      "features": [
+        "short, twisted, often many-stemmed trunk",
+        "smooth white, cream and grey bark with yellow and pink patches, peeling in ribbons, sometimes scribbled",
+        "thick glossy adult leaves 6 to 20 cm long, alternate, lance-shaped and often curved",
+        "leaf veins running nearly parallel from stalk to tip",
+        "white fluffy flowers with many stamens and no petals, from clusters of 7 to 15 club-shaped buds",
+        "woody cup-shaped fruit 5 to 11 mm across"
+      ],
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Eucalyptus_pauciflora",
+        "https://keys.lucidcentral.com/euclid/pdf/entities/eucalyptus_pauciflora_subsp._niphophila.pdf",
+        "https://koala.nsw.gov.au/sites/default/files/research-results-catchment-hydrology-1965.pdf"
+      ]
+    },
+    "monkey-puzzle": {
+      "features": [
+        "stiff leathery triangular leaves about 3 cm long and 2 cm wide at the base, sharp-tipped, spiralled and overlapping all round the branch",
+        "rope-like branches in rings, bare trunk below, umbrella crown when old",
+        "grey bark cracked into plates like tortoiseshell",
+        "round female cones 15 to 20 cm across",
+        "brown drooping male cones 8 to 12 cm long, usually on a separate tree",
+        "seeds 4 to 5 cm long, slim, shiny brown"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://threatenedconifers.rbge.org.uk/conifers/araucaria-araucana",
+        "https://www.culturalsurvival.org/node/4330"
+      ]
+    },
+    "parana-pine": {
+      "features": [
+        "tall bare straight trunk with a flat candelabra crown, branches in rings of 4 to 8 turning up at the ends",
+        "leaves tufted at the branch ends, flat, lance-shaped, 3 to 6 cm long and 6 mm wide, sharp-tipped, dark green",
+        "leaves with gaps between them, not packed like armour",
+        "round chestnut-brown female cones up to 25 cm long",
+        "slim male cones 10 to 18 cm long, usually on a separate tree",
+        "light brown wedge-shaped seeds about 5 cm long"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://conifers.org/ar/Araucaria_angustifolia.php",
+        "https://threatenedconifers.rbge.org.uk/conifers/araucaria-angustifolia"
+      ]
+    },
+    "polylepis": {
+      "features": [
+        "twisted, leaning, many-stemmed small tree",
+        "thick red-brown bark peeling in many paper-thin sheets",
+        "leaves crowded at the twig ends, each with 3 leaflets joined at one point",
+        "leaflets narrow, 1.4 to 2.7 cm long, with rounded teeth and a blunt or notched tip",
+        "leaflet undersides yellowish with short sticky hairs",
+        "hanging strings of small flowers with green sepals, no petals and red to purple anthers; small dry spiny fruits"
+      ],
+      "doubt": "The mist-catching source speaks of queñua woods in general, not P. incana by name. The record for height belongs to a cousin, P. tarapacana, hence the learnFix.",
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9849045",
+        "https://www.govinfo.gov/content/pkg/GOVPUB-SI-PURL-gpo112202/pdf/GOVPUB-SI-PURL-gpo112202.pdf",
+        "https://en.wikipedia.org/wiki/Polylepis",
+        "https://geographical.co.uk/science-environment/how-polylepis-forests-are-reshaping-the-andes"
+      ]
+    },
+    "yellowwood": {
+      "features": [
+        "long narrow strap-shaped leaves, glossy dark green, spiralled along the twig, with one central vein",
+        "new leaves in pale green or bronze clusters at the branch tips",
+        "round grey-blue seed about 1 cm across sitting on a swollen purple stalk",
+        "male cones like slim catkins, on separate trees",
+        "grey bark, smooth when young, later grooved lengthwise and peeling in strips",
+        "tall straight evergreen tree 20 to 30 m high"
+      ],
+      "doubt": "The page I read calls the leaves long and narrow without a length; the 7 cm in the art is from general knowledge.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://pza.sanbi.org/node/10807"
+      ]
+    },
+    "african-juniper": {
+      "features": [
+        "tall straight tree, 30 m or more, pointed when young and open when old",
+        "tiny grey-green scale leaves about 1 mm long, pressed tightly to thin cord-like twigs",
+        "young shoots with sharp needle leaves 1 to 2 cm long in threes",
+        "round waxy berry-like cones 4 to 8 mm wide, reddish brown to blue-black",
+        "tiny yellowish male cones 3 mm long at twig tips",
+        "thin red-brown bark peeling in papery strips"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://apps.worldagroforestry.org/treedb/AFTPDFS/Juniperus_procera.PDF",
+        "https://apps.worldagroforestry.org/usefultrees/pdflib/Juniperus_procera_KEN.pdf",
+        "https://api.parliament.uk/historic-hansard/commons/1926/feb/08/pencil-cedar-industry"
+      ]
+    },
+    "deodar": {
+      "features": [
+        "about 30 needles in each tuft on short side shoots, 3 to 5 cm long, sharp, blue-green",
+        "single needles spiralled along the long new shoots",
+        "upright barrel-shaped cones 7 to 10 cm long and 5 to 6 cm wide, bluish then red-brown",
+        "slim upright male cones shedding yellow pollen in autumn",
+        "level branches with drooping tips",
+        "young trees with a pointed crown and a nodding top shoot"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://conifers.org/pi/Cedrus_deodara.php",
+        "https://en.wikipedia.org/wiki/Cedrus_deodara"
+      ]
+    },
+    "tamarisk": {
+      "features": [
+        "thin drooping grey-green twigs that look jointed",
+        "leaves only tiny clasping scales under 2 mm long, often white with salt",
+        "slender flower spikes 2 to 6 cm long and 5 mm wide at the twig ends",
+        "tiny white to pale pink flowers with 5 petals and 5 stamens",
+        "small three-sided capsules 3 mm long, releasing seeds with a tuft of hairs",
+        "reddish-brown to grey bark on a stout trunk"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://data.environment.sa.gov.au/Content/Publications/FSA_Tamaricaceae_01.pdf",
+        "https://en.wikipedia.org/wiki/Tamarix_aphylla",
+        "https://www.fao.org/4/t0122e/t0122e0f.htm"
+      ]
+    },
+    "tree-fern": {
+      "features": [
+        "slim brown trunk up to 10 m, covered in peg-like stumps of old stalks",
+        "one crown of arching, nearly level fronds up to 4 m long, each divided three times",
+        "fronds green above and chalky silver-white beneath",
+        "young stalks silvery white with pale brown scales",
+        "round brown spore cases in neat dots under the leaflets, no flowers or fruit",
+        "tight scaly coiled new fronds at the crown; no skirt of dead fronds"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.nzpcn.org.nz/flora/species/alsophila-dealbata/",
+        "https://blog.tepapa.govt.nz/2014/02/02/the-silver-fern-what-is-it/",
+        "https://www.tepapa.govt.nz/discover-collections/read-watch-play/maori/significance-silver-fern"
+      ]
+    },
+    "boab": {
+      "features": [
+        "swollen bottle-shaped grey trunk up to 5 m thick with short stout branches",
+        "leaves like an open hand, up to 9 leaflets from one point, 7.5 to 11 cm long",
+        "leaves only in the wet season, bare in the dry",
+        "big white to cream flowers 7 to 13 cm long with 5 narrow petals and a brush of many long stamens",
+        "oval brown velvety pods up to 18 cm long with white powdery pith and dark seeds"
+      ],
+      "check": "Passes, first picture. Note: shows 6 to 7 leaflets a leaf; the most is 9.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Adansonia_gregorii",
+        "https://florabase.dbca.wa.gov.au/browse/profile/4995",
+        "https://anpsa.org.au/?p=9332"
+      ]
+    },
+    "paperbark": {
+      "features": [
+        "thick spongy bark in many papery layers of white, cream and grey, peeling in sheets",
+        "flat leathery leaves 5.5 to 12 cm long and 1 to 3 cm wide, alternate, dull grey-green",
+        "five clear veins running along the length of each leaf",
+        "creamy white bottlebrush flower spikes 2 to 5 cm long at the branch tips",
+        "stamens in 5 bundles around each small flower",
+        "small woody cup-shaped capsules 2.5 to 4 mm long, stalkless, crowded round the older twig"
+      ],
+      "doubt": "The pages I read name the species but say only 'traditionally' or 'some Aboriginal Peoples', not which peoples.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Melaleuca_quinquenervia",
+        "https://fieldofmar-e.schools.nsw.gov.au/fact-sheets/plants/paper-bark-tea-tree-fact-sheet"
+      ]
+    },
+    "pandanus": {
+      "features": [
+        "thick pale trunk standing on slanting stilt roots",
+        "long strap leaves 90 to 150 cm long and 5 to 7 cm wide, spiralled in tufts at the branch ends",
+        "small sharp teeth along both leaf edges and under the midrib",
+        "round to oval fruit head 8 to 30 cm long made of 40 to 80 wedge-shaped keys, green turning yellow to orange",
+        "male trees with hanging clusters of tiny flowers among creamy white leafy bracts about 30 cm long"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://ntbg.org/database/plants/detail/pandanus-tectorius",
+        "https://en.wikipedia.org/wiki/Pandanus_tectorius",
+        "https://umaine.edu/hudsonmuseum/oceania/outrigger-canoe-models/"
+      ]
+    },
+    "ponderosa-pine": {
+      "features": [
+        "needles in bundles of 3, 13 to 25 cm long, tufted at the branch ends",
+        "old bark orange-brown in big flat plates that flake like jigsaw pieces",
+        "young bark dark brown and rough",
+        "oval brown cones 8 to 15 cm long",
+        "each cone scale tipped with a small outward-pointing prickle",
+        "tall straight trunk, commonly 27 to 40 m, with an open crown"
+      ],
+      "doubt": "The source is about Black Hills mines, best known for gold, not copper; the use (shoring mine tunnels) is sound.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://foresthistory.org/wp-content/uploads/2016/11/clow_Timber-Users-Timber-Savers.pdf",
+        "https://ucanr.edu/sites/forestry/Ecology/Identification/Ponderosa_Pine_Pinus_ponderosa/"
+      ]
+    },
+    "longleaf-pine": {
+      "features": [
+        "bright green flexible needles in bundles of 3, 15 to 30 cm long, in big pompom tufts",
+        "fat silvery-white buds at the shoot tips",
+        "large brown cones 15 to 25 cm long with small prickles on the scales",
+        "purple male cones in clusters in early spring",
+        "orange-brown bark in thin flaky plates",
+        "tall straight trunk with few branches; young plants look like tufts of grass"
+      ],
+      "check": "Passes, first picture. Note: needles too crowded to count three to a bundle.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/all/pinus-palustris/",
+        "https://www.srs.fs.usda.gov/pubs/misc/ag_654/volume_1/pinus/palustris.htm",
+        "https://www.ncanchor.org/anchor/naval-stores-and-longleaf"
+      ]
+    },
+    "saguaro": {
+      "features": [
+        "tall green column up to 12 m or more, with a few thick arms curving upward",
+        "deep pleats running up the stem, lined with clusters of sharp spines up to 7 cm long",
+        "waxy white flowers 9 to 12 cm long with a ring of very many yellow stamens, crowded at the stem tops",
+        "oval fruit 6 to 9 cm long, splitting open to show ruby red flesh and tiny black seeds",
+        "no leaves at all"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.nps.gov/sagu/learn/nature/saguaro.htm",
+        "https://home.nps.gov/sagu/learn/historyculture/upload/Saguaro-Fruit-A-Traditional-Harvest-Brief.pdf",
+        "https://en.wikipedia.org/wiki/Saguaro"
+      ]
+    },
+    "quebracho": {
+      "features": [
+        "straight trunk with brownish-grey bark and a crown shaped like an upside-down cone",
+        "young branches spiny at the joints",
+        "leaves simple and narrow like a willow's, leathery, glossy, smooth-edged, alternate",
+        "tiny five-part greenish-yellow flowers in loose bunches, male and female on separate trees",
+        "woody fruit with one oblong wing, red at first then brown",
+        "dark red, very hard heartwood"
+      ],
+      "doubt": "I could not open a flora page for the leaves: 'willow-leaf' comes from its common name; glossy, leathery, alternate and the flower colour are from general knowledge.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Schinopsis_balansae",
+        "https://en.wikipedia.org/wiki/Schinopsis",
+        "https://rjb.revistas.csic.es/index.php/rjb/article/download/346/341/344",
+        "https://billiken.lat/interesante/sabias-que-el-quebracho-colorado-chaqueno-es-el-arbol-forestal-nacional-argentino/"
+      ]
+    },
+    "ombu": {
+      "features": [
+        "very wide swollen base like a mound of roots, up to 4 m across",
+        "short thick trunks with smooth pale grey-brown bark and a wide umbrella crown",
+        "smooth oval leaves up to 15 cm long, alternate, on long pinkish stalks with a pinkish midrib",
+        "drooping spikes 10 to 15 cm long of small creamy white flowers at the branch tips",
+        "male and female flowers on separate trees",
+        "juicy ribbed berries in hanging strings, yellow turning black"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Phytolacca_dioica",
+        "https://apps.worldagroforestry.org/treedb/AFTPDFS/Phytolacca_dioica.PDF"
+      ]
+    },
+    "chilean-palm": {
+      "features": [
+        "massive smooth grey trunk over 1 m thick, often bulging, narrowing near the top",
+        "faint diamond-shaped leaf scars on the trunk",
+        "feather leaves 4 to 5 m long, blue-green above and greyer below, about 120 leaflets on each side",
+        "leaf stalks without spines",
+        "reddish-brown flower clusters among the leaves, each with a large woody boat-shaped cover",
+        "egg-shaped orange-yellow fruit 4 cm long, each with one round seed like a tiny coconut with 3 pores"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://hortflora.rbg.vic.gov.au/taxon/adad4bbe-5340-11e7-b82b-005056b0018f",
+        "https://www.treesandshrubsonline.org/articles/jubaea/jubaea-chilensis/",
+        "https://www.nationalarboretum.act.gov.au/living-collections/forests-and-trees/forest-26"
+      ]
+    },
+    "alerce": {
+      "features": [
+        "Tiny scale-like leaves about 3 mm long, in whorls of three round the shoot, never opposite pairs",
+        "Two white bands on the underside of each leaf",
+        "Slender drooping branchlets, not flattened into fans",
+        "Round woody cones only 6 to 8 mm across, nine scales in three rings of three, green then brown",
+        "Reddish-brown bark, deeply furrowed and peeling in long fibrous strips",
+        "Very tall straight trunk with a narrow, rough pyramid crown"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.conifers.org/cu/fi/",
+        "https://threatenedconifers.rbge.org.uk/conifers/fitzroya-cupressoides",
+        "https://revistas.ucm.es/index.php/RASO/article/download/95182/4564456569162/4564456709512",
+        "https://en.wikipedia.org/wiki/Real_de_alerce",
+        "https://en.wikipedia.org/wiki/Fitzroya"
+      ]
+    },
+    "hagenia": {
+      "features": [
+        "Large feather leaves up to 50 cm long, alternate, crowded at the branch ends",
+        "Up to 17 narrow leaflets, 9 to 15 cm long, toothed, with silky hairs on the edges",
+        "A leafy wing on each side of the leaf stalk that wraps the thick twig like a sheath",
+        "Huge drooping, much-branched flower clusters up to 60 cm long, the female ones pink-red",
+        "Tiny flowers with papery, veined sepal-like lobes instead of showy petals",
+        "Pale red-brown flaking bark and a broad umbrella crown"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://uses.plantnet-project.org/en/Hagenia_abyssinica_(PROTA)"
+      ]
+    },
+    "chir-pine": {
+      "features": [
+        "Needles in bundles of three, never two or five",
+        "Needles 20 to 35 cm long, slender, yellowish green, drooping in tassels at the branch ends",
+        "Heavy egg-shaped woody cones 12 to 24 cm long, with thick scales",
+        "Red-brown bark in thick plates with deep dark cracks between them",
+        "Tall straight trunk, bare low down, with an open rounded crown"
+      ],
+      "doubt": "Pitch for waterproofing is sourced; I found no page saying chir pitch in particular went on boats, so the story says wood, not ships.",
+      "check": "Passes, first picture. Note: needles too crowded to count three to a bundle.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Pinus_roxburghii",
+        "https://temperate.theferns.info/plant/Pinus+roxburghii",
+        "https://www.fao.org/4/XII/0060-A1.htm"
+      ]
+    },
+    "camphor-laurel": {
+      "features": [
+        "Alternate oval leaves 5 to 10 cm long with a drawn-out point and smooth, slightly wavy edges",
+        "Three clear main veins from near the leaf base, with a tiny bump where they fork",
+        "Glossy green above, paler and dull below, on slim stalks 2 to 4 cm long",
+        "Tiny greenish-white flowers about 3 mm long with 6 lobes, in loose sprays",
+        "Round shiny black berries about 10 mm wide, each on a small green cup",
+        "Broad rounded evergreen crown and rough grey-brown bark"
+      ],
+      "doubt": "Ages of the old Japanese camphor trees are estimates; I did not read a page confirming two thousand years, so the learnFix is the cautious figure.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://weeds.dpi.nsw.gov.au/Weed?id=28",
+        "https://www3.ctahr.hawaii.edu/gsp/doc/Forestry/Little_Skolmen_CFT/CFT_Cinnamomum_camphora.pdf"
+      ]
+    },
+    "himalayan-oak": {
+      "features": [
+        "Evergreen leaves, alternate, narrow and pointed, 6 to 18 cm long and 3 to 5 cm wide",
+        "8 to 15 sharp teeth on each leaf edge, none near the base",
+        "Dark green and smooth above, dense white felt below, with straight side veins",
+        "Acorns single or in twos and threes, 1 to 2.5 cm long, about half inside a downy scaly cup",
+        "Grey bark that peels off in large flakes",
+        "New leaves purplish pink and downy"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.treesandshrubsonline.org/articles/quercus/quercus-leucotrichophora/",
+        "https://en.wikipedia.org/wiki/Quercus_leucotrichophora",
+        "https://feedipedia.org/node/108",
+        "https://www.downtoearth.org.in/coverage/magnificient-no-more-12039"
+      ]
+    },
+    "blue-pine": {
+      "features": [
+        "Needles in bundles of five, never two or three",
+        "Needles 15 to 20 cm long, soft and slender, drooping, green outside with blue-white lines inside",
+        "Long narrow cones 20 to 30 cm long that hang down, pale brown and sticky with resin",
+        "Cone scales thin and wedge-shaped, with a blunt tip and no prickle",
+        "Smooth, pale, slightly bluish young shoots",
+        "Bark smooth and grey when young, cracked with age"
+      ],
+      "check": "Passes, first picture. Note: needles too crowded to count five to a bundle.",
+      "sources": [
+        "https://conifers.org/pi/Pinus_wallichiana.php",
+        "https://stories.rbge.org.uk/archives/25642"
+      ]
+    },
+    "himalayan-birch": {
+      "features": [
+        "Thin shiny bark, reddish brown to white, peeling in broad level bands",
+        "Dark level dashes (lenticels) across the bark",
+        "Alternate oval leaves 5 to 10 cm long, pointed, with a toothed edge",
+        "Straight paired side veins, slightly hairy leaves",
+        "Short thick female catkins, usually single, sometimes in pairs",
+        "Often several stems, up to 20 m, shrubby at the tree line"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Betula_utilis",
+        "https://stories.rbge.org.uk/archives/25197"
+      ]
+    },
+    "himalayan-fir": {
+      "features": [
+        "Single flat needles 2 to 6 cm long with a notched tip, never in bundles",
+        "Two broad white bands under each needle, dark glossy green above",
+        "Needles in several ranks with a V-shaped gap along the top of the shoot",
+        "Red-brown, deeply grooved shoots with big round sticky buds",
+        "Upright barrel-shaped cones 14 to 20 cm long, violet-purple when young, brown when ripe",
+        "Dark grey, rough, scaly bark and level branches in a broad cone shape"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://mail.conifers.org/pi/Abies_spectabilis.php",
+        "https://threatenedconifers.rbge.org.uk/conifers/abies-spectabilis",
+        "https://stories.rbge.org.uk/archives/25230"
+      ]
+    },
+    "lentisk": {
+      "features": [
+        "evergreen, leathery, alternate leaves",
+        "leaflets in even pairs with no end leaflet, winged stalk",
+        "tiny flowers and berries in tight clusters where leaf meets twig",
+        "berries peppercorn-sized, red then black",
+        "low dense bush of dry Mediterranean slopes"
+      ],
+      "check": "Passes, third picture.",
+      "sources": [
+        "https://www.beanstreesandshrubs.org/browse/pistacia/pistacia-lentiscus-l/",
+        "https://ich.unesco.org/en/RL/mastiha-cultivation-in-chios-00993",
+        "https://www.nationalgeographic.com/travel/article/fascinating-chios-island-only-home-of-healing-plant",
+        "https://en.wikipedia.org/wiki/Mastic_(plant_resin)"
+      ]
+    },
+    "myrtle": {
+      "features": [
+        "Leaves in opposite pairs, 2.5 to 5 cm long, pointed oval, smooth-edged, almost stalkless",
+        "Leaves glossy dark green above and paler below",
+        "White flowers about 2 cm wide, single on slim stalks from the leaf joints",
+        "Five rounded petals, five short sepals and a big brush of many white stamens",
+        "Oblong blue-black berries about 1 cm long with the little sepal crown still on the end",
+        "Dense, very leafy evergreen bush"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Myrtus",
+        "https://treesandshrubsonline.org/articles/myrtus/myrtus-communis/"
+      ]
+    },
+    "rosemary": {
+      "features": [
+        "Narrow leathery leaves 2 to 5 cm long, about 2 to 3 mm wide, in opposite pairs with no stalk",
+        "Dark green above, white felt below, with edges rolled under and a blunt tip",
+        "Pale violet-blue two-lipped flowers in small clusters of two or three at the leaf joints",
+        "Two long curved stamens arching out of each flower",
+        "Dark, purplish, downy calyx round each flower",
+        "Woody, bushy evergreen shrub, old stems rough and grey-brown"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.treesandshrubsonline.org/articles/salvia/salvia-rosmarinus/",
+        "https://en.wikipedia.org/wiki/Rosemary"
+      ]
+    },
+    "spanish-broom": {
+      "features": [
+        "Smooth, round, rush-like green stems that stand upright and look bare",
+        "Few small narrow leaves, 1 to 2.5 cm long, that soon fall",
+        "Large yellow pea flowers, up to 2.5 cm long, in loose spikes at the stem tips",
+        "Flat narrow pods 5 to 10 cm long and about 5 mm wide, green then black, with 10 to 15 seeds",
+        "No spines anywhere",
+        "Tall open shrub, 2 to 4 m"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Spartium",
+        "https://www.fs.usda.gov/database/feis/plants/shrub/spajun/all.html"
+      ]
+    },
+    "oleander": {
+      "features": [
+        "Narrow leathery leaves 5 to 21 cm long, mostly in whorls of three, sometimes pairs",
+        "One strong pale midrib with many fine side veins, smooth edges",
+        "Pink funnel-shaped flowers 2.5 to 5 cm wide with five petals set like a pinwheel",
+        "A frilly fringe in the throat of each flower",
+        "Fruit a pair of long narrow pods, 5 to 23 cm, splitting to free seeds with tufts of hair",
+        "Many-stemmed evergreen bush, 2 to 6 m"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:80460-1/general-information",
+        "https://en.wikipedia.org/wiki/Nerium"
+      ]
+    },
+    "hazel": {
+      "features": [
+        "Alternate, soft, roundish leaves with a short sudden point and a double row of teeth",
+        "Hairs on the leaves and young twigs",
+        "Nuts in groups of one to four, each in a short ragged leafy husk that covers about three-quarters of it",
+        "Yellow hanging male catkins before the leaves; small tight green ones in autumn",
+        "Tiny female flowers like a bud with red threads",
+        "Many straight stems from one base, bark smooth, shiny grey-brown, peeling a little"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/hazel/",
+        "https://victorianweb.org/victorian/history/work/13.html",
+        "https://cdn.forestresearch.gov.uk/2004/01/fcin056.pdf"
+      ]
+    },
+    "hawthorn": {
+      "features": [
+        "Alternate leaves 2 to 6 cm long, cut more than halfway to the middle into 3 to 7 lobes",
+        "Sharp straight thorns about 12 mm long on the twigs, growing beside the buds",
+        "Flat-topped clusters of 5 to 25 white flowers with five round petals",
+        "One single style in the middle of each flower, with many pink-red-tipped stamens",
+        "Dark red oval haws about 1 cm long, each with one stone",
+        "Dense bushy crown, brown-grey cracked bark"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/hawthorn/",
+        "https://en.wikipedia.org/wiki/Crataegus_monogyna",
+        "https://en.wikipedia.org/wiki/List_of_invasive_plant_species_in_Oregon"
+      ]
+    },
+    "holly": {
+      "features": [
+        "Alternate, thick, stiff evergreen leaves 5 to 12 cm long, glossy dark green above, paler below",
+        "Lower leaves wavy with about 3 to 8 sharp spines a side; upper leaves nearly smooth-edged",
+        "Round bright red berries 6 to 10 mm wide in tight clusters at the leaf joints",
+        "Berries only on female trees",
+        "Small white flowers with four petals in early summer",
+        "Thin, smooth, pale grey bark with small brown warts"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.woodlands.co.uk/?p=335",
+        "https://www.ucc.ie/en/tree-explorers/trees/a-z/ilexaquifolium/",
+        "https://en.wikipedia.org/wiki/Ilex_aquifolium"
+      ]
+    },
+    "gorse": {
+      "features": [
+        "Stiff, sharp green spines 1.5 to 4 cm long, themselves branched, in place of leaves",
+        "Bright yellow pea flowers about 1.5 to 2 cm long, single or in small groups among the spines",
+        "Yellowish calyx in two halves, thick with soft spreading hairs",
+        "Short, plump, very hairy pods 1 to 2 cm long",
+        "Hairy green ridged young stems",
+        "Dense, rounded evergreen bush, 1 to 2.5 m"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://fermanagh.bsbi.org/ulex-europaeus-l",
+        "https://treesandshrubsonline.org/articles/ulex/ulex-europaeus/",
+        "https://www.massey.ac.nz/massey/learning/colleges/college-of-sciences/clinics-and-services/weeds-database/gorse.cfm"
+      ]
+    },
+    "juniper": {
+      "features": [
+        "Sharp needles 5 to 15 mm long, in whorls of three all along the twig",
+        "One single broad white band on the upper side of each needle",
+        "Round berry-like cones up to 1 cm wide, green at first, then blue-black with a pale waxy bloom",
+        "Green and ripe berries on the same twig, each on a tiny stalk",
+        "Red-brown bark peeling in thin strips",
+        "A low spreading bush or a narrow upright column"
+      ],
+      "doubt": "Juniper goes with the salt in cures; I found no source that it lets people use less salt.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://ies-ows.jrc.ec.europa.eu/efdac/download/Atlas/pdf/Juniperus_communis.pdf",
+        "https://en.wikipedia.org/wiki/Juniper_berry",
+        "https://en.wikipedia.org/wiki/Tiroler_Speck"
+      ]
+    },
+    "bilberry": {
+      "features": [
+        "Bright green, sharply angled twigs, much branched",
+        "Alternate thin oval leaves 1 to 3 cm long with a finely toothed edge, turning red in autumn",
+        "Small drooping urn-shaped flowers, greenish to pink, single at the leaf joints",
+        "Berries single, never in bunches, up to 1 cm wide, blue-black with a grey bloom and a flat round top",
+        "Dark purple flesh right through",
+        "Low bush, 10 to 50 cm tall, in wide patches"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Vaccinium_myrtillus"
+      ]
+    },
+    "dwarf-willow": {
+      "features": [
+        "Only about 1 to 6 cm tall, creeping flat in mats",
+        "Round leaves 0.5 to 2 cm across, only two or three at the tip of each twig",
+        "Glossy green leaves with clear net veins, tiny rounded teeth and often a notched tip",
+        "Small upright catkins 0.5 to 2 cm long, few-flowered, on short stalks among the leaves",
+        "Smooth cone-shaped seed cases that turn red on female plants",
+        "Thin woody stems that creep and root, partly buried"
+      ],
+      "doubt": "Sources read show reindeer and ptarmigan eating tundra willows in general, not this species by name, so the story and why say willows.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.treesandshrubsonline.org/articles/salix/salix-herbacea/",
+        "https://en.wikipedia.org/wiki/Salix_herbacea",
+        "https://core.ac.uk/download/302229132.pdf",
+        "https://dn721907.ca.archive.org/0/items/biostor-200308/biostor-200308.pdf"
+      ]
+    },
+    "heather": {
+      "features": [
+        "Tiny scale-like leaves 1 to 3 mm long, in opposite pairs packed in four rows, so twigs look square",
+        "Small pale purple-pink flowers in narrow, mostly one-sided spikes 3 to 15 cm long",
+        "Four coloured sepals longer than the four petals hidden inside them",
+        "Eight stamens in each flower",
+        "Low, wiry, much-branched evergreen bush, 20 to 60 cm"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Calluna",
+        "https://treesandshrubsonline.org/articles/calluna/calluna-vulgaris/"
+      ]
+    },
+    "saw-palmetto": {
+      "features": [
+        "Fan-shaped leaves up to 1 m across, stiff, split deeply into 18 to 30 pointed blades",
+        "Long leaf stalk edged on both sides with small, sharp, curved teeth",
+        "The stalk stops at the base of the fan and does not run into it as a rib",
+        "Thick trunk lying along the ground, covered in brown fibre and old leaf bases",
+        "Branched sprays of small creamy flowers with three petals and six stamens",
+        "Olive-shaped fruits about 2 cm long, green, then yellowish, then blue-black"
+      ],
+      "doubt": "The 10,000-year age comes from a genetics study whose abstract page is marked withdrawn; 500 to 700 years is the safer figure.",
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://plants.sc.egov.usda.gov/DocumentLibrary/plantguide/pdf/cs_sere2.pdf",
+        "https://en.wikipedia.org/wiki/Serenoa",
+        "https://digitalcommons.bucknell.edu/fac_journ/280"
+      ]
+    },
+    "sumac": {
+      "features": [
+        "Thick, forking young branches covered in velvety brown hairs",
+        "Alternate feather leaves 25 to 55 cm long with 9 to 31 long, pointed, saw-toothed leaflets",
+        "Leaflets paler underneath; whole leaf scarlet and orange in autumn",
+        "Upright, tight, cone-shaped clusters of fruit 10 to 20 cm tall",
+        "Fruits tiny, 2 to 5 mm, covered in crimson hairs",
+        "Small tree or tall shrub with a flat open crown, often in thickets"
+      ],
+      "doubt": "The draft's 'fine pale leather' is not backed for this species; staghorn was the weakest of three native sumacs gathered, usually mixed with dwarf sumac.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Rhus_typhina",
+        "https://research.fs.usda.gov/feis/species-reviews/RHUTYP",
+        "https://plants.ces.ncsu.edu/plants/rhus-typhina",
+        "https://ageconsearch.umn.edu/record/355625/files/ProdResearchReport8.pdf"
+      ]
+    },
+    "creosote-bush": {
+      "features": [
+        "Opposite leaves, each of just two small pointed leaflets joined at the base, 7 to 18 mm long",
+        "Shiny, sticky, olive to yellow-green leaves",
+        "Yellow flowers up to 2.5 cm wide with five separate petals, often twisted like propeller blades",
+        "Small round seed cases covered in white fuzz, with five parts",
+        "Slender grey stems with dark rings at the joints",
+        "Open, airy bush 1 to 3 m tall, many stems from the ground"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "http://www.texasbeyondhistory.net/trans-p/nature/images/creosotebush.html",
+        "https://en.wikipedia.org/wiki/Larrea_tridentata"
+      ]
+    },
+    "lantana": {
+      "features": [
+        "Leaves in opposite pairs, oval with a pointed tip, 8 to 15 cm long, rough, with small even teeth all round the edge",
+        "Young stems square in cross-section, green, with small hooked prickles",
+        "Flowers in a flat-topped to domed head 2 to 5 cm wide on a long stalk from the leaf joint",
+        "Each flower a slim tube opening to 4 or 5 uneven lobes, about 1 cm across; yellow in the middle of the head, pink or orange at the rim",
+        "Fruit a cluster of round berries about 5 mm wide, green ripening to shiny blue-black",
+        "Sprawling, tangled shrub about 2 m high, wider than tall"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://plants.ces.ncsu.edu/plants/lantana-camara/",
+        "https://www.thenewsminute.com/karnataka/tribal-craftsmen-mm-hills-turn-harmful-forest-weed-handcrafted-furniture-49350"
+      ]
+    },
+    "saltbush": {
+      "features": [
+        "Leaves silvery grey-green on both sides, with a mealy, scaly coating, 1.5 to 4 cm long and about as wide",
+        "Leaf shape oval, diamond or nearly round, edge smooth, wavy or with a few coarse teeth; leaves alternate on short stalks",
+        "Male and female flowers on separate plants, all tiny with no petals",
+        "Female flowers in dense clusters along leafless branching sprays about 20 cm long",
+        "Fruit held between two fan-shaped to round corky bracts, 6 to 10 mm wide, mealy grey",
+        "Rounded, dense, brittle-twigged bush, up to 3 m high"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://vicflora.rbg.vic.gov.au/flora/taxon/1c3973ea-5147-4b9a-9009-f089bd793e6f",
+        "https://anbg.gov.au/gnp/interns-2007/atriplex-nummularia.html",
+        "https://www.csiro.au/en/news/all/articles/2018/october/saltbush"
+      ]
+    },
+    "banksia": {
+      "features": [
+        "Leaves stiff, narrow and oblong, 7 to 20 cm long and 2 to 4 cm wide, crowded near the branch tips",
+        "Leaf edge saw-toothed nearly all the way round; glossy dark green above, light green below",
+        "Upright cylinder of hundreds of cream and grey flowers, 9 to 12 cm wide, 7 to 15 cm high, at the branch end",
+        "Old spike a grey woody cone with up to 30 fat, furry, oval pods sticking out, each about 3 cm long",
+        "Bark thick, grey and covered in knobbly warts, often blackened by fire",
+        "Gnarled, crooked trunk and branches"
+      ],
+      "doubt": "The species is my choice: flora.json says only 'Banksia'. B. serrata is a 1 to 3 m shrub on some coasts and a tree to 16 m inland, so 4 m fits. The soaked drink is recorded for banksias in general, on a page about this one.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://fieldofmar-e.schools.nsw.gov.au/fact-sheets/plants/old-man-banksia-fact-sheet",
+        "https://en.wikipedia.org/wiki/Banksia_serrata"
+      ]
+    },
+    "elephant-grass": {
+      "features": [
+        "Thick, cane-like jointed stems, branched above, in a dense clump up to 1 m across",
+        "Stems 3 m tall and more, taller than a person",
+        "Leaves long flat straps, up to 100 to 120 cm long and 1 to 5 cm wide, bluish-green, with a strong pale midrib",
+        "Leaf edges finely toothed",
+        "One stiff, upright, bristly cylinder at each stem tip, 15 to 20 cm long, yellow-brown to purplish",
+        "Fine bristles about 2 cm long round every tiny spikelet, like a bottle brush"
+      ],
+      "doubt": "'Riverbanks and wet savanna' in the learnFix is general knowledge; my pages give only sub-Saharan tropical Africa and its waterway and wetland habit elsewhere.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://feedipedia.review.fao.org/node/395"
+      ]
+    },
+    "spinifex": {
+      "features": [
+        "Grows as a rounded, spiky hummock (dome), about 1 m high with flower stems",
+        "Leaves folded and rolled into stiff needles with a sharp tip",
+        "Leaf bases sticky and shiny with resin",
+        "Flower stems thin and upright, 40 to 70 cm long, standing clear above the dome",
+        "Open flower spray 15 to 30 cm long, with thin branches",
+        "Spikelets single, flat-sided, 8 to 9 mm long, green-purple drying to straw, each with 5 or 6 florets"
+      ],
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://ethnobotanyjournal.org/index.php/era/article/download/621/396/3347",
+        "https://static1.kew.org/data/grasses-db/www/imp10485.htm",
+        "https://florabase.dbca.wa.gov.au/browse/profile/696",
+        "https://en.wikipedia.org/wiki/Spinifex_resin"
+      ]
+    },
+    "grevillea": {
+      "features": [
+        "Leaves alternate, 10 to 45 cm long, split almost to the midrib into 13 to 29 very narrow lobes, like a fern",
+        "Lobes only 1 to 4 mm wide, edges rolled under, silky silver hairs beneath",
+        "Flowers all along one side of a stalk 8 to 22 cm long, like a toothbrush",
+        "Flower a small curled tube, silvery grey-green outside, bright orange inside, with one long looping orange style about 3 cm long",
+        "Fruit a shaggy, flattened oval pod about 1.5 to 2 cm long, splitting along one side",
+        "Slender, open shrub or small tree, about 5 m here"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Grevillea_pteridifolia",
+        "https://anpsa.org.au/?p=2209"
+      ]
+    },
+    "mountain-plum-pine": {
+      "features": [
+        "Low, spreading, much-branched evergreen conifer, often a mat pressed over boulders",
+        "Leaves flat, narrow and blunt, 0.5 to 1.5 cm long and 2 to 5 mm wide, crowded all round the twig, not in bundles",
+        "Leaves dark green above, light green below with two pale bands beside the midrib; new growth lime green",
+        "Male and female plants separate; male cones small pinkish cylinders under 1 cm long at the twig tips",
+        "On female plants a swollen, juicy, bright red stalk 5 to 10 mm long with one hard green seed sitting on its end",
+        "No woody cone at all"
+      ],
+      "doubt": "Hunger 1 dropped: one source calls the fruit edible, others poisonous. The new water effect rests on a 1959 NSW catchment study, which I read only through the page reader's summary. Greatest age: sources say 460, 600 or 'several hundred' years.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://conifers.org/po/Podocarpus_lawrencei.php",
+        "https://anbg.gov.au/gnp/interns-2003/podocarpus-lawrencei.html",
+        "https://en.wikipedia.org/wiki/Podocarpus_lawrencei",
+        "https://www.anbg.gov.au/apu/plants/podolawr.html",
+        "https://www2.environment.nsw.gov.au/sites/default/files/studies-catchment-hydrology-australian-alps-1959.pdf",
+        "https://www.environment.nsw.gov.au/sites/default/files/2024-09/sc-mountain-pygmy-possum-burramys-parvus-review-report.pdf"
+      ]
+    },
+    "snow-tussock": {
+      "features": [
+        "Stout tussock about 1 m tall and nearly as wide, golden-green to tawny gold",
+        "Leaves very long, narrow and tough, shallowly U-shaped, arching outward in a fountain",
+        "Leaf bases sheathed, dark brown, with hairs where blade meets sheath",
+        "Thick skirt of dead, straw-coloured leaves round the base",
+        "Flower stems up to 1.5 m, standing above the leaves with an open, loose, branched spray",
+        "Spikelets with up to 8 florets, hairy, between two smooth pointed scales up to 16 mm long"
+      ],
+      "doubt": "Whether tussock leaves also catch fog is disputed between studies, so the card does not say it. flora.json's name covers several species, some Australian; C. rigida grows only in New Zealand's South Island.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://floraseries.landcareresearch.co.nz/taxa/bcc16960-5496-473d-ab5c-849f50c95da9",
+        "https://www.landcareresearch.co.nz/assets/Publications/Ecosystem-services-in-New-Zealand/1_1_Mark.pdf",
+        "https://teara.govt.nz/en/grasslands/print"
+      ]
+    },
+    "sagebrush": {
+      "features": [
+        "Leaves small, narrow wedges about 1 to 4 cm long, ending in 3 blunt teeth",
+        "Leaves silvery grey-green and softly hairy on both sides, stalkless, in little bunches along the twig",
+        "Flower heads tiny and pale yellow, in many narrow upright sprays above the leaves, in late summer and autumn",
+        "Bark grey-brown, stringy and shredding in long strips",
+        "Short, thick, twisted trunk and a rounded, uneven crown, 1 to 3 m high"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.fs.usda.gov/wildflowers/plant-of-the-week/artemisia_tridentata.shtml",
+        "https://dendro.cnre.vt.edu/dendrology/syllabus/factsheet.cfm?ID=431",
+        "https://oregonencyclopedia.org/articles/fort_rock_sandals"
+      ]
+    },
+    "dwarf-birch": {
+      "features": [
+        "Low, stiff, spreading shrub, usually under 1 m, never a white-trunked tree",
+        "Leaves alternate, almost round, 0.6 to 2 cm across, with large, even, blunt teeth all round",
+        "Leaf dark green above, slightly paler below, turning yellow to red in autumn",
+        "Twigs thin, dark brown, covered in fine down; older bark shiny red-copper, not peeling",
+        "Fruiting catkins small, stubby and upright, 5 to 15 mm long",
+        "Winged seeds tiny, loosened from the catkin scale by scale"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Betula_nana",
+        "https://treesforlife.org.uk/into-the-forest/trees-plants-animals/trees/birch/dwarf-birch-facts/",
+        "https://www.fs.usda.gov/database/feis/plants/shrub/betnan/all.html"
+      ]
+    },
+    "heliconia": {
+      "features": [
+        "Leaves upright and paddle-shaped like a banana's, 0.5 to 1.5 m long and 10 to 40 cm wide, on long stalks",
+        "Clump of green leafy stems about 3 m high, not woody",
+        "Flower chain hangs straight down, up to 60 cm long, on a red zigzag stalk",
+        "Bracts like lobster claws in two alternate rows, bright red with yellow tips and thin green edges, 4 to 35 to a chain",
+        "Small yellow-green tube flowers peeping out from inside the bracts",
+        "Small round berries inside old bracts, blue-purple when ripe"
+      ],
+      "doubt": "The leaf-wrapping page speaks of heliconias in Guatemala in general, not of this species by name.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://nparks.gov.sg/florafaunaweb/flora/2/0/2080",
+        "https://herbaria.plants.ox.ac.uk/bol/plants400/profiles/GH/Heliconia",
+        "https://en.wikipedia.org/wiki/Heliconia_rostrata",
+        "https://en.wikipedia.org/wiki/Heliconia",
+        "https://maya-archaeology.org/mayan-archaeology-guatemala-belize-mexico-honduras-el-salvador/heliconia-platanillo-roof-thatch-mayan-house-architecture.php"
+      ]
+    },
+    "pampas-grass": {
+      "features": [
+        "Huge dense tussock, up to 3.5 m across",
+        "Leaves very long and narrow, 1 to 3 m long and 3 to 10 mm wide, arching, grey to bluish-green, folded in a V",
+        "Leaf edges finely saw-toothed and sharp enough to cut skin",
+        "Plume upright, dense and feathery, 25 to 100 cm long, silver-white, sometimes pinkish",
+        "Plume stems stout and stiff, 3 to 4 m tall, well above the leaves",
+        "Female plumes wide and silky; male plumes narrower and more upright"
+      ],
+      "check": "Passes, second picture.",
+      "sources": [
+        "https://www.iucngisd.org/gisd/speciesname/Cortaderia+selloana",
+        "https://portal.fagro.edu.uy/wp-content/uploads/2026/07/Cola-de-zorro-Cortaderia-selloana.pdf",
+        "https://en.wikipedia.org/wiki/Cortaderia_selloana",
+        "https://teara.govt.nz/en/comment/167562"
+      ]
+    },
+    "calafate": {
+      "features": [
+        "Leaves small, leathery, shiny green, 1 to 3 cm long, widest near the tip, narrowing to a wedge at the base, edge smooth, in little tufts along the twig",
+        "Under each tuft a stiff spine split into three prongs, up to 2 cm long",
+        "Flowers single, hanging on a long thin stalk, golden yellow, cup-shaped, with 12 to 15 rounded petals and petal-like sepals in rings",
+        "Berry round, 7 to 11 mm wide, blue-black with a pale bloom and a tiny knob at the tip",
+        "Dense shrub with many arching branches from the base, up to about 2 m"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Berberis_microphylla",
+        "https://temperate.theferns.info/plant/Berberis+microphylla",
+        "https://www.curriculumnacional.cl/estudiante/621/articles-255601_recurso_pdf.pdf",
+        "https://revistanothofagus.ulagos.cl/index.php/nothofagus/article/download/93/91"
+      ]
+    },
+    "yareta": {
+      "features": [
+        "Hard, dense, bright yellow-green cushion shaped like a smooth boulder, up to about 1 m high and several metres wide",
+        "Surface made of thousands of tiny leaf rosettes packed tight, with no gaps",
+        "Leaves only 3 to 6 mm long and 1 to 4 mm wide, thick, three-angled and shiny with resin",
+        "Flowers minute, yellowish-green, 1 to 5 sitting in the middle of a rosette",
+        "Fruit dry, round, 4 to 5 mm, splitting into two one-seeded halves",
+        "Dead brown leaves and woody stems hidden beneath the green skin"
+      ],
+      "doubt": "Wikipedia calls the flowers pink or lavender; the Chilean government's species file says yellowish-green, which I used.",
+      "check": "Passes, first picture. Note: the leaves are drawn far larger than life.",
+      "sources": [
+        "https://clasificacionespecies.mma.gob.cl/wp-content/uploads/2019/10/Azorella_compacta_FINAL.pdf",
+        "https://temperate.theferns.info/plant/Azorella+compacta",
+        "https://en.wikipedia.org/wiki/Yareta"
+      ]
+    },
+    "ichu": {
+      "features": [
+        "Stiff, upright tuft of grass, stems 50 to 100 cm high",
+        "Leaves thread-thin and wiry, folded shut, 15 to 45 cm long and under 1 mm wide, green to straw-yellow",
+        "Flower head narrow and lance-shaped, 18 to 40 cm long, silvery white and silky",
+        "Spikelets single, slim, 7 to 9 mm long, with thin see-through papery scales",
+        "Each seed tipped with a tuft of white hairs and one fine bristle about 1 cm long, bent twice"
+      ],
+      "doubt": "Sources disagree on the bridge grass. The Smithsonian Folklife Festival names Jarava ichu; an engineering paper says the ropes are Festuca dolichophylla (q'oya), and an NEH article says q'oya, not ichu. So the story says only 'grass'. If you want to be safest, use 'build 1' instead: roofs thatched with ichu are recorded.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://static1.kew.org/data/grasses-db/www/imp09948",
+        "https://en.wikipedia.org/wiki/Jarava_ichu",
+        "https://festival.si.edu/2015/peru/traditional-knowledge/qeswachaka-bridge/smithsonian",
+        "https://www.neh.gov/humanities/2017/fall/feature/building-bridge-without-plan",
+        "https://publicacoes.softaliza.com.br/cilamce/article/download/8120/7008/5611",
+        "https://www.lifeder.com/ichu/"
+      ]
+    },
+    "protea": {
+      "features": [
+        "Flower head a huge open bowl, 12 to 30 cm across, one at the end of each thick stem",
+        "Ring of many stiff, pointed, silky bracts, pale pink to deep crimson with a silvery sheen, round the outside",
+        "Centre a pale, woolly dome of many small slender flowers",
+        "Leaves leathery, glossy dark green, blade nearly round to oval, 12 to 30 cm long in all",
+        "Each leaf on a long bare stalk, 4 to 18 cm long",
+        "Low woody shrub 0.35 to 2 m high, many thick stems from the base; old brown seed heads stay on for a year or more"
+      ],
+      "doubt": "Draft changed: the boiled nectar syrup came from another species, the sugarbush Protea repens, not the king protea.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://pza.sanbi.org/node/10828",
+        "https://hortflora.rbg.vic.gov.au/taxon/ad9902e4-5340-11e7-b82b-005056b0018f",
+        "https://en.wikipedia.org/wiki/Protea_cynaroides",
+        "https://pza.sanbi.org/node/10838"
+      ]
+    },
+    "spekboom": {
+      "features": [
+        "Leaves small, thick, juicy and nearly round, up to 3 cm long and 1.8 cm wide, bright green, smooth-edged",
+        "Leaves in opposite pairs, each pair at right angles to the next",
+        "Young stems glossy red-brown, soft and fleshy; old bark grey",
+        "Flowers tiny pale pink stars with five petals, in crowded clusters at the branch ends",
+        "Fruit a small papery pinkish nut with three wings, up to 5 mm long, hanging on a thin stalk",
+        "Dense, many-branched shrub about 2.5 m high, branches often level or drooping to the ground"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://pza.sanbi.org/node/10817",
+        "https://treesa.org/portulacaria-afra/",
+        "https://hortflora.rbg.vic.gov.au/taxon/ad90282c-5340-11e7-b82b-005056b0018f",
+        "https://en.wikipedia.org/wiki/Portulacaria_afra"
+      ]
+    },
+    "sickle-bush": {
+      "features": [
+        "Leaves alternate and feathery, twice divided, 5 to 16 cm long, with 5 to 19 pairs of side branches and many pairs of tiny leaflets",
+        "Thorns straight, sharp-tipped short woody branches, single, not in pairs",
+        "Flower a fluffy hanging spike 2.5 to 5 cm long: upper half pink to lilac, lower half yellow",
+        "Pods flat, narrow, curled and twisted into a tangled bunch, green turning dark brown",
+        "Tangled, many-stemmed shrub or small tree about 4 m high"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://pza.sanbi.org/node/10042",
+        "https://uses.plantnet-project.org/en/Dichrostachys_cinerea_(PROTA)"
+      ]
+    },
+    "tree-heath": {
+      "features": [
+        "Leaves tiny needles, 3 to 6 mm long and about 0.5 mm wide, dark green, in rings of 3 or 4, very crowded",
+        "Young twigs whitish with dense hairs; older bark reddish-brown",
+        "Flowers tiny white bells 2.5 to 4 mm long, hundreds together in long pointed sprays at the branch ends",
+        "White flat-tipped style sticks out of each bell; the 8 reddish-brown anthers stay inside",
+        "Upright, bushy evergreen shrub or small tree, 1 to 7 m high",
+        "A swollen, woody burl at the base, partly under the soil"
+      ],
+      "doubt": "It is naturalised in south-eastern Australia and New Zealand, where my source says only 'potential' weed, so I left 'wild' out. The seed capsules in old bells are how heathers fruit in general, not from my pages.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Erica_arborea",
+        "https://www.treesandshrubsonline.org/articles/erica/erica-arborea/",
+        "https://uol.de/en/icbm/geoecology/lehre/giglio-flora/species-list/erica-arborea"
+      ]
+    },
+    "giant-groundsel": {
+      "features": [
+        "Thick, upright, woody trunk about 5 m high, plainly branched like a candlestick on older plants",
+        "Each branch ends in one big, tight rosette of large, broad green leaves",
+        "Trunk and branches wrapped in a thick, shaggy coat of hanging dead brown leaves",
+        "Flower heads small yellow daisies, massed in one large, tall, branched spike from the middle of a rosette",
+        "Fruit tiny dry seeds with white fluff, like a dandelion's"
+      ],
+      "doubt": "I found no use by people in any page, so the effect rests on the plant's own water store, not a human use. No page gave leaf or flower-head sizes, so the painter has none.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Dendrosenecio",
+        "https://www.livescience.com/planet-earth/plants/kilimanjaros-giant-groundsels-the-strange-plants-that-thrive-on-africas-tallest-mountain",
+        "https://www.newssniffer.co.uk/articles/2803911/versions/16267200",
+        "https://en.wikipedia.org/wiki/Dendrosenecio_kilimanjari"
+      ]
+    },
+    "kans-grass": {
+      "features": [
+        "Tall grass 2 to 4 m high in spreading colonies, many slim upright solid stems",
+        "Leaves very long and narrow, 50 to 200 cm by 0.3 to 1.5 cm, arching, with a pale midrib",
+        "One upright silky plume at the top of each stem, 20 to 60 cm long, silver-white",
+        "Spikelets tiny, 3 to 5 mm, in pairs, each wrapped in long white silky hairs",
+        "Stems no thicker than a finger, never fat and juicy like sugarcane",
+        "Creeping underground stems on bare river sand"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://ausgrass2.myspecies.info/content/saccharum-spontaneum",
+        "https://giasipartnership.myspecies.info/en/taxonomy/term/30725/descriptions",
+        "https://efloraofindia.com/?p=1226620",
+        "https://ethnobotanyjournal.org/index.php/era/article/download/5918/1919/56147"
+      ]
+    },
+    "rhododendron": {
+      "features": [
+        "Small evergreen tree about 8 m, often with a crooked, much-branched trunk",
+        "Bark reddish brown, rough, peeling in thin flakes",
+        "Leaves alternate but crowded in ruffs at the shoot tips, leathery, oblong, pointed, 10 to 20 cm, smooth edges, deep veins",
+        "Underside of leaf coated silver-white to fawn",
+        "Tight round truss of 15 to 20 blood-red bells, each 3 to 5 cm long with 5 lobes",
+        "Inside each bell 10 stamens, dark spots and dark nectar pouches at the base"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://apps.worldagroforestry.org/treedb2/speciesprofile.php?Spid=18106",
+        "https://temperate.theferns.info/plant/Rhododendron+arboreum",
+        "https://en.wikipedia.org/wiki/Burans"
+      ]
+    },
+    "dwarf-rhododendron": {
+      "features": [
+        "Dense evergreen shrub under 60 cm, twigs hairy with brown scales",
+        "Leaves alternate, small, oval, 2.5 to 4 cm long, smooth-edged, dark and slightly glossy above",
+        "Underside of leaf thickly covered in tiny brown scales",
+        "Tight cluster of about 4 to 8 flowers at the shoot tip, 2.5 to 4 cm across in all",
+        "Flower a narrow tube opening flat into 5 wavy lobes, papery thin, white to pale pink or cream",
+        "5 to 8 very short stamens hidden inside the tube, not sticking out"
+      ],
+      "doubt": "No page read tests this species itself for poison; the pages say rhododendrons in general carry the toxin. Flower count per cluster is from general knowledge, not a page read.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://beanstreesandshrubs.org/browse/rhododendron/rhododendron-anthopogon-d-don/",
+        "https://temperate.theferns.info/plant/Rhododendron+anthopogon",
+        "https://journals.rbge.org.uk/notes/article/download/2412/2232/12400"
+      ]
+    },
+    "stinging-nettle": {
+      "features": [
+        "Upright unbranched stems about 1 m or more, square in section, in dense patches",
+        "Leaves in opposite pairs, each pair at right angles to the next",
+        "Leaf heart-shaped at the base, long pointed tip, coarse saw teeth, stalked, 7 to 15 cm",
+        "Stiff clear stinging hairs on stems and leaves",
+        "Tiny green flowers in thin branched drooping tassels from the leaf joints, no petals",
+        "Bright yellow creeping roots"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC3460533",
+        "https://fermanagh.bsbi.org/urtica-dioica-l",
+        "https://nzpcn.org.nz/flora/species/urtica-dioica-subsp-dioica/"
+      ]
+    },
+    "dock": {
+      "features": [
+        "Stout plant to about 1 m, ribbed stem turning red-brown, from a thick yellow taproot",
+        "Big bottom leaves 12 to 30 cm long, up to 15 cm wide, heart-shaped base, blunt tip, flat or gently wavy edge",
+        "Upper leaves alternate, much smaller and narrower, not heart-shaped",
+        "Papery brown sheath round the stem at each leaf joint",
+        "Tiny green petal-less flowers in spaced rings up tall branched spikes",
+        "Rust-brown fruits, three-sided, 3.5 to 7 mm, each wing with a few long teeth, usually one with a round swelling"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://weedguide.cfaes.osu.edu/singlerecord.asp?id=38",
+        "https://vicflora.rbg.vic.gov.au/flora/taxon/c6cf41ea-b3f7-4e83-ba63-3e9f6bd85fd4",
+        "https://en.wikipedia.org/wiki/Broad-leaved_dock"
+      ]
+    },
+    "dandelion": {
+      "features": [
+        "All leaves in a flat rosette at ground level, none on the flower stem",
+        "Leaves 5 to 25 cm, cut into jagged backward-pointing lobes, hairless or nearly so",
+        "Each flower stem hollow, smooth, leafless, unbranched, with a single head and white milky sap",
+        "Head 2 to 5 cm, all bright yellow strap-shaped florets, no central disc",
+        "Outer green bracts under the head bent sharply down",
+        "Round grey-white seed ball of brown seeds, each on a thin stalk with a parachute of hairs"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Taraxacum",
+        "https://mdc.mo.gov/discover-nature/field-guide/common-dandelion"
+      ]
+    },
+    "creeping-thistle": {
+      "features": [
+        "Slender upright grooved stems to about 1 m, branched at the top, in colonies",
+        "Stem itself smooth, with no spiny wings running down it",
+        "Leaves alternate, stalkless, oblong, 5 to 15 cm, wavy-lobed with sharp yellowish spines on the edge",
+        "Many small heads in loose clusters, each 1.5 to 2.5 cm, pale lilac, all thread-like tube florets",
+        "Bracts under the head overlapping, purplish green, nearly spineless",
+        "Brown seeds with a tuft of feathery off-white down"
+      ],
+      "doubt": "The old fodder accounts speak of thistles in general ('all thistles'), not this species by name.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://fermanagh.bsbi.org/cirsium-arvense-l-scop",
+        "https://cals.cornell.edu/weed-science/weed-profiles/canada-thistle",
+        "https://botanical.com/botanical/mgmh/t/thistl11.html",
+        "https://chestofbooks.com/flora-plants/weeds/Wild/Thistle-Carduus-Part-2.html"
+      ]
+    },
+    "milk-thistle": {
+      "features": [
+        "Stout upright plant 1 to 2 m, little branched, from a wide flat rosette",
+        "Leaves large, glossy green, marbled with bold white veins and blotches on top",
+        "Leaf edge wavy-lobed with yellowish prickles; stem leaves alternate, clasping the stem",
+        "One head at each branch tip, 2.5 to 5 cm wide, often nodding, red-purple tube florets only",
+        "Big stiff leathery bracts under the head, each ending in a long strong spine that curves outward",
+        "Seeds 6 mm, shiny, mottled brown, with a white tuft"
+      ],
+      "doubt": "One museum page doubts that the ancient Greek accounts of eating it mean this plant, so the story rests on later European ones.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://nathistoc.bio.uci.edu/Plants%20of%20Upper%20Newport%20Bay%20%28Robert%20De%20Ruff%29/Asteraceae/Silybum%20marianum.htm",
+        "https://botanical.com/botanical/mgmh/t/thistl11.html",
+        "https://cornellbotanicgardens.org/plant/milk-thistle",
+        "https://garden.rcplondon.ac.uk/Plant/Details/1194"
+      ]
+    },
+    "corn-poppy": {
+      "features": [
+        "Slender annual to about 60 cm, stems with stiff hairs standing straight out",
+        "Leaves alternate, deeply cut into narrow toothed lobes, hairy",
+        "One flower to each stem; buds hairy, green and nodding",
+        "4 thin crumpled overlapping scarlet petals, often with a black blotch at the base, flower 5 to 8 cm",
+        "Ring of many blue-black stamens round a green pod with a flat rayed cap",
+        "Pod smooth, hairless, short and rounded like an egg, less than twice as tall as wide, with tiny dark seeds"
+      ],
+      "doubt": "Effect moved off the draft's sell bread +3: seeds on bread are true and harmless, but the rest of the plant is mildly poisonous and the spec bars effects that rest on eating such a plant. The parent may prefer to keep bread.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.iwm.org.uk/history/the-history-of-the-remembrance-poppy",
+        "https://en.wikipedia.org/wiki/Papaver_rhoeas",
+        "https://www.gardenorganic.org.uk/weeds/common-poppy",
+        "https://temperate.theferns.info/plant/Papaver+rhoeas"
+      ]
+    },
+    "wild-oat": {
+      "features": [
+        "open, nodding, pyramid-shaped flower head",
+        "spikelets hanging singly, papery husks longer than the seeds",
+        "dark brown hairy seeds",
+        "one bent bristle a seed, twisted in its lower part",
+        "grass 30 to 150 cm tall"
+      ],
+      "check": "Passes, third picture. The bristles start a little low on the seed rather than at mid-back. Its paper was tinted to match the deck.",
+      "sources": [
+        "https://static1.kew.org/data/grasses-db/www/imp01107.htm",
+        "https://cals.cornell.edu/weed-science/weed-profiles/wild-oat",
+        "https://nathistoc.bio.uci.edu/Plants%20of%20Upper%20Newport%20Bay%20%28Robert%20De%20Ruff%29/Poaceae/Avena%20fatua.htm"
+      ]
+    },
+    "fireweed": {
+      "features": [
+        "Tall unbranched stems 1 to 2 m, often reddish, in big patches",
+        "Leaves alternate, long and narrow like willow, 5 to 20 cm, smooth-edged, almost stalkless",
+        "Side veins of the leaf join in loops just inside the edge",
+        "Long tapering spike of up to 50 or more flowers, lowest open first, drooping buds at the top",
+        "Each flower 2 to 3 cm, 4 magenta-pink petals with 4 narrow darker sepals showing between, 8 stamens, white 4-armed stigma",
+        "Slim reddish pods 4 to 8 cm standing out below the flowers, splitting to free seeds on white silk"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://fs.usda.gov/wildflowers/plant-of-the-week/chamerion_angustifolium.shtml",
+        "https://en.wikipedia.org/wiki/Chamaenerion_angustifolium",
+        "https://friendsofeloisebutler.org/pages/plants/fireweed.html"
+      ]
+    },
+    "ragweed": {
+      "features": [
+        "Bushy branched annual about 1 m, stems hairy",
+        "Leaves ferny, cut two or three times into narrow lobes, up to 15 cm, green on both sides",
+        "Lower leaves opposite, upper leaves alternate",
+        "Thin upright spikes at the stem tips strung with small green nodding cups of male flowers, no petals",
+        "Female flowers tiny and green, tucked in the leaf joints below the spikes",
+        "Small brown egg-shaped fruit, 3 to 5 mm, one beak ringed by a few short spines"
+      ],
+      "doubt": "Species fixed as common ragweed by its 1 m height. The seeds grown as a crop long ago were giant ragweed's, so 'take 1 grain' did not hold.",
+      "check": "Passes, first picture. Note: the little burs are drawn larger than life.",
+      "sources": [
+        "https://mdc.mo.gov/discover-nature/field-guide/common-ragweed",
+        "https://www.usbg.gov/sites/default/files/images/ragweed_science_page.pdf"
+      ]
+    },
+    "pattersons-curse": {
+      "features": [
+        "Bristly upright annual about 60 cm, several branches from a flat rosette",
+        "Whole plant covered in stiff pale spreading hairs",
+        "Rosette leaves broad, oval, 10 to 30 cm; stem leaves alternate, narrower, clasping the stem with a rounded base",
+        "Flowers along curled one-sided sprays that uncoil as they open",
+        "Flower a curved, uneven trumpet 2 to 3 cm long, 5 short lobes, purple-blue, pink in bud",
+        "Two stamens stick well out of the trumpet, the other three stay mostly inside"
+      ],
+      "doubt": "Its honey carries traces of the plant's poison and is usually blended with other honey, so the honey effect is true to history but not spotless.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://vicflora.rbg.vic.gov.au/flora/taxon/bfdf4ad7-5391-4dc1-a82c-2ecb788c2575",
+        "https://www.agric.wa.gov.au/biological-control/patersons-curse-what-you-should-know",
+        "https://weeds.org.au/case_studies/patersons-curse-biological-control-delivers-billion-dollar-dividend/",
+        "https://cdn.environment.sa.gov.au/landscape/docs/hf/salvation-jane-fact-sheet.pdf",
+        "https://en.wikipedia.org/wiki/Echium_plantagineum",
+        "https://en.wikipedia.org/wiki/Echium_plantagineum_in_Australia"
+      ]
+    },
+    "siam-weed": {
+      "features": [
+        "Tangled bush 2 to 3 m high, scrambling higher into trees",
+        "Round, brittle, softly hairy stems with paired side branches",
+        "Leaves in opposite pairs, soft, hairy, roughly triangular, a few coarse teeth",
+        "Three main veins from the leaf base, spread like a pitchfork",
+        "Flat-topped clusters of narrow tube-shaped heads about 1 cm long, pale lilac to white, fluffy with thread-like styles, no ray petals",
+        "Seeds thin, dark, about 5 mm, with a tuft of pale bristles"
+      ],
+      "doubt": "The trial read is on yams; one on tomatoes is cited there but was not read. It is a surface mulch, not dug-in green manure.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://weeds.dpi.nsw.gov.au/Weed/siamweed",
+        "https://www.business.qld.gov.au/industries/farms-fishing-forestry/agriculture/land-management/health-pests-weeds-diseases/weeds-diseases/invasive-plants/restricted/siam-weed",
+        "https://journals.ug.edu.gh/index.php/wajae/article/download/902/578"
+      ]
+    },
+    "camelthorn": {
+      "features": [
+        "Low, stiff, much-branched green shrub 0.5 to 1.2 m",
+        "Many sharp spines 1 to 4 cm long, green with yellow tips, one from each leaf joint",
+        "Leaves alternate, simple, small, oval, up to 2.5 cm, smooth-edged, grey-green, few in summer",
+        "Pea flowers about 1 cm, pinkish purple to maroon, 1 to 8 set along the spines themselves",
+        "Pods 1 to 3 cm, red-brown, pinched between the seeds like beads, ending in a short beak"
+      ],
+      "doubt": "Root depth: pages give 2 to 6 m; 15 m appears only on Wikipedia, marked as needing a citation.",
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.iranicaonline.org/articles/camel-thorn-alhagi-adans",
+        "https://www.cal-ipc.org/resources/library/publications/ipcw/report4/",
+        "https://weeds.dpi.nsw.gov.au/Weed?id=27",
+        "https://agric.wa.gov.au/declared-plants/camelthorn-declared-pest",
+        "https://en.wikipedia.org/wiki/Alhagi"
+      ]
+    },
+    "blackjack": {
+      "features": [
+        "Upright branched annual about 1 m, stems four-angled",
+        "Leaves in opposite pairs, stalked, split into 3 to 5 oval toothed leaflets, the end one largest",
+        "Small heads 6 to 12 mm on long stalks, a yellow button of tube florets",
+        "4 to 8 short blunt white rays, or none at all",
+        "Ring of 7 to 10 narrow green outer bracts bent back under the head",
+        "Seed head a spiky black ball of thin seeds 4 to 13 mm, each tipped with 2 or 3 barbed prongs"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://uses.plantnet-project.org/en/Bidens_pilosa_(PROTA)"
+      ]
+    },
+    "chickweed": {
+      "features": [
+        "Low sprawling tangle of thin weak stems, 15 cm high, up to 40 cm long",
+        "A single line of fine white hairs down each stem, changing sides at every joint",
+        "Leaves in opposite pairs, oval, pointed, 0.6 to 2.5 cm, smooth-edged, lower ones stalked",
+        "Star flowers under 1 cm, 5 white petals each split nearly to the base so they look like 10",
+        "5 green pointed sepals longer than the petals, 3 to 8 stamens, 3 styles",
+        "Small egg-shaped hanging capsule with tiny knobbly red-brown seeds"
+      ],
+      "doubt": "Antarctica itself and 'five times a year' could not be confirmed; pages read give South Georgia and three generations.",
+      "check": "Passes, third picture.",
+      "sources": [
+        "https://fermanagh.bsbi.org/stellaria-media-vill",
+        "https://en.wikipedia.org/wiki/Stellaria_media",
+        "https://en.wikipedia.org/wiki/Flora_of_South_Georgia"
+      ]
+    },
+    "kangaroo-grass": {
+      "features": [
+        "Upright tussock about 1 m, thin stems often reddish",
+        "Leaves narrow, up to 50 cm by 5 mm, folded, blue-green turning rust-red and straw",
+        "Flower heads 10 to 25 cm, leaning or drooping, in loose separate bunches down the stem",
+        "Each bunch fan-shaped, 3 to 10 short spikes held in pointed red-brown leafy sheaths",
+        "Each fertile spikelet has one dark twisted bristle 4 to 8 cm long, bent twice",
+        "Seed dark brown, shiny, with a tuft of brown hairs at its pointed base"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://www.anbg.gov.au/aborig.s.e.aust/themeda-triandra.html",
+        "https://vicflora.rbg.vic.gov.au/flora/taxon/5c4beccd-3eef-434d-9769-4d187abb91e9",
+        "https://www.dpi.nsw.gov.au/agriculture/pastures-and-rangelands/species-varieties/kangaroo-grass",
+        "https://en.wikipedia.org/wiki/Themeda_triandra"
+      ]
+    },
+    "paper-daisy": {
+      "features": [
+        "Upright soft-stemmed plant about 60 cm, few branches, stems finely hairy",
+        "Leaves alternate, narrow, 1.5 to 10 cm by up to 2 cm, smooth-edged, slightly rough",
+        "One head at each stem tip, 3 to 7 cm across",
+        "Many overlapping rows of stiff, glossy, pointed golden-yellow papery bracts, shorter ones outside",
+        "Flat central disc of many tiny yellow to orange florets, no true ray petals",
+        "Seeds small, brown, topped with yellow bristles"
+      ],
+      "check": "Passes, first picture.",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Xerochrysum_bracteatum",
+        "https://resources.austplants.com.au/plant/xerochrysum-bracteatumgolden-everlasting-daisy/"
+      ]
+    }
+  }
+}

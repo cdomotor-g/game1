@@ -106,6 +106,13 @@
       t('Cheap', (p) => p.cheap.map((g) => g.name).join(', ')),
       t('Dear', (p) => p.dear.map((g) => g.name).join(', ')),
     ] },
+    plants: { kind: 'plant', items: () => D.plants, cols: [
+      t('Code', (p) => p.cardCode, { code: true }),
+      t('Kind', (p) => p.is || p.kindName),
+      n('Metres', (p) => p.heightM, { bar: true }),
+      t('Grows where it is', (p) => p.zoneNames.join(', ')),
+      t('Use', (p) => p.use, { wide: true }),
+    ] },
     terrain: { kind: 'terrain', items: () => D.terrains, cols: [
       t('Code', (x) => x.code, { code: true }),
       t('Family', (x) => T(x.family || '')),

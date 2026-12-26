@@ -31,6 +31,12 @@
   const quests = D.quests.quests;
   /* The task deck: small personal deeds toward a hero's next level. */
   const tasks = (D.tasks && D.tasks.tasks) || [];
+  /* The plant deck: a card's own words, over what data/flora.json says of the plant itself. */
+  const plants = ((D.plantcards && D.plantcards.cards) || []).map((c) => {
+    const s = D.flora.species.find((x) => x.id === c.id) || {};
+    const named = (list, ids) => (ids || []).map((id) => (D.flora[list].find((x) => x.id === id) || { name: id }).name);
+    return Object.assign({}, c, { kind: s.kind, kindName: named('kinds', [s.kind])[0], heightM: s.heightM, learn: s.learn, zoneNames: named('zones', s.zones), homeNames: named('realms', (s.realms || []).filter((r) => !(s.introduced || []).includes(r))) });
+  });
   const recordsheet = D.recordsheet || null;
   /* The port deck, worked out in the browser the way tools/lib/ports.mjs works it
      out in the build: every price is a step along a commodity's printed row, the
@@ -99,6 +105,7 @@
     quest: index(quests),
     task: index(tasks),
     port: index(ports),
+    plant: index(plants),
     campaign: index(campaigns),
     chapter: index(chapters),
     /* Boards and their settlements, so a campaign card can name where it happens
@@ -127,6 +134,7 @@
       kind === 'item' && entity.class === 'talisman' ? `talisman-${entity.cardCode.toLowerCase()}` :
       kind === 'chapter' ? `campaign-${entity.id}` :
       kind === 'port' ? `port-${entity.id}` :
+      kind === 'plant' ? `plant-${entity.id}` :
       null;
     return renderId ? artFiles.renders[renderId] || null : null;
   }
@@ -324,6 +332,7 @@
       ['quest', 'Quests', quests],
       ['task', 'Tasks', tasks],
       ['port', 'Ports', ports],
+      ['plant', 'Plants', plants],
       ['campaign', 'Campaigns', campaigns],
       ['chapter', 'Campaign cards', chapters],
       ['spell', 'Spells', spells],
@@ -343,7 +352,7 @@
     rules: D.rules,
     commodities, tools, buildings, recipes, terrains, deposits, siting,
     modes, figures, peoples, professions, cards, items,
-    monsters, vehicles, characters, quests, tasks, ports, recordsheet, spells, talismans,
+    monsters, vehicles, characters, quests, tasks, ports, plants, recordsheet, spells, talismans,
     playModes, campaigns, chapters,
     elements, enchantments, modifications, playerboard, pricing,
     art, artPlacement, placeSheet, groundSheet, holdingSheets,

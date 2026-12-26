@@ -32,7 +32,7 @@ function button(g, s, x, y, b, o = {}) { plate(g, x, y, b, 46 * S, 12 * S, o.on 
   const t = cur().table(), me = cur().seat(), tw = t.seats[me].town, you = cur().you, X = W.Botany, bag = () => X.bag(t.seats[me]);
   check('this table is set with the plant cards', t.botany === true && !!X.deck());
   cur().sky('day'); let n = 0, over = null, cap = '';
-  const code = (id) => X.cardOf(id).cardCode, card = (id) => pic(path.join(cards || '/nowhere', `${code(id)}.png`)), art = (id) => pic(path.join(ROOT, 'docs/cards/staged/art', `${id}.jpg`));
+  const code = (id) => X.cardOf(id).cardCode, card = (id) => pic(path.join(cards || '/nowhere', `${code(id)}.png`)), art = (id) => pic(path.join(ROOT, 'docs/book/art', `plant-${id}-s.jpg`));
   async function frame(k = 0) { await p.pump(1, 1000 / FPS); if (!film) return; const c = p.png(), g = c.getContext('2d'); if (over) await over(g, k); if (cap) caption(g, cap); fs.writeFileSync(path.join(out, 'frames', `${String(++n).padStart(5, '0')}.jpg`), c.toBuffer('image/jpeg', 88)); }
   const roll = async (s, f) => { const m = Math.round(s * FPS); for (let k = 1; k <= (film ? m : Math.min(4, m)); k++) { const q = film ? k / m : k / Math.min(4, m); if (f) f(q); await frame(q); } };
   const still = (name) => { p.png(path.join(out, `${name}.png`)); };

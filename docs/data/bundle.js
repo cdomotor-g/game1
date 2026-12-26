@@ -159,6 +159,13 @@ window.GAME_DATA = {
         "summary": "The port deck: a reference card for each real harbour on the Mediterranean board - berth fee, cheap and dear goods, one true fact."
       },
       {
+        "key": "plantcards",
+        "file": "plantcards.json",
+        "collection": "cards",
+        "idField": "id",
+        "summary": "The plant deck: a card for every plant in flora.json - what it does for a town, three clues to name it by, and one true story."
+      },
+      {
         "key": "modifications",
         "file": "modifications.json",
         "collection": "modifications",
@@ -1176,6 +1183,11 @@ window.GAME_DATA = {
           "from": "lessons",
           "path": "lessons[].at.chapter",
           "to": "campaigns.cards"
+        },
+        {
+          "from": "plantcards",
+          "path": "cards[].id",
+          "to": "flora"
         }
       ]
     }
@@ -25994,6 +26006,2002 @@ window.GAME_DATA = {
       "teach": "A town of your own begins with the hands your people bring, and the larder holds only what you carried there."
     }
   },
+  "plantcards": {
+    "$comment": "THE PLANT DECK: one card for every plant in data/flora.json, and what each is good for (P-119). A plant's kind, height, climates and home are read from flora.json and never copied here; `name` is, because every deck's record carries its name, and validate-data.mjs holds the two equal. `effect` is what the table does (docs/js/botany.js reads it), `use` is the same thing in words, `clues` go hardest first, `wild` is only on a plant that is a known weed away from home. `is` says what the plant is where its kind in play would mislead (a grass that plays as a shrub). A card's number is its plant's place in flora.json. What each picture was checked against is data/botany/notes.json, which no page loads; the briefs are docs/art/prompts/plants.md.",
+    "version": "0.1.0",
+    "play": {
+      "$note": "What the four things to do with a plant cost and give (docs/js/botany.js; Law 18 and P-119). Hours are the town's own hours of work.",
+      "findHours": 1,
+      "setOf": 5,
+      "setPoints": 1000,
+      "plantHours": 2,
+      "plantWater": 1,
+      "shrubKeepsWeeds": 1,
+      "wildWeeds": 1,
+      "game": {
+        "clue": [
+          3,
+          2,
+          1
+        ],
+        "alone": 10
+      }
+    },
+    "type": {
+      "$note": "One line to a use, a warning and a clue, so the deck can afford bigger type than a wordier one: the size, and the most the lines may spread. tools/build-cards.mjs.",
+      "size": 19.5,
+      "maxLead": 27
+    },
+    "cards": [
+      {
+        "id": "holm-oak",
+        "cardCode": "PLT-001",
+        "name": "Holm oak",
+        "latin": "Quercus ilex",
+        "effect": "job burn-charcoal +1 charcoal",
+        "use": "Burn Charcoal makes 1 more charcoal.",
+        "why": "Theophrastus, in ancient Greece, named holm oak among the woods that make the best charcoal; the wood is dense and hard.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Silver smelters once burned my charcoal.",
+          "My leaves can be spiny, like holly.",
+          "I drop acorns but stay green all winter."
+        ],
+        "story": "A Greek writer named Theophrastus said dense woods like this one make the best charcoal. Workers burned it to melt silver out of rock."
+      },
+      {
+        "id": "cork-oak",
+        "cardCode": "PLT-002",
+        "name": "Cork oak",
+        "latin": "Quercus suber",
+        "effect": "job net-fish +1 fish",
+        "use": "Net Fish makes 1 more fish.",
+        "why": "The Romans made floats for their fishing nets from cork, the thick bark of this tree.",
+        "clues": [
+          "Roman fishers floated their nets with me.",
+          "My bare trunk turns red-brown.",
+          "My bark is cut off, then grows back."
+        ],
+        "story": "The Romans made floats for their fishing nets from this tree's bark. Cutters peel the bark off by hand, and in about nine years it grows back."
+      },
+      {
+        "id": "aleppo-pine",
+        "cardCode": "PLT-003",
+        "name": "Aleppo pine",
+        "latin": "Pinus halepensis",
+        "effect": "sell wine +8",
+        "use": "one sale of wine brings 8¤ more.",
+        "why": "Its resin was used to seal wine jars in ancient times, and it still flavours the Greek wine called retsina.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My sap once sealed jars of wine.",
+          "My thin needles grow in twos.",
+          "Fire opens my cones."
+        ],
+        "story": "In ancient times people sealed wine jars with sticky pine resin to keep the air out. The Greek wine retsina is still flavoured with resin from this tree."
+      },
+      {
+        "id": "stone-pine",
+        "cardCode": "PLT-004",
+        "name": "Stone pine",
+        "latin": "Pinus pinea",
+        "effect": "hunger 1",
+        "use": "take your hunger down 1.",
+        "why": "Its large seeds, pine nuts, are eaten in Spain, Portugal and Italy, and the tree has been planted for them for thousands of years.",
+        "clues": [
+          "My cones take three years to ripen.",
+          "My seeds are big enough to snack on.",
+          "My flat top looks like an umbrella."
+        ],
+        "story": "People have planted this pine for its tasty seeds for thousands of years. Each cone takes about three years to ripen, longer than other pines."
+      },
+      {
+        "id": "italian-cypress",
+        "cardCode": "PLT-005",
+        "name": "Italian cypress",
+        "latin": "Cupressus sempervirens",
+        "effect": "mend hull 1",
+        "use": "mend 1 rung of your ship or one of your tools.",
+        "why": "Its timber resists rot and insects, above all under water, and has long been used to build ships.",
+        "clues": [
+          "My smell keeps insects out of chests.",
+          "My cones look like small footballs.",
+          "I often stand tall and thin as a candle."
+        ],
+        "story": "Cypress wood resists rot and insects, even under water, so people built ships with it. Its smell also helps keep insects out of clothes chests."
+      },
+      {
+        "id": "wild-olive",
+        "cardCode": "PLT-006",
+        "name": "Wild olive",
+        "latin": "Olea europaea",
+        "effect": "mend tool 1",
+        "use": "mend 1 rung of one of your tools.",
+        "why": "Theophrastus wrote that the best hammers and gimlets (small hand drills) were made of wild olive wood.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My hard wood made hammers in Greece.",
+          "My leaves are silver underneath.",
+          "My fruits are small, with a hard stone."
+        ],
+        "story": "In ancient Greece, a writer named Theophrastus said the best hammers were made of wild olive. The wood is hard and tough and does not break easily."
+      },
+      {
+        "id": "carob",
+        "cardCode": "PLT-007",
+        "name": "Carob",
+        "latin": "Ceratonia siliqua",
+        "effect": "job graze-livestock needs 1 less grain",
+        "use": "Graze Livestock needs 1 less grain.",
+        "why": "Its sweet pods are fodder: in Malta they were grown mainly to feed animals, and pod meal is still fed to sheep and cattle.",
+        "clues": [
+          "My flowers sprout straight from old wood.",
+          "Jewellers' carats are named after me.",
+          "My sweet brown pods feed animals."
+        ],
+        "story": "On the islands of Malta, farmers fed this tree's sweet pods to their animals. In hungry years and in wartime, people ate the pods too."
+      },
+      {
+        "id": "greek-fir",
+        "cardCode": "PLT-008",
+        "name": "Greek fir",
+        "latin": "Abies cephalonica",
+        "effect": "job saw-lumber +1 lumber",
+        "use": "Saw Lumber makes 1 more lumber.",
+        "why": "Ancient Greek builders used fir, light, long and straight, for warships, masts, oars and houses, as Theophrastus records.",
+        "clues": [
+          "Greek warships were built of trees like me.",
+          "My cones stand up like candles.",
+          "I grow on the mountains of Greece."
+        ],
+        "story": "The Greek writer Theophrastus said warships were built of fir because it is light. The long, straight trunks also made good masts and oars."
+      },
+      {
+        "id": "oriental-plane",
+        "cardCode": "PLT-009",
+        "name": "Oriental plane",
+        "latin": "Platanus orientalis",
+        "effect": "unrest 1",
+        "use": "your town's unrest goes down 1.",
+        "why": "In Greek villages a big plane tree by the spring shades the square where people meet and talk.",
+        "clues": [
+          "My seeds hang in small spiky balls.",
+          "My bark falls off in patches.",
+          "I shade the square in Greek villages."
+        ],
+        "story": "Many Greek villages have a great plane tree by the spring in the square. People came for water, then stayed to talk in its cool shade."
+      },
+      {
+        "id": "white-poplar",
+        "cardCode": "PLT-010",
+        "name": "White poplar",
+        "latin": "Populus alba",
+        "effect": "mend cart 1",
+        "use": "mend 1 rung of your cart or one of your tools.",
+        "why": "Poplar wood does not splinter easily, so it was used for the sides of carts and barrows; white poplar was among the most prized kinds.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Artists in Italy painted on my boards.",
+          "New shoots spring up from my roots.",
+          "My leaves are snow white underneath."
+        ],
+        "story": "Poplar wood does not splinter easily, so builders used it for the sides of carts. Long ago, artists in Italy painted pictures on poplar boards."
+      },
+      {
+        "id": "date-palm",
+        "cardCode": "PLT-011",
+        "name": "Date palm",
+        "latin": "Phoenix dactylifera",
+        "effect": "hunger 1",
+        "use": "take your hunger down 1.",
+        "why": "Dates have fed people in the desert oases of Arabia, Iraq and North Africa for thousands of years, and dried ones keep well.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Only the mother trees bear fruit.",
+          "Old leaf stumps are steps up my trunk.",
+          "My sweet fruit feeds desert travellers."
+        ],
+        "story": "Families in desert oases have eaten dates for thousands of years. Dried in the sun, the sweet fruit keeps for months, so travellers could carry it."
+      },
+      {
+        "id": "umbrella-thorn",
+        "cardCode": "PLT-012",
+        "name": "Umbrella thorn",
+        "latin": "Vachellia tortilis",
+        "effect": "job milk-cattle +1 milk",
+        "use": "Milk Cattle makes 1 more milk.",
+        "why": "Herders in dry Africa feed its pods to animals in milk so that they give more.",
+        "clues": [
+          "Some of my spikes are straight, some hooked.",
+          "My pods curl up like springs.",
+          "My flat top shades the savanna."
+        ],
+        "story": "In dry parts of Africa, herders gather this tree's curly pods for their animals. The pods are rich food, and help mothers in milk give more of it."
+      },
+      {
+        "id": "english-oak",
+        "cardCode": "PLT-013",
+        "name": "English oak",
+        "effect": "job tan-leather +1 leather",
+        "use": "Tan Leather makes 1 more leather.",
+        "clues": [
+          "My leaves have round edges.",
+          "My acorns hang on long stalks.",
+          "My bark turns hides into leather."
+        ],
+        "story": "Ground oak bark has tanned leather since Roman times or before. In Britain more than 2,300 kinds of living thing are linked to oaks, and 326 of them live on nothing else."
+      },
+      {
+        "id": "beech",
+        "cardCode": "PLT-014",
+        "name": "Beech",
+        "latin": "Fagus sylvatica",
+        "effect": "job make-glass needs 2 less sand",
+        "use": "Make Glass needs 2 less sand.",
+        "why": "Medieval glassmakers in northern Europe mixed beech ash into their sand; the potash in it helped the sand melt.",
+        "clues": [
+          "My ash helped sand melt into glass.",
+          "My three-sided nuts hide in bristly cases.",
+          "My grey bark stays smooth as I grow old."
+        ],
+        "story": "In the Middle Ages, glassmakers in the forests of Germany mixed beech ash with sand. The ash helped the sand melt, and the glass often came out green."
+      },
+      {
+        "id": "ash",
+        "cardCode": "PLT-015",
+        "name": "Ash",
+        "latin": "Fraxinus excelsior",
+        "effect": "mend tool 1",
+        "use": "mend 1 rung of one of your tools.",
+        "why": "Ash wood takes hard knocks without splintering, so it is the usual wood for the handles of hammers, axes and spades.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My winter buds are black as soot.",
+          "My seeds hang in bunches, like keys.",
+          "My springy wood makes hammer handles."
+        ],
+        "story": "Hit something hard with a hammer, and an ash handle bends a little and does not splinter. That is why people chose ash for axes, spades and oars."
+      },
+      {
+        "id": "sweet-chestnut",
+        "cardCode": "PLT-016",
+        "name": "Sweet chestnut",
+        "latin": "Castanea sativa",
+        "effect": "job bake-bread needs 1 less flour",
+        "use": "Bake Bread needs 1 less flour.",
+        "why": "Mountain people in Italy, France and Spain ground dried chestnuts into flour and baked it as bread where wheat grew badly.",
+        "clues": [
+          "Mountain people ground my nuts for bread.",
+          "My cracked bark twists round my trunk.",
+          "My brown nuts hide in very prickly balls."
+        ],
+        "story": "In the stony mountains of Italy, France and Spain, wheat grew badly. So people in the Middle Ages ground chestnuts into flour and baked mountain bread."
+      },
+      {
+        "id": "silver-birch",
+        "cardCode": "PLT-017",
+        "name": "Silver birch",
+        "latin": "Betula pendula",
+        "effect": "thirst 1",
+        "use": "take your thirst down 1.",
+        "why": "Birch sap, tapped from the trunk in early spring, is a traditional drink in Finland, the Baltic countries, Belarus and Russia.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "In early spring my sap drips like water.",
+          "I am quick to grow on bare ground.",
+          "My white bark peels like paper."
+        ],
+        "story": "In early spring, people in Finland, Latvia and Russia tap birch trees for a clear, slightly sweet drink. They stop when the leaves open and it turns bitter."
+      },
+      {
+        "id": "scots-pine",
+        "cardCode": "PLT-018",
+        "name": "Scots pine",
+        "effect": "mend hull 1",
+        "use": "mend 1 rung of your ship or one of your tools.",
+        "clues": [
+          "My needles grow in twos.",
+          "High up, my bark is orange.",
+          "My tar kept sailing ships dry."
+        ],
+        "story": "Tar cooked out of pine roots kept ships' hulls dry and their ropes from rotting. Sweden sold it all over the world, in barrels marked Stockholm Tar."
+      },
+      {
+        "id": "alder",
+        "cardCode": "PLT-019",
+        "name": "Alder",
+        "latin": "Alnus glutinosa",
+        "effect": "job burn-charcoal +1 charcoal",
+        "use": "Burn Charcoal makes 1 more charcoal.",
+        "why": "Alder makes high-quality charcoal, which was also used in gunpowder.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My wood lasts and lasts under water.",
+          "My leaf tips look as if bitten off.",
+          "My seeds come in tiny woody cones."
+        ],
+        "story": "Alder was burned to make good charcoal, some of it for gunpowder. Its wood also lasts under water, so parts of Venice stand on alder posts."
+      },
+      {
+        "id": "white-willow",
+        "cardCode": "PLT-020",
+        "name": "White willow",
+        "latin": "Salix alba",
+        "effect": "job make-crate +1 crate",
+        "use": "Make Crates makes 1 more crate.",
+        "why": "Long, bendy shoots cut from this willow (withies) were woven into baskets.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Cricket bats are cut from my cousin.",
+          "Silky hairs make my leaves look silver.",
+          "My bendy shoots are woven into baskets."
+        ],
+        "story": "People cut this willow back hard so it grows long, bendy shoots. They weave the shoots into baskets. A new tree can grow from a cut stick."
+      },
+      {
+        "id": "norway-spruce",
+        "cardCode": "PLT-021",
+        "name": "Norway spruce",
+        "latin": "Picea abies",
+        "effect": "job saw-lumber +1 lumber",
+        "use": "Saw Lumber makes 1 more lumber.",
+        "why": "It is one of northern Europe's main building timbers, tall and straight; violin makers also use it for the fronts of violins.",
+        "clues": [
+          "The front of a violin is often my wood.",
+          "My long cones hang down.",
+          "Many homes dress me up at Christmas."
+        ],
+        "story": "Much of the wood for houses in northern Europe comes from this tall, straight tree. Stradivari, a famous violin maker, used it for the fronts of his violins."
+      },
+      {
+        "id": "siberian-larch",
+        "cardCode": "PLT-022",
+        "name": "Siberian larch",
+        "latin": "Larix sibirica",
+        "effect": "build 1",
+        "use": "a building site gets 1 build point.",
+        "why": "Its wood is slow to rot; at old Nadym in Arctic Siberia, digs found larch planks and logs in the walls and floors of buildings.",
+        "clues": [
+          "Builders in the Arctic made floors of me.",
+          "I have cones, but I drop my needles.",
+          "I turn gold before the Siberian winter."
+        ],
+        "story": "About 500 years ago, builders at Nadym in Arctic Siberia made walls and floors from larch. Its wood is slow to rot, so some of it is still there today."
+      },
+      {
+        "id": "sugar-maple",
+        "cardCode": "PLT-023",
+        "name": "Sugar maple",
+        "latin": "Acer saccharum",
+        "effect": "hunger 1",
+        "use": "take your hunger down 1.",
+        "why": "Peoples of the eastern woodlands boiled the spring sap down into maple sugar, for food and for trade.",
+        "clues": [
+          "My seeds have wings and come in pairs.",
+          "I turn yellow, orange and red in autumn.",
+          "My spring sap is boiled into syrup."
+        ],
+        "story": "The Anishinaabe, Haudenosaunee and other peoples boiled the spring sap into sugar. They sold large amounts of it to fur trading posts."
+      },
+      {
+        "id": "white-oak",
+        "cardCode": "PLT-024",
+        "name": "White oak",
+        "latin": "Quercus alba",
+        "effect": "job make-barrel +1 barrel",
+        "use": "Make Barrels makes 1 more barrel.",
+        "why": "Its wood pores are plugged by tiny growths called tyloses, so its barrels hold wine and whisky without leaking.",
+        "clues": [
+          "My pale grey bark peels in flaky plates.",
+          "My leaves have round fingers, no spikes.",
+          "My wood makes barrels that never leak."
+        ],
+        "story": "Tiny plugs grow inside the pores of its wood and stop liquid soaking through. That is why barrel makers choose it for wine and whisky."
+      },
+      {
+        "id": "eastern-white-pine",
+        "cardCode": "PLT-025",
+        "name": "Eastern white pine",
+        "latin": "Pinus strobus",
+        "effect": "mend hull 1",
+        "use": "mend 1 rung of your ship or one of your tools.",
+        "why": "Its tall straight trunks were kept for the masts of British navy ships from 1691.",
+        "clues": [
+          "My long cones hang down like bananas.",
+          "My soft needles grow in bunches of five.",
+          "A king saved me for his ships' masts."
+        ],
+        "story": "From 1691 the king's men put an arrow mark on the biggest pines near water. Those trees were saved for the masts of British navy ships."
+      },
+      {
+        "id": "douglas-fir",
+        "cardCode": "PLT-026",
+        "name": "Douglas fir",
+        "latin": "Pseudotsuga menziesii",
+        "effect": "job hew-timber +1 lumber",
+        "use": "Hew Timber makes 1 more lumber.",
+        "why": "Its tall straight trunks are cut into very long, strong beams for heavy timber buildings.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My thick corky bark helps me survive fire.",
+          "I grow taller than almost any other tree.",
+          "A mouse's tail seems to poke from my cones."
+        ],
+        "story": "Its tall, straight trunks can be sawn into beams up to 18 metres long. Native peoples and settlers alike built with its strong wood."
+      },
+      {
+        "id": "live-oak",
+        "cardCode": "PLT-027",
+        "name": "Southern live oak",
+        "latin": "Quercus virginiana",
+        "effect": "mend hull 1",
+        "use": "mend 1 rung of your ship or one of your tools.",
+        "why": "Its naturally curved, very heavy limbs were cut for the ribs and knees of wooden warships.",
+        "clues": [
+          "My lowest limbs dip almost to the ground.",
+          "I am an oak, but I stay green all winter.",
+          "Grey moss hangs from my wide, low crown."
+        ],
+        "story": "Enslaved African American men cut these heavy, curved limbs in Georgia for the ribs of warships. One of the ships, USS Constitution, was nicknamed Old Ironsides."
+      },
+      {
+        "id": "bald-cypress",
+        "cardCode": "PLT-028",
+        "name": "Bald cypress",
+        "latin": "Taxodium distichum",
+        "effect": "build 1",
+        "use": "a building site gets 1 build point.",
+        "why": "Its rot-resistant wood was split into roof shingles and used for houses.",
+        "clues": [
+          "My knobbly knees poke up out of the water.",
+          "I have cones, but I am bare in winter.",
+          "I stand in swamps on a swollen base."
+        ],
+        "story": "Its wood is slow to rot, even in wet places, so people made roof shingles from it. The Seminole built houses and carved dugout canoes from its trunks."
+      },
+      {
+        "id": "black-spruce",
+        "cardCode": "PLT-029",
+        "name": "Black spruce",
+        "latin": "Picea mariana",
+        "effect": "job brew-ale needs 1 less hops",
+        "use": "Brew Ale needs 1 less hops.",
+        "why": "Its boiled branches flavoured spruce beer in eastern Canada, often brewed with no hops at all.",
+        "clues": [
+          "My small round cones stay on for years.",
+          "I am a thin evergreen of northern bogs.",
+          "My boiled twigs once made a kind of beer."
+        ],
+        "story": "Settlers and soldiers in eastern Canada boiled its branches with molasses to make spruce beer. It was often brewed with no hops at all."
+      },
+      {
+        "id": "paper-birch",
+        "cardCode": "PLT-030",
+        "name": "Paper birch",
+        "latin": "Betula papyrifera",
+        "effect": "cross 1 water hex",
+        "use": "cross 1 river or lake hex on foot, or walk 1 hex more.",
+        "why": "Ojibwe, Algonquin, Innu and other peoples built light canoes from sheets of its bark.",
+        "clues": [
+          "My leaves are oval with toothed edges.",
+          "My white bark peels off in thin sheets.",
+          "Light canoes were built from my bark."
+        ],
+        "story": "The white bark peels off in big, waterproof sheets. The Ojibwe, Algonquin, Innu and others sewed it with split tree roots to make light canoes."
+      },
+      {
+        "id": "big-leaf-mahogany",
+        "cardCode": "PLT-031",
+        "name": "Mahogany",
+        "latin": "Swietenia macrophylla",
+        "effect": "sell lumber +8",
+        "use": "one sale of lumber brings 8¤ more.",
+        "why": "Its red-brown wood is among the most prized in the world for fine furniture.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My seeds spin down like little propellers.",
+          "My woody pods stand up like fists.",
+          "My red-brown wood makes fine furniture."
+        ],
+        "story": "The red-brown wood is easy to carve, polishes well and does not bend or crack. So many trees were felled for furniture that wild ones are now endangered."
+      },
+      {
+        "id": "kapok",
+        "cardCode": "PLT-032",
+        "name": "Kapok",
+        "latin": "Ceiba pentandra",
+        "effect": "cross 1 water hex",
+        "use": "cross 1 river or lake hex on foot, or walk 1 hex more.",
+        "why": "The Taíno and other peoples hollowed great dugout canoes from its light trunks.",
+        "clues": [
+          "Bats visit my flowers at night.",
+          "My young trunk is covered in fat spines.",
+          "My pods burst open full of silky fluff."
+        ],
+        "story": "The Taíno people of the Caribbean hollowed canoes from single trunks, some able to carry 100 people. Our word canoe comes from their language."
+      },
+      {
+        "id": "brazil-nut",
+        "cardCode": "PLT-033",
+        "name": "Brazil nut",
+        "latin": "Bertholletia excelsa",
+        "effect": "hunger 1",
+        "use": "take your hunger down 1.",
+        "why": "Its nuts are gathered for food from wild trees in the Amazon forest.",
+        "clues": [
+          "Only strong, heavy bees open my flowers.",
+          "My pods fall like cannonballs.",
+          "Agoutis gnaw open my pods and bury my nuts."
+        ],
+        "story": "Gatherers search the Amazon forest floor for its pods, which are as hard as wood. Agoutis gnaw them open too, and nuts they bury and forget can grow into trees."
+      },
+      {
+        "id": "baobab",
+        "cardCode": "PLT-034",
+        "name": "Baobab",
+        "latin": "Adansonia digitata",
+        "effect": "job make-rope needs 1 less flax",
+        "use": "Make Rope needs 1 less flax.",
+        "why": "Fibre pounded from its inner bark is twisted into rope, mats and fishing nets.",
+        "clues": [
+          "My big white flowers open for one night.",
+          "I look as if my roots are in the air.",
+          "My fat trunk stores water for dry months."
+        ],
+        "story": "Under its smooth grey bark are long, tough threads. People in Africa strip and pound them, then twist them into ropes, mats and fishing nets."
+      },
+      {
+        "id": "african-mahogany",
+        "cardCode": "PLT-035",
+        "name": "African mahogany",
+        "latin": "Khaya ivorensis",
+        "effect": "sell lumber +8",
+        "use": "one sale of lumber brings 8¤ more.",
+        "why": "Its reddish wood has long been shipped from West Africa for fine furniture and boats.",
+        "clues": [
+          "My bark is thick, red-brown and bitter.",
+          "My seeds have a thin wing all the way round.",
+          "West Africa's rainforest is my home."
+        ],
+        "story": "When American mahogany grew scarce, furniture makers turned to this tree from West Africa. Now it has been cut so much that it is rare in many places too."
+      },
+      {
+        "id": "oil-palm",
+        "cardCode": "PLT-036",
+        "name": "Oil palm",
+        "latin": "Elaeis guineensis",
+        "effect": "mend cart 1",
+        "use": "mend 1 rung of your cart or one of your tools.",
+        "why": "Palm oil went into axle grease for railway carriages and machines in the 1800s.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Old leaf stumps wrap round my trunk.",
+          "My fruits grow in big, spiky bunches.",
+          "My orange-red fruits are pressed for oil."
+        ],
+        "story": "West Africans have long pressed the red fruits for cooking oil and soap. In the 1800s Britain bought the oil too, and mixed it into grease for wheel axles."
+      },
+      {
+        "id": "teak",
+        "cardCode": "PLT-037",
+        "name": "Teak",
+        "latin": "Tectona grandis",
+        "effect": "mend hull 1",
+        "use": "mend 1 rung of your ship or one of your tools.",
+        "why": "Its lasting wood resists shipworm and rot, and is used for ships and their decks.",
+        "clues": [
+          "My seeds hide inside papery green balloons.",
+          "My leaves are as big as dinner trays.",
+          "My wood shrugs off shipworms."
+        ],
+        "story": "In 1817 the Wadia family of shipbuilders in Bombay launched a warship made of teak, HMS Trincomalee. More than 200 years later she is still afloat."
+      },
+      {
+        "id": "sal",
+        "cardCode": "PLT-038",
+        "name": "Sal",
+        "latin": "Shorea robusta",
+        "effect": "build 1",
+        "use": "a building site gets 1 build point.",
+        "why": "Its hard, lasting wood is used for house frames, posts and railway sleepers.",
+        "clues": [
+          "My leaves are pressed into plates and bowls.",
+          "My fruits spin down on five wings.",
+          "My hard wood holds up Indian houses."
+        ],
+        "story": "The wood is so hard and lasting that it makes house frames, posts and railway sleepers. In India and Nepal its big leaves become plates and bowls."
+      },
+      {
+        "id": "banyan",
+        "cardCode": "PLT-039",
+        "name": "Banyan",
+        "latin": "Ficus benghalensis",
+        "effect": "unrest 1",
+        "use": "your town's unrest goes down 1.",
+        "why": "Its wide shade has long made it a gathering place.",
+        "clues": [
+          "My small red figs grow in pairs.",
+          "My roots hang down from my branches.",
+          "I am one tree that looks like a whole grove."
+        ],
+        "story": "Its huge patch of shade made it a place for people to gather and talk. Europeans named it after the Baniyas, Indian traders they saw gathered there."
+      },
+      {
+        "id": "coconut-palm",
+        "cardCode": "PLT-040",
+        "name": "Coconut palm",
+        "latin": "Cocos nucifera",
+        "effect": "thirst 1",
+        "use": "take your thirst down 1.",
+        "why": "The clear water inside its young nuts is a drink, and voyagers have long taken coconuts to sea.",
+        "clues": [
+          "My trunk is ringed with old leaf scars.",
+          "My fruit floats, so it can cross the sea.",
+          "My nut has three eyes and water inside."
+        ],
+        "story": "A green coconut holds a big drink of clear water. Voyagers, from the Austronesian sailors of long ago to Captain Bligh, took coconuts aboard their ships."
+      },
+      {
+        "id": "bamboo",
+        "cardCode": "PLT-041",
+        "name": "Bamboo",
+        "latin": "Dendrocalamus strictus",
+        "is": "Giant grass",
+        "effect": "build 1",
+        "use": "a building site gets 1 build point.",
+        "why": "Its strong, thick-walled canes are used for house frames, rafters and scaffolding.",
+        "clues": [
+          "I may wait many years to flower.",
+          "I am a grass, but I grow as tall as a house.",
+          "My strong canes are used as scaffolding."
+        ],
+        "story": "In India its strong canes become rafters, house frames and scaffolding. Most bamboos are hollow, but in dry places this one grows almost solid."
+      },
+      {
+        "id": "river-red-gum",
+        "cardCode": "PLT-042",
+        "name": "River red gum",
+        "effect": "cross 1 water hex",
+        "use": "cross 1 river or lake hex on foot, or walk 1 hex more.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My buds wear pointed caps.",
+          "My bark peels off white and grey.",
+          "One sheet of my bark made a canoe."
+        ],
+        "story": "Aboriginal people of the Murray River, the Ngarrindjeri among them, make a canoe from one sheet of its bark. Old trees still carry the scar where a canoe was cut."
+      },
+      {
+        "id": "mountain-ash",
+        "cardCode": "PLT-043",
+        "name": "Mountain ash",
+        "latin": "Eucalyptus regnans",
+        "effect": "job saw-lumber +1 lumber",
+        "use": "Saw Lumber makes 1 more lumber.",
+        "why": "Its tall straight trunks are sawn for house frames, floors and furniture.",
+        "clues": [
+          "My bark hangs in long ribbons up high.",
+          "My seedlings grow best after a forest fire.",
+          "I am the tallest gum tree in Australia."
+        ],
+        "story": "One tall, straight trunk can be sawn into a great many boards. They are sold as Victorian ash or Tasmanian oak, for house frames, floors and furniture."
+      },
+      {
+        "id": "golden-wattle",
+        "cardCode": "PLT-044",
+        "name": "Golden wattle",
+        "latin": "Acacia pycnantha",
+        "effect": "job tan-leather +1 leather",
+        "use": "Tan Leather makes 1 more leather.",
+        "why": "Its bark is rich in tannin, which turns raw hide into leather.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My leaves are really flattened leaf stalks.",
+          "My bark was stripped for tanning leather.",
+          "My fluffy gold balls are Australia's emblem."
+        ],
+        "story": "Its bark is full of tannin, which turns raw hides into leather. In the 1800s Australians planted wattles for tanning and shipped the bark to Britain."
+      },
+      {
+        "id": "she-oak",
+        "cardCode": "PLT-045",
+        "name": "She-oak",
+        "latin": "Casuarina equisetifolia",
+        "effect": "job gather-deadwood +1 log",
+        "use": "Gather Deadwood makes 1 more log.",
+        "why": "Its dense wood is rated among the best firewoods in the world and burns even when green; settlers in Australia prized she-oak for fires and kilns.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Seven or eight teeth ring my every joint.",
+          "My green needles are really jointed twigs.",
+          "I sigh like the sea on sandy beaches."
+        ],
+        "story": "Settlers in Australia prized she-oak wood because it burns so hot. The same dense wood, from the beach she-oak, once fired steam trains."
+      },
+      {
+        "id": "kauri",
+        "cardCode": "PLT-046",
+        "name": "Kauri",
+        "latin": "Agathis australis",
+        "effect": "mend hull 1",
+        "use": "mend 1 rung of your ship or one of your tools.",
+        "why": "The Royal Navy favoured kauri for masts and booms in the 1800s; Māori built canoes from its straight, buoyant timber.",
+        "clues": [
+          "My gum oozes out and hardens on my bark.",
+          "My round cones take three years to ripen.",
+          "I am the giant of New Zealand's far north."
+        ],
+        "story": "Māori carved canoes from this tree's straight, floating timber. In the 1800s the Royal Navy came to New Zealand for its long trunks to use as masts."
+      },
+      {
+        "id": "southern-beech",
+        "cardCode": "PLT-047",
+        "name": "Southern beech",
+        "latin": "Nothofagus cunninghamii",
+        "effect": "build 1",
+        "use": "a building site gets 1 build point.",
+        "why": "Myrtle beech is a hard, strong pinkish-brown timber used for floorboards, joinery and cabinets in Tasmania and Victoria.",
+        "clues": [
+          "An orange fungus like golf balls grows on me.",
+          "My new spring leaves are bronze, not green.",
+          "I rule the cool rainforests of Tasmania."
+        ],
+        "story": "Sawmills in Tasmania cut this tree into strong, pinkish floorboards and furniture. In spring its tiny new leaves glow bronze, pink and orange."
+      },
+      {
+        "id": "snow-gum",
+        "cardCode": "PLT-048",
+        "name": "Snow gum",
+        "latin": "Eucalyptus pauciflora",
+        "effect": "job draw-water +3 water",
+        "use": "Draw Water makes 3 more water.",
+        "why": "Catchment studies in the Australian Alps found trees catch windblown mist and rime and hold more snow, adding water to the mountains' streams.",
+        "clues": [
+          "My leaf veins run side by side, end to end.",
+          "My smooth bark peels off in long ribbons.",
+          "I stand twisted and white in alpine snow."
+        ],
+        "story": "Scientists in Australia's high mountains found that these trees comb water out of windy mist. They also hold more snow, which melts to feed the rivers."
+      },
+      {
+        "id": "monkey-puzzle",
+        "cardCode": "PLT-049",
+        "name": "Monkey puzzle",
+        "latin": "Araucaria araucana",
+        "effect": "hunger 1",
+        "use": "take your hunger down 1.",
+        "why": "The Pehuenche people of the southern Andes gather its large seeds, piñones, each autumn to boil, roast or grind into flour for bread.",
+        "clues": [
+          "One cone of mine can hold 120 seeds or more.",
+          "My leaves are hard, sharp overlapping scales.",
+          "I look like an umbrella of spiky ropes."
+        ],
+        "story": "The Pehuenche people of the Andes gather its big seeds every autumn. They boil them, roast them or grind them into flour for bread to last the winter."
+      },
+      {
+        "id": "parana-pine",
+        "cardCode": "PLT-050",
+        "name": "Paraná pine",
+        "latin": "Araucaria angustifolia",
+        "effect": "job saw-lumber +1 lumber",
+        "use": "Saw Lumber makes 1 more lumber.",
+        "why": "Its tall straight trunks made it Brazil's most important native timber, cut for ships and building from the 1700s to the 1900s.",
+        "clues": [
+          "My flat, sharp leaves are 3 to 6 cm long.",
+          "My big seeds are called pinhões in Brazil.",
+          "I hold my branches up like a candlestick."
+        ],
+        "story": "Sawmills in southern Brazil cut its tall, straight trunks into boards for ships and houses. So many were felled that very little old forest is left."
+      },
+      {
+        "id": "polylepis",
+        "cardCode": "PLT-051",
+        "name": "Queñua",
+        "latin": "Polylepis incana",
+        "effect": "job draw-water +3 water",
+        "use": "Draw Water makes 3 more water.",
+        "why": "High Andean queñua woods catch moisture from mist, and the moss beneath stores it and lets it out slowly into mountain streams.",
+        "clues": [
+          "Each of my leaves has just three leaflets.",
+          "The wind carries my pollen; I have no petals.",
+          "My red bark peels like paper in the Andes."
+        ],
+        "story": "High in the Andes, queñua woods gather drops of water from the mist. Thick moss under the trees soaks it up and slowly feeds the mountain streams."
+      },
+      {
+        "id": "yellowwood",
+        "cardCode": "PLT-052",
+        "name": "Yellowwood",
+        "latin": "Podocarpus latifolius",
+        "effect": "mend cart 1",
+        "use": "mend 1 rung of your cart or one of your tools.",
+        "why": "Yellowwood was used for wagon boxes, floors and furniture in the old Cape; the tree is protected in South Africa today.",
+        "clues": [
+          "I bear a seed on a fleshy purple cushion.",
+          "My bark is grey and peels off in long strips.",
+          "I am the national tree of South Africa."
+        ],
+        "story": "Builders at the Cape in South Africa used its yellow wood for wagon boxes, floors and tables. Today the law protects these slow, grand old trees."
+      },
+      {
+        "id": "african-juniper",
+        "cardCode": "PLT-053",
+        "name": "African pencil cedar",
+        "latin": "Juniperus procera",
+        "effect": "build 1",
+        "use": "a building site gets 1 build point.",
+        "why": "Its termite-resistant wood is used in East Africa for posts, door frames, floors and shingles, and can last about 100 years in the ground.",
+        "clues": [
+          "Termites leave my wood alone.",
+          "My leaves are scales only a millimetre long.",
+          "I am the giant juniper of Africa's highlands."
+        ],
+        "story": "Termites do not like this tree's wood. People in Kenya use it for posts and door frames, and a post can last about a hundred years in the ground."
+      },
+      {
+        "id": "deodar",
+        "cardCode": "PLT-054",
+        "name": "Deodar cedar",
+        "latin": "Cedrus deodara",
+        "effect": "sell lumber +8",
+        "use": "one sale of lumber brings 8¤ more.",
+        "why": "Deodar's scented, rot-resistant timber has long been prized in the western Himalaya for temples, bridges and Kashmir's houseboats.",
+        "clues": [
+          "My barrel cones fall to bits when ripe.",
+          "My top shoot nods over when I'm young.",
+          "My name means wood of the gods."
+        ],
+        "story": "Its name comes from Sanskrit words meaning wood of the gods. The sweet-smelling timber resists rot, so people chose it for temples and for houseboats."
+      },
+      {
+        "id": "tamarisk",
+        "cardCode": "PLT-055",
+        "name": "Tamarisk",
+        "latin": "Tamarix aphylla",
+        "effect": "job harvest-grain +1 grain",
+        "use": "Harvest Grain makes 1 more grain.",
+        "why": "Athel tamarisk is planted in dry lands as a windbreak and to bind sand dunes, sheltering fields from wind and blown sand.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My twigs look jointed, with hardly a leaf.",
+          "I sweat salt that dries white on my twigs.",
+          "I stand between desert wind and the fields."
+        ],
+        "story": "Farmers in dry lands plant rows of tamarisk to shelter their fields from wind and blown sand. It can drink salty water and sweats the salt out again."
+      },
+      {
+        "id": "tree-fern",
+        "cardCode": "PLT-056",
+        "name": "Tree fern",
+        "latin": "Alsophila dealbata",
+        "is": "Fern",
+        "effect": "pace: first forest hex a round costs 1 less",
+        "use": "the first forest hex costs 1 less pace.",
+        "why": "Silver fern (ponga) fronds, white beneath, were traditionally used to mark forest tracks for travel at night in New Zealand.",
+        "clues": [
+          "Old stalk stumps like pegs cover my trunk.",
+          "I am a tree with no flowers and no seeds.",
+          "My leaves are green on top, silver below."
+        ],
+        "story": "Māori used silver fern fronds to mark forest tracks at night. Laid with the pale side up, the fronds catch the moonlight and show the way to go."
+      },
+      {
+        "id": "boab",
+        "cardCode": "PLT-057",
+        "name": "Boab",
+        "latin": "Adansonia gregorii",
+        "effect": "thirst 1",
+        "use": "take your thirst down 1.",
+        "why": "Aboriginal people of north-west Australia drew water from the boab's swollen trunk.",
+        "clues": [
+          "My big white flowers open at night.",
+          "I drop all my leaves in the dry season.",
+          "I am a fat bottle in the Kimberley."
+        ],
+        "story": "Aboriginal people of north-west Australia knew how to get water from the boab. A big old tree can hold thousands of litres in its fat, soft trunk."
+      },
+      {
+        "id": "paperbark",
+        "cardCode": "PLT-058",
+        "name": "Broad-leaved paperbark",
+        "latin": "Melaleuca quinquenervia",
+        "effect": "job make-sack +2 sack",
+        "use": "Make Sacks makes 2 more sacks.",
+        "why": "Aboriginal people used its soft bark sheets to wrap food, make carrying dishes (coolamons) and cover shelters.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Five veins run the length of each leaf.",
+          "My flowers are creamy bottlebrushes.",
+          "Peel me, and I come off like sheets of paper."
+        ],
+        "story": "Aboriginal people peel soft sheets of bark from paperbark trees. They have used them to wrap food, make carrying dishes and cover shelters."
+      },
+      {
+        "id": "pandanus",
+        "cardCode": "PLT-059",
+        "name": "Screw pine",
+        "latin": "Pandanus tectorius",
+        "effect": "mend hull 1",
+        "use": "mend 1 rung of your ship or one of your tools.",
+        "why": "Pacific Islanders wove its long leaves into sails for their outrigger canoes, as well as mats and baskets.",
+        "clues": [
+          "My fruit is a ball of 40 to 80 woody keys.",
+          "My saw-edged leaves grow in a spiral.",
+          "I stand on stilts beside the Pacific."
+        ],
+        "story": "Weavers on Pacific islands plait its long leaves into mats and baskets. They made sails from them too, to drive outrigger canoes across the open sea."
+      },
+      {
+        "id": "ponderosa-pine",
+        "cardCode": "PLT-060",
+        "name": "Ponderosa pine",
+        "latin": "Pinus ponderosa",
+        "effect": "job mine-copper-ore +1 copper ore",
+        "use": "Mine Copper Ore makes 1 more copper ore.",
+        "why": "Ponderosa pine from the Black Hills shored up tunnels at the Homestake and other mines in the late 1800s.",
+        "clues": [
+          "My long needles come in threes.",
+          "My cones prickle the hand that holds them.",
+          "My orange bark looks like jigsaw pieces."
+        ],
+        "story": "Miners in the Black Hills of America propped up their tunnels with this pine. The strong posts held the rock above them while they dug out the ore."
+      },
+      {
+        "id": "longleaf-pine",
+        "cardCode": "PLT-061",
+        "name": "Longleaf pine",
+        "latin": "Pinus palustris",
+        "effect": "mend hull 1",
+        "use": "mend 1 rung of your ship or one of your tools.",
+        "why": "Tar and pitch from longleaf pine kept the rigging and hulls of the British Navy's wooden ships sound in the 1700s.",
+        "clues": [
+          "My cones are the biggest of eastern pines.",
+          "My winter buds are fat and silvery white.",
+          "My needles are as long as your forearm."
+        ],
+        "story": "People in North Carolina baked tar out of this pine's sticky wood. They boiled it into pitch and painted it on wooden ships to keep the water out."
+      },
+      {
+        "id": "saguaro",
+        "cardCode": "PLT-062",
+        "name": "Saguaro",
+        "latin": "Carnegiea gigantea",
+        "is": "Cactus",
+        "effect": "hunger 1",
+        "use": "take your hunger down 1.",
+        "why": "The Tohono O'odham people harvest the sweet red fruit each June to eat fresh and to boil into syrup and jam.",
+        "clues": [
+          "I may wait 75 years to grow my first arm.",
+          "My white flowers open for less than a day.",
+          "I am a giant with pleats and spines."
+        ],
+        "story": "Each June the Tohono O'odham people reach up with long poles made from its dry ribs. They knock down the sweet red fruit to eat and to boil into syrup."
+      },
+      {
+        "id": "quebracho",
+        "cardCode": "PLT-063",
+        "name": "Red quebracho",
+        "latin": "Schinopsis balansae",
+        "effect": "job tan-leather +1 leather",
+        "use": "Tan Leather makes 1 more leather.",
+        "why": "Its heartwood is so rich in tannin that quebracho extract became a major material for tanning leather.",
+        "clues": [
+          "My red winged fruit dries to brown.",
+          "My heavy wood sinks in water.",
+          "My Spanish name means axe-breaker."
+        ],
+        "story": "The dark red wood of this tree is full of tannin, which turns animal hides into leather. The wood is so heavy that it sinks in water."
+      },
+      {
+        "id": "ombu",
+        "cardCode": "PLT-064",
+        "name": "Ombú",
+        "latin": "Phytolacca dioica",
+        "effect": "pace: first grassland hex a round costs 1 less",
+        "use": "the first grassland hex costs 1 less pace.",
+        "why": "Its wide crown is seen from far off on the open pampas and gave gauchos shade and shelter on the way.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "A knife can cut my soft, spongy trunk.",
+          "My base swells like a mound I stand on.",
+          "Gauchos rested in my shade on the pampas."
+        ],
+        "story": "Gauchos crossing the open pampas could see an ombú from far away and rest in its shade. Its sap is poisonous, so cattle leave its leaves alone."
+      },
+      {
+        "id": "chilean-palm",
+        "cardCode": "PLT-065",
+        "name": "Chilean wine palm",
+        "latin": "Jubaea chilensis",
+        "effect": "sell honey +8",
+        "use": "one sale of honey brings 8¤ more.",
+        "why": "Its sweet sap is boiled down into miel de palma, palm honey, still sold in Chile; taking it kills the tree, so cutting is now controlled.",
+        "clues": [
+          "My seeds look like tiny coconuts.",
+          "My grey trunk is more than a metre thick.",
+          "No bee makes the honey named after me."
+        ],
+        "story": "In Chile people boil this palm's sweet sap into a syrup called palm honey. The palm has to be cut down to collect it, so the wild palms are now protected."
+      },
+      {
+        "id": "alerce",
+        "cardCode": "PLT-066",
+        "name": "Alerce",
+        "latin": "Fitzroya cupressoides",
+        "effect": "sell lumber +8",
+        "use": "one sale of lumber brings 8¤ more.",
+        "why": "Alerce boards were used as money in colonial Chiloé, called real de alerce, and shipped to Peru.",
+        "clues": [
+          "My leaves grow in rings of three.",
+          "On Chiloé my boards were used as money.",
+          "I am a giant of Chile's cold rainforest."
+        ],
+        "story": "Coins were scarce on Chile's Chiloé islands, so people paid with boards cut from this tree. The wooden money had a name: real de alerce."
+      },
+      {
+        "id": "hagenia",
+        "cardCode": "PLT-067",
+        "name": "East African rosewood",
+        "latin": "Hagenia abyssinica",
+        "effect": "job gather-deadwood +1 log",
+        "use": "Gather Deadwood makes 1 more log.",
+        "why": "Its wood is burnt as firewood in the East African highlands, and made into furniture and floors.",
+        "clues": [
+          "My red-brown bark comes off in flakes.",
+          "I grow above the bamboo on Mount Kenya.",
+          "My pink-red flower clusters droop."
+        ],
+        "story": "Families in the mountains of East Africa burn its wood to cook and keep warm. So many trees were cut that it is now rare in places. Its flowers can be poisonous."
+      },
+      {
+        "id": "chir-pine",
+        "cardCode": "PLT-068",
+        "name": "Chir pine",
+        "latin": "Pinus roxburghii",
+        "effect": "mend hull 1",
+        "use": "mend 1 rung of your ship or one of your tools.",
+        "why": "Its resin is tapped and gives turpentine, rosin and pitch, which is used for waterproofing.",
+        "clues": [
+          "My needles come in threes and are very long.",
+          "My trunk is tapped for sticky resin.",
+          "I grow on the hot Himalayan foothills."
+        ],
+        "story": "Workers in the Himalayan foothills cut shallow grooves in its trunk and collect the sticky resin. Pitch made from pine resin keeps water out of wood."
+      },
+      {
+        "id": "camphor-laurel",
+        "cardCode": "PLT-069",
+        "name": "Camphor laurel",
+        "latin": "Camphora officinarum",
+        "effect": "sell cloth +8",
+        "use": "one sale of cloth brings 8¤ more.",
+        "why": "Chests of its strong-smelling wood were made to store cloth, because the smell keeps insects away.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Three main veins run up each of my leaves.",
+          "My wood makes chests that moths dislike.",
+          "Crush my leaf for a sharp, clean smell."
+        ],
+        "story": "Its wood has a strong smell that insects dislike, so people made it into chests for clothes and blankets. Every part of the tree is poisonous."
+      },
+      {
+        "id": "himalayan-oak",
+        "cardCode": "PLT-070",
+        "name": "Banj oak",
+        "latin": "Quercus leucotrichophora",
+        "effect": "mend tool 1",
+        "use": "mend 1 rung of one of your tools.",
+        "why": "Its hard, strong wood is made into farm tools; its leaves are also cut to feed cattle.",
+        "clues": [
+          "My leaves are pointed and saw-toothed.",
+          "My wood is hard enough for farm tools.",
+          "I am a Himalayan oak, white under the leaf."
+        ],
+        "story": "Farmers in the Himalayan hills make tools from its hard, strong wood. In the dry months they also climb up and cut leafy branches to feed their cattle."
+      },
+      {
+        "id": "blue-pine",
+        "cardCode": "PLT-071",
+        "name": "Himalayan blue pine",
+        "latin": "Pinus wallichiana",
+        "effect": "build 1",
+        "use": "a building site gets 1 build point.",
+        "why": "Its timber is used for building houses in the Himalaya, and for furniture and tea boxes.",
+        "clues": [
+          "My wood was packed into tea boxes.",
+          "My needles hang in bunches of five.",
+          "I am a soft blue-green Himalayan pine."
+        ],
+        "story": "Himalayan families build houses with its timber. Its wood is so full of resin that sticks of it burn well as torches, and its needles make beds for animals."
+      },
+      {
+        "id": "himalayan-birch",
+        "cardCode": "PLT-072",
+        "name": "Himalayan birch",
+        "latin": "Betula utilis",
+        "effect": "job make-parchment needs 1 less hide",
+        "use": "Make Parchment needs 1 less hide.",
+        "why": "Its papery bark was used for centuries in India, above all in Kashmir, to write Sanskrit books.",
+        "clues": [
+          "I grow near the snow, with rhododendrons.",
+          "My bark peels off in wide papery sheets.",
+          "Sanskrit books were written on my bark."
+        ],
+        "story": "Long before paper came to Kashmir, scholars wrote Sanskrit books on sheets of its bark. Some people still write prayers on it and wear them in amulets."
+      },
+      {
+        "id": "himalayan-fir",
+        "cardCode": "PLT-073",
+        "name": "East Himalayan fir",
+        "latin": "Abies spectabilis",
+        "effect": "job saw-lumber +1 lumber",
+        "use": "Saw Lumber makes 1 more lumber.",
+        "why": "A giant fir that gives large timber; in Nepal it was split into roof shingles and made into furniture.",
+        "clues": [
+          "My needles have two white bands beneath.",
+          "My wood was split into roofs in Nepal.",
+          "My young cones are violet and stand upright."
+        ],
+        "story": "People in Nepal split its wood into thin shingles to roof their houses. Its leaves are burned as incense, and grey lichen hangs from its branches."
+      },
+      {
+        "id": "lentisk",
+        "cardCode": "PLT-074",
+        "name": "Mastic bush",
+        "effect": "sell any +5",
+        "use": "one sale at any market brings 5¤ more.",
+        "clues": [
+          "My leaflets pair up, with none at the tip.",
+          "My berries turn from red to black.",
+          "People chew my dried drops."
+        ],
+        "story": "On the island of Chios growers cut the bark in summer and gather the drops, called tears. Genoa guarded the trade from the 1300s with walled villages. People still chew it."
+      },
+      {
+        "id": "myrtle",
+        "cardCode": "PLT-075",
+        "name": "Myrtle",
+        "latin": "Myrtus communis",
+        "effect": "sell meat +8",
+        "use": "one sale of meat brings 8¤ more.",
+        "why": "Myrtle flavours Mediterranean meat: its berries go in pork dishes and its sprigs inside roast piglet.",
+        "clues": [
+          "My leaves grow in pairs and smell sweet.",
+          "My white flowers have a brush of stamens.",
+          "I was sacred to Aphrodite."
+        ],
+        "story": "Cooks round the Mediterranean roast pork with its sweet-smelling sprigs and berries. The ancient Greeks held the bush sacred to Aphrodite, goddess of love."
+      },
+      {
+        "id": "rosemary",
+        "cardCode": "PLT-076",
+        "name": "Rosemary",
+        "latin": "Salvia rosmarinus",
+        "effect": "sell meat +8",
+        "use": "one sale of meat brings 8¤ more.",
+        "why": "Its strong-smelling leaves have long flavoured roast meat, stuffing and stews.",
+        "clues": [
+          "Two long stamens arch from my flowers.",
+          "My name may come from sea and dew.",
+          "My needle leaves go with roast lamb."
+        ],
+        "story": "Cooks put its strong-smelling leaves on roast meat and in stews. It grows wild near the sea, and people often say its Latin name means dew of the sea."
+      },
+      {
+        "id": "spanish-broom",
+        "cardCode": "PLT-077",
+        "name": "Spanish broom",
+        "latin": "Spartium junceum",
+        "effect": "job make-rope needs 1 less flax",
+        "use": "Make Rope needs 1 less flax.",
+        "why": "Fibre from its stems has long been used round the Mediterranean for cord, for tying vines and for cloth.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My green stems look like bare rushes.",
+          "My stems were twisted into cord.",
+          "My pea-shaped flowers are bright yellow."
+        ],
+        "story": "People round the Mediterranean made cord and cloth from the tough fibres in its stems, and tied up their vines with them. Every part of it is poisonous."
+      },
+      {
+        "id": "oleander",
+        "cardCode": "PLT-078",
+        "name": "Oleander",
+        "latin": "Nerium oleander",
+        "effect": "unrest 1",
+        "use": "your town's unrest goes down 1.",
+        "why": "Grown for its flowers in gardens since ancient times, and painted on Roman garden walls at Pompeii.",
+        "clues": [
+          "My long pods split to free fluffy seeds.",
+          "Romans painted me on walls at Pompeii.",
+          "I am pink, pretty and very poisonous."
+        ],
+        "story": "Romans loved its pink flowers so much that they painted them on garden walls at Pompeii. Look but never touch: every part is poisonous."
+      },
+      {
+        "id": "hazel",
+        "cardCode": "PLT-079",
+        "name": "Hazel",
+        "latin": "Corylus avellana",
+        "effect": "job shear-sheep +1 wool",
+        "use": "Shear Sheep makes 1 more wool.",
+        "why": "Split hazel rods were woven into light hurdles, the movable fences shepherds used to fold sheep.",
+        "clues": [
+          "Cut me down and I grow back as poles.",
+          "My yellow catkins hang out in February.",
+          "My nuts wear a ragged leafy husk."
+        ],
+        "story": "English woodsmen split its bendy rods and wove them into light fences called hurdles. Shepherds carried them, often two at a time, to pen their sheep."
+      },
+      {
+        "id": "hawthorn",
+        "cardCode": "PLT-080",
+        "name": "Hawthorn",
+        "latin": "Crataegus monogyna",
+        "effect": "job harvest-vegetables +1 vegetables",
+        "use": "Harvest Vegetables makes 1 more load.",
+        "why": "Farmers plant it as a dense thorny hedge that livestock cannot push through, so crops stay safe.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My red fruits hold a single stone each.",
+          "Cattle cannot push through my thorns.",
+          "My white blossom is called May."
+        ],
+        "story": "Farmers planted it in long rows and bent the stems over to make thick, thorny hedges. Cows and sheep could not push through to eat the crops."
+      },
+      {
+        "id": "holly",
+        "cardCode": "PLT-081",
+        "name": "Holly",
+        "latin": "Ilex aquifolium",
+        "effect": "job graze-livestock needs 1 less grain",
+        "use": "Graze Livestock needs 1 less grain.",
+        "why": "From the 1200s to the 1700s farmers in northern England cut holly branches to feed sheep in winter.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My top leaves often have no prickles.",
+          "Farmers cut my branches for hungry sheep.",
+          "I am prickly and green at Christmas."
+        ],
+        "story": "When snow hid the grass, farmers in northern England cut its smoother upper branches to feed their sheep. The red berries are poisonous to people."
+      },
+      {
+        "id": "gorse",
+        "cardCode": "PLT-082",
+        "name": "Gorse",
+        "latin": "Ulex europaeus",
+        "effect": "job gather-deadwood +1 log",
+        "use": "Gather Deadwood makes 1 more log.",
+        "why": "Gorse burns with a quick hot blaze and was cut, sold and burnt to heat bread ovens and kilns.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Bakers burnt me to heat their ovens.",
+          "My leaves are sharp green spines.",
+          "My yellow flowers smell of coconut."
+        ],
+        "story": "It is full of oil and burns with a quick, hot blaze. People in Britain, Ireland and France cut bundles of it to heat their bread ovens."
+      },
+      {
+        "id": "juniper",
+        "cardCode": "PLT-083",
+        "name": "Juniper",
+        "latin": "Juniperus communis",
+        "effect": "sell meat +8",
+        "use": "one sale of meat brings 8¤ more.",
+        "why": "Its berries season meat and go into curing salt and brine, as in the smoked speck ham of the Tyrol.",
+        "clues": [
+          "My needles prick, in rings of three.",
+          "My berries are really tiny cones.",
+          "I give gin its flavour."
+        ],
+        "story": "In the mountains of the Tyrol, people rub ham with salt and its berries before they smoke it. Each berry is really a cone that takes two or three years to ripen."
+      },
+      {
+        "id": "bilberry",
+        "cardCode": "PLT-084",
+        "name": "Bilberry",
+        "latin": "Vaccinium myrtillus",
+        "effect": "take 1 berries",
+        "use": "add 1 load of berries to the stockpile.",
+        "why": "Its sweet dark berries are gathered from the wild every summer across northern Europe.",
+        "clues": [
+          "My bare twigs stay green and ridged.",
+          "I grow low, under pines and on moors.",
+          "My blue berries stain fingers purple."
+        ],
+        "story": "Families in northern Europe pick its dark berries on moors and in pine woods in summer. The Irish name, fraochán, means a fruit of the heather."
+      },
+      {
+        "id": "dwarf-willow",
+        "cardCode": "PLT-085",
+        "name": "Dwarf willow",
+        "latin": "Salix herbacea",
+        "effect": "job hunt-game +1 meat",
+        "use": "Hunt Game makes 1 more meat.",
+        "why": "Arctic game such as reindeer and ptarmigan browse on willow leaves, buds and twigs.",
+        "clues": [
+          "Two or three round leaves tip each twig.",
+          "I creep where the snow melts late.",
+          "I am a willow shorter than your thumb."
+        ],
+        "story": "Reindeer and white birds called ptarmigan feed on the willows of the far north. This one hides most of its woody stems under the ground, out of the wind."
+      },
+      {
+        "id": "heather",
+        "cardCode": "PLT-086",
+        "name": "Heather",
+        "latin": "Calluna vulgaris",
+        "effect": "job collect-honey +1 honey",
+        "use": "Collect Honey makes 1 more honey.",
+        "why": "Beekeepers move their hives to the moors in late summer so that the bees can make heather honey.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My tiny leaves sit in four neat rows.",
+          "I was tied into brooms for sweeping.",
+          "I turn the moors purple in August."
+        ],
+        "story": "Beekeepers carry their hives up to the moors when it blooms in late summer. The honey sets like jelly, and turns runny when you stir it."
+      },
+      {
+        "id": "saw-palmetto",
+        "cardCode": "PLT-087",
+        "name": "Saw palmetto",
+        "latin": "Serenoa repens",
+        "effect": "build 1",
+        "use": "a building site gets 1 build point.",
+        "why": "Choctaw, Houma, Chitimacha, Miccosukee and Seminole people thatched houses with palmetto leaves.",
+        "clues": [
+          "My leaf stalks are edged like a saw.",
+          "My fan leaves made roofs in Florida.",
+          "My trunk creeps along the ground."
+        ],
+        "story": "The Seminole, Miccosukee and Choctaw peoples thatched their houses with palmetto leaves. Mind the leaf stalks: their sharp teeth can cut your skin."
+      },
+      {
+        "id": "sumac",
+        "cardCode": "PLT-088",
+        "name": "Staghorn sumac",
+        "latin": "Rhus typhina",
+        "effect": "sell leather +8",
+        "use": "one sale of leather brings 8¤ more.",
+        "why": "Its leaves are rich in tannin; farm families in Virginia gathered sumac leaves to sell for tanning.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My leaves turn scarlet in autumn.",
+          "My leaves were sold for tanning leather.",
+          "My velvet twigs look like antlers."
+        ],
+        "story": "Its leaves are full of tannin, which turns animal skins into leather. Farm families in Virginia gathered sumac leaves and sold them to be ground up for tanning."
+      },
+      {
+        "id": "creosote-bush",
+        "cardCode": "PLT-089",
+        "name": "Creosote bush",
+        "latin": "Larrea tridentata",
+        "effect": "mend tool 1",
+        "use": "mend 1 rung of one of your tools.",
+        "why": "Cahuilla, Panamint and Kawaiisu people used the lac found on its stems to fix tools to their handles.",
+        "clues": [
+          "My leaves are split into two shiny halves.",
+          "Lac from my twigs made strong glue.",
+          "I make the desert smell of rain."
+        ],
+        "story": "Tiny insects on its stems make a sticky lac. The Cahuilla people glued tools to their handles with it, and the Tohono O'odham mended pots. Never eat the leaves."
+      },
+      {
+        "id": "lantana",
+        "cardCode": "PLT-090",
+        "name": "Lantana",
+        "latin": "Lantana camara",
+        "effect": "job make-crate +1 crate",
+        "use": "Make Crates makes 1 more crate.",
+        "why": "Soliga craft workers in southern India turn the cleared stems into chairs, beds, shelves and other furniture.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My stems are boiled, then made into chairs.",
+          "My square stems have prickles.",
+          "One flower head of mine has two colours."
+        ],
+        "story": "Soliga people in southern India turn its tough stems into chairs, beds and shelves. Its leaves and green berries are poisonous."
+      },
+      {
+        "id": "saltbush",
+        "cardCode": "PLT-091",
+        "name": "Saltbush",
+        "latin": "Atriplex nummularia",
+        "effect": "job shear-sheep +1 wool",
+        "use": "Shear Sheep makes 1 more wool.",
+        "why": "Sheep graze it through dry months; CSIRO farm trials found sheep with a good saltbush grew 20 to 25% more wool.",
+        "clues": [
+          "My name means shaped like little coins.",
+          "My leaves look dusted with silver.",
+          "Sheep eat my salty leaves in dry times."
+        ],
+        "story": "Farmers in dry parts of Australia let sheep graze it when grass is short. In farm trials, sheep that ate a good kind of saltbush grew more wool."
+      },
+      {
+        "id": "banksia",
+        "cardCode": "PLT-092",
+        "name": "Banksia",
+        "latin": "Banksia serrata",
+        "effect": "thirst 1",
+        "use": "take your thirst down 1.",
+        "why": "In parts of Australia, Aboriginal people soaked nectar-rich banksia flowers in water to make a sweet drink.",
+        "clues": [
+          "Black cockatoos tear at my woody pods.",
+          "My leaf edges are cut like a saw.",
+          "Bushfire opens the pods on my big cones."
+        ],
+        "story": "In parts of Australia, Aboriginal people soaked the flowers in water to make a sweet drink. The Dharug name for it is wadanggari."
+      },
+      {
+        "id": "elephant-grass",
+        "cardCode": "PLT-093",
+        "name": "Elephant grass",
+        "latin": "Cenchrus purpureus",
+        "is": "Grass",
+        "effect": "job milk-cattle +1 milk",
+        "use": "Milk Cattle makes 1 more milk.",
+        "why": "Small dairy farms in Kenya and across the tropics cut it by hand and carry it to stalled cows.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Farmers cut me and carry me to their cows.",
+          "My flower is one stiff, bristly brush.",
+          "I am named for Africa's biggest animal."
+        ],
+        "story": "Small dairy farms in Kenya cut this tall grass by hand and carry it to cows in their stalls. Its stems can grow higher than a house door."
+      },
+      {
+        "id": "spinifex",
+        "cardCode": "PLT-094",
+        "name": "Spinifex",
+        "latin": "Triodia pungens",
+        "is": "Grass",
+        "effect": "mend tool 1",
+        "use": "mend 1 rung of one of your tools.",
+        "why": "Aboriginal people threshed resin from soft spinifex, melted it and used it to fix stone blades to handles and to fill cracks in tools.",
+        "clues": [
+          "People beat me to shake out my sticky dust.",
+          "My leaves are rolled, stiff and sharp.",
+          "I grow in spiky domes on red desert sand."
+        ],
+        "story": "Aboriginal people beat the leaves to collect a sticky dust, then warmed it into strong glue. It held stone blades onto spears and axes."
+      },
+      {
+        "id": "grevillea",
+        "cardCode": "PLT-095",
+        "name": "Fern-leaved grevillea",
+        "latin": "Grevillea pteridifolia",
+        "effect": "thirst 1",
+        "use": "take your thirst down 1.",
+        "why": "Aboriginal people drank the nectar straight from the flowers or soaked the flowers in water for a sweet drink.",
+        "clues": [
+          "On one island my leaves flavoured emu.",
+          "My flowers all sit on one side, like a comb.",
+          "My leaves look like fern fronds."
+        ],
+        "story": "Aboriginal people drank the nectar straight from the flowers, or soaked them in water for a sweet drink. On Groote Eylandt the leaves flavoured emu."
+      },
+      {
+        "id": "mountain-plum-pine",
+        "cardCode": "PLT-096",
+        "name": "Mountain plum pine",
+        "latin": "Podocarpus lawrencei",
+        "effect": "job draw-water +3 water",
+        "use": "Draw Water makes 3 more water.",
+        "why": "Its low heath lines rocky mountain streams in the Australian Alps, which stay firm and clear where bare ground wears away.",
+        "clues": [
+          "My rings of wood remember snowy years.",
+          "I am a conifer with red, juicy fruit stalks.",
+          "I hug boulders high in the Australian Alps."
+        ],
+        "story": "It lines rocky streams high in the Australian Alps. Mountain pygmy possums eat its fruit and seeds, but they can be poisonous to people."
+      },
+      {
+        "id": "snow-tussock",
+        "cardCode": "PLT-097",
+        "name": "Snow tussock",
+        "latin": "Chionochloa rigida",
+        "is": "Grass",
+        "effect": "job draw-water +3 water",
+        "use": "Draw Water makes 3 more water.",
+        "why": "Healthy snow tussock hills in New Zealand pass on up to 80% of the year's rain and snow as stream water.",
+        "clues": [
+          "My old stems die, but new ones replace them.",
+          "My thrifty leaves let rain run to streams.",
+          "I turn New Zealand's southern hills gold."
+        ],
+        "story": "Its narrow leaves lose very little water to the air. So on tussock hills in New Zealand, up to four fifths of the rain and snow can reach streams."
+      },
+      {
+        "id": "sagebrush",
+        "cardCode": "PLT-098",
+        "name": "Big sagebrush",
+        "latin": "Artemisia tridentata",
+        "effect": "pace: first desert hex a round costs 1 less",
+        "use": "the first desert hex costs 1 less pace.",
+        "why": "More than 9,000 years ago people in Oregon twined its shredded bark into sandals.",
+        "clues": [
+          "Sandals made of my bark lay under ash.",
+          "Each leaf of mine ends in three teeth.",
+          "I am the silver, spicy bush of the West."
+        ],
+        "story": "More than 9,000 years ago, people in Oregon twined its stringy bark into sandals. Dozens were found in Fort Rock Cave in 1938."
+      },
+      {
+        "id": "dwarf-birch",
+        "cardCode": "PLT-099",
+        "name": "Dwarf birch",
+        "latin": "Betula nana",
+        "effect": "job hunt-game +1 meat",
+        "use": "Hunt Game makes 1 more meat.",
+        "why": "Caribou eat its young leaves and rock ptarmigan its winter buds and catkins; both are game of the far north.",
+        "clues": [
+          "Ptarmigan eat my buds in winter.",
+          "My round leaves have a scalloped edge.",
+          "I am a tree family's knee-high cousin."
+        ],
+        "story": "Caribou like to eat its fresh leaves and buds in spring. In winter, rock ptarmigan, plump birds of the far north, feed on its buds."
+      },
+      {
+        "id": "heliconia",
+        "cardCode": "PLT-100",
+        "name": "Lobster claw",
+        "latin": "Heliconia rostrata",
+        "is": "Tall herb",
+        "effect": "sell fish +8",
+        "use": "one sale of fish brings 8¤ more.",
+        "why": "In Central America cooks wrap fish and tamales in broad heliconia leaves, as Q'eqchi' Maya families in Guatemala do.",
+        "clues": [
+          "Cooks wrap fish in leaves like mine.",
+          "My red claws hang down in two rows.",
+          "Hummingbirds visit me; I look like bananas."
+        ],
+        "story": "Q'eqchi' Maya families in Guatemala wrap fish and tamales in heliconia leaves. Hummingbirds drink the nectar from this one's hanging flowers."
+      },
+      {
+        "id": "pampas-grass",
+        "cardCode": "PLT-101",
+        "name": "Pampas grass",
+        "latin": "Cortaderia selloana",
+        "is": "Grass",
+        "effect": "job graze-livestock needs 1 less grain",
+        "use": "Graze Livestock needs 1 less grain.",
+        "why": "Farmers in New Zealand planted it as shelter and, from the 1930s, as extra feed for cattle.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Farmers grew me to feed and shelter cattle.",
+          "My Spanish name means the cutter.",
+          "I wave silver plumes over the Pampas."
+        ],
+        "story": "Farmers took it from South America to New Zealand for shelter and cattle feed. Its seeds blew into the wild, and now it may not be sold there."
+      },
+      {
+        "id": "calafate",
+        "cardCode": "PLT-102",
+        "name": "Calafate",
+        "latin": "Berberis microphylla",
+        "effect": "take 1 berries",
+        "use": "add 1 load of berries to the stockpile.",
+        "why": "Its blue-black berries are picked in Patagonia to eat fresh and for jam.",
+        "clues": [
+          "My wood and roots dye wool yellow.",
+          "My spines grow in threes.",
+          "Eat my berry and you will come back south."
+        ],
+        "story": "People in Patagonia pick its blue-black berries for jam. A local tale says that anyone who eats one will come back to Patagonia one day."
+      },
+      {
+        "id": "yareta",
+        "cardCode": "PLT-103",
+        "name": "Yareta",
+        "latin": "Azorella compacta",
+        "is": "Cushion plant",
+        "effect": "job smelt-copper needs 1 less fuel",
+        "use": "Smelt Copper needs 1 less fuel.",
+        "why": "It was cut as fuel for copper and nitrate mines in the high Andes for nearly half a century, until it grew scarce.",
+        "clues": [
+          "Copper mines once burned me as fuel.",
+          "I may be older than the oldest castle.",
+          "I look like a boulder covered in moss."
+        ],
+        "story": "Copper mines in the high Andes once burned it as fuel. It grows so slowly that large areas were stripped bare, and some places now protect it."
+      },
+      {
+        "id": "ichu",
+        "cardCode": "PLT-104",
+        "name": "Ichu grass",
+        "latin": "Jarava ichu",
+        "is": "Grass",
+        "effect": "cross 1 water hex",
+        "use": "cross 1 river or lake hex on foot, or walk 1 hex more.",
+        "why": "Four Quechua communities in Peru rebuild the Q'eswachaka rope bridge from grass cords every June, as the Inca did.",
+        "clues": [
+          "My name is the Quechua word for straw.",
+          "Llamas graze me on the high Andes plain.",
+          "Braid me and I can bridge a river."
+        ],
+        "story": "Each June, four Quechua communities in Peru twist grass into ropes and rebuild a bridge over the Apurimac River, as people did in Inca times."
+      },
+      {
+        "id": "protea",
+        "cardCode": "PLT-105",
+        "name": "King protea",
+        "latin": "Protea cynaroides",
+        "effect": "unrest 1",
+        "use": "your town's unrest goes down 1.",
+        "why": "It is South Africa's national flower, grown for cut flowers that stay fresh for a long time and dry well.",
+        "clues": [
+          "After fire I sprout from a buried stem.",
+          "Sugarbirds dip their heads in my flower.",
+          "I am South Africa's national flower."
+        ],
+        "story": "It is South Africa's national flower, and people love it in a vase because it lasts so long. After a fire it grows again from a thick stem underground."
+      },
+      {
+        "id": "spekboom",
+        "cardCode": "PLT-106",
+        "name": "Spekboom",
+        "latin": "Portulacaria afra",
+        "effect": "thirst 1",
+        "use": "take your thirst down 1.",
+        "why": "In South Africa people suck or chew its juicy, sour leaves to quench thirst.",
+        "clues": [
+          "My dried branches can thatch a roof.",
+          "My small round leaves are juicy and sour.",
+          "Elephants at Addo eat me from the top down."
+        ],
+        "story": "In South Africa people chew its juicy, sour leaves when they are thirsty. Elephants eat it from the top down, and low branches spread and grow."
+      },
+      {
+        "id": "sickle-bush",
+        "cardCode": "PLT-107",
+        "name": "Sickle bush",
+        "latin": "Dichrostachys cinerea",
+        "effect": "job burn-charcoal +1 charcoal",
+        "use": "Burn Charcoal makes 1 more charcoal.",
+        "why": "Its heavy, hard wood burns long and hot; people in tropical Africa use it as firewood and make charcoal from it.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Termites leave my hard fence posts alone.",
+          "My pods curl up in a twisted tangle.",
+          "My flowers hang, half pink and half yellow."
+        ],
+        "story": "Its hard, heavy wood burns slowly and very hot, so people in tropical Africa use it for firewood and charcoal. In Cuba it is a thorny weed."
+      },
+      {
+        "id": "tree-heath",
+        "cardCode": "PLT-108",
+        "name": "Tree heath",
+        "latin": "Erica arborea",
+        "effect": "sell logs +8",
+        "use": "one sale of logs brings 8¤ more.",
+        "why": "Its hard, heat-proof root burl, called briar, was sold to be carved into tobacco pipes.",
+        "clues": [
+          "My root swells into a hard, heat-proof knot.",
+          "My tiny leaves stand in rings of three.",
+          "I am a heather, but as big as a tree."
+        ],
+        "story": "A hard, knobbly lump of wood grows at its roots and does not burn easily. Carvers in France and other lands once made many tobacco pipes from it."
+      },
+      {
+        "id": "giant-groundsel",
+        "cardCode": "PLT-109",
+        "name": "Giant groundsel",
+        "latin": "Dendrosenecio kilimanjari",
+        "is": "Giant daisy",
+        "effect": "job draw-water +3 water",
+        "use": "Draw Water makes 3 more water.",
+        "why": "It keeps its own store of water in the soft pith of its stem, high on Kilimanjaro where rain is scarce.",
+        "clues": [
+          "My leaves fold up at night to keep warm.",
+          "I keep water in the middle of my stem.",
+          "I am a tree-sized daisy on Kilimanjaro."
+        ],
+        "story": "High on Kilimanjaro, it stores water in the soft middle of its stem. Its dead leaves stay on like a thick coat and keep out the freezing night."
+      },
+      {
+        "id": "kans-grass",
+        "cardCode": "PLT-110",
+        "name": "Kans grass",
+        "latin": "Saccharum spontaneum",
+        "is": "Grass",
+        "effect": "build 1",
+        "use": "a building site gets 1 build point.",
+        "why": "Families in Nepal and India cut the long leaves and stems to thatch roofs and make fences and mats.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My roots creep into sand that floods leave.",
+          "Wild rhinos hide and graze in me.",
+          "My silver plumes open as the rains end."
+        ],
+        "story": "In Nepal, families cut this tall grass to thatch their roofs and fence their gardens. It springs up on fresh sand after river floods go down."
+      },
+      {
+        "id": "rhododendron",
+        "cardCode": "PLT-111",
+        "name": "Tree rhododendron",
+        "latin": "Rhododendron arboreum",
+        "effect": "mend tool 1",
+        "use": "mend 1 rung of one of your tools.",
+        "why": "The reddish, easily worked wood is used in the Himalaya for tool handles, boxes and posts.",
+        "clues": [
+          "Under each leaf I wear a coat of silver.",
+          "I grow as a crooked tree in the Himalaya.",
+          "My red flowers are the emblem of Nepal."
+        ],
+        "story": "People in the Himalaya shape its reddish wood into tool handles and boxes. Every part is poisonous, and even honey from its flowers can make you ill."
+      },
+      {
+        "id": "dwarf-rhododendron",
+        "cardCode": "PLT-112",
+        "name": "Dwarf rhododendron",
+        "latin": "Rhododendron anthopogon",
+        "effect": "unrest 1",
+        "use": "your town's unrest goes down 1.",
+        "why": "Dried leaves are burned as incense in monasteries and temples in Tibet and Nepal.",
+        "clues": [
+          "Rub my leaf and it smells sharp and spicy.",
+          "I am knee high, above the last trees.",
+          "Himalayan monks burn my leaves as incense."
+        ],
+        "story": "Monasteries in Tibet and Nepal burn its scented dry leaves as incense, often mixed with juniper. Never taste it: rhododendrons are poisonous."
+      },
+      {
+        "id": "stinging-nettle",
+        "cardCode": "PLT-113",
+        "name": "Stinging nettle",
+        "latin": "Urtica dioica",
+        "effect": "job weave-cloth needs 1 less yarn",
+        "use": "Weave Cloth needs 1 less yarn.",
+        "why": "Stem fibres were spun into thread and cloth from the Bronze Age until linen and cotton took over.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Wind carries my pollen from green tassels.",
+          "I love rich soil by old farms and barns.",
+          "Brush past me and my glassy hairs burn."
+        ],
+        "story": "A rich grave in Denmark, about 2,800 years old, held fine cloth made from this plant. Its hairs sting, but its stems hide long, strong threads."
+      },
+      {
+        "id": "dock",
+        "cardCode": "PLT-114",
+        "name": "Broad-leaved dock",
+        "latin": "Rumex obtusifolius",
+        "effect": "sell cheese +8",
+        "use": "one sale of cheese brings 8¤ more.",
+        "why": "The big cool leaves were used to wrap farmhouse butter for market, so it was called butter dock.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My yellow root dives a metre or more.",
+          "My rusty seed spikes stand all winter.",
+          "Old farms wrapped butter in my big leaves."
+        ],
+        "story": "Farm families wrapped butter in these broad leaves to carry it to market. That is how it got its old name, butter dock."
+      },
+      {
+        "id": "dandelion",
+        "cardCode": "PLT-115",
+        "name": "Dandelion",
+        "latin": "Taraxacum officinale",
+        "effect": "hunger 1",
+        "use": "take your hunger down 1.",
+        "why": "Young leaves have long been eaten as greens in Greece, Italy, Lebanon, China and beyond.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My hollow stem leaks white milk.",
+          "I shut my flower at night.",
+          "Blow on my grey clock and I fly away."
+        ],
+        "story": "Cooks in Greece, Italy and China have long gathered its young leaves as greens. Older leaves turn bitter, so people picked them early."
+      },
+      {
+        "id": "creeping-thistle",
+        "cardCode": "PLT-116",
+        "name": "Creeping thistle",
+        "latin": "Cirsium arvense",
+        "effect": "job graze-livestock needs 1 less grain",
+        "use": "Graze Livestock needs 1 less grain.",
+        "why": "Farmers in Scotland crushed thistles to flatten the prickles and fed them to horses and cattle.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Most of me are either male or female.",
+          "A scrap of my root can grow a new plant.",
+          "My small lilac heads sit on prickly stems."
+        ],
+        "story": "Before turnips were common, Scottish farmers crushed thistles to break the prickles. Then horses and cows ate them eagerly."
+      },
+      {
+        "id": "milk-thistle",
+        "cardCode": "PLT-117",
+        "name": "Milk thistle",
+        "latin": "Silybum marianum",
+        "effect": "hunger 1",
+        "use": "take your hunger down 1.",
+        "why": "Its stalks, young leaves and flower heads were once cooked as vegetables in Europe.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My shiny seeds are spotted brown.",
+          "Big spines ring my single purple head.",
+          "My leaves look splashed with white milk."
+        ],
+        "story": "Long ago people boiled its spring shoots like cabbage and ate the heads like artichokes. One old writer said the shoots beat the finest cabbage."
+      },
+      {
+        "id": "corn-poppy",
+        "cardCode": "PLT-118",
+        "name": "Corn poppy",
+        "latin": "Papaver rhoeas",
+        "effect": "unrest 1",
+        "use": "your town's unrest goes down 1.",
+        "why": "Poppies filled the churned ground of the First World War and became a flower of remembrance.",
+        "clues": [
+          "My seeds can sleep in soil for many years.",
+          "My buds hang down, then lift and open.",
+          "People wear a red copy of me in November."
+        ],
+        "story": "Poppies bloomed on the churned battlefields of the First World War, so people wear red ones to remember the dead. Its leaves and sap are poisonous."
+      },
+      {
+        "id": "wild-oat",
+        "cardCode": "PLT-119",
+        "name": "Wild oat",
+        "is": "Grass",
+        "effect": "job pull-weeds +1 grain",
+        "use": "your Pull Weeds job also gives you 1 grain.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Each of my seeds has a bent bristle.",
+          "My bristle twists when it gets wet.",
+          "Farmers pull me out of their wheat."
+        ],
+        "story": "The Cahuilla and Kumeyaay people of California ground its seeds into flour. It drops most of its seed before the wheat is cut, so it is back the next year."
+      },
+      {
+        "id": "fireweed",
+        "cardCode": "PLT-120",
+        "name": "Fireweed",
+        "latin": "Chamaenerion angustifolium",
+        "effect": "job collect-honey +1 honey",
+        "use": "Collect Honey makes 1 more honey.",
+        "why": "Its nectar-rich flowers make a prized honey in Alaska, the Pacific Northwest and Scandinavia.",
+        "clues": [
+          "My lowest flowers open first.",
+          "My seeds float off on silky white threads.",
+          "After a forest burns, I turn it pink."
+        ],
+        "story": "It is one of the first plants to flower after a fire, and its blooms are full of nectar. In Alaska people prize the honey that bees make from it."
+      },
+      {
+        "id": "ragweed",
+        "cardCode": "PLT-121",
+        "name": "Ragweed",
+        "latin": "Ambrosia artemisiifolia",
+        "effect": "job hunt-game +1 meat",
+        "use": "Hunt Game makes 1 more meat.",
+        "why": "Its oily seeds are an important winter food for quail and wild turkeys in North America.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My green flowers have no petals at all.",
+          "Wild turkeys and quail eat my oily seeds.",
+          "My pollen makes people sneeze in autumn."
+        ],
+        "story": "Its oily seeds help feed wild turkeys, quail and small animals through the winter. Its pollen blows for miles and gives many people hay fever."
+      },
+      {
+        "id": "pattersons-curse",
+        "cardCode": "PLT-122",
+        "name": "Paterson's curse",
+        "latin": "Echium plantagineum",
+        "effect": "job collect-honey +1 honey",
+        "use": "Collect Honey makes 1 more honey.",
+        "why": "Australian beekeepers valued its flowers for their bees, and went to court over plans to wipe it out.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "I have bristles and two extra-long stamens.",
+          "A family's garden gave me my gloomy name.",
+          "I turn Australian paddocks purple."
+        ],
+        "story": "Bees love its flowers, and Australian beekeepers once went to court over plans to wipe it out. Every part is poisonous, and it can kill horses."
+      },
+      {
+        "id": "siam-weed",
+        "cardCode": "PLT-123",
+        "name": "Siam weed",
+        "latin": "Chromolaena odorata",
+        "effect": "job harvest-vegetables +1 vegetables",
+        "use": "Harvest Vegetables makes 1 more load.",
+        "why": "Spread as mulch, the cut plants feed the soil; in Nigerian field trials yam harvests rose by up to half.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "Crush my leaf and it smells strong.",
+          "Three veins make a pitchfork in my leaf.",
+          "I can grow 2 cm a day in the hot tropics."
+        ],
+        "story": "In Nigeria, scientists spread cut stems of it over fields and dug up far more yams, because it feeds the soil. The plant itself is poisonous."
+      },
+      {
+        "id": "camelthorn",
+        "cardCode": "PLT-124",
+        "name": "Camelthorn",
+        "latin": "Alhagi maurorum",
+        "effect": "pace: first desert hex a round costs 1 less",
+        "use": "the first desert hex costs 1 less pace.",
+        "why": "It is good fodder that camels seek out in dry country, so desert travellers' animals could feed on the way.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My pods are pinched like a string of beads.",
+          "My roots drink from deep under the sand.",
+          "Desert beasts with humps love to eat me."
+        ],
+        "story": "Camels eat this spiny bush gladly, so Persian speakers named it after them. Its roots reach metres down to find water that lies hidden under dry ground."
+      },
+      {
+        "id": "blackjack",
+        "cardCode": "PLT-125",
+        "name": "Blackjack",
+        "latin": "Bidens pilosa",
+        "effect": "hunger 1",
+        "use": "take your hunger down 1.",
+        "why": "Young leaves and shoots are cooked as a vegetable across much of Africa, mostly when food is short.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "My small yellow heads may have white rays.",
+          "I came from America and hitched far away.",
+          "My black seeds are barbed forks on socks."
+        ],
+        "story": "Cooks in Uganda boil its young leaves in sour milk, and markets in southern Africa sell them early in the rains. It helps most when food is short."
+      },
+      {
+        "id": "chickweed",
+        "cardCode": "PLT-126",
+        "name": "Chickweed",
+        "latin": "Stellaria media",
+        "effect": "job collect-eggs +1 eggs",
+        "use": "Collect Eggs makes 1 more egg.",
+        "why": "It has a long history as feed for hens and cage birds, which is how it got its name.",
+        "wild": "Spreads as a weed away from its home.",
+        "clues": [
+          "One line of hairs runs down my stem.",
+          "My five petals are split and look like ten.",
+          "I am a low green mat that hens love."
+        ],
+        "story": "People have long fed this soft little plant to hens and cage birds, and that gave it its name. Wild birds eat its leaves, shoots and seeds too."
+      },
+      {
+        "id": "kangaroo-grass",
+        "cardCode": "PLT-127",
+        "name": "Kangaroo grass",
+        "latin": "Themeda triandra",
+        "is": "Grass",
+        "effect": "job bake-bread needs 1 less flour",
+        "use": "Bake Bread needs 1 less flour.",
+        "why": "Aboriginal people gathered the seed, ground it on stones and baked the flour into damper and cakes.",
+        "clues": [
+          "Each of my seeds wears a long bent bristle.",
+          "My flower heads droop in rusty bunches.",
+          "My seed was ground for damper in Australia."
+        ],
+        "story": "In the high country of New South Wales, Aboriginal people gathered its ripe seeds in summer. They ground them on stones and baked damper and cakes."
+      },
+      {
+        "id": "paper-daisy",
+        "cardCode": "PLT-128",
+        "name": "Golden everlasting",
+        "latin": "Xerochrysum bracteatum",
+        "is": "Wildflower",
+        "effect": "unrest 1",
+        "use": "your town's unrest goes down 1.",
+        "why": "Dried in bunches, the flowers keep for years and have long brightened homes.",
+        "clues": [
+          "My seeds fly on golden bristles.",
+          "I am an Australian flower that rustles.",
+          "Hang me up to dry and I last for years."
+        ],
+        "story": "What look like petals are really dry, papery scales. People hang the flowers upside down to dry, and they can brighten a room for several years."
+      }
+    ]
+  },
   "modifications": {
     "$comment": "The modification deck: things bolted, stitched or bound onto a vehicle after it is built. A vehicle card (vehicles.json) is a specific machine; a transport mode (transport.json) is the rules it runs on; a modification is what its owner did to it afterwards, and it is the only one of the three a player creates during a game. Fittings and enchantments are in the same file and compete for the same slots on purpose - a shipwright and a hedge-witch are both trying to make the same hull go faster, and the player has to choose which. The general enchantments, the ones laid on buildings, tools and people, are in arcana.json. Card layout: the fitting drawn across the middle, name and code at the top, what it fits as the kicker, story low. A modification card carries no bars - it has neither harm nor capacity of its own; what it does is change the bars on the card it is tucked under. Art prompts in docs/art/prompts/modifications.md.",
     "version": "0.1.0",
@@ -27020,6 +29028,22 @@ window.GAME_DATA = {
         }
       },
       {
+        "$comment": "The PLANT deck (data/plantcards.json): one card for every plant in data/flora.json, met when somebody finds the plant standing in the country, and never dealt. The strip across the top is not figures: it is the five climates, washed where the plant grows. The plates are painted and botanically checked; the briefs are in docs/art/prompts/plants.md. Card codes PLT-nnn, the plant's place in flora.json.",
+        "prefix": "PLT",
+        "plateId": "plant-{id}",
+        "promptFile": "plants.md",
+        "plateFormat": "A4 landscape, 3:2",
+        "minting": true,
+        "id": "plants",
+        "name": "Plants",
+        "source": "plantcards.json",
+        "back": {
+          "word": "PLANTS",
+          "motif": "leaf",
+          "ink": "verdigris"
+        }
+      },
+      {
         "$comment": "The CAMPAIGN deck: a storyline read in ORDER, never shuffled, one card per chapter. It is dealt from data/campaigns.json `cards`, and every card there names the campaign it belongs to; the first campaign is Homer's Odyssey. The card prints the chapter's rule and its cost, with the story as its source tells it across the panel, and the book of the poem in the kicker - because the deck is there to teach the story as much as to play it. A campaign card is neither accepted nor declined, which is what makes it not a quest; and it is drawn on the same wide page the quests and the events are, because a chapter is a PLACE seen from the road - the approach to Circe's house, the cliff over the harbour of the Laestrygonians - and the player is the one arriving.",
         "id": "campaign",
         "name": "Campaign",
@@ -27200,6 +29224,7 @@ window.GAME_DATA = {
       },
       "motifs": {
         "$comment": "The mark in the roundel at the card's centre, and small in each of its corners. It must look the same turned half round, or the back tells which way up the card is. Drawn on the same 24-grid as the element marks. A motif is a deck's fast read; it says nothing about the individual card, because a back that varies is a marked card.",
+        "leaf": "M12 2.2C6.2 6.6 6.2 17.4 12 21.8C17.8 17.4 17.8 6.6 12 2.2zM12 2.2V21.8M12 9.4L8.6 6.8M12 9.4L15.4 6.8M12 14.6L8.6 17.2M12 14.6L15.4 17.2M12 12H7.7M12 12H16.3M4.6 12H2.4M19.4 12H21.6",
         "rivet": "M12 3.2a8.8 8.8 0 1 0 .001 0zM12 7.6a4.4 4.4 0 1 0 .001 0zM12 3.2V7.6M12 16.4V20.8M3.2 12H7.6M16.4 12H20.8",
         "wheel": "M12 2.6a9.4 9.4 0 1 0 .001 0zM12 8.6a3.4 3.4 0 1 0 .001 0zM12 2.6V8.6M12 15.4V21.4M2.6 12H8.6M15.4 12H21.4M5.35 5.35 9.6 9.6M14.4 14.4l4.25 4.25M18.65 5.35 14.4 9.6M9.6 14.4 5.35 18.65",
         "eye": "M2.4 12s4.1-6.2 9.6-6.2S21.6 12 21.6 12s-4.1 6.2-9.6 6.2S2.4 12 2.4 12zM12 8.4a3.6 3.6 0 1 0 .001 0zM12 2.6V5M12 19V21.4",
@@ -32933,8 +34958,8 @@ window.GAME_DATA = {
         "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)."
       },
       "botany": {
-        "live": false,
-        "$note": "The plant cards in the 3D world (docs/js/botany.js, docs/js/herbarium.js; Addendum I, P-119): walk up to a plant, name it from three clues, pick its card, and use or plant it from your herbarium. `live` turns it on for everybody; until then ?botany=on shows it on one screen. key opens the herbarium; nearM is how near a plant has to be, wideDeg how far off straight ahead.",
+        "live": true,
+        "$note": "The plant cards in the 3D world (docs/js/botany.js, docs/js/herbarium.js; Addendum I, P-119): walk up to a plant, name it from three clues, pick its card, and use or plant it from your herbarium. `live` turns it on for everybody; ?botany=off is without it on one screen. key opens the herbarium; nearM is how near a plant has to be, wideDeg how far off straight ahead.",
         "key": "n",
         "nearM": 5.5,
         "treeM": 8,
@@ -37004,6 +39029,42 @@ window.GAME_DATA = {
           "multiple vignettes",
           "split scene",
           "group of figures",
+          "crowd"
+        ]
+      },
+      {
+        "id": "plants",
+        "name": "Plants",
+        "plate": "a plate from an illustrated flora",
+        "palette": "dusty grey-green, warm ochre, soft umber, cold slate blue",
+        "composition": [
+          "A wide landscape plate of ONE species of plant, drawn twice. At one side the whole plant stands in the country it grows wild in, at its natural habit and proportions; at the other, large in the foreground, a sprig, a flower head or a shoot of the same plant shows the leaf, the flower and the fruit at a size where each can be checked. The two are one picture on one ground, with no line between them.",
+          "BOTANICALLY CORRECT before it is handsome. Every feature the brief names is there and can be counted: how the leaves are set on the stem, how many to a bunch, the shape of the edge, the number of petals, the way the fruit hangs. Nothing is borrowed from a commoner relation, and only what is out together in one season is shown together. No other plant is drawn large enough to be mistaken for the subject, and there are no people, animals or buildings."
+        ],
+        "closing": "Strictly no gradients, no glow, no drop shadows, no soft airbrushed shading, no lens effects. No text, no letters, no labels, no Latin name, no figure numbers, no scale bar, no border rule.",
+        "negative": [
+          "wrong number of petals",
+          "wrong leaf arrangement",
+          "mixed species",
+          "bouquet",
+          "vase",
+          "flower pot",
+          "garden bed",
+          "botanical chart",
+          "labels",
+          "figure numbers",
+          "scale bar",
+          "Latin name",
+          "specimen sheet",
+          "inset circles",
+          "multiple panels",
+          "split scene",
+          "people",
+          "animals",
+          "buildings",
+          "fantasy plant",
+          "glowing plant",
+          "face in the bark",
           "crowd"
         ]
       },
@@ -45790,7 +47851,7 @@ window.GAME_DATA = {
       "fromTerrain": "forest",
       "becomes": "grassland",
       "campWoods": 2,
-      "$note": "THE WOODS RULE (Book I, What the ground offers: Woods). A wood is a forest hex's tree tokens: data/terrain.json treeTokens of them, each a grown tree or, turned over, a SAPLING. At the end of every round (the Production phase), a wood puts up one sapling for every seedTrees grown trees standing in it, as far as it has room - grown trees and saplings together never above its tree tokens - and every sapling that has stood its zone's saplingRounds grows into a tree. A sapling is never felled. Fell the last token in a wood and the hex is `becomes` for good: nothing seeds bare ground, and there is no way to plant a forest back. So a wood cut down to one tree stands still, a wood left half grown comes back fastest, and a wood clear-felled never comes back at all - which is the whole lesson, and it falls out of one sentence rather than a table. A lumber camp reaches the forest round it: the twin, which has no board, gives a town with one campWoods more woods to fell from, each a full wood of its own. A standing order and a computer player fell only a wood's grown trees beyond its seedTrees, the way a forester leaves the seed trees standing; a player may fell the last, and lose the wood."
+      "$note": "THE WOODS RULE (Book I, What the ground offers: Woods). A wood is a forest hex's tree tokens: data/terrain.json treeTokens of them, each a grown tree or, turned over, a SAPLING. At the end of every round (the Production phase), a wood puts up one sapling for every seedTrees grown trees standing in it, as far as it has room - grown trees and saplings together never above its tree tokens - and every sapling that has stood its zone's saplingRounds grows into a tree. A sapling is never felled. Fell the last token in a wood and the hex is `becomes` for good: nothing seeds bare ground, and the one way back is to plant a tree you hold the card of (Law 18, data/plantcards.json). So a wood cut down to one tree stands still, a wood left half grown comes back fastest, and a wood clear-felled never comes back at all - which is the whole lesson, and it falls out of one sentence rather than a table. A lumber camp reaches the forest round it: the twin, which has no board, gives a town with one campWoods more woods to fell from, each a full wood of its own. A standing order and a computer player fell only a wood's grown trees beyond its seedTrees, the way a forester leaves the seed trees standing; a player may fell the last, and lose the wood."
     },
     "weeds": {
       "perUntendedDay": 1,
@@ -74435,6 +76496,1926 @@ window.GAME_DATA = {
           0.1,
           0.74,
           0.62
+        ]
+      },
+      "plant-african-juniper": {
+        "file": "art/renders/plant-african-juniper.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-african-mahogany": {
+        "file": "art/renders/plant-african-mahogany.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-alder": {
+        "file": "art/renders/plant-alder.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-aleppo-pine": {
+        "file": "art/renders/plant-aleppo-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-alerce": {
+        "file": "art/renders/plant-alerce.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-ash": {
+        "file": "art/renders/plant-ash.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-bald-cypress": {
+        "file": "art/renders/plant-bald-cypress.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-bamboo": {
+        "file": "art/renders/plant-bamboo.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-banksia": {
+        "file": "art/renders/plant-banksia.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-banyan": {
+        "file": "art/renders/plant-banyan.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-baobab": {
+        "file": "art/renders/plant-baobab.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-beech": {
+        "file": "art/renders/plant-beech.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-big-leaf-mahogany": {
+        "file": "art/renders/plant-big-leaf-mahogany.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-bilberry": {
+        "file": "art/renders/plant-bilberry.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-black-spruce": {
+        "file": "art/renders/plant-black-spruce.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-blackjack": {
+        "file": "art/renders/plant-blackjack.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-blue-pine": {
+        "file": "art/renders/plant-blue-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-boab": {
+        "file": "art/renders/plant-boab.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-brazil-nut": {
+        "file": "art/renders/plant-brazil-nut.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-calafate": {
+        "file": "art/renders/plant-calafate.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-camelthorn": {
+        "file": "art/renders/plant-camelthorn.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-camphor-laurel": {
+        "file": "art/renders/plant-camphor-laurel.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-carob": {
+        "file": "art/renders/plant-carob.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-chickweed": {
+        "file": "art/renders/plant-chickweed.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-chilean-palm": {
+        "file": "art/renders/plant-chilean-palm.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-chir-pine": {
+        "file": "art/renders/plant-chir-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-coconut-palm": {
+        "file": "art/renders/plant-coconut-palm.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-cork-oak": {
+        "file": "art/renders/plant-cork-oak.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-corn-poppy": {
+        "file": "art/renders/plant-corn-poppy.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-creeping-thistle": {
+        "file": "art/renders/plant-creeping-thistle.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-creosote-bush": {
+        "file": "art/renders/plant-creosote-bush.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-dandelion": {
+        "file": "art/renders/plant-dandelion.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-date-palm": {
+        "file": "art/renders/plant-date-palm.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-deodar": {
+        "file": "art/renders/plant-deodar.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-dock": {
+        "file": "art/renders/plant-dock.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-douglas-fir": {
+        "file": "art/renders/plant-douglas-fir.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-dwarf-birch": {
+        "file": "art/renders/plant-dwarf-birch.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-dwarf-rhododendron": {
+        "file": "art/renders/plant-dwarf-rhododendron.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-dwarf-willow": {
+        "file": "art/renders/plant-dwarf-willow.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-eastern-white-pine": {
+        "file": "art/renders/plant-eastern-white-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-elephant-grass": {
+        "file": "art/renders/plant-elephant-grass.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-english-oak": {
+        "file": "art/renders/plant-english-oak.png",
+        "width": 1280,
+        "height": 720,
+        "subject": [
+          0.14,
+          0.02,
+          0.84,
+          0.96
+        ],
+        "focal": [
+          0.6,
+          0.45
+        ]
+      },
+      "plant-fireweed": {
+        "file": "art/renders/plant-fireweed.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-giant-groundsel": {
+        "file": "art/renders/plant-giant-groundsel.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-golden-wattle": {
+        "file": "art/renders/plant-golden-wattle.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-gorse": {
+        "file": "art/renders/plant-gorse.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-greek-fir": {
+        "file": "art/renders/plant-greek-fir.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-grevillea": {
+        "file": "art/renders/plant-grevillea.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-hagenia": {
+        "file": "art/renders/plant-hagenia.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-hawthorn": {
+        "file": "art/renders/plant-hawthorn.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-hazel": {
+        "file": "art/renders/plant-hazel.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-heather": {
+        "file": "art/renders/plant-heather.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-heliconia": {
+        "file": "art/renders/plant-heliconia.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-himalayan-birch": {
+        "file": "art/renders/plant-himalayan-birch.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-himalayan-fir": {
+        "file": "art/renders/plant-himalayan-fir.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-himalayan-oak": {
+        "file": "art/renders/plant-himalayan-oak.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-holly": {
+        "file": "art/renders/plant-holly.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-holm-oak": {
+        "file": "art/renders/plant-holm-oak.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-ichu": {
+        "file": "art/renders/plant-ichu.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-italian-cypress": {
+        "file": "art/renders/plant-italian-cypress.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-juniper": {
+        "file": "art/renders/plant-juniper.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-kangaroo-grass": {
+        "file": "art/renders/plant-kangaroo-grass.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-kans-grass": {
+        "file": "art/renders/plant-kans-grass.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-kapok": {
+        "file": "art/renders/plant-kapok.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-kauri": {
+        "file": "art/renders/plant-kauri.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-lantana": {
+        "file": "art/renders/plant-lantana.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-lentisk": {
+        "file": "art/renders/plant-lentisk.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-live-oak": {
+        "file": "art/renders/plant-live-oak.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-longleaf-pine": {
+        "file": "art/renders/plant-longleaf-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-milk-thistle": {
+        "file": "art/renders/plant-milk-thistle.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-monkey-puzzle": {
+        "file": "art/renders/plant-monkey-puzzle.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-mountain-ash": {
+        "file": "art/renders/plant-mountain-ash.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-mountain-plum-pine": {
+        "file": "art/renders/plant-mountain-plum-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-myrtle": {
+        "file": "art/renders/plant-myrtle.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-norway-spruce": {
+        "file": "art/renders/plant-norway-spruce.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-oil-palm": {
+        "file": "art/renders/plant-oil-palm.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-oleander": {
+        "file": "art/renders/plant-oleander.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-ombu": {
+        "file": "art/renders/plant-ombu.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-oriental-plane": {
+        "file": "art/renders/plant-oriental-plane.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-pampas-grass": {
+        "file": "art/renders/plant-pampas-grass.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-pandanus": {
+        "file": "art/renders/plant-pandanus.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-paper-birch": {
+        "file": "art/renders/plant-paper-birch.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-paper-daisy": {
+        "file": "art/renders/plant-paper-daisy.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-paperbark": {
+        "file": "art/renders/plant-paperbark.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-parana-pine": {
+        "file": "art/renders/plant-parana-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-pattersons-curse": {
+        "file": "art/renders/plant-pattersons-curse.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-polylepis": {
+        "file": "art/renders/plant-polylepis.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-ponderosa-pine": {
+        "file": "art/renders/plant-ponderosa-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-protea": {
+        "file": "art/renders/plant-protea.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-quebracho": {
+        "file": "art/renders/plant-quebracho.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-ragweed": {
+        "file": "art/renders/plant-ragweed.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-rhododendron": {
+        "file": "art/renders/plant-rhododendron.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-river-red-gum": {
+        "file": "art/renders/plant-river-red-gum.png",
+        "width": 1280,
+        "height": 720,
+        "subject": [
+          0.1,
+          0.02,
+          0.84,
+          0.96
+        ],
+        "focal": [
+          0.55,
+          0.45
+        ]
+      },
+      "plant-rosemary": {
+        "file": "art/renders/plant-rosemary.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-sagebrush": {
+        "file": "art/renders/plant-sagebrush.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-saguaro": {
+        "file": "art/renders/plant-saguaro.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-sal": {
+        "file": "art/renders/plant-sal.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-saltbush": {
+        "file": "art/renders/plant-saltbush.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-saw-palmetto": {
+        "file": "art/renders/plant-saw-palmetto.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-scots-pine": {
+        "file": "art/renders/plant-scots-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-she-oak": {
+        "file": "art/renders/plant-she-oak.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-siam-weed": {
+        "file": "art/renders/plant-siam-weed.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-siberian-larch": {
+        "file": "art/renders/plant-siberian-larch.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-sickle-bush": {
+        "file": "art/renders/plant-sickle-bush.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-silver-birch": {
+        "file": "art/renders/plant-silver-birch.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-snow-gum": {
+        "file": "art/renders/plant-snow-gum.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-snow-tussock": {
+        "file": "art/renders/plant-snow-tussock.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-southern-beech": {
+        "file": "art/renders/plant-southern-beech.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-spanish-broom": {
+        "file": "art/renders/plant-spanish-broom.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-spekboom": {
+        "file": "art/renders/plant-spekboom.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-spinifex": {
+        "file": "art/renders/plant-spinifex.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-stinging-nettle": {
+        "file": "art/renders/plant-stinging-nettle.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-stone-pine": {
+        "file": "art/renders/plant-stone-pine.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-sugar-maple": {
+        "file": "art/renders/plant-sugar-maple.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-sumac": {
+        "file": "art/renders/plant-sumac.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-sweet-chestnut": {
+        "file": "art/renders/plant-sweet-chestnut.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-tamarisk": {
+        "file": "art/renders/plant-tamarisk.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-teak": {
+        "file": "art/renders/plant-teak.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-tree-fern": {
+        "file": "art/renders/plant-tree-fern.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-tree-heath": {
+        "file": "art/renders/plant-tree-heath.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-umbrella-thorn": {
+        "file": "art/renders/plant-umbrella-thorn.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-white-oak": {
+        "file": "art/renders/plant-white-oak.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-white-poplar": {
+        "file": "art/renders/plant-white-poplar.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-white-willow": {
+        "file": "art/renders/plant-white-willow.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-wild-oat": {
+        "file": "art/renders/plant-wild-oat.png",
+        "width": 1280,
+        "height": 720,
+        "subject": [
+          0.09,
+          0.02,
+          0.84,
+          0.96
+        ],
+        "focal": [
+          0.52,
+          0.45
+        ]
+      },
+      "plant-wild-olive": {
+        "file": "art/renders/plant-wild-olive.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-yareta": {
+        "file": "art/renders/plant-yareta.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
+        ]
+      },
+      "plant-yellowwood": {
+        "file": "art/renders/plant-yellowwood.png",
+        "width": 1536,
+        "height": 1024,
+        "subject": [
+          0.02,
+          0.02,
+          0.96,
+          0.96
+        ],
+        "focal": [
+          0.5,
+          0.45
         ]
       },
       "port-alexandria": {

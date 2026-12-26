@@ -100,7 +100,6 @@
 <script src="../js/digs.js"></script>
 <script src="../js/botany.js"></script>
 <script src="../js/herbarium.js"></script>
-<script>/* the plant cards wait outside the data (P-119): only a screen that asks for them reads them */ if (/[?&]botany=on\b/.test(location.search)) window.plantsReady = new Promise((ok) => { const s = document.createElement('script'); s.onload = s.onerror = ok; s.src = '../cards/staged/plants.js'; document.head.appendChild(s); });</script>
 <script src="../js/residency.js"></script>
 <script src="../js/hero.js"></script>
 <script src="../js/battle.js"></script>
@@ -369,7 +368,7 @@
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
-  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119), only while each is switched on (components.json world.fish.live and world.botany.live, or ?fish=on and ?botany=on). */
+  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). */
   function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}) }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
@@ -388,7 +387,7 @@
     const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('household') === '0' ? {} : { household: true }), ...(params.get('transport') === '0' ? {} : { transport: true, ...handsOn(), ...(params.get('freight') === '0' ? {} : { freight: true }) }), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
     if (params.get('campaign')) g.bots = [];
     const deal = () => begin({ ...(params.get('watch') === '1' ? watcher(g) : g), ...handsOn() });
-    if (window.plantsReady) window.plantsReady.then(deal); else setTimeout(deal);
+    setTimeout(deal);
   }
 
 

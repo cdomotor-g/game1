@@ -50,6 +50,7 @@
     quest: ['quests'],
     task: ['tasks'],
     port: ['ports'],
+    plant: ['plants'],
     campaign: ['campaign'],
     building: ['buildings'],
     tool: ['tools'],
@@ -59,7 +60,7 @@
     card: null
   };
   /* what a deck is called on screen, in the order the collection lists them */
-  const ORDER = ['characters', 'spells', 'potions', 'items', 'weapons', 'armour', 'tools', 'talismans', 'buildings', 'vehicles', 'modifications', 'monsters', 'ports', 'events', 'quests', 'tasks', 'campaign'];
+  const ORDER = ['characters', 'spells', 'potions', 'items', 'weapons', 'armour', 'tools', 'talismans', 'buildings', 'vehicles', 'modifications', 'monsters', 'plants', 'ports', 'events', 'quests', 'tasks', 'campaign'];
 
   /* ------------------------------------------------------------------ index */
 
@@ -84,14 +85,6 @@
     indexes.set(D, ix);
     return ix;
   }
-  /** A deck still waiting for the designer's yes, told to the viewer by the one screen that plays it (docs/js/herbarium.js). */
-  function addDeck(D, kind, deck, entries, backUrl) {
-    const ix = index(D);
-    if (ix.decks.some((x) => x.deck.id === deck.id)) return;
-    KINDS[kind] = [deck.id];
-    for (const e of entries) ix.byCode.set(e.code, { ...e, deck, backUrl });
-    ix.decks.push({ deck, codes: entries.map((e) => e.code) });
-  }
   /** The card a thing is printed on: kind is one of KINDS ('card' takes a card code), id its record id or card code. */
   function ref(D, kind, id) {
     if (id === undefined || id === null || id === '') return null;
@@ -109,8 +102,8 @@
 
   /* ------------------------------------------------------------- the picture */
 
-  const front = (e) => e.url || `${ROOT}cards/web/${e.code}.svg`;
-  const backOf = (e) => e.backUrl || `${ROOT}cards/web/back-${e.deck.prefix}.svg`;
+  const front = (e) => `${ROOT}cards/web/${e.code}.svg`;
+  const backOf = (e) => `${ROOT}cards/web/back-${e.deck.prefix}.svg`;
   const pictures = new Map();
   const asData = (blob) => new Promise((ok, no) => { const r = new global.FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
   /** A card as an address an <img> can show: its plate inlined, cached by address. */
@@ -398,6 +391,6 @@
   }
   function closeCollection() { if (coll) coll.classList.remove('on'); }
 
-  global.CardView = { KINDS, ORDER, addDeck, ref, thumb, codes, open, close, meet, meetAll, collection, closeCollection,
+  global.CardView = { KINDS, ORDER, ref, thumb, codes, open, close, meet, meetAll, collection, closeCollection,
     found: () => Object.assign({}, found), use, isOpen: () => !!(view && view.classList.contains('on')) || !!(coll && coll.classList.contains('on')) };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -45,7 +45,7 @@ What stands on the map:
 
 ## Cards
 
-Every card is 63 × 88 mm and carries a **code**: a deck prefix and a two-digit number, CHR-01, MON-09, QST-07, with a v2 suffix if it is ever reprinted changed. The prefix is which deck it goes back into.
+Every card is 63 × 88 mm and carries a **code**: a deck prefix and a number, CHR-01, MON-09, PLT-120, with a v2 suffix if it is ever reprinted changed. The prefix is which deck it goes back into.
 
 ### The summary strip
 
@@ -112,6 +112,7 @@ Each deck has its own back: the deck's name, turned so it reads either way up, w
 | Armour | ARM | mail | slate |
 | Tools | TOL | socket | verdigris |
 | Buildings | BLD | bond | oxide |
+| Plants | PLT | leaf | verdigris |
 
 Talismans and spells share a back apart from the word; read the word. The campaign deck is the one deck never shuffled: it is read in order, a card a chapter. Every card in every deck is printed in full in Annex II.
 

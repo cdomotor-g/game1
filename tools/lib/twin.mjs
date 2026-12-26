@@ -4,7 +4,7 @@
  * shim, in the order the 3D page loads them. tools/server.mjs and its check use
  * it, so the server referees a game with exactly the rules a page replays it on.
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,8 +16,6 @@ export function loadTwin() {
   const shim = { localStorage: { getItem: () => null, setItem: () => {} } };
   shim.window = shim;
   for (const file of FILES) new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, file), 'utf8')} }`).call(shim, shim, undefined);
-  /* the plant cards wait outside the data until they go live (data/staged/plantcards.json, P-119) */
-  if (!shim.GameData.raw.plantcards && existsSync(join(ROOT, 'data/staged/plantcards.json'))) shim.PlantCards = JSON.parse(readFileSync(join(ROOT, 'data/staged/plantcards.json'), 'utf8'));
   return { E: shim.Engine, D: shim.GameData, T: shim.Table, B: shim.Bots, G: shim.WorldGame, Botany: shim.Botany, Flora: shim.Flora, H: shim.Heroes, A: shim.Arcana, Digs: shim.Digs, Residency: shim.Residency, TE: shim.TableEvents, V: shim.Voyages };
 }
 

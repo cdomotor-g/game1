@@ -34,6 +34,7 @@
     ['graph', 'Graph', 'Economy'],
     ['maps', 'Maps', 'World'],
     ['ports', 'Ports', 'World', () => Gallery.livePorts().length],
+    ['plants', 'Plants', 'World', () => D.plants.length],
     ['terrain', 'Terrain', 'World', () => D.terrains.length],
     ['transport', 'Transport', 'World'],
     ['peoples', 'Peoples', 'World', () => D.peoples.length],

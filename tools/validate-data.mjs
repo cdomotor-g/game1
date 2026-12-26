@@ -1749,6 +1749,27 @@ console.log(`\n${counts}`);
   }
 }
 
+/* ---------------------------------------------------------------- plant cards
+   One card for every plant that grows in the world, in flora.json's own order,
+   under its own name; three clues, a use and a story each. */
+{
+  const deck = datasets.plantcards, flora = datasets.flora;
+  if (deck && flora) {
+    const byId = new Map(deck.cards.map((c) => [c.id, c]));
+    if (byId.size !== deck.cards.length) errors.push('plantcards: two cards for one plant');
+    flora.species.forEach((s, i) => {
+      const c = byId.get(s.id);
+      if (!c) { errors.push(`plantcards: ${s.id} grows in the world and has no card`); return; }
+      if (c.name !== s.name) errors.push(`plantcards.${s.id}: the card says "${c.name}" and flora.json says "${s.name}"`);
+      const code = `PLT-${String(i + 1).padStart(2, '0')}`;
+      if (c.cardCode !== code && c.cardCode !== `PLT-${String(i + 1).padStart(3, '0')}`) errors.push(`plantcards.${s.id}: ${c.cardCode} should be ${code}, its place in flora.json`);
+      if (!Array.isArray(c.clues) || c.clues.length !== 3) errors.push(`plantcards.${s.id}: a card has three clues`);
+      if (!c.effect || !c.use || !c.story) errors.push(`plantcards.${s.id}: a card needs an effect, its use in words and a story`);
+      for (const cl of c.clues ?? []) if (cl.toLowerCase().includes(s.name.toLowerCase())) errors.push(`plantcards.${s.id}: a clue gives the name away`);
+    });
+  }
+}
+
 /* ---------------------------------------------------------------- ports
    A port card is a reference card for a real harbour, and every figure on it is
    a STEP along a row somebody else owns. So the checks are the ones that stop a

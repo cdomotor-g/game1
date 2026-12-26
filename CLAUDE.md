@@ -975,6 +975,18 @@ one species; never hand-edit a `.glb`, and never download a plant. **`tools/plan
 wood**; `tools/nobrowser/plants-proof.cjs` photographs and weighs them beside the built ones. `check-flora` fails a
 species whose model is not there.
 
+## A plant's card is its botany, and playing it is four moves
+
+Every species in `data/flora.json` has a card: `data/plantcards.json` (code `PLT-NNN` by its place in that list, its
+USE, its three clues, its story) on the picture `docs/art/renders/plant-<id>.png`. **Add a species and it needs a card, a
+picture and a framing entry**; `validate-data` fails one with none. Pictures are drawn by ElevenLabs from a brief in
+`docs/art/prompts/plants.md` and checked against what tells that plant from its neighbours, which goes in
+`data/botany/notes.json`. A medicine or a poison is said as history, never as advice. The rules are Law 18
+(`docs/rules/18-plants.md`): find one, use one, plant one, name one. Their sums are `docs/js/botany.js` alone, their
+screens `docs/js/herbarium.js` (key N), their numbers `plantcards.json play`; a gold leaf for naming may never hold a
+number. A USE is one of the kinds `botany.js` knows; `node tools/check-botany.mjs` fails one it cannot do, and
+`tools/nobrowser/botany-proof.cjs` plays and films all four.
+
 ## A card that floats over the 3D page asks the HUD where to stand
 
 The 3D page has **furniture** that each look places in its own CSS (the bar, the
@@ -1344,7 +1356,7 @@ node tools/check-fly.mjs      # flying an airship: every route, wind and crew, a
 node tools/check-fish.mjs     # fishing for yourself: every hand and weather, what the table allows, water beside every town that fishes (tools/nobrowser/fish-proof.cjs plays a day of it and films it)
 node tools/check-nightsky.mjs  # the Observatory's sky against published star places, planets, sunsets and eclipses, and every tour and card (tools/nobrowser/observatory-proof.cjs walks into the room)
 node tools/fish-balance.mjs [n]   # when a catch figure moves: n whole games on each water, fished six ways (slow; the figures go in P-118)
-node tools/check-botany.mjs   # the plant cards (P-119, switched off; ?botany=on): every USE is one the table can do, and finding, using, planting and naming play as written
+node tools/check-botany.mjs   # the plant cards (Law 18; ?botany=off is without them): every USE is one the table can do, and finding, using, planting and naming play as written
 node tools/validate-art.mjs    # palette and layer contract
 ```
 

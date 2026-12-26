@@ -610,6 +610,22 @@
       }
     },
     {
+      "$comment": "The PLANT deck (data/plantcards.json): one card for every plant in data/flora.json, met when somebody finds the plant standing in the country, and never dealt. The strip across the top is not figures: it is the five climates, washed where the plant grows. The plates are painted and botanically checked; the briefs are in docs/art/prompts/plants.md. Card codes PLT-nnn, the plant's place in flora.json.",
+      "prefix": "PLT",
+      "plateId": "plant-{id}",
+      "promptFile": "plants.md",
+      "plateFormat": "A4 landscape, 3:2",
+      "minting": true,
+      "id": "plants",
+      "name": "Plants",
+      "source": "plantcards.json",
+      "back": {
+        "word": "PLANTS",
+        "motif": "leaf",
+        "ink": "verdigris"
+      }
+    },
+    {
       "$comment": "The CAMPAIGN deck: a storyline read in ORDER, never shuffled, one card per chapter. It is dealt from data/campaigns.json `cards`, and every card there names the campaign it belongs to; the first campaign is Homer's Odyssey. The card prints the chapter's rule and its cost, with the story as its source tells it across the panel, and the book of the poem in the kicker - because the deck is there to teach the story as much as to play it. A campaign card is neither accepted nor declined, which is what makes it not a quest; and it is drawn on the same wide page the quests and the events are, because a chapter is a PLACE seen from the road - the approach to Circe's house, the cliff over the harbour of the Laestrygonians - and the player is the one arriving.",
       "id": "campaign",
       "name": "Campaign",
@@ -790,6 +806,7 @@
     },
     "motifs": {
       "$comment": "The mark in the roundel at the card's centre, and small in each of its corners. It must look the same turned half round, or the back tells which way up the card is. Drawn on the same 24-grid as the element marks. A motif is a deck's fast read; it says nothing about the individual card, because a back that varies is a marked card.",
+      "leaf": "M12 2.2C6.2 6.6 6.2 17.4 12 21.8C17.8 17.4 17.8 6.6 12 2.2zM12 2.2V21.8M12 9.4L8.6 6.8M12 9.4L15.4 6.8M12 14.6L8.6 17.2M12 14.6L15.4 17.2M12 12H7.7M12 12H16.3M4.6 12H2.4M19.4 12H21.6",
       "rivet": "M12 3.2a8.8 8.8 0 1 0 .001 0zM12 7.6a4.4 4.4 0 1 0 .001 0zM12 3.2V7.6M12 16.4V20.8M3.2 12H7.6M16.4 12H20.8",
       "wheel": "M12 2.6a9.4 9.4 0 1 0 .001 0zM12 8.6a3.4 3.4 0 1 0 .001 0zM12 2.6V8.6M12 15.4V21.4M2.6 12H8.6M15.4 12H21.4M5.35 5.35 9.6 9.6M14.4 14.4l4.25 4.25M18.65 5.35 14.4 9.6M9.6 14.4 5.35 18.65",
       "eye": "M2.4 12s4.1-6.2 9.6-6.2S21.6 12 21.6 12s-4.1 6.2-9.6 6.2S2.4 12 2.4 12zM12 8.4a3.6 3.6 0 1 0 .001 0zM12 2.6V5M12 19V21.4",
@@ -2132,8 +2149,8 @@
     },
     "trader": { "roadReach": 3.2, "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)." },
     "botany": {
-      "live": false,
-      "$note": "The plant cards in the 3D world (docs/js/botany.js, docs/js/herbarium.js; Addendum I, P-119): walk up to a plant, name it from three clues, pick its card, and use or plant it from your herbarium. `live` turns it on for everybody; until then ?botany=on shows it on one screen. key opens the herbarium; nearM is how near a plant has to be, wideDeg how far off straight ahead.",
+      "live": true,
+      "$note": "The plant cards in the 3D world (docs/js/botany.js, docs/js/herbarium.js; Addendum I, P-119): walk up to a plant, name it from three clues, pick its card, and use or plant it from your herbarium. `live` turns it on for everybody; ?botany=off is without it on one screen. key opens the herbarium; nearM is how near a plant has to be, wideDeg how far off straight ahead.",
       "key": "n", "nearM": 5.5, "treeM": 8, "wideDeg": 38
     },
     "observatory": {

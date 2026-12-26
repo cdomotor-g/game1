@@ -1571,6 +1571,68 @@ for (const c of campaignCards) {
 }
 
 const deckOf = (spec) => DECKS.find((d) => spec.code.startsWith(d.prefix));
+/* The PLANT deck (data/plantcards.json). What a plant is, how tall it stands, where it is from and which climates it
+   grows in are read off data/flora.json; the card's own file holds its use, its clues and its story. */
+const FLORA = read('flora.json');
+const PLANTS = read('plantcards.json');
+for (const c of PLANTS.cards) {
+  const render = plateIdFor(deckByPrefix('PLT'), c);
+  if (!hasRender(render)) { skipped.push(c.cardCode); continue; }
+  const s = FLORA.species.find((x) => x.id === c.id);
+  if (!s) throw new Error(`data/plantcards.json: no plant "${c.id}" in data/flora.json`);
+  const nameIn = (list, id) => FLORA[list].find((x) => x.id === id).name;
+  const home = s.realms.filter((r) => !(s.introduced || []).includes(r)).map((r) => nameIn('realms', r));
+  /* a grass is not a shrub: `is` says what the plant is, and the card still says which of the three kinds it plays as */
+  const kind = nameIn('kinds', s.kind);
+  const parts = home.map((h) => (h === 'Old World' ? 'the Old World' : h)).join(', ').replace('South America, North America', 'the Americas');
+  const from = home.length > (c.is ? 2 : 3) ? `${home.length} parts of the world` : parts;
+  specs.push({
+    code: c.cardCode, name: s.name, portrait: render,
+    kicker: `${c.is ? `${c.is}, plays as a ${kind.toLowerCase()}, from` : `${kind} of`} ${from} · about ${s.heightM} m tall`,
+    desc: `Plant card: ${kind.toLowerCase()}, grows where it is ${s.zones.map((z) => nameIn('zones', z).toLowerCase()).join(', ')}.`,
+    zones: s.zones, stats: [],
+    facts: [`USE  ${c.use[0].toUpperCase()}${c.use.slice(1)}`, c.wild && `WILD  ${c.wild}`, 'CLUES  hardest first', ...c.clues.map((q, i) => `${i + 1}  ${q}`)].filter(Boolean),
+    story: c.story,
+  });
+}
+
+/* A plant card is the house card with two things its own: the strip across the top is the five climates, washed where
+   the plant grows and bare where it dies; and its lines are one to a use, a warning and a clue, so the deck affords
+   bigger type - the picture moves up a little and the lines spread over what is left. */
+function plantSetter(cards, deck) {
+  const geom = deckGeometry(cards, deck);
+  const type = PLANTS.type;
+  geom.window.y -= Math.round(GAP / 2);
+  geom.factY = geom.window.y + geom.window.h + GAP;
+  const most = Math.max(...cards.map((s) => s.facts.length));
+  const lead = Math.min(type.maxLead, (geom.panelTop - FACT.lead * 0.75 - geom.factY) / (most - 1));
+  const facts = (spec) => `<g font-size="${type.size}">` + spec.facts.map((f, k) =>
+    `<text x="${PORTRAIT.x + 2}" y="${num(geom.factY + k * lead)}">${esc(f)}</text>`).join('') + '</g>';
+  const climates = (spec) => {
+    const gap = STRIP.cells.rowGap * U;
+    const cw = (PORTRAIT.w - gap * (FLORA.zones.length - 1)) / FLORA.zones.length;
+    return FLORA.zones.map((z, i) => {
+      const on = spec.zones.includes(z.id);
+      const x = PORTRAIT.x + i * (cw + gap);
+      return `<g opacity="${on ? 1 : 0.4}"><rect x="${num(x)}" y="${num(STRIP_Y)}" width="${num(cw)}" height="${num(STRIP_H)}" rx="${STRIP.cells.cornerRadius}" ` +
+        `fill="none" stroke="${SOOT}" stroke-width="${STRIP.rule.strokeWidth}"/>` +
+        `<text x="${num(x + cw / 2)}" y="${num(STRIP_Y + STRIP_H / 2 + 5)}" font-size="14" text-anchor="middle" font-family="${SANS}"${on ? ' font-weight="bold"' : ''}>${esc(z.name)}</text></g>`;
+    }).join('');
+  };
+  /* The colour in a filled box is wash, never ink: the ink plate alone is the black-and-white edition. */
+  const tints = (spec) => {
+    const gap = STRIP.cells.rowGap * U, cw = (PORTRAIT.w - gap * (FLORA.zones.length - 1)) / FLORA.zones.length;
+    return FLORA.zones.map((z, i) => (spec.zones.includes(z.id) ? `  <rect x="${num(PORTRAIT.x + i * (cw + gap))}" y="${num(STRIP_Y)}" width="${num(cw)}" height="${num(STRIP_H)}" rx="${STRIP.cells.cornerRadius}" fill="${inkHex(deck.back.ink)}" opacity="0.45"/>\n` : '')).join('');
+  };
+  /* The number stands clear of the corner rivet, and each line's own word is in bold. */
+  return (spec) => card(spec, geom)
+    .replace(/(<g id="wash">[\s\S]*?)(<\/g>\n\n<!-- =+ INK)/, (m, wash, end) => `${wash}${tints(spec)}${end}`)
+    .replace(/<text x="([\d.]+)"([^>]*>)(PLT-\d+<\/text>)/, (m, x, rest, code) => `<text x="${num(Number(x) - 22)}"${rest}${code}`)
+    .replace('<!-- portrait window rule', `${climates(spec)}\n  <!-- portrait window rule`)
+    .replace(new RegExp(`<g font-size="${FACT.size}">\\s*<text[\\s\\S]*?</g>`), () => facts(spec))
+    .replace(/>(USE|WILD|CLUES) /g, '><tspan font-weight="bold">$1</tspan> ');
+}
+
 const rendered = (prefix) => specs.filter((s) => s.code.startsWith(prefix));
 
 /* ------------------------------------------------------------------ output */
@@ -2137,8 +2199,9 @@ for (const deck of DECKS) {
   const cards = rendered(deck.prefix);
   if (cards.length) {
     const geom = deckGeometry(cards, deck);
+    const set = deck.prefix === 'PLT' ? plantSetter(cards, deck) : (spec) => card(spec, geom);
     for (const spec of cards) {
-      const svg = card(spec, geom);
+      const svg = set(spec);
       wanted.set(`${spec.code}.svg`, svg);
       wanted.set(`${WEB_DIR}/${spec.code}.svg`, webCopy(svg));
       wanted.set(`${WEB_DIR}/${spec.code}-m.svg`, webCopy(svg, '-m'));
@@ -2154,99 +2217,6 @@ for (const deck of DECKS) {
 }
 wanted.set('index.html', index);
 wanted.set('print.html', print);
-
-/* A DECK WAITING FOR A YES. data/staged/plantcards.json holds a deck the designer
-   has not said yes to, so it is in no list the game, the book or the gallery
-   reads. Its cards are set here with the same card() and back() as every other
-   card, into docs/cards/staged/, so what is approved is what will be printed.
-   When the deck goes live this block goes with the file. */
-const STAGED = join(DATA, 'staged', 'plantcards.json');
-if (existsSync(STAGED)) {
-  const staged = JSON.parse(readFileSync(STAGED, 'utf8'));
-  const flora = read('flora.json');
-  const nameIn = (list, id) => flora[list].find((x) => x.id === id).name;
-  const artOf = (id) => `card-plant-${id}`;
-  const specOf = (c) => {
-    const s = flora.species.find((x) => x.id === c.id);
-    if (!s) throw new Error(`data/staged/plantcards.json: no plant "${c.id}" in data/flora.json`);
-    const home = s.realms.filter((r) => !(s.introduced || []).includes(r)).map((r) => nameIn('realms', r));
-    /* a grass is not a shrub: `is` says what the plant is, and the card still says which of the three kinds it plays as */
-    const kind = nameIn('kinds', s.kind);
-    const parts = home.map((h) => (h === 'Old World' ? 'the Old World' : h)).join(', ').replace('South America, North America', 'the Americas');
-    const from = home.length > (c.is ? 2 : 3) ? `${home.length} parts of the world` : parts;
-    return {
-      code: c.cardCode, name: s.name, portrait: artOf(c.id),
-      kicker: `${c.is ? `${c.is}, plays as a ${kind.toLowerCase()}, from` : `${kind} of`} ${from} · about ${s.heightM} m tall`,
-      zones: s.zones,
-      desc: 'Plant card, waiting for the designer.', stats: [],
-      facts: [`USE  ${c.use[0].toUpperCase()}${c.use.slice(1)}`, c.wild && `WILD  ${c.wild}`, 'CLUES  hardest first', ...c.clues.map((q, i) => `${i + 1}  ${q}`)].filter(Boolean),
-      story: c.story,
-    };
-  };
-  components.back.motifs[staged.deck.back.motif] = staged.motif.leaf;
-  const cards = staged.cards.map(specOf);
-  const undrawn = new Set();
-  for (const c of staged.cards) {
-    const file = join(ROOT, 'docs/art/sheets', `${artOf(c.id)}.png`);
-    if (!existsSync(file)) { /* no picture yet: the deck's leaf stands in the window */
-      undrawn.add(c.cardCode);
-      plateSizes.set(artOf(c.id), { width: 1536, height: 1024 });
-      framing.plates[artOf(c.id)] = staged.deck.framing;
-      continue;
-    }
-    if (pngProblem(file)) throw new Error(`${file}: ${pngProblem(file)}`);
-    plateSizes.set(artOf(c.id), pngSize(file));
-    framing.plates[artOf(c.id)] = c.framing || staged.deck.framing;
-  }
-  const geom = deckGeometry(cards, staged.deck);
-  /* One line to a use, a warning and a clue, so the deck can afford bigger type
-     than the rules text of a wordier one: the picture moves up a little and the
-     lines spread over what is left. */
-  const type = staged.deck.type;
-  geom.window.y -= Math.round(GAP / 2);
-  geom.factY = geom.window.y + geom.window.h + GAP;
-  const most = Math.max(...cards.map((s) => s.facts.length));
-  const lead = Math.min(type.maxLead, (geom.panelTop - FACT.lead * 0.75 - geom.factY) / (most - 1));
-  const facts = (spec) => `<g font-size="${type.size}">` + spec.facts.map((f, k) =>
-    `<text x="${PORTRAIT.x + 2}" y="${num(geom.factY + k * lead)}">${esc(f)}</text>`).join('') + '</g>';
-  /* The five climates across the top, where another deck has its figures: washed
-     where the plant grows, bare where it dies. And each line's own word in bold. */
-  const climates = (spec) => {
-    const gap = STRIP.cells.rowGap * U;
-    const cw = (PORTRAIT.w - gap * (flora.zones.length - 1)) / flora.zones.length;
-    return flora.zones.map((z, i) => {
-      const on = spec.zones.includes(z.id);
-      const x = PORTRAIT.x + i * (cw + gap);
-      return `<g opacity="${on ? 1 : 0.4}"><rect x="${num(x)}" y="${num(STRIP_Y)}" width="${num(cw)}" height="${num(STRIP_H)}" rx="${STRIP.cells.cornerRadius}" ` +
-        `fill="${on ? inkHex(staged.deck.back.ink) : 'none'}" fill-opacity="0.45" stroke="${SOOT}" stroke-width="${STRIP.rule.strokeWidth}"/>` +
-        `<text x="${num(x + cw / 2)}" y="${num(STRIP_Y + STRIP_H / 2 + 5)}" font-size="14" text-anchor="middle" font-family="${SANS}"${on ? ' font-weight="bold"' : ''}>${esc(z.name)}</text></g>`;
-    }).join('');
-  };
-  /* The number stands clear of the corner rivet. */
-  const setCard = (spec) => card(spec, geom)
-    .replace(/<text x="([\d.]+)"([^>]*>)(PLT-\d+<\/text>)/, (m, x, rest, code) => `<text x="${num(Number(x) - 22)}"${rest}${code}`)
-    .replace('<!-- portrait window rule', `${climates(spec)}\n  <!-- portrait window rule`)
-    .replace(new RegExp(`<g font-size="${FACT.size}">\\s*<text[\\s\\S]*?</g>`), () => facts(spec))
-    .replace(/>(USE|WILD|CLUES) /g, '><tspan font-weight="bold">$1</tspan> ')
-    .replace('../art/renders/', '../../art/sheets/');
-  /* The same card before its picture is drawn: the deck's leaf, and a line. */
-  const w = geom.window;
-  const k = (w.h * 0.5) / 24;
-  const empty = `<g><rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" fill="${inkHex(staged.deck.back.ink)}" opacity="0.22"/>` +
-    `<path d="${staged.motif.leaf}" transform="translate(${num(w.x + w.w / 2 - 12 * k)} ${num(w.y + w.h * 0.12)}) scale(${num(k)})" fill="none" stroke="${SOOT}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>` +
-    `<text x="${num(w.x + w.w / 2)}" y="${num(w.y + w.h * 0.84)}" font-size="20" text-anchor="middle" font-style="italic" fill="${T85}">${esc(staged.waiting.line)}</text></g>`;
-  for (const spec of cards) {
-    const svg = setCard(spec);
-    wanted.set(`staged/${spec.code}.svg`, undrawn.has(spec.code) ? svg.replace(/<image [^>]*\/>/, empty) : svg);
-  }
-  wanted.set(`staged/back-${staged.deck.prefix}.svg`, back(staged.deck));
-  /* What a screen reads while the deck waits (docs/js/herbarium.js, ?botany=on): the cards on the small JPEG of their
-     picture, and the words the play needs. Both go when the deck goes live and web/ and the data have them. */
-  for (const c of staged.cards) wanted.set(`staged/web/${c.cardCode}.svg`, wanted.get(`staged/${c.cardCode}.svg`).replace(`../../art/sheets/${artOf(c.id)}.png`, `../art/${c.id}.jpg`));
-  wanted.set(`staged/web/back-${staged.deck.prefix}.svg`, back(staged.deck));
-  wanted.set('staged/plants.js', '/* Generated by tools/build-cards.mjs from data/staged/plantcards.json. The live pages do not load it. */\nwindow.PlantCards = ' +
-    JSON.stringify({ play: staged.play, deck: staged.deck, cards: staged.cards.map(({ id, cardCode, effect, use, wild, clues, story }) => ({ id, cardCode, effect, use, ...(wild ? { wild } : {}), clues, story })) }) + ';\n');
-}
 
 if (unframed.length) {
   console.warn(`warning  no entry in docs/art/framing.json for ${[...new Set(unframed)].join(', ')} ` +
@@ -2305,7 +2275,6 @@ if (checkOnly) {
   console.log(`docs/cards/ is up to date (${specs.length} cards)`);
 } else {
   mkdirSync(join(OUT_DIR, WEB_DIR), { recursive: true });
-  if (existsSync(STAGED)) mkdirSync(join(OUT_DIR, 'staged', 'web'), { recursive: true });
   for (const f of generated()) if (!wanted.has(f)) unlinkSync(join(OUT_DIR, f));
   for (const [name, content] of wanted) writeFileSync(join(OUT_DIR, name), content, 'utf8');
   console.log(`wrote ${specs.length} cards + index.html + print.html to docs/cards/` +

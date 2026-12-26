@@ -3621,6 +3621,1542 @@
         0.5
       ],
       "note": "Still life on the alchemist's bench: the vessel and what stands round it, aimed at the vessel."
+    },
+    "plant-holm-oak": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-cork-oak": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-aleppo-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-stone-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-italian-cypress": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-wild-olive": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-carob": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-greek-fir": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-oriental-plane": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-white-poplar": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-date-palm": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-umbrella-thorn": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-english-oak": {
+      "subject": [
+        0.14,
+        0.02,
+        0.84,
+        0.96
+      ],
+      "focal": [
+        0.6,
+        0.45
+      ]
+    },
+    "plant-beech": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-ash": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-sweet-chestnut": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-silver-birch": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-scots-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-alder": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-white-willow": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-norway-spruce": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-siberian-larch": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-sugar-maple": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-white-oak": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-eastern-white-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-douglas-fir": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-live-oak": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-bald-cypress": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-black-spruce": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-paper-birch": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-big-leaf-mahogany": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-kapok": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-brazil-nut": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-baobab": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-african-mahogany": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-oil-palm": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-teak": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-sal": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-banyan": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-coconut-palm": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-bamboo": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-river-red-gum": {
+      "subject": [
+        0.1,
+        0.02,
+        0.84,
+        0.96
+      ],
+      "focal": [
+        0.55,
+        0.45
+      ]
+    },
+    "plant-mountain-ash": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-golden-wattle": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-she-oak": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-kauri": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-southern-beech": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-snow-gum": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-monkey-puzzle": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-parana-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-polylepis": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-yellowwood": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-african-juniper": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-deodar": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-tamarisk": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-tree-fern": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-boab": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-paperbark": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-pandanus": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-ponderosa-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-longleaf-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-saguaro": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-quebracho": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-ombu": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-chilean-palm": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-alerce": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-hagenia": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-chir-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-camphor-laurel": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-himalayan-oak": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-blue-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-himalayan-birch": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-himalayan-fir": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-lentisk": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-myrtle": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-rosemary": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-spanish-broom": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-oleander": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-hazel": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-hawthorn": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-holly": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-gorse": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-juniper": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-bilberry": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-dwarf-willow": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-heather": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-saw-palmetto": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-sumac": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-creosote-bush": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-lantana": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-saltbush": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-banksia": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-elephant-grass": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-spinifex": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-grevillea": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-mountain-plum-pine": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-snow-tussock": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-sagebrush": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-dwarf-birch": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-heliconia": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-pampas-grass": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-calafate": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-yareta": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-ichu": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-protea": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-spekboom": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-sickle-bush": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-tree-heath": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-giant-groundsel": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-kans-grass": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-rhododendron": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-dwarf-rhododendron": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-stinging-nettle": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-dock": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-dandelion": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-creeping-thistle": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-milk-thistle": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-corn-poppy": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-wild-oat": {
+      "subject": [
+        0.09,
+        0.02,
+        0.84,
+        0.96
+      ],
+      "focal": [
+        0.52,
+        0.45
+      ]
+    },
+    "plant-fireweed": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-ragweed": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-pattersons-curse": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-siam-weed": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-camelthorn": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-blackjack": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-chickweed": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-kangaroo-grass": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
+    },
+    "plant-paper-daisy": {
+      "subject": [
+        0.02,
+        0.02,
+        0.96,
+        0.96
+      ],
+      "focal": [
+        0.5,
+        0.45
+      ]
     }
   }
 }

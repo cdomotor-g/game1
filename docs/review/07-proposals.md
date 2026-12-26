@@ -1308,7 +1308,7 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 **The data.** `sea.json catch.byHand`: the casts in a day, what a fair and a clean haul are worth, and the river's and the lake's new lines. `catch.byGround` moves to match when this is adopted.
 
-### P-119 · A card for every plant (R-197) — amends Law 6.4.4, 6.4.5 and 11 · proposed
+### P-119 · A card for every plant (R-197) — amends Law 6.4.4 and 6.4.5, adds Law 18 · adopted 2026-12-26
 
 **The rule.** *Find it.* The plant cards are sorted into six piles by the part of the Earth each grows in. Once a round, a hero on a land hex may spend 1 hour looking round: turn over that region's pile until a plant grows in the hex's climate, keep it face up, and put the rest back underneath. Each player looks once in a hex. On a screen, a player walks up to a plant they have not met and picks it out. *Use it.* Once a round a player turns one plant card sideways and does its USE; the cards stand up again at dawn. *Plant it.* A town job: 2 hours and 1 water, on grassland beside the town, with a tree or a shrub the player has found. In its own climate a tree starts a wood as one sapling, on ground that never had one or where the last was felled, and the next goes in beside it: one tree alone seeds nothing, and two seed the rest (Law, What the ground offers); a shrub keeps one weed a round off the town. In the wrong climate it dies. A plant whose card says WILD, set where its card warns of, adds one weed a round to the town until somebody spends a Pull Weeds job on it. *Name it.* One player reads a card's clues, hardest first: named on the first it is worth 3 points of this small game, on the second 2, on the last 1. Little ones choose between three pictures. Alone, name ten and beat your best.
 
@@ -1320,6 +1320,6 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 **Not adopted.** Medicine as a power: a card says so where a plant was used as one, and never what to take. A poisonous plant's card says so plainly.
 
-**Played.** All four are built and switched off (`docs/js/botany.js`, `docs/js/herbarium.js`; `components.json world.botany.live`): `?botany=on` on the 3D page plays them on one screen, where each player keeps their own cards. `tools/check-botany.mjs` checks the rules and `tools/nobrowser/botany-proof.cjs` films them.
+**Played.** All four are in the game (`docs/js/botany.js`, `docs/js/herbarium.js`; `components.json world.botany.live`), and each player keeps their own cards. `?botany=off` on the 3D page is a new game without them, and a game kept from before plays on as it was. The computer players do not play them yet. `tools/check-botany.mjs` checks the rules and `tools/nobrowser/botany-proof.cjs` films them.
 
-**The data.** `data/staged/plantcards.json`, which nothing in the live game reads, until it moves into `data/` as its own file with a deck in `components.json`.
+**The data.** `data/plantcards.json`, with the deck in `components.json`; the chapter is `docs/rules/18-plants.md`. The designer, on 26 December 2026: *Put in the cards and rules now*.

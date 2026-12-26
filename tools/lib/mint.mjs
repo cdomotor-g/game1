@@ -400,6 +400,7 @@ export function cardsOfDeck(root, deck) {
     events: () => file.cards,
     quests: () => file.quests,
     tasks: () => file.tasks,
+    plants: () => file.cards,
     ports: () => file.ports,
     campaign: () => file.cards,
     tools: () => file.tools,

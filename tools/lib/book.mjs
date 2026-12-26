@@ -517,6 +517,20 @@ export function openCatalogue(root, { data }) {
     };
   }
 
+  function plant(c) {
+    const deck = deckByPrefix('PLT');
+    const s = data.flora.species.find((x) => x.id === c.id);
+    const named = (list, ids) => ids.map((id) => data.flora[list].find((x) => x.id === id).name.toLowerCase()).join(', ');
+    return {
+      id: `plt-${c.id}`, size: 'quarter', layout: 'landscape',
+      html: plate(plateIdFor(deck, c), { format: 'landscape', deck, alt: c.name })
+        + `<div class="text">${head({
+          pre: `${code(c.cardCode)} · ${c.is ? `${esc(c.is.toLowerCase())}, plays as a ${named('kinds', [s.kind])}` : named('kinds', [s.kind])} · ${s.heightM} m`,
+          name: esc(c.name),
+        })}${facts([`<em>Use</em> ${esc(c.use)}`, `<em>Grows where it is</em> ${esc(named('zones', s.zones))}`, c.wild ? `<em>Wild</em> ${esc(c.wild)}` : null])}${story(c.story)}</div>`,
+    };
+  }
+
   function task(t) {
     const deck = deckByPrefix('TSK');
     const letter = (data.playerboard.tracks.find((x) => x.id === t.test?.stat) ?? {}).letter;
@@ -605,6 +619,7 @@ export function openCatalogue(root, { data }) {
     { id: 'enchantments', title: 'Enchantments', size: 'quarter', blurb: 'Mana laid into a building, a tool, an item or a person and left there until it is broken.', entries: (data.arcana.enchantments?.cards ?? []).map((e) => ({ ...enchantment(e), set: setOf(e) })) },
     { id: 'quests', title: 'Quests', size: 'quarter', blurb: 'Read aloud when they arrive, accepted or declined on the spot. A staged quest is taken in order.', entries: rows('QST', data.quests.quests).map((q) => ({ ...quest(q), set: setOf(q) })) },
     { id: 'ports', title: 'Ports', size: 'quarter', blurb: 'A reference card for each real harbour on the Mediterranean board. What a berth costs, what is cheap and dear, and one true fact.', entries: rows('PRT', ports).map((p) => ({ ...port(p), set: setOf(p) })) },
+    { id: 'plants', title: 'Plants', size: 'quarter', blurb: 'A card for every plant that grows in the world, met when somebody finds the plant standing in the country. What each does for a town, and one true story.', entries: rows('PLT', data.plantcards.cards).map((c) => ({ ...plant(c), set: setOf(c) })) },
     { id: 'tasks', title: 'Tasks', size: 'quarter', blurb: 'Dealt one at a time and kept face down. Small deeds toward a hero\'s next level; most of them test Wisdom.', entries: rows('TSK', data.tasks?.tasks ?? []).map((t) => ({ ...task(t), set: setOf(t) })) },
     { id: 'events', title: 'Events', size: 'quarter', blurb: 'The deck the round opens with. Every disaster in it has something you could have bought in advance.', entries: rows('EVT', data.events.cards).map((e) => ({ ...event(e), set: setOf(e) })) },
     { id: 'peoples', title: 'Peoples', size: 'quarter', blurb: 'Who does the work. A people sets the die, the starting workers and the shape of a whole game.', entries: data.peoples.peoples.map((p) => ({ ...people(p), set: setOf(p) })) },

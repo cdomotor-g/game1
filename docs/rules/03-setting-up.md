@@ -143,7 +143,8 @@ Each kind hides only under certain ground; which terrains hold which deposit is 
 
 1. **Shuffle each of these and stack it face down:** events, quests, monsters, items, weapons, armour, talismans, spells, vehicles, modifications and tools — what is left of each once everyone has chosen a starting kit — and the characters left over after everyone has chosen. The event deck is {{events.deck.totalCards}} cards. Nobody is dealt one; the first is turned in the Events phase of round 1, and nobody starts with a quest or a vehicle either.
 2. **Lay the buildings deck face up where everyone can reach it.** It is a reference, one card for every building, and is never shuffled or dealt.
-3. **Leave the campaign deck in the box.** It is read in order, and only in campaign mode.
+3. **Sort the plants deck into its piles** and stack each face down ([Plants](18-plants.md)). A table that wants a shorter game may leave the plants in the box.
+4. **Leave the campaign deck in the box.** It is read in order, and only in campaign mode.
 
 ## Prices at the start
 
@@ -172,6 +173,6 @@ Turn order runs clockwise, and the first seat passes one player to the left at t
 | Each player | a people; a character and what came with it; the {{rules.currency.symbol}} box in coin; a board with H and S set, P and M at 0 and every V column at 0; an items board; a town hall and a hut on a G or F hex; workers; a blank YOUR TOWN card in the pocket of a mini-map; {{rules.population.startingStock.logs}} logs, {{rules.population.startingStock.grain}} grain, {{rules.population.startingStock.water}} water, {{rules.population.startingStock.barrel}} barrel, {{rules.population.startingStock.sack}} sacks; an axe and a shovel; one hero figure |
 | Spare | one empty player board for encounters |
 | Deposits | every token face down and hidden |
-| Decks | every deck shuffled, except the buildings deck (reference, face up) and the campaign deck (in the box) |
+| Decks | every deck shuffled, except the buildings deck (reference, face up) and the campaign deck (in the box); the plants in one pile for each part of the world |
 | Prices | base value everywhere, nothing written |
 | Round | marker on 1, a first player chosen, Events phase first |

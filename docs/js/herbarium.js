@@ -1,11 +1,11 @@
 /*
- * game1 herbarium - the plant cards on the 3D page (P-119, PROPOSED; components.json world.botany,
- * ?botany=on until it is live). The rules are docs/js/botany.js; this is only what a player sees:
+ * game1 herbarium - the plant cards on the 3D page (P-119; components.json world.botany,
+ * ?botany=off is without it). The rules are docs/js/botany.js; this is only what a player sees:
  *
  *   near a plant   the prompt says so, and E (or Use) asks what it is: three clues, hardest
  *                  first, and three pictures to choose from. Right first time puts a gold leaf
  *                  on its card. Then the card turns over, and picking it takes the hour.
- *   the herbarium  (key G, or the bar) every plant you hold: use one a day, plant one, and how
+ *   the herbarium  (key N, or the bar) every plant you hold: use one a day, plant one, and how
  *                  far each part of the world is towards its set.
  *
  * The page hands it what it needs once (create) and calls sheet() for its two panels, wire() when
@@ -21,11 +21,8 @@
 
   function create(o) {
     const { D, act, toast, show, cardPic } = o, X = global.Botany, spec = D.raw.components.world.botany, t = () => o.t(), me = () => o.me(), P = () => X.deck().play;
-    /* the deck waiting outside the data: its cards are told to the viewer here, so a plant's card opens, turns over and is collected like any other */
-    let told = false;
-    const tell = () => { told = true; if (!D.raw.plantcards && X.deck()) global.CardView.addDeck(D, 'plant', { ...X.deck().deck, source: 'plantcards' }, X.deck().cards.map((c) => ({ code: c.cardCode, record: { ...c, name: X.species(c.id).name }, name: X.species(c.id).name, built: true, url: `${src}cards/staged/web/${c.cardCode}.svg` })), `${src}cards/staged/web/back-PLT.svg`); };
-    const picture = (id) => `${src}cards/staged/art/${id}.jpg`;
-    const on = () => { const yes = !!(t() && t().botany && X.deck()); if (yes && !told) tell(); return yes; };
+    const picture = (id) => `${src}book/art/plant-${id}-s.jpg`;
+    const on = () => !!(t() && t().botany && X.deck());
     const bag = () => X.bag(t().seats[me()]);
     let asked = null;   // the plant being named: { id, clue, wrong: [], done, leaf }
 

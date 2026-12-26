@@ -172,7 +172,7 @@ A forest hex is a **wood**: {{terrain.terrains[id=forest].treeTokens}} tree toke
 - **Felling** takes one grown tree off a wood and pays its logs. A sapling is never felled.
 - **Seeding.** In the Production Tick, every wood puts one sapling, face up, on an empty place in it for every {{flora.woods.seedTrees}} grown trees still standing there. A wood never holds more than its {{terrain.terrains[id=forest].treeTokens}} tokens, grown and saplings together, and a wood with fewer than {{flora.woods.seedTrees}} grown trees seeds nothing.
 - **Growing.** A sapling turns over into a grown tree once it has stood as many Production Ticks as its climate takes, in the table below.
-- **The last tree.** Take the last token off a wood and its hex is {{flora.woods.becomes}} for good. Nothing seeds bare ground, and there is no way to plant a forest back.
+- **The last tree.** Take the last token off a wood and its hex is {{flora.woods.becomes}} for good. Nothing seeds bare ground. The one way back is to plant a tree you hold the card of ([Plants](18-plants.md)).
 - **Clearing** a forest with an axe is a job of its own: it takes every token off one wood at once, saplings too, pays its logs, and makes the hex {{flora.woods.becomes}} for good.
 
 So a wood felled no faster than it seeds lasts the whole game, a wood felled down to one tree stands still, and a wood felled to its last tree is gone. Fell a little from several woods rather than all of one.
@@ -198,6 +198,7 @@ Ground nobody tends grows **weeds**. A town keeps its weeds as tokens beside its
 - **Grazing.** Then every pasture the town owns takes {{flora.weeds.grazedPerPasture}} off.
 - **What they cost.** Every harvest the town reaps pays {{flora.weeds.harvestLossPerWeed}} fewer of each thing it gives for every weed, but never fewer than one.
 - **Pulling them.** *Pull Weeds* is a job of {{recipes.recipes[id=pull-weeds].effortHours}} hour that runs anywhere in the town, needs no tool, and takes {{flora.weeds.pullPerJob}} weeds off; a worker with a scythe takes twice as many. It may be written into standing orders.
+- **Plants.** A shrub planted as a hedge keeps weeds off, and a plant run wild brings them ([Plants](18-plants.md)).
 
 ## Deposits and surveys
 

@@ -103,6 +103,7 @@ Points come under {{count:rules.victory.conditions}} headings, so a mining-and-r
 | Renown | {{pts:score.points[id=deed].scores}} for each deed your hero earns | The moment it is earned |
 | Renown | What a monster's V columns read | The moment your hero or your soldiers slay it |
 | Renown | As a quest's reward says | When the quest is done |
+| Renown | {{pts:plantcards.play.setPoints}} for {{plantcards.play.setOf}} plant cards from one part of the world, once for each part ([Plants](18-plants.md)) | The round the last of them is found |
 
 {{fig:plate:talisman-tal-06|margin|A crystal phylactery scores when it is made or first found, and never again for changing hands.}}
 

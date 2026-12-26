@@ -1547,6 +1547,20 @@
     ];
   };
 
+  detail.plant = function (p) {
+    return [
+      el('span.kicker', `${p.is ? `${p.is}, plays as a ${p.kindName}` : p.kindName} · about ${p.heightM} m tall · from ${p.homeNames.join(', ')}`.toLowerCase()),
+      el('h2', [p.name, ' ', el('span.card-code', p.cardCode)]),
+      p.latin ? el('p.prose', el('em', p.latin)) : null,
+      plateFull(D.art('plant', p), p.name),
+      el('section', [el('h4', 'Use'), el('p.prose', p.use), p.why ? el('p.prose', p.why) : null]),
+      el('section', [el('h4', 'Grows where it is'), el('p.prose', p.zoneNames.join(', ')), p.wild ? el('p.prose', p.wild) : null]),
+      el('section', [el('h4', 'Clues, hardest first'), el('ol', p.clues.map((c) => el('li', c)))]),
+      el('p.prose', p.story),
+      p.learn ? el('p.prose', p.learn) : null,
+    ];
+  };
+
   detail.task = function (t) {
     return [
       el('span.kicker', `task · ${t.deeds} deed${t.deeds === 1 ? '' : 's'}`),

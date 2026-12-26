@@ -1,9 +1,9 @@
 # plant-cards-1: a card for every plant, and the first five
 
-Kind: a new deck, staged. Nothing the live game reads. Started 26 Dec 2026.
+Kind: a new deck. Started staged and in the live game since 26 Dec 2026.
 The designer asked for board-game cards for all 128 plants in `data/flora.json`, for all four ways to play them (find
 it, use it, plant it, name it), and for *botanically correct rasters for every card*, drawn with ElevenLabs. The rule
-is P-119, proposed. The other 123 pictures had their yes the same day and are in [plant-cards-2](plant-cards-2.md); anything going live waits for one.
+is P-119, now Law 18. The other 123 pictures had their yes the same day and are in [plant-cards-2](plant-cards-2.md).
 
 ![The plan on one page](plant-cards-1-plan.png)
 
@@ -12,19 +12,20 @@ is P-119, proposed. The other 123 pictures had their yes the same day and are in
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - plan and five sample cards | 26 Dec 2026 | "Yes, draw the rest" |
+| B - into the game | 26 Dec 2026 | "Put in the cards and rules now" |
 
 ## What is here
 
-- `data/staged/plantcards.json`: the deck, the five cards, and what each was checked against.
-- `docs/cards/staged/`: the five cards, a card still waiting for its picture, and the back, built by `tools/build-cards.mjs` in the game's own frame.
-- `docs/art/sheets/card-plant-*.png`: the five pictures. They land as plates with `ship-art` once the deck goes live.
+- `data/plantcards.json`: the deck, the five cards, and what each was checked against.
+- `docs/cards/PLT-*.svg`: the cards and the back, built by `tools/build-cards.mjs` in the game's own frame.
+- `docs/art/renders/plant-*.png`: the five pictures. They landed as plates with the deck.
 
 ## The botanical check
 
 Before a picture is drawn, what tells the plant from its neighbours is listed from a botanical source. The picture is
 then compared with the list, enlarged, by eye; what is wrong is redrawn. No botanist has looked at these.
 
-### [English oak](../sheets/card-plant-english-oak.png) (PLT-013)
+### [English oak](../renders/plant-english-oak.png) (PLT-013)
 
 - leaves nearly stalkless, bunched at the twig tip
 - 4 to 5 deep rounded lobes a side, smooth edge
@@ -36,7 +37,7 @@ Passes, third picture.
 
 Sources: <https://www.ucc.ie/en/tree-explorers/trees/a-z/quercusrobur/>, <https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/english-oak>, <https://forest.jrc.ec.europa.eu/en/european-atlas/qr-trees/pedunculate-oak>
 
-### [Scots pine](../sheets/card-plant-scots-pine.png) (PLT-018)
+### [Scots pine](../renders/plant-scots-pine.png) (PLT-018)
 
 - needles in twisted pairs, 3 to 8 cm, dull grey-green
 - upper trunk thin, flaky and orange
@@ -48,7 +49,7 @@ Passes, second picture.
 
 Sources: <https://www.ucc.ie/en/tree-explorers/trees/a-z/pinussylvestris/>, <https://www.nationalhistoricships.org.uk/sites/default/files/pine_tar_history_and_its_uses_-_april_2011.pdf>
 
-### [River red gum](../sheets/card-plant-river-red-gum.png) (PLT-042)
+### [River red gum](../renders/plant-river-red-gum.png) (PLT-042)
 
 - smooth bark shedding white and grey, rough at the base
 - hanging, lance-shaped, stalked, dull green leaves
@@ -60,7 +61,7 @@ Passes in every form, third picture. One count is off: the bunch shows 6 buds wh
 
 Sources: <https://vicflora.rbg.vic.gov.au/flora/taxon/b81ef7c6-89a0-45d7-9b2b-cebb16c7033a>, <https://apps.lucidcentral.org/plants_se_nsw/text/entities/eucalyptus_camaldulensis_subsp._camaldulensis.htm>, <https://sea.museum/2016/12/15/australias-first-watercraft/canoes>, <https://collections.sea.museum/objects/33588/murray-river-indigenous-bark-canoe>, <https://en.wikipedia.org/wiki/Eucalyptus_camaldulensis> (where it runs wild)
 
-### [Mastic bush](../sheets/card-plant-lentisk.png) (PLT-074)
+### [Mastic bush](../renders/plant-lentisk.png) (PLT-074)
 
 - evergreen, leathery, alternate leaves
 - leaflets in even pairs with no end leaflet, winged stalk
@@ -72,7 +73,7 @@ Passes, third picture.
 
 Sources: <https://www.beanstreesandshrubs.org/browse/pistacia/pistacia-lentiscus-l/>, <https://ich.unesco.org/en/RL/mastiha-cultivation-in-chios-00993>, <https://www.nationalgeographic.com/travel/article/fascinating-chios-island-only-home-of-healing-plant>, <https://en.wikipedia.org/wiki/Mastic_(plant_resin)>
 
-### [Wild oat](../sheets/card-plant-wild-oat.png) (PLT-119)
+### [Wild oat](../renders/plant-wild-oat.png) (PLT-119)
 
 - open, nodding, pyramid-shaped flower head
 - spikelets hanging singly, papery husks longer than the seeds

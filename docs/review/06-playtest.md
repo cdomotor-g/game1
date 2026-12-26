@@ -1429,8 +1429,8 @@ Five games were played, at every table size the campaign allows (`docs/playtests
 
 ### R-197 · A plant is only ever looked at
 
-**Severity** unclear · **Where** Law 6.4.4 and 6.4.5, *Woods* and *Weeds*; Annex I, *Plants* · **Status** Proposed · P-119
+**Severity** unclear · **Where** Law 6.4.4 and 6.4.5, *Woods* and *Weeds*; Annex I, *Plants* · **Status** Corrected · P-119
 
 **In play.** The world grows 128 real plants, each named for where it lives, and a player has no reason to stop at one. Nothing is earned by meeting it, nothing it was ever used for helps a town, and a wood felled to its last tree can never be planted again, which is not how a wood works.
 
-**Proposed.** P-119: a card for every plant, to find, to use, to plant and to name.
+**Corrected** 2026-12-26 by P-119: a card for every plant, to find, to use, to plant and to name (Law 18). The designer: *Put in the cards and rules now*.

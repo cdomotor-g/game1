@@ -507,6 +507,42 @@
       ]
     },
     {
+     "id": "plants",
+     "name": "Plants",
+     "plate": "a plate from an illustrated flora",
+     "palette": "dusty grey-green, warm ochre, soft umber, cold slate blue",
+     "composition": [
+      "A wide landscape plate of ONE species of plant, drawn twice. At one side the whole plant stands in the country it grows wild in, at its natural habit and proportions; at the other, large in the foreground, a sprig, a flower head or a shoot of the same plant shows the leaf, the flower and the fruit at a size where each can be checked. The two are one picture on one ground, with no line between them.",
+      "BOTANICALLY CORRECT before it is handsome. Every feature the brief names is there and can be counted: how the leaves are set on the stem, how many to a bunch, the shape of the edge, the number of petals, the way the fruit hangs. Nothing is borrowed from a commoner relation, and only what is out together in one season is shown together. No other plant is drawn large enough to be mistaken for the subject, and there are no people, animals or buildings."
+     ],
+     "closing": "Strictly no gradients, no glow, no drop shadows, no soft airbrushed shading, no lens effects. No text, no letters, no labels, no Latin name, no figure numbers, no scale bar, no border rule.",
+     "negative": [
+      "wrong number of petals",
+      "wrong leaf arrangement",
+      "mixed species",
+      "bouquet",
+      "vase",
+      "flower pot",
+      "garden bed",
+      "botanical chart",
+      "labels",
+      "figure numbers",
+      "scale bar",
+      "Latin name",
+      "specimen sheet",
+      "inset circles",
+      "multiple panels",
+      "split scene",
+      "people",
+      "animals",
+      "buildings",
+      "fantasy plant",
+      "glowing plant",
+      "face in the bark",
+      "crowd"
+     ]
+    },
+    {
      "id": "campaigns",
      "name": "Campaign",
      "plate": "a plate from an illustrated edition of a voyage",

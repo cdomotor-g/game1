@@ -72,7 +72,7 @@ export function artIndex(root, data) {
 
   /* Each record of every deck: its plate if drawn, its card front if built. */
   const byThing = new Map(); /* `${kind}:${id}` -> the best picture of it */
-  const KIND = { CHR: 'character', VEH: 'vehicle', MON: 'monster', TAL: 'talisman', MOD: 'modification', SPL: 'spell', EVT: 'event', QST: 'quest', CAM: 'chapter', ITM: 'item', WPN: 'weapon', ARM: 'armour', POT: 'potion', TOL: 'tool', BLD: 'building' };
+  const KIND = { CHR: 'character', VEH: 'vehicle', MON: 'monster', TAL: 'talisman', MOD: 'modification', SPL: 'spell', EVT: 'event', PLT: 'plant', QST: 'quest', CAM: 'chapter', ITM: 'item', WPN: 'weapon', ARM: 'armour', POT: 'potion', TOL: 'tool', BLD: 'building' };
   for (const deck of data.components.decks) {
     const kind = KIND[deck.prefix] ?? deck.id;
     for (const c of cardsOfDeck(root, deck)) {

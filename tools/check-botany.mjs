@@ -32,7 +32,7 @@ const withEffect = (e) => C.cards.find((c) => c.effect === e).id;
 { // off
   const t = T.newTable({ seed: 5, heroes: true, seats: [{ peopleId: 'human', name: 'Ada', place: 'vale' }] });
   check('a table set without them refuses a plant move', !act(t, { do: 'look' }).ok && !t.seats[0].botany);
-  check('the live page leaves them off', !!D.raw.components.world.botany && D.raw.components.world.botany.live === false);
+  check('the live page has them on', !!D.raw.components.world.botany && D.raw.components.world.botany.live === true);
 }
 { // find
   const t = game(), tw = town(t), h0 = E.remainingEffort(tw), here = F.species.filter((s) => X.growsAt(s, 'vale')), away = F.species.find((s) => !X.growsAt(s, 'vale'));

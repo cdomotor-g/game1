@@ -29,6 +29,7 @@
     tool: (e) => `tool-${e.id}`,
     spell: (e) => `spell-${e.id}`,
     port: (e) => `port-${e.id}`,
+    plant: (e) => `plant-${e.id}`,
     people: (e) => `people-${e.id}`,
     modification: (e) => `modification-${e.id}`,
     chapter: (e) => `campaign-${e.id}`,
@@ -116,6 +117,12 @@
       sub: (p) => [p.mapName, p.rank].filter(Boolean).join(' · '),
       by: (p) => p.map, byName: (id) => D.name('map', id),
     },
+    plants: {
+      kind: 'plant', title: 'Plants', items: () => D.plants,
+      blurb: 'One card for every plant that grows in the world: what it does for a town, three clues to name it by, and one true story.',
+      sub: (p) => `${p.is || p.kindName} · ${p.zoneNames.join(', ')}`,
+      by: (p) => p.kindName, byName: (k) => `${k}s`,
+    },
     peoples: {
       kind: 'people', title: 'Peoples', items: () => D.peoples,
       blurb: 'Humans, dwarves, elves, halflings: what each is good at and short of.',
@@ -191,7 +198,7 @@
         el('h2', 'game1'),
         el('p', 'A settlement-and-economy game for the table, with a digital twin. Everything here is read from data/*.json: change a number there and every page changes with it.'),
       ]),
-      el('div.covers', ['characters', 'monsters', 'buildings', 'events', 'vehicles', 'items', 'spells', 'ports', 'tools', 'peoples'].map(cover)),
+      el('div.covers', ['characters', 'monsters', 'buildings', 'events', 'vehicles', 'items', 'spells', 'plants', 'ports', 'tools', 'peoples'].map(cover)),
       el('div.parts', parts.map(([id, name, sub]) => el('button.part', { type: 'button', onclick: () => global.App.go(id) }, [el('b', name), el('small', sub)]))),
     ]);
   }

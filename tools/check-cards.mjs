@@ -73,6 +73,7 @@ const SCREENS = {
   'docs/js/jobsheet.js': 'buildings you can found',
   'docs/js/transportsheet.js': 'the vehicle your trader goes by',
   'docs/js/questsheet.js': 'quests on offer and held',
+  'docs/js/herbarium.js': 'the plants you hold',
   'docs/js/battlescene.js': 'the monster you fight',
   'docs/js/atlassheet.js': 'your ship'
 };

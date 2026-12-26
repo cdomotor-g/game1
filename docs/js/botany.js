@@ -1,6 +1,5 @@
 /*
- * game1 botany - the plant cards played (P-119, PROPOSED: switched off until the
- * designer says yes). Four things to do with a plant, and no number of its own:
+ * game1 botany - the plant cards played (P-119). Four things to do with a plant, and no number of its own:
  * every figure is `play` in the plant cards' data, every plant data/flora.json's.
  *
  *   find   walk up to a plant and pick its card (the 3D page), or look round for one
@@ -27,7 +26,7 @@
   'use strict';
 
   const D = global.GameData, R = D.rules, sym = () => R.currency.symbol;
-  const deck = () => D.raw.plantcards || global.PlantCards || null;
+  const deck = () => D.raw.plantcards || null;
   const P = () => deck().play;
   const species = (id) => D.raw.flora.species.find((x) => x.id === id) || null;
   let ofDeck = null, cards = null;
