@@ -118,7 +118,7 @@ set in as its own ball stands out like a marble at this triangle count. `preview
 designer, 26 Dec 2026) as `farm-sheep` and `farm-cow`: after a rebuild, look at the pictures, then copy
 `staged/animal-sheep.glb` over `docs/world/models/animals/farm-sheep.glb` (the cow the same way).
 Only the town's livestock wears them (`data/husbandry.json stock`); the mouflon and feral cattle keep
-the pack's `sheep` and `cow` (`data/wildlife.json`), and every bull the pack's `bull`. The sheep's
+the pack's `sheep`, `cow` and `bull` (`data/wildlife.json`). The sheep's
 pack has `Run` and no eating clip; the cow has `Gallop` and `Eating`. They are the first bodies with a
 normal map, and went in at the designer's word before anyone had looked at them in the running game.
 
@@ -126,9 +126,9 @@ normal map, and went in at the designer's word before anyone had looked at them 
 whose bones match the cow's. `--px 256` paints a rough skin for a quick look at the shape. His head is sculpted at one size and
 stands a tenth bigger on him (`head_space`); the crest shares its weights evenly along the neck bones, so it does not fold when he runs.
 Pictures: `preview_animals.py -- stills OUTDIR bull`; film beside the cow: `film OUTDIR PART PARTS bull`.
-He is **staged only** (`staged/animal-bull.glb`), waiting for the designer's yes. To put him in: copy the file to
-`docs/world/models/animals/farm-bull.glb`, name `farm-bull` in `data/components.json` (`animalModel.heroes.models`) and as the male of the
-cattle in `data/husbandry.json`, then rebuild the data as for the cow.
+**He is in the game** (the designer, 26 Dec 2026) as `farm-bull`, the male of the town's cattle in `data/husbandry.json`, and also went in
+before anyone had looked at him in the running game. After a rebuild, look at the pictures, then copy `staged/animal-bull.glb` over
+`docs/world/models/animals/farm-bull.glb`. To take him out, name `bull` there again and run `node tools/build-data.mjs`.
 
 ## Wire it in (only after the designer approves the previews)
 

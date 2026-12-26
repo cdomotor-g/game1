@@ -6,8 +6,7 @@ Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), one drawing. The approved [cow](anim
 its reference, for the breed, the drawing hand and the layout. Left to right: front, right side, back.
 
 **Status: approved by the designer 26 Dec 2026 and modelled** by `tools/blender/monsters/build_bull.py` (7,800 triangles, 0.96 MB).
-The model is staged at `tools/blender/monsters/staged/animal-bull.glb` and waits for the designer's yes. Until then every bull in the game
-still wears the pack's `bull`.
+In the game since the same day as `farm-bull`, worn by the town's bulls; feral bulls keep the pack's `bull`.
 
 ## Spec
 
