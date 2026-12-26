@@ -74144,6 +74144,21 @@ window.GAME_DATA = {
           0.62
         ]
       },
+      "tile-lighthouse": {
+        "file": "art/renders/tile-lighthouse.png",
+        "width": 2496,
+        "height": 1664,
+        "subject": [
+          0.295,
+          0.05,
+          0.38,
+          0.87
+        ],
+        "focal": [
+          0.54,
+          0.21
+        ]
+      },
       "tile-lumber-camp": {
         "file": "art/renders/tile-lumber-camp.png",
         "width": 2048,
