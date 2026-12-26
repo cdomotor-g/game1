@@ -32,6 +32,37 @@ import preview_character as P  # noqa: E402
 argv = sys.argv[sys.argv.index("--") + 1:]
 
 
+def one_sided():
+    """Cycles draws both sides of everything. The game does not where a material is not double sided, so neither may the pictures"""
+    for m in bpy.data.materials:
+        if not (m.use_backface_culling and m.node_tree) or "one_sided" in m:
+            continue
+        m["one_sided"] = 1
+        t = m.node_tree
+        out = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL")
+        was = out.inputs[0].links[0].from_socket
+        g, p, x, a, c = (t.nodes.new("ShaderNode" + k) for k in ("NewGeometry", "LightPath", "MixShader", "Math", "BsdfTransparent"))
+        a.operation = "MAXIMUM"                                                  # gone from behind, and it casts no shadow of its own
+        t.links.new(g.outputs["Backfacing"], a.inputs[0])
+        t.links.new(p.outputs["Is Shadow Ray"], a.inputs[1])
+        t.links.new(a.outputs[0], x.inputs[0])
+        t.links.new(was, x.inputs[1])
+        t.links.new(c.outputs[0], x.inputs[2])
+        t.links.new(x.outputs[0], out.inputs[0])
+
+
+_load = P.load
+
+
+def load(*a, **k):
+    r = _load(*a, **k)
+    one_sided()
+    return r
+
+
+P.load = load
+
+
 def arg(n, d):
     return argv[argv.index(n) + 1] if n in argv else d
 

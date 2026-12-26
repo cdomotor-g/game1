@@ -6,8 +6,8 @@ Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from her own card plate
 `docs/book/art/character-chr-16.jpg` as its reference (LOOK.md: a thing with an approved card
 takes its card as the sheet's reference). Left to right: front, right side, back.
 
-**Status: waiting for the designer.** No model until this sheet is approved. She is drawn with
-Odysseus and Telemachus so the family belongs together; Odysseus is modelled first.
+**Status: approved by the designer, 26 Dec 2026** ("Build Penelope next"). She is modelled and staged, not in the
+game: that waits for the designer's yes. She is drawn with Odysseus and Telemachus so the family belongs together.
 
 ## Spec
 

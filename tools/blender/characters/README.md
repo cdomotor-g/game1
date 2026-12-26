@@ -101,7 +101,10 @@ What is there to reuse:
 | `odysseus_head.py` | A full beard and moustache, heavy brows, wild wavy hair with grey streaks, a weathered face |
 | `odysseus_body.py` | A man's open chest, bare shins and feet, and the paint for all bare skin (hair, nails, dust) |
 | `build_odysseus.py` | A sleeveless coat open in front and belted behind, ragged shoulder flaps, rolled sleeves and trousers, a strap, a belt, a sheathed sword, a coil of rope |
-| `measure_body.py`, `preview_person.py`, `check_person.py`, `picture_sheet.py` | As they are, for anybody |
+| `penelope_cloth.py` | A full skirt closed all round (`over_heels`), an apron on top of it with its own lining, a fringed shawl knotted in front (`over_arms`), `settle` (keeps cloth outside what is under it in every movement) |
+| `penelope_hair.py` | Hair drawn back into a round bun, grey strands, loose wisps |
+| `penelope_paint.py`, `build_penelope.py` | A calm woman's face of about forty; plain wool and linen; rolled cuffs, a cord tied in a bow, plain shoes; a neck that joins the head without a seam |
+| `measure_body.py`, `preview_person.py`, `check_person.py`, `picture_sheet.py` | As they are, for anybody. `preview_person.py` hides the back of a one-sided material, as the game does |
 
 ### 5. Check it, then look at it
 
@@ -176,7 +179,7 @@ Each is new work for the next person who needs it. Put what you learn back on th
 | --- | --- |
 | **A woman's body** | Nothing measured. Collar, hood, cloak cut, body shapes, face and scalp tables all need making again from `measure_body.py` |
 | **Their own height** | The game sizes a person by their *people* (human 1.7 m). An immortal has no people entry, so they come out 1.7 m. 1.78 or 1.82 m needs a small addition to `loadPerson` / `wearHero` in `docs/js/townlife.js` |
-| **A long skirt, gown or tunic skirt** | Hangs from the waist over both legs. Use the cloak's way (drape, then teach) with the leg shapes; never half the weight to each leg by hand. A full jog stretches it most |
+| **A long skirt, gown or tunic skirt** | Hangs from the waist over both legs. Made twice: open at one side (`athena_goddess_cloth.py`), and closed all round with an apron over it (`penelope_cloth.py`). See *A closed skirt, an apron and a shawl* below |
 | **Beard and moustache** | Made (`odysseus_head.py`). See *A beard, bare skin and a belted coat* below |
 | **Short, wild, thinning or grey hair** | Wild, wavy and streaked grey is made (`odysseus_head.py`). Short or thinning still needs its own hairline and lengths |
 | **Plaits, pinned hair** | Made (`athena_goddess_hair.py`). See *Plaits, brows and gowns* below. They ride on the head and do not swing |
@@ -221,6 +224,21 @@ Each is new work for the next person who needs it. Put what you learn back on th
 - **What hangs over the coat goes where the coat goes.** The rope follows the left thigh; the sheath is half hips, half right thigh,
   the same all along, so it stays straight. Fixed to the hips alone, the coat swallowed both.
 - **Cut away what is hidden**: legs above the trouser rolls, arms inside the sleeves, shirt under the coat. Hidden parts are what pokes through.
+
+## A closed skirt, an apron and a shawl: what Penelope taught
+
+- **A closed skirt needs its rule, not the drape alone.** In a full jog the back leg lifts the whole back of the skirt. Give the back
+  hem to the leg that lifts (`over_heels`) and hand over from one leg to the other across the middle, then `settle` it.
+- **An apron is the skirt once more, a little further out**, with the skirt's own weights. Cloth of its own fought the skirt.
+- **The inside of a light apron shows as a cream strip under the hem behind** when she runs. A lining in the gown's blue fixes it:
+  the apron's lowest rows again, 0.8 mm further in, facing her legs, in a **one-sided** material (`Penelope_Inside`). Set deeper
+  than that, it comes through in front.
+- **Where the cloth folds between her legs, small squares turn over**, and there a lining shows its colour in front. `turned` steps
+  through the movements, finds those squares and leaves them out of the lining.
+- **Blender draws both sides of everything; the game does not.** Without `one_sided` in `preview_person.py` a lining looks like a fault.
+- **A neck seam that only shows in the game** is usually the light, not the shape: give the neck's top edge the head's own normals,
+  tuck it in fast, and fade the baked shade out before the join.
+- **Drawn-back hair** is one smooth cap with painted strands, then the bun, then a few loose wisps. Raised locks on the cap read as horns.
 
 ## How Corin got here
 
