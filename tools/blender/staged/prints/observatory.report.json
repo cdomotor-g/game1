@@ -3,9 +3,9 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 3796.1,
- "overhangAreaMm2": 1.38,
- "overhangShare": 0.00071,
+ "volumeMm3": 3796.0,
+ "overhangAreaMm2": 1.39,
+ "overhangShare": 0.00095,
  "worstLeanDeg": 89.5,
  "overhangSpots": [
   [
@@ -14,7 +14,7 @@
     -2,
     14
    ],
-   0.63
+   0.64
   ],
   [
    [
@@ -74,15 +74,15 @@
   ]
  ],
  "sizeMm": [
-  33.0,
-  19.92,
+  31.76,
+  18.74,
   18.84
  ],
  "heightMm": 18.84,
  "minZ": 0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.056,
- "triangles": 44346,
+ "triangles": 44468,
  "ownMmPerM": 2.0875,
  "voxelMm": 0.12,
  "thinResidueMm3": 1.134,
@@ -92,8 +92,12 @@
  "midAirAt": [],
  "bodyMm3": 2528.0,
  "prunedMm3": 0.0017,
- "seconds": 92.7,
+ "seconds": 90.2,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
  "file": "tools/blender/staged/prints/observatory.stl",
- "bytes": 2217384,
+ "bytes": 2223484,
  "ok": true
 }

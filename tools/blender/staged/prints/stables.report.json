@@ -3,9 +3,9 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 4202.4,
+ "volumeMm3": 4202.2,
  "overhangAreaMm2": 2.63,
- "overhangShare": 0.00103,
+ "overhangShare": 0.00162,
  "worstLeanDeg": 89.6,
  "overhangSpots": [
   [
@@ -30,7 +30,7 @@
     -4,
     6
    ],
-   0.39
+   0.41
   ],
   [
    [
@@ -46,7 +46,7 @@
     -4,
     6
    ],
-   0.2
+   0.19
   ],
   [
    [
@@ -74,15 +74,15 @@
   ]
  ],
  "sizeMm": [
-  33.0,
-  33.3,
+  31.76,
+  32.19,
   13.58
  ],
  "heightMm": 13.58,
  "minZ": 0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.059,
- "triangles": 42130,
+ "triangles": 42548,
  "ownMmPerM": 2.0875,
  "voxelMm": 0.1,
  "thinResidueMm3": 8.898,
@@ -92,8 +92,12 @@
  "midAirAt": [],
  "bodyMm3": 2276.9,
  "prunedMm3": 0.002,
- "seconds": 90.2,
+ "seconds": 82.9,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
  "file": "tools/blender/staged/prints/stables.stl",
- "bytes": 2106584,
+ "bytes": 2127484,
  "ok": true
 }

@@ -40,13 +40,19 @@ checks them once the buildings are in the data.
 
 | Building | Model | Triangles | Size | Print (mm) | Leaning out past 45 degrees |
 | --- | --- | --- | --- | --- | --- |
-| Lighthouse | [contact sheet](../../../tools/blender/staged/previews/lighthouse-contact-sheet.png) | 9,574 | 768 KB | [33 x 20 x 30](../../../tools/blender/staged/prints/lighthouse-sheet.jpg) | 0.46 mm² |
-| Observatory | [contact sheet](../../../tools/blender/staged/previews/observatory-contact-sheet.png) | 8,718 | 710 KB | [33 x 20 x 19](../../../tools/blender/staged/prints/observatory-sheet.jpg) | 1.38 mm² |
-| Stables | [contact sheet](../../../tools/blender/staged/previews/stables-contact-sheet.png) | 9,617 | 980 KB | [33 x 33 x 14](../../../tools/blender/staged/prints/stables-sheet.jpg) | 2.63 mm² |
-| Theatre | [contact sheet](../../../tools/blender/staged/previews/theatre-contact-sheet.png) | 9,764 | 942 KB | [33 x 33 x 17](../../../tools/blender/staged/prints/theatre-sheet.jpg) | 0.05 mm² |
+| Lighthouse | [contact sheet](../../../tools/blender/staged/previews/lighthouse-contact-sheet.png) | 9,574 | 768 KB | [32 x 19 x 30](../../../tools/blender/staged/prints/lighthouse-sheet.jpg) | 0.46 mm² |
+| Observatory | [contact sheet](../../../tools/blender/staged/previews/observatory-contact-sheet.png) | 8,718 | 710 KB | [32 x 19 x 19](../../../tools/blender/staged/prints/observatory-sheet.jpg) | 1.39 mm² |
+| Stables | [contact sheet](../../../tools/blender/staged/previews/stables-contact-sheet.png) | 9,617 | 980 KB | [32 x 32 x 14](../../../tools/blender/staged/prints/stables-sheet.jpg) | 2.63 mm² |
+| Theatre | [contact sheet](../../../tools/blender/staged/previews/theatre-contact-sheet.png) | 9,764 | 942 KB | [32 x 32 x 17](../../../tools/blender/staged/prints/theatre-sheet.jpg) | 0.05 mm² |
 
 All four prints are one watertight piece with nothing in mid-air. All four have an `OVERRIDES` entry in
 `print_solid.py`. The models, their pictures and the prints wait in `tools/blender/staged/`.
+
+The first four print files had a sheet of no thickness across the whole box around the model, 0.35 mm under the base's top and out past
+the tile. `print_solid.py` marked the whole bottom layer as solid, not only the part under the building, and its tile check looked only above
+the base. All four are rebuilt without it. The check now reads the written file: anything past the base at any height, any sheet, any edge
+not shared by two triangles. **Nine older files made by the same script have the same sheet** and are not rebuilt yet: hut, carpenter, tannery,
+butcher, dairy and town hall in `docs/models/buildings/`, and bakery, market and well in `docs/models/buildings/blender/`.
 
 ## Notes
 

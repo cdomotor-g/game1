@@ -3,9 +3,9 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 3454.6,
+ "volumeMm3": 3454.5,
  "overhangAreaMm2": 0.05,
- "overhangShare": 2e-05,
+ "overhangShare": 3e-05,
  "worstLeanDeg": 53.7,
  "overhangSpots": [
   [
@@ -58,15 +58,15 @@
   ]
  ],
  "sizeMm": [
-  33.0,
-  33.3,
+  31.76,
+  32.19,
   17.19
  ],
  "heightMm": 17.19,
  "minZ": 0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.054,
- "triangles": 39882,
+ "triangles": 40754,
  "ownMmPerM": 2.0875,
  "voxelMm": 0.1,
  "thinResidueMm3": 6.065,
@@ -76,8 +76,12 @@
  "midAirAt": [],
  "bodyMm3": 1529.2,
  "prunedMm3": 0.0,
- "seconds": 64.8,
+ "seconds": 83.4,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
  "file": "tools/blender/staged/prints/theatre.stl",
- "bytes": 1994184,
+ "bytes": 2037784,
  "ok": true
 }

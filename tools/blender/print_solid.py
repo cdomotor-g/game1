@@ -44,6 +44,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 DROP_MM = 0.25        # a sheet or bar thinner than this is not a part: window glass, lead, straw cards, wire. Dropped.
 MIN_MM = 0.60         # nothing that stands is thinner than this (print.minFeatureMm); a real thin part is thickened to it
 GROUND_Z_M = 0.08     # the model's own ground patch (cobbles, grass) is flat and lower than this: the base replaces it
+SHEET_MM, SHEET_GRID = 0.02, 0.25   # a flat face up and one down this close are a sheet; the grid they are looked for on
 BODY_EMBED_MM = 0.4   # the body is sunk this far into the base so the union has real overlap
 WEDGE_MM = 1.6       # an overhang is filled out in a 45-degree wedge only this far from what holds it up
 SLICE_ANGLE = 45.0
@@ -722,9 +723,9 @@ def main():
         neg0 = f < 0
         neg1 = fix_ambiguous(neg0)
         f[neg1 & ~neg0] = -1e-3
-        f[:, :, 0] = np.minimum(f[:, :, 0], -1e-3)           # the bottom layer reads solid: the cut face is inside the base
+        # (the bottom layer needs no help: the blur repeats it downwards, so the body's foot ends in a clean cut inside the base. Calling the WHOLE layer
+        #  solid here, as this did until batch 15, left a sheet of no thickness across the model's bounding box, out past the tile.)
         f = np.pad(f, 1, constant_values=1.0)
-        f[1:-1, 1:-1, 1] = np.minimum(f[1:-1, 1:-1, 1], f[1:-1, 1:-1, 1])
         verts, quads = surface_nets(f)
         verts = (verts - 1 + 0.5) * v + lo                  # voxel coords -> mm (pad of 1, cell centres)
         log("surface", len(verts), "verts", len(quads), "quads", round(time.time() - t0, 1), "s")
@@ -790,10 +791,14 @@ def main():
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT"); out.select_set(True); bpy.context.view_layer.objects.active = out
     bpy.ops.wm.stl_export(filepath=path, export_selected_objects=True, ascii_format=False, apply_modifiers=True, global_scale=1.0, forward_axis="Y", up_axis="Z")
+    tidy_stl(path)
     stamp_header(path)
+    report.update(check_file(path, tv, spec["baseHulls"]))
     report["file"] = os.path.relpath(path, ROOT).replace("\\", "/")
     report["bytes"] = os.path.getsize(path)
-    report["ok"] = bool(report["watertight"] and report["pieces"] == 1 and report["offTilePoints"] == 0 and report["midAirLayers"] == 0 and report["minZ"] <= 0.001)
+    report["triangles"] = (report["bytes"] - 84) // 50
+    report["ok"] = bool(report["watertight"] and report["pieces"] == 1 and report["offTilePoints"] == 0 and report["pastBaseTriangles"] == 0 and report["fileBadEdges"] == 0
+                        and report["sheetMm2"] == 0 and report["midAirLayers"] == 0 and report["minZ"] <= 0.001)
     print("PRINT_REPORT " + json.dumps(report))
     if a["report"]:
         json.dump(report, open(a["report"], "w"), indent=1)
@@ -809,6 +814,69 @@ def stamp_header(path):
     with open(path, "r+b") as f:
         f.seek(0)
         f.write(STL_MARK.ljust(80, b"\x00"))
+
+
+def read_stl(path):
+    """The triangles of a binary STL, (n, 3, 3), in mm."""
+    raw = np.fromfile(path, dtype=np.uint8)[84:].reshape(-1, 50)
+    return raw[:, 12:48].copy().view("<f4").reshape(-1, 3, 3).astype(np.float64)
+
+
+def tidy_stl(path):
+    """Corners on a ten-thousandth of a millimetre, and the triangles that closes up left out: a slicer that welds corners finds nothing to mend."""
+    T = np.round(read_stl(path), 4).astype("<f4")
+    same = lambda i, j: (T[:, i] == T[:, j]).all(1)
+    T = T[~(same(0, 1) | same(1, 2) | same(0, 2))]
+    n = np.cross((T[:, 1] - T[:, 0]).astype(np.float64), (T[:, 2] - T[:, 0]).astype(np.float64))
+    n /= np.maximum(np.linalg.norm(n, axis=1), 1e-20)[:, None]
+    rec = np.zeros(len(T), dtype=np.dtype([("n", "<f4", 3), ("t", "<f4", (3, 3)), ("a", "<u2")]))
+    rec["n"], rec["t"] = n, T
+    with open(path, "wb") as f:
+        f.write(b"\x00" * 80 + np.uint32(len(T)).tobytes() + rec.tobytes())
+
+
+def check_file(path, base_tris, hulls):
+    """The written file itself, against the base it stands on, at every height: `check_solid` only looks above the base's top, so a sheet lying
+    just under it went out past the tile unseen (batch 15).
+      pastBaseTriangles  triangles that reach more than OVER_TOL_MM outside the base (its sloped sides below its top, its top's outline above)
+      sheetMm2           area of faces, away from the base's own, that have a face looking the other way at the same height: a sheet of no thickness
+      fileBadEdges       edges not shared by exactly two triangles, once the corners are welded as a slicer welds them"""
+    T = read_stl(path)
+    P = T.reshape(-1, 3)
+    over = np.full(len(P), 1e9); at = 0
+    for n in hulls:
+        t = base_tris[at:at + n]; at += n
+        q = t.reshape(-1, 3)
+        nrm = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); ln = np.linalg.norm(nrm, axis=1)
+        nrm = nrm[ln > 1e-9] / ln[ln > 1e-9, None]; d = (nrm * t[ln > 1e-9][:, 0]).sum(1)
+        Q = P.copy(); Q[:, 2] = np.clip(Q[:, 2], q[:, 2].min(), q[:, 2].max())     # above the base: straight up from its top
+        over = np.minimum(over, np.max(Q @ nrm.T - d, axis=1))
+    past = over.reshape(-1, 3).max(1)
+    # a flat face up and a flat face down within SHEET_MM of each other, over the same spot (a 0.25 mm grid of columns)
+    nz = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); area = np.linalg.norm(nz, axis=1) / 2
+    flat = np.abs(nz[:, 2]) > 1.98 * np.maximum(area, 1e-12) * 0.98
+    zc = T[:, :, 2].mean(1); flat &= (zc > 0.05) & (np.ptp(T[:, :, 2], axis=1) < 0.05)
+    lo = P[:, :2].min(0); cells = {}
+    for i in np.where(flat)[0]:
+        a_, b_, c_ = T[i, 0, :2], T[i, 1, :2], T[i, 2, :2]
+        g0 = np.floor((T[i, :, :2].min(0) - lo) / SHEET_GRID).astype(int); g1 = np.ceil((T[i, :, :2].max(0) - lo) / SHEET_GRID).astype(int)
+        gx, gy = np.meshgrid((np.arange(g0[0], g1[0] + 1) + 0.5) * SHEET_GRID + lo[0], (np.arange(g0[1], g1[1] + 1) + 0.5) * SHEET_GRID + lo[1], indexing="ij")
+        w = [(q1[0] - q0[0]) * (gy - q0[1]) - (q1[1] - q0[1]) * (gx - q0[0]) for q0, q1 in ((a_, b_), (b_, c_), (c_, a_))]
+        s = 1 if nz[i, 2] > 0 else -1
+        for u, v_ in zip(*np.where((w[0] * s >= 0) & (w[1] * s >= 0) & (w[2] * s >= 0))):
+            cells.setdefault((g0[0] + u, g0[1] + v_), []).append((zc[i], s))
+    sheet = 0
+    for col in cells.values():
+        col.sort()
+        ups = [z for z, s in col if s > 0]; dns = [z for z, s in col if s < 0]
+        if any(abs(z - y) < SHEET_MM for z in ups for y in dns):
+            sheet += 1
+    # welded to a ten-thousandth of a millimetre, triangles that close up dropped
+    _, ix = np.unique(np.round(P, 4), axis=0, return_inverse=True); ix = ix.reshape(-1, 3)
+    ix = ix[(ix[:, 0] != ix[:, 1]) & (ix[:, 1] != ix[:, 2]) & (ix[:, 0] != ix[:, 2])]
+    _, cnt = np.unique(np.sort(np.concatenate([ix[:, [0, 1]], ix[:, [1, 2]], ix[:, [2, 0]]]), axis=1), axis=0, return_counts=True)
+    return {"pastBaseTriangles": int((past > OVER_TOL_MM).sum()), "pastBaseMaxMm": round(float(max(0.0, past.max())), 3),
+            "sheetMm2": round(sheet * SHEET_GRID ** 2, 2), "fileBadEdges": int((cnt != 2).sum())}
 
 
 def prune_islands(S, gl):
