@@ -1,0 +1,16 @@
+/* The plant cards on the 3D page (docs/js/herbarium.js): naming a plant, and the plants you hold. */
+.hb-clues { margin: 6px 0 10px; padding-left: 22px; font-size: 1.12em; }
+.hb-clues li { margin: 4px 0; }
+.hb-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hb-pick button { padding: 4px; line-height: 0; border-radius: 10px; }
+.hb-pick img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 7px; }
+.hb-pick .no { opacity: .35; }
+.hb-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+.hb-leaf { width: 1.05em; height: 1.05em; vertical-align: -0.16em; }
+.hb-leaf path { fill: #d9a520; stroke: #8a6510; stroke-width: 1.4; stroke-linejoin: round; }
+.hb-sets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.hb-sets span { padding: 3px 9px; border: 1px solid currentColor; border-radius: 99px; font-size: .86em; opacity: .75; }
+.hb-sets .full { opacity: 1; background: #d9a52033; }
+.hb-do { display: flex; flex-direction: column; gap: 5px; }
+.hb-turned .cv-thumb { transform: rotate(90deg) scale(.8); }
+@media (max-width: 520px) { .hb-card { grid-template-columns: 1fr; justify-items: center; } .hb-pick { grid-template-columns: 1fr; } .hb-pick img { aspect-ratio: 2 / 1; } }

@@ -1334,6 +1334,7 @@ node tools/check-rove.mjs     # pump cart, dog sled, paddle steamer, galley: eve
 node tools/check-fly.mjs      # flying an airship: every route, wind and crew, always ends moored at the mast
 node tools/check-fish.mjs     # fishing for yourself: every hand and weather, what the table allows, water beside every town that fishes (tools/nobrowser/fish-proof.cjs plays a day of it and films it)
 node tools/fish-balance.mjs [n]   # when a catch figure moves: n whole games on each water, fished six ways (slow; the figures go in P-118)
+node tools/check-botany.mjs   # the plant cards (P-119, switched off; ?botany=on): every USE is one the table can do, and finding, using, planting and naming play as written
 node tools/validate-art.mjs    # palette and layer contract
 ```
 

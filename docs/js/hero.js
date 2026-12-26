@@ -379,7 +379,7 @@
    * Returns null when there is no road to plan.
    */
   function legPlan(t, i, o = {}) {
-    const h = t.seats[i].hero;
+    const s0 = t.seats[i], h = s0.hero;
     if (!h) return null;
     let r = h.road;
     if (!r && o.to && h.at && o.to !== h.at) {
@@ -394,12 +394,16 @@
     const roads = TE ? TE.roadsOf(t, route.id) : {}, foot = onFoot();
     const full = Ar ? Ar.paceOf(t, h) : h.box.pace;
     const most = Number(o.hexes) > 0 ? Math.floor(Number(o.hexes)) : Infinity;
-    let pace = full, next = r.next, stop = null;
+    /* a plant card's help on foot today (docs/js/botany.js, P-119): the first hex of its ground is cheaper, or a river, or one more hex */
+    let help = s0.town.boon && global.Botany ? global.Botany.boon(s0.town, { walk: true }) : null;
+    let pace = full, next = r.next, stop = null, helped = false;
     const steps = [];
     while (next < r.order.length && steps.length < most) {
       const hex = r.order[next], code = route.ground[hex];
       const laid = roads[hex] !== null && roads[hex] !== undefined;
-      const cost = Ar && Ar.burnt(t, h, route.id, hex) ? 0 : laid ? foot.road : foot.hexCost[code];
+      let cost = Ar && Ar.burnt(t, h, route.id, hex) ? 0 : laid ? foot.road : foot.hexCost[code];
+      if (help && !laid && help.ground && (terrainByCode(code) || {}).id === help.ground && cost > 0) { cost = Math.max(0, cost - help.less); help = null; helped = true; }
+      else if (help && help.cross && (['R', 'L'].includes(code) || cost > pace)) { cost = 0; help = null; helped = true; }
       if (cost === null || cost === undefined) { stop = { why: 'ground', hex, code }; break; }
       const wholeLeg = cost > full && pace === full;
       if (cost > pace && !wholeLeg) { stop = { why: 'pace', hex, code, cost }; break; }
@@ -409,7 +413,7 @@
       if (wholeLeg || pace === 0) { if (next < r.order.length) stop = { why: 'pace', hex: r.order[next], code: route.ground[r.order[next]] }; break; }
     }
     if (!stop && next < r.order.length && steps.length >= most) stop = { why: 'chosen' };
-    return { route: route.id, from: r.from, to: r.to, order: r.order.slice(), done: r.next, full, pace, steps, stop, arrives: next >= r.order.length };
+    return { route: route.id, from: r.from, to: r.to, order: r.order.slice(), done: r.next, full, pace, steps, stop, arrives: next >= r.order.length, ...(helped ? { helped } : {}) };
   }
 
   /**
@@ -437,6 +441,7 @@
     for (const hex of entered) { r.next += 1; r.hex = hex; trod(h, route.id, hex); }
     if (plan.stop && plan.stop.why === 'ground') gap(i, 'hero-ground', `${plan.stop.code} ground cannot be walked on foot; ${h.name} stops short of it.`);
     h.walked = t.round;
+    if (plan.helped) say(town, t, `${global.Botany.spend(town.boon)} helps ${h.name} on the way.`, 'good');
     if (!entered.length) return say(town, t, `${h.name} could make no ground today.`, 'bad');
     /* Every hex of another player's road pays its owner a toll (Law 8.4.5); the leg pays it out of the purse. */
     const tr = { route: route.id, seat: i, pack: { coin: h.purse } };

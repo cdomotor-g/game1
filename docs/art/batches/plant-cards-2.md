@@ -97,6 +97,12 @@ Where a historical use could not be confirmed, the card tells a plainer true one
 The game sorts plants into trees, shrubs and weeds. Fifteen are none of those (grasses, a cactus, a fern, a cushion
 plant), so their card says what they are and which of the three they play as (`is`).
 
+## Played
+
+The four ways to play them are built and switched off (P-119, `?botany=on` on the 3D page). Playing them changed 40
+cards' USE: a card for a sale pays once a sale (it paid for every unit, with no ceiling), a card that mended a ship or a
+cart mends a tool as well, a boat on foot is a hex more, and water, sand and sacks give 2 or 3 (one was worth a coin or two).
+
 ## Not decided
 
-The powers are guesses until they are simulated, and nothing here is in the game (P-119).
+Whether any of it goes into the game.

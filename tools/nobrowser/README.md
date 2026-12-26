@@ -20,6 +20,7 @@ It needs a display: run everything under `xvfb-run -a` (without it the page gets
 ```bash
 xvfb-run -a node tools/nobrowser/hero-proof.cjs corin-vale /tmp/corin    # a hero, 20 pictures, about two minutes
 xvfb-run -a node tools/nobrowser/forms-proof.cjs athena /tmp/forms    # a hero with two forms: the change by day and night, in another player's view, kept on reload, and off by default
+xvfb-run -a node tools/nobrowser/botany-proof.cjs /tmp/plants [film]     # the plant cards (P-119): find, name, use and plant, through the page's own keys
 ```
 
 `hero-proof.cjs` starts a game as that hero and photographs the figure standing, close up, by day, dusk and night,

@@ -32738,6 +32738,14 @@ window.GAME_DATA = {
         "roadReach": 3.2,
         "$note": "How far down the road, in hex radii past the stall, the trader is drawn on the way out before the fog takes them. Where they are between is their legs done over the legs of the journey, read off the table, and today's share of today's leg (traffic.creep)."
       },
+      "botany": {
+        "live": false,
+        "$note": "The plant cards in the 3D world (docs/js/botany.js, docs/js/herbarium.js; Addendum I, P-119): walk up to a plant, name it from three clues, pick its card, and use or plant it from your herbarium. `live` turns it on for everybody; until then ?botany=on shows it on one screen. key opens the herbarium; nearM is how near a plant has to be, wideDeg how far off straight ahead.",
+        "key": "n",
+        "nearM": 5.5,
+        "treeM": 8,
+        "wideDeg": 38
+      },
       "fish": {
         "live": false,
         "$note": "Going out in your town's fishing boat and casting for yourself (docs/js/fishing.js, docs/js/tackle.js, docs/js/world.js; Addendum I, P-118). `live` turns it on for everybody; until then ?fish=on shows it on one screen. Looks and feel only: the table rolls the day's fish and hears each cast as lost, fair or clean (data/sea.json catch.byHand). water: how fine the water is looked over, how near the edge of the ground you may sail, how big a piece of water has to be. boat: metres, metres a second and seconds; roomM is the water she needs round her middle; windTimes how much a wind astern helps and one ahead hinders. shoals: how many, how near, how they drift, and how long one stays down after a haul (goneS). net: reachM how far the softest and the hardest throw goes, swingS one swing there and back, onM how far from a shoal's middle still catches, cleanM how near is right in it, bulgeS when the net fills, goodS how long it stays full. rod: seconds to a bite near a shoal (biteS) and away from one (slowS), dipS how long the float stays under, and the line's pull from slack to red to snapped. weather: how much of each (docs/js/sky.js) counts as wind, rain and mist (from), and what they do to all that.",
@@ -34115,6 +34123,9 @@ window.GAME_DATA = {
           "spread": 2.8,
           "radius": 1.02,
           "campRadius": 1.32,
+          "plantedRadius": 0.95,
+          "plantedAt": 1.95,
+          "plantedArc": 0.95,
           "arcDeg": 120,
           "$note": "A town's own wood stands just outside its plot, on the side away from the middle of the place: one GROVE for each tree token, `trees` trees `spread` metres apart, the slots spaced over arcDeg degrees at `radius` hex radii out (a lumber camp's woods at campRadius, either side). A grown token is its grove grown; a sapling, its grove young, growing a step each round; a felled token, its grove's stumps. Walk up to a grove and it can be felled - the token the rules fell."
         },

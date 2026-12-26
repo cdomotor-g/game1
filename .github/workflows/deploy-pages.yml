@@ -241,6 +241,9 @@ jobs:
       - name: Check the digs and the resident's start
         run: node tools/check-digs.mjs
 
+      - name: The plant cards play as written, and stay switched off (P-119)
+        run: node tools/check-botany.mjs
+
       # The 3D world's ground: the real samples in data/earth/ground/, classified
       # and cleared of what people built by data/ground.json, written for the page.
       - name: Check the 3D world's ground is current

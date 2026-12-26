@@ -1078,7 +1078,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
       const g = FLR.plant(THREE, list, floraU, season, detailLevel);
       if (global.FloraForm) global.FloraForm.settle();
-      g.userData.count = list.length;
+      g.userData.count = list.length; g.userData.list = list;
       floraMeshes.set(key, g);
       return g;
     }
@@ -1087,7 +1087,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const gv = FK().grove, out = Math.hypot(c.x, c.z) < 1 ? roadAngle + Math.PI : Math.atan2(c.z, c.x), span = (gv.arcDeg * Math.PI) / 180, list = [];
       const lay = (w, radius, centre, arc) => w.slots.forEach((st, slot) => { const a = centre + arc * ((slot + 0.5) / w.slots.length - 0.5); list.push({ w, st, slot, x: c.x + Math.cos(a) * radius * R, z: c.z + Math.sin(a) * radius * R }); });
       const woods = tw.woods || [];
-      woods.filter((w) => !w.camp).forEach((w, n) => lay(w, gv.radius + n * 0.22, out, span));
+      woods.filter((w) => !w.camp && !w.planted).forEach((w, n) => lay(w, gv.radius + n * 0.22, out, span));
+      /* one you planted (docs/js/botany.js) stands on your open grass, to one side */
+      woods.filter((w) => w.planted).forEach((w, n) => lay(w, gv.plantedRadius, out + (n % 2 ? -1 : 1) * gv.plantedAt, gv.plantedArc));
       woods.filter((w) => w.camp).forEach((w, n) => lay(w, gv.campRadius, out + (n % 2 ? -1 : 1) * span * (0.75 + 0.5 * Math.floor(n / 2)), span * 0.8));
       return list;
     }
@@ -1100,6 +1102,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!FLR) return;
       const tw = t.seats[i].town, k = FK(), gv = k.grove, where = whereHere(), items = [];
       const rounds = (((D.raw.flora.zones || []).find((z) => z.id === tw.zone)) || {}).saplingRounds || 3;
+      const planted = (id) => (id ? D.raw.flora.species.find((x) => x.id === id) : null);
       const proxy = (x, z, r, data) => {
         const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 3.2, 8), new THREE.MeshBasicMaterial({ visible: false }));
         m.position.set(x, H(x, z) + 1.6, z); m.userData = usable ? data : { kind: 'theirs', seat: i, label: data.label };
@@ -1110,16 +1113,22 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           for (let j = 0; j < gv.trees; j++) {
             const ja = (j / gv.trees) * Math.PI * 2 + slot, jr = j ? gv.spread : gv.spread * 0.25;
             const x = cx + Math.cos(ja) * jr * 0.6, z = cz + Math.sin(ja) * jr * 0.6;
-            const sp = FLR.pick(where, 'forest', 'tree', FLR.hash(cx, cz, j + 11));
+            const sp = (w.planted && planted(w.planted[slot] || w.planted.find(Boolean))) || FLR.pick(where, 'forest', 'tree', FLR.hash(cx, cz, j + 11));
             if (!sp) continue;
             if (!first) first = sp;
+            if (w.planted && st < 0) break;   // room in a wood you planted (docs/js/botany.js): nothing was felled there
             const grow = st === 0 ? 1 : st > 0 ? k.sapling.from + (k.sapling.to - k.sapling.from) * (1 - st / rounds) : 0;
             items.push({ sp, x, y: H(x, z) - 0.05, z, h: FLR.stageHeight(sp) * (0.85 + 0.3 * FLR.hash(x, z, 3)), turn: FLR.hash(x, z, 4) * 6.28, shade: (FLR.hash(x, z, 5) - 0.5) * 0.1, grow, stump: st < 0 });
           }
-          const what = st === 0 ? 'a grown tree' : st > 0 ? `a sapling, ${st} round${st === 1 ? '' : 's'} to grow` : 'a felled tree';
+          const what = w.planted && st < 0 ? 'room for a tree' : st === 0 ? 'a grown tree' : st > 0 ? `a sapling, ${st} round${st === 1 ? '' : 's'} to grow` : 'a felled tree';
           const sp2 = spots.get(i); if (sp2) sp2.grove[`${w.uid}|${slot}`] = { x: cx, z: cz };
           proxy(cx, cz, gv.spread, { kind: 'tree', seat: i, wood: w.uid, slot, state: st, species: first && first.name, learn: first && first.learn, label: `${t.seats[i].name === me().name ? 'Your' : `${t.seats[i].name}'s`} wood: ${what}` });
       }
+      /* the shrubs you planted (docs/js/botany.js, P-119): a short hedge of each, outside the plot */
+      ((t.seats[i].botany || {}).planted || []).filter((p) => p.alive && planted(p.id) && planted(p.id).kind === 'shrub').forEach((p, n) => {
+        const sp = planted(p.id), a = roadAngle + 2.2 + n * 0.62, r = R * (k.weeds.ring[1] + 0.08), step = Math.max(1.2, FLR.stageHeight(sp) * 0.8);
+        for (let j = -2; j <= 2; j++) { const x = c.x + Math.cos(a) * r - Math.sin(a) * j * step, z = c.z + Math.sin(a) * r + Math.cos(a) * j * step; items.push({ sp, x, y: H(x, z) - 0.04, z, h: FLR.stageHeight(sp) * (0.85 + 0.3 * FLR.hash(x, z, 3)), turn: FLR.hash(x, z, 4) * 6.28, shade: 0 }); }
+      });
       /* the weeds: a patch for each, between the buildings and the sites */
       const wk = k.weeds;
       for (let n = 0; n < (tw.weeds || 0); n++) {
@@ -3048,6 +3057,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /** The edge of the walk (world.walkRadii): atEdge() is true while you are pressing into it. beckon(on) makes the signpost glow and bob (looks only; docs/js/tutorial.js says when). */
       atEdge: () => !(along && along.foot) && performance.now() - edgeAt < 300, footWall: () => !!(along && along.foot) && performance.now() - edgeAt < 300, home: () => at === me().place, beckon: (on) => { beckoning = !!on; }, beckoning: () => beckoning && !!signPost,
       /** The bird's-eye view (2.4): aloft() says whether it is up, setAloft(on) flies there; onPick(data) hears a click from above, onAloft(on) a change. */
+      /** The land's own plants on view, each { sp, x, z }, and the way you face: what the plant cards look for (docs/js/herbarium.js). */
+      wildList: () => { const g = wildPlants(); return (g && g.userData.list) || []; }, facing: () => { const d = new THREE.Vector3(); camera.getWorldDirection(d); const n = Math.hypot(d.x, d.z) || 1; return { x: d.x / n, z: d.z / n }; },
       aloft: () => aloft.on, setAloft, settleAloft: () => { aloft.k = aloft.on ? 1 : 0; }, pickAt, onPick: null, onAloft: null, leave: () => leave(), doorways: () => doorways().map((g) => g.userData.doorway.id), onRoom: null,
       detail: () => ({ pick, level: detailLevel, levels: Object.keys(dspec.levels), phone: onPhone }), setDetail,
       plants: () => { let n = 0; stage.traverse((o) => { if (o.isInstancedMesh) n += o.count; }); return n; },

@@ -38,6 +38,16 @@
     "line": "Picture to come",
     "$note": "What stands in the window of a card whose picture has not been drawn: the deck's own leaf and this line."
   },
+  "play": {
+    "$note": "What the four things to do with a plant cost and give (docs/js/botany.js; P-119, proposed). Hours are the town's own hours of work.",
+    "findHours": 1,
+    "setOf": 5,
+    "setPoints": 1000,
+    "plantHours": 2,
+    "plantWater": 1,
+    "shrubKeepsWeeds": 1,
+    "wildWeeds": 1
+  },
   "cards": [
     {
       "id": "holm-oak",
@@ -105,8 +115,8 @@
       "id": "aleppo-pine",
       "cardCode": "PLT-003",
       "latin": "Pinus halepensis",
-      "effect": "sell wine +4",
-      "use": "each wine you sell brings 4¤ more.",
+      "effect": "sell wine +8",
+      "use": "one sale of wine brings 8¤ more.",
       "why": "Its resin was used to seal wine jars in ancient times, and it still flavours the Greek wine called retsina.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
@@ -166,7 +176,7 @@
       "cardCode": "PLT-005",
       "latin": "Cupressus sempervirens",
       "effect": "mend hull 1",
-      "use": "mend 1 rung of your ship's hull.",
+      "use": "mend 1 rung of your ship or one of your tools.",
       "why": "Its timber resists rot and insects, above all under water, and has long been used to build ships.",
       "clues": [
         "My smell keeps insects out of chests.",
@@ -309,7 +319,7 @@
       "cardCode": "PLT-010",
       "latin": "Populus alba",
       "effect": "mend cart 1",
-      "use": "mend 1 rung of your cart.",
+      "use": "mend 1 rung of your cart or one of your tools.",
       "why": "Poplar wood does not splinter easily, so it was used for the sides of carts and barrows; white poplar was among the most prized kinds.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
@@ -437,8 +447,8 @@
       "id": "beech",
       "cardCode": "PLT-014",
       "latin": "Fagus sylvatica",
-      "effect": "job make-glass needs 1 less sand",
-      "use": "Make Glass needs 1 less sand.",
+      "effect": "job make-glass needs 2 less sand",
+      "use": "Make Glass needs 2 less sand.",
       "why": "Medieval glassmakers in northern Europe mixed beech ash into their sand; the potash in it helped the sand melt.",
       "clues": [
         "My ash helped sand melt into glass.",
@@ -556,7 +566,7 @@
       "id": "scots-pine",
       "cardCode": "PLT-018",
       "effect": "mend hull 1",
-      "use": "mend 1 rung of your ship's hull.",
+      "use": "mend 1 rung of your ship or one of your tools.",
       "clues": [
         "My needles grow in twos.",
         "High up, my bark is orange.",
@@ -774,7 +784,7 @@
       "cardCode": "PLT-025",
       "latin": "Pinus strobus",
       "effect": "mend hull 1",
-      "use": "mend 1 rung of your ship's hull.",
+      "use": "mend 1 rung of your ship or one of your tools.",
       "why": "Its tall straight trunks were kept for the masts of British navy ships from 1691.",
       "clues": [
         "My long cones hang down like bananas.",
@@ -833,7 +843,7 @@
       "cardCode": "PLT-027",
       "latin": "Quercus virginiana",
       "effect": "mend hull 1",
-      "use": "mend 1 rung of your ship's hull.",
+      "use": "mend 1 rung of your ship or one of your tools.",
       "why": "Its naturally curved, very heavy limbs were cut for the ribs and knees of wooden warships.",
       "clues": [
         "My lowest limbs dip almost to the ground.",
@@ -922,7 +932,7 @@
       "cardCode": "PLT-030",
       "latin": "Betula papyrifera",
       "effect": "cross 1 water hex",
-      "use": "one person on foot crosses 1 river or lake hex.",
+      "use": "cross 1 river or lake hex on foot, or walk 1 hex more.",
       "why": "Ojibwe, Algonquin, Innu and other peoples built light canoes from sheets of its bark.",
       "clues": [
         "My leaves are oval with toothed edges.",
@@ -950,8 +960,8 @@
       "id": "big-leaf-mahogany",
       "cardCode": "PLT-031",
       "latin": "Swietenia macrophylla",
-      "effect": "sell lumber +3",
-      "use": "each lumber you sell brings 3¤ more.",
+      "effect": "sell lumber +8",
+      "use": "one sale of lumber brings 8¤ more.",
       "why": "Its red-brown wood is among the most prized in the world for fine furniture.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
@@ -984,7 +994,7 @@
       "cardCode": "PLT-032",
       "latin": "Ceiba pentandra",
       "effect": "cross 1 water hex",
-      "use": "one person on foot crosses 1 river or lake hex.",
+      "use": "cross 1 river or lake hex on foot, or walk 1 hex more.",
       "why": "The Taíno and other peoples hollowed great dugout canoes from its light trunks.",
       "clues": [
         "Bats visit my flowers at night.",
@@ -1070,8 +1080,8 @@
       "id": "african-mahogany",
       "cardCode": "PLT-035",
       "latin": "Khaya ivorensis",
-      "effect": "sell lumber +3",
-      "use": "each lumber you sell brings 3¤ more.",
+      "effect": "sell lumber +8",
+      "use": "one sale of lumber brings 8¤ more.",
       "why": "Its reddish wood has long been shipped from West Africa for fine furniture and boats.",
       "clues": [
         "My bark is thick, red-brown and bitter.",
@@ -1100,7 +1110,7 @@
       "cardCode": "PLT-036",
       "latin": "Elaeis guineensis",
       "effect": "mend cart 1",
-      "use": "mend 1 rung of your cart.",
+      "use": "mend 1 rung of your cart or one of your tools.",
       "why": "Palm oil went into axle grease for railway carriages and machines in the 1800s.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
@@ -1132,7 +1142,7 @@
       "cardCode": "PLT-037",
       "latin": "Tectona grandis",
       "effect": "mend hull 1",
-      "use": "mend 1 rung of your ship's hull.",
+      "use": "mend 1 rung of your ship or one of your tools.",
       "why": "Its lasting wood resists shipworm and rot, and is used for ships and their decks.",
       "clues": [
         "My seeds hide inside papery green balloons.",
@@ -1282,7 +1292,7 @@
       "id": "river-red-gum",
       "cardCode": "PLT-042",
       "effect": "cross 1 water hex",
-      "use": "one person on foot crosses 1 river or lake hex.",
+      "use": "cross 1 river or lake hex on foot, or walk 1 hex more.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
         "My buds wear pointed caps.",
@@ -1415,7 +1425,7 @@
       "cardCode": "PLT-046",
       "latin": "Agathis australis",
       "effect": "mend hull 1",
-      "use": "mend 1 rung of your ship's hull.",
+      "use": "mend 1 rung of your ship or one of your tools.",
       "why": "The Royal Navy favoured kauri for masts and booms in the 1800s; Māori built canoes from its straight, buoyant timber.",
       "clues": [
         "My gum oozes out and hardens on my bark.",
@@ -1472,8 +1482,8 @@
       "id": "snow-gum",
       "cardCode": "PLT-048",
       "latin": "Eucalyptus pauciflora",
-      "effect": "job draw-water +1 water",
-      "use": "Draw Water makes 1 more water.",
+      "effect": "job draw-water +3 water",
+      "use": "Draw Water makes 3 more water.",
       "why": "Catchment studies in the Australian Alps found trees catch windblown mist and rime and hold more snow, adding water to the mountains' streams.",
       "clues": [
         "My leaf veins run side by side, end to end.",
@@ -1557,8 +1567,8 @@
       "id": "polylepis",
       "cardCode": "PLT-051",
       "latin": "Polylepis incana",
-      "effect": "job draw-water +1 water",
-      "use": "Draw Water makes 1 more water.",
+      "effect": "job draw-water +3 water",
+      "use": "Draw Water makes 3 more water.",
       "why": "High Andean queñua woods catch moisture from mist, and the moss beneath stores it and lets it out slowly into mountain streams.",
       "clues": [
         "Each of my leaves has just three leaflets.",
@@ -1589,7 +1599,7 @@
       "cardCode": "PLT-052",
       "latin": "Podocarpus latifolius",
       "effect": "mend cart 1",
-      "use": "mend 1 rung of your cart.",
+      "use": "mend 1 rung of your cart or one of your tools.",
       "why": "Yellowwood was used for wagon boxes, floors and furniture in the old Cape; the tree is protected in South Africa today.",
       "clues": [
         "I bear a seed on a fleshy purple cushion.",
@@ -1645,8 +1655,8 @@
       "id": "deodar",
       "cardCode": "PLT-054",
       "latin": "Cedrus deodara",
-      "effect": "sell lumber +3",
-      "use": "each lumber you sell brings 3¤ more.",
+      "effect": "sell lumber +8",
+      "use": "one sale of lumber brings 8¤ more.",
       "why": "Deodar's scented, rot-resistant timber has long been prized in the western Himalaya for temples, bridges and Kashmir's houseboats.",
       "clues": [
         "My barrel cones fall to bits when ripe.",
@@ -1761,8 +1771,8 @@
       "id": "paperbark",
       "cardCode": "PLT-058",
       "latin": "Melaleuca quinquenervia",
-      "effect": "job make-sack +1 sack",
-      "use": "Make Sacks makes 1 more sack.",
+      "effect": "job make-sack +2 sack",
+      "use": "Make Sacks makes 2 more sacks.",
       "why": "Aboriginal people used its soft bark sheets to wrap food, make carrying dishes (coolamons) and cover shelters.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
@@ -1792,7 +1802,7 @@
       "cardCode": "PLT-059",
       "latin": "Pandanus tectorius",
       "effect": "mend hull 1",
-      "use": "mend 1 rung of your ship's hull.",
+      "use": "mend 1 rung of your ship or one of your tools.",
       "why": "Pacific Islanders wove its long leaves into sails for their outrigger canoes, as well as mats and baskets.",
       "clues": [
         "My fruit is a ball of 40 to 80 woody keys.",
@@ -1849,7 +1859,7 @@
       "cardCode": "PLT-061",
       "latin": "Pinus palustris",
       "effect": "mend hull 1",
-      "use": "mend 1 rung of your ship's hull.",
+      "use": "mend 1 rung of your ship or one of your tools.",
       "why": "Tar and pitch from longleaf pine kept the rigging and hulls of the British Navy's wooden ships sound in the 1700s.",
       "clues": [
         "My cones are the biggest of eastern pines.",
@@ -1966,8 +1976,8 @@
       "id": "chilean-palm",
       "cardCode": "PLT-065",
       "latin": "Jubaea chilensis",
-      "effect": "sell honey +3",
-      "use": "each honey you sell brings 3¤ more.",
+      "effect": "sell honey +8",
+      "use": "one sale of honey brings 8¤ more.",
       "why": "Its sweet sap is boiled down into miel de palma, palm honey, still sold in Chile; taking it kills the tree, so cutting is now controlled.",
       "clues": [
         "My seeds look like tiny coconuts.",
@@ -1995,8 +2005,8 @@
       "id": "alerce",
       "cardCode": "PLT-066",
       "latin": "Fitzroya cupressoides",
-      "effect": "sell lumber +3",
-      "use": "each lumber you sell brings 3¤ more.",
+      "effect": "sell lumber +8",
+      "use": "one sale of lumber brings 8¤ more.",
       "why": "Alerce boards were used as money in colonial Chiloé, called real de alerce, and shipped to Peru.",
       "clues": [
         "My leaves grow in rings of three.",
@@ -2054,7 +2064,7 @@
       "cardCode": "PLT-068",
       "latin": "Pinus roxburghii",
       "effect": "mend hull 1",
-      "use": "mend 1 rung of your ship's hull.",
+      "use": "mend 1 rung of your ship or one of your tools.",
       "why": "Its resin is tapped and gives turpentine, rosin and pitch, which is used for waterproofing.",
       "clues": [
         "My needles come in threes and are very long.",
@@ -2082,8 +2092,8 @@
       "id": "camphor-laurel",
       "cardCode": "PLT-069",
       "latin": "Camphora officinarum",
-      "effect": "sell cloth +3",
-      "use": "each cloth you sell brings 3¤ more.",
+      "effect": "sell cloth +8",
+      "use": "one sale of cloth brings 8¤ more.",
       "why": "Chests of its strong-smelling wood were made to store cloth, because the smell keeps insects away.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
@@ -2226,8 +2236,8 @@
     {
       "id": "lentisk",
       "cardCode": "PLT-074",
-      "effect": "sell any +3",
-      "use": "a sale at any market brings you 3¤ more.",
+      "effect": "sell any +5",
+      "use": "one sale at any market brings 5¤ more.",
       "clues": [
         "My leaflets pair up, with none at the tip.",
         "My berries turn from red to black.",
@@ -2265,8 +2275,8 @@
       "id": "myrtle",
       "cardCode": "PLT-075",
       "latin": "Myrtus communis",
-      "effect": "sell meat +2",
-      "use": "each meat you sell brings 2¤ more.",
+      "effect": "sell meat +8",
+      "use": "one sale of meat brings 8¤ more.",
       "why": "Myrtle flavours Mediterranean meat: its berries go in pork dishes and its sprigs inside roast piglet.",
       "clues": [
         "My leaves grow in pairs and smell sweet.",
@@ -2293,8 +2303,8 @@
       "id": "rosemary",
       "cardCode": "PLT-076",
       "latin": "Salvia rosmarinus",
-      "effect": "sell meat +2",
-      "use": "each meat you sell brings 2¤ more.",
+      "effect": "sell meat +8",
+      "use": "one sale of meat brings 8¤ more.",
       "why": "Its strong-smelling leaves have long flavoured roast meat, stuffing and stews.",
       "clues": [
         "Two long stamens arch from my flowers.",
@@ -2408,7 +2418,7 @@
       "cardCode": "PLT-080",
       "latin": "Crataegus monogyna",
       "effect": "job harvest-vegetables +1 vegetables",
-      "use": "Harvest Vegetables makes 1 more vegetables.",
+      "use": "Harvest Vegetables makes 1 more load.",
       "why": "Farmers plant it as a dense thorny hedge that livestock cannot push through, so crops stay safe.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
@@ -2497,8 +2507,8 @@
       "id": "juniper",
       "cardCode": "PLT-083",
       "latin": "Juniperus communis",
-      "effect": "sell meat +2",
-      "use": "each meat you sell brings 2¤ more.",
+      "effect": "sell meat +8",
+      "use": "one sale of meat brings 8¤ more.",
       "why": "Its berries season meat and go into curing salt and brine, as in the smoked speck ham of the Tyrol.",
       "clues": [
         "My needles prick, in rings of three.",
@@ -2643,8 +2653,8 @@
       "id": "sumac",
       "cardCode": "PLT-088",
       "latin": "Rhus typhina",
-      "effect": "sell leather +3",
-      "use": "each leather you sell brings 3¤ more.",
+      "effect": "sell leather +8",
+      "use": "one sale of leather brings 8¤ more.",
       "why": "Its leaves are rich in tannin; farm families in Virginia gathered sumac leaves to sell for tanning.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
@@ -2879,8 +2889,8 @@
       "id": "mountain-plum-pine",
       "cardCode": "PLT-096",
       "latin": "Podocarpus lawrencei",
-      "effect": "job draw-water +1 water",
-      "use": "Draw Water makes 1 more water.",
+      "effect": "job draw-water +3 water",
+      "use": "Draw Water makes 3 more water.",
       "why": "Its low heath lines rocky mountain streams in the Australian Alps, which stay firm and clear where bare ground wears away.",
       "clues": [
         "My rings of wood remember snowy years.",
@@ -2913,8 +2923,8 @@
       "cardCode": "PLT-097",
       "is": "Grass",
       "latin": "Chionochloa rigida",
-      "effect": "job draw-water +1 water",
-      "use": "Draw Water makes 1 more water.",
+      "effect": "job draw-water +3 water",
+      "use": "Draw Water makes 3 more water.",
       "why": "Healthy snow tussock hills in New Zealand pass on up to 80% of the year's rain and snow as stream water.",
       "clues": [
         "My old stems die, but new ones replace them.",
@@ -3001,8 +3011,8 @@
       "cardCode": "PLT-100",
       "is": "Tall herb",
       "latin": "Heliconia rostrata",
-      "effect": "sell fish +2",
-      "use": "each fish you sell brings 2¤ more.",
+      "effect": "sell fish +8",
+      "use": "one sale of fish brings 8¤ more.",
       "why": "In Central America cooks wrap fish and tamales in broad heliconia leaves, as Q'eqchi' Maya families in Guatemala do.",
       "clues": [
         "Cooks wrap fish in leaves like mine.",
@@ -3127,7 +3137,7 @@
       "is": "Grass",
       "latin": "Jarava ichu",
       "effect": "cross 1 water hex",
-      "use": "one person on foot crosses 1 river or lake hex.",
+      "use": "cross 1 river or lake hex on foot, or walk 1 hex more.",
       "why": "Four Quechua communities in Peru rebuild the Q'eswachaka rope bridge from grass cords every June, as the Inca did.",
       "clues": [
         "My name is the Quechua word for straw.",
@@ -3247,8 +3257,8 @@
       "id": "tree-heath",
       "cardCode": "PLT-108",
       "latin": "Erica arborea",
-      "effect": "sell logs +4",
-      "use": "each log you sell brings 4¤ more.",
+      "effect": "sell logs +8",
+      "use": "one sale of logs brings 8¤ more.",
       "why": "Its hard, heat-proof root burl, called briar, was sold to be carved into tobacco pipes.",
       "clues": [
         "My root swells into a hard, heat-proof knot.",
@@ -3278,8 +3288,8 @@
       "cardCode": "PLT-109",
       "is": "Giant daisy",
       "latin": "Dendrosenecio kilimanjari",
-      "effect": "job draw-water +1 water",
-      "use": "Draw Water makes 1 more water.",
+      "effect": "job draw-water +3 water",
+      "use": "Draw Water makes 3 more water.",
       "why": "It keeps its own store of water in the soft pith of its stem, high on Kilimanjaro where rain is scarce.",
       "clues": [
         "My leaves fold up at night to keep warm.",
@@ -3429,8 +3439,8 @@
       "id": "dock",
       "cardCode": "PLT-114",
       "latin": "Rumex obtusifolius",
-      "effect": "sell cheese +2",
-      "use": "each cheese you sell brings 2¤ more.",
+      "effect": "sell cheese +8",
+      "use": "one sale of cheese brings 8¤ more.",
       "why": "The big cool leaves were used to wrap farmhouse butter for market, so it was called butter dock.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [
@@ -3716,7 +3726,7 @@
       "cardCode": "PLT-123",
       "latin": "Chromolaena odorata",
       "effect": "job harvest-vegetables +1 vegetables",
-      "use": "Harvest Vegetables makes 1 more vegetable.",
+      "use": "Harvest Vegetables makes 1 more load.",
       "why": "Spread as mulch, the cut plants feed the soil; in Nigerian field trials yam harvests rose by up to half.",
       "wild": "Spreads as a weed away from its home.",
       "clues": [

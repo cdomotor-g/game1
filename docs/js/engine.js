@@ -189,6 +189,16 @@
     if (saplingRounds(state) === null) return null;
     return { uid: nextUid(state), camp: !!camp, slots: new Array(treeTokens()).fill(GROWN) };
   }
+  /** A wood a player plants (docs/js/botany.js, P-119): one sapling on the town's grassland, or beside the last one planted. One tree alone seeds nothing (woods.seedTrees); two do. It grows, seeds and is felled like any other. The twin keeps kinds of ground and not hexes, so the grassland is not used up. */
+  function plantWood(state, species) {
+    const old = (state.woods || []).find((x) => x.planted && x.slots.includes(FELLED)), w = old || newWood(state), from = woodsRule().fromTerrain;
+    if (!w || !state.terrain.includes(woodsRule().becomes)) return null;
+    if (!state.terrain.includes(from)) state.terrain.push(from);
+    if (!old) { w.slots.fill(FELLED); w.planted = []; (state.woods = state.woods || []).push(w); }
+    const k = w.slots.indexOf(FELLED);
+    w.slots[k] = saplingRounds(state); w.planted[k] = species;
+    return { wood: w, first: !old };
+  }
   const grownIn = (w) => w.slots.filter((x) => x === GROWN).length;
   const saplingsIn = (w) => w.slots.filter((x) => x > 0).length;
   const tokensIn = (w) => w.slots.filter((x) => x !== FELLED).length;
@@ -216,6 +226,7 @@
   function loseWood(state, w) {
     state.woods = state.woods.filter((x) => x !== w);
     const rule = woodsRule();
+    if (w.planted && state.woods.some((x) => !x.camp)) { log(state, 'bad', 'The last tree of a wood you planted is gone, and its ground is grassland again.'); return; }
     if (!w.camp) {
       const k = state.terrain.indexOf(rule.fromTerrain);
       if (k >= 0) state.terrain[k] = rule.becomes;
@@ -275,6 +286,8 @@
     if (state.untended) n += W.perUntendedDay;
     if (was >= W.spreadFrom) n += 1;
     n -= countBuilding(state, 'pasture') * W.grazedPerPasture;
+    /* what the town planted (docs/js/botany.js, P-119): a hedge keeps weeds off, a plant run wild brings them */
+    if ((state.hedges || state.runWild) && global.Botany) n += global.Botany.weedsBy(state);
     n = Math.max(0, Math.min(W.max, n));
     state.untended = false;
     if (n === was) return;
@@ -432,15 +445,23 @@
   /* ------------------------------------------------------------------ jobs */
 
   /** Pick the first input/output variant the town can actually pay for. */
+  /** A plant card's help waiting for this job today (docs/js/botany.js, P-119), or null: a town with none never has one. */
+  const plantHelp = (state, q) => (state.boon && global.Botany ? global.Botany.boon(state, q) : null);
+  /** What a batch takes, one less of the good a plant card spares it. */
+  function eased(state, recipe, list, fuel) {
+    const b = plantHelp(state, { job: recipe.id });
+    if (!b || !b.less || (b.good === 'fuel') !== !!fuel) return list;
+    return list.map((v) => ({ ...v, inputs: v.inputs.map((i) => (fuel || i.commodity === b.good ? { ...i, qty: i.qty - b.less } : i)).filter((i) => i.qty > 0) }));
+  }
   function affordableVariant(state, recipe) {
-    const list = D.variants(recipe);
+    const list = eased(state, recipe, D.variants(recipe));
     const ok = list.find((v) => v.inputs.every((i) => has(state, i.commodity, i.qty)));
     return { variant: ok || list[0], affordable: Boolean(ok) };
   }
 
   /** Cheapest fuel option the town holds, or null if it holds none. */
   function affordableFuel(state, recipe) {
-    const options = D.fuelOptions(recipe);
+    const options = eased(state, recipe, D.fuelOptions(recipe), true);
     if (!options.length) return { needed: false, option: null };
     /* Kindle (docs/js/arcana.js): a fire lit by a spell runs one batch without paying its fuel. */
     if (state.kindled === state.round) return { needed: false, option: null, kindled: true };
@@ -631,6 +652,16 @@
 
   /** `opts` = { wood, slot } names the tree a felling takes (the 3D world's click); without it the fullest wood's first grown tree. */
   function runJob(state, recipeId, opts) {
+    const help = plantHelp(state, { job: recipeId });
+    if (!runBatch(state, recipeId, opts)) return false;
+    if (help) {
+      const name = global.Botany.spend(help);
+      if (help.more) make(state, help.good, help.more);
+      log(state, 'good', `${name}: ${help.more ? `${help.more} more` : `${help.less} less`} ${help.good === 'fuel' ? 'fuel' : D.name('commodity', help.good).toLowerCase()}.`);
+    }
+    return true;
+  }
+  function runBatch(state, recipeId, opts) {
     const job = jobs(state).find((j) => j.recipe.id === recipeId);
     if (!job) return fail(state, 'No such job.');
     if (!job.runnable) return fail(state, `${job.recipe.name}: ${job.blockers[0]}.`);
@@ -740,6 +771,7 @@
       const cleared = Math.min(state.weeds, Math.max(1, Math.floor(weedsRule().pullPerJob * multiplier)));
       state.weeds -= cleared;
       log(state, 'good', `${recipe.name} (${hours}h): ${UI.plural(cleared, 'weed')} pulled${state.weeds ? `, ${state.weeds} left` : ', the ground is clean'}.`);
+      if (!state.weeds && state.runWild && state.runWild.length) { log(state, 'good', 'With the ground clean, the plant that had run wild is rooted out.'); state.runWild = []; }
       return true;
     }
     let felled = '';
@@ -1413,7 +1445,8 @@
     const c0 = D.byId.commodity.get(commodityId), luck = side === 'sell' && state.fortune && c0 && c0.category === state.fortune.family ? state.fortune : null;
     const was = luck ? state.market.bands[commodityId] : null;
     if (luck) state.market.bands[commodityId] = Math.min(R.market.priceBands.length - 1, (was ?? R.market.startingBandIndex) + luck.steps);
-    const total = quote(state, commodityId, qty, side);
+    const help = side === 'sell' ? plantHelp(state, { sell: commodityId }) : null;
+    const total = quote(state, commodityId, qty, side) + (help ? help.coin : 0);
     if (luck) { if (was === undefined) delete state.market.bands[commodityId]; else state.market.bands[commodityId] = was; }
     if (luck && has(state, commodityId, qty)) { state.fortune = null; log(state, 'good', `Merchant's Fortune: the ${luck.family} band stands ${luck.steps} higher for this sale.`); }
 
@@ -1435,7 +1468,7 @@
       if (!has(state, commodityId, qty)) return fail(state, 'Not enough in the stockpile.');
       take(state, commodityId, qty);
       state.coin += total;
-      log(state, 'good', `Sold ${qty} ${D.name('commodity', commodityId)} for ${total}${R.currency.symbol}.`);
+      log(state, 'good', `Sold ${qty} ${D.name('commodity', commodityId)} for ${total}${R.currency.symbol}${help ? `, ${global.Botany.spend(help).toLowerCase()} helping` : ''}.`);
     }
     return true;
   }
@@ -2107,7 +2140,7 @@
     newGame, newMarket, seatLine, isSeated, startRound, endRound,
     openRound, labourRoll, drawCard, setAside, applyEvent, shiftBand, ageMarket, productionTick, feedingPhase, closeRound,
     jobs, runJob, foundSite, workSite, buildOptions, buildRateFor, foodNeed, feastTonight, larderFeeds,
-    pen, letGo, pastureRoom, livestockHeld, lampLit,
+    pen, letGo, plantWood, give, take, pastureRoom, livestockHeld, lampLit,
     trade, quote, freightLeft, spendHours, priceOf, marketOf, rollMarket, rollSpoil, spend, craftTool, buyTool, toolPrice, trainSpecialist, brew, stepDie,
     battle, canFlee, runningPace, manaFrom, depletionModifier,
     score, addPoints, raiseUnrest, takeThrall, usedKg, capacity, bedsOf, wearFactor, remainingEffort, findTool, ownedBuilding,

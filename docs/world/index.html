@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="boards.css">
 <!-- The Front Door stream's screens: the front door, the morning paper, the score notes, the job sheet (GOOD-TO-GREAT.md group 1, 2, 7, 9). -->
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="herbarium.css">
 </head>
 <body>
 <script src="../js/worldlooks.js"></script>
@@ -97,6 +98,9 @@
 <script src="../js/clock.js"></script>
 <script src="../js/table.js"></script>
 <script src="../js/digs.js"></script>
+<script src="../js/botany.js"></script>
+<script src="../js/herbarium.js"></script>
+<script>/* the plant cards wait outside the data (P-119): only a screen that asks for them reads them */ if (/[?&]botany=on\b/.test(location.search)) window.plantsReady = new Promise((ok) => { const s = document.createElement('script'); s.onload = s.onerror = ok; s.src = '../cards/staged/plants.js'; document.head.appendChild(s); });</script>
 <script src="../js/residency.js"></script>
 <script src="../js/hero.js"></script>
 <script src="../js/battle.js"></script>
@@ -210,6 +214,8 @@
   const storyMine = () => !!(t && !t.campaign && t.quests && t.quests.story && !t.quests.story.given && t.quests.story.seat === me);
   const storyScreen = StoryScreen.mount(D, { table: () => (storyMine() ? Quests.storyTable(t) : t), me: () => (storyMine() ? 0 : me), act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); battleScene.close(); } });
   /* ---- quests (docs/js/questsheet.js, Law 15.1): what is offered, what you hold; every button a quest move through act() */
+  /* the plant cards (docs/js/herbarium.js; P-119): a plant met, and the herbarium */
+  const herb = Herbarium.create({ D, t: () => t, me: () => me, view: () => view, act: (a) => act(a), toast: (x, bad) => toast(x, bad), show: (w) => show(w), cardPic });
   const questSheet = QuestSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), openStory: () => storyScreen.open() });
   /* ---- computer players with character (docs/js/botcharacter.js, 5.6): now and then one says a line, with its face. Words only; it never moves the game. */
   const talk = BotCharacter.mount(D, { table: () => t, isComputer: (j) => (t && bots().includes(j)) || !!(net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
@@ -362,8 +368,8 @@
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
-  /** A new table lets you fish with your own hands (P-118) only while fishing is switched on (components.json world.fish.live, or ?fish=on). */
-  function handsOn() { return window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}; }
+  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119), only while each is switched on (components.json world.fish.live and world.botany.live, or ?fish=on and ?botany=on). */
+  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}) }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
@@ -380,7 +386,8 @@
     /* after the whole script has run, so everything begin() reaches is defined */
     const g = { seed: Number(params.get('seed')), name: 'You', people: params.get('people') || 'human', place, dayMinutes: 0, bots: botsFor(place, Number(params.get('beside') || 0), params.get('far') === '1', params.get('diff') || undefined), difficulty: params.get('diff') || null, ...(params.get('heroes') === '1' ? { heroes: true } : {}), ...(params.get('household') === '0' ? {} : { household: true }), ...(params.get('transport') === '0' ? {} : { transport: true, ...handsOn(), ...(params.get('freight') === '0' ? {} : { freight: true }) }), ...(params.get('hero') ? { heroes: true, character: params.get('hero') } : {}), ...campaignOf(params.get('campaign'), Number(params.get('from')) || 0), ...(params.get('campaign') || params.get('quests') === '0' ? {} : { quests: true, ...(params.get('quest') ? { questFirst: params.get('quest') } : {}) }), ...(params.get('resident') === '1' && !params.get('campaign') ? { resident: true } : {}), moves: [] };
     if (params.get('campaign')) g.bots = [];
-    setTimeout(() => begin(params.get('watch') === '1' ? watcher(g) : g));
+    const deal = () => begin({ ...(params.get('watch') === '1' ? watcher(g) : g), ...handsOn() });
+    if (window.plantsReady) window.plantsReady.then(deal); else setTimeout(deal);
   }
 
 
@@ -577,6 +584,7 @@
     else if (h === 'buy-item') CardView.meet(D, 'item', a.id, { how: 'use', label: 'Bought' });
     else if (h === 'take') CardView.meet(D, 'potion', a.id, { how: 'use', label: 'Taken into your kit' });
     else if (h === 'take-up') CardView.meet(D, 'item', a.id, { how: 'use', label: 'Taken up' });
+    else if (a.kind === 'plant') herb.played(a);
     else if (a.kind === 'brew') CardView.meet(D, 'potion', a.id, { how: 'use', label: 'Brewed' });
     else if (a.kind === 'found') CardView.meet(D, 'building', a.id, { how: 'use', label: 'Founded' });
     else if (a.kind === 'buy-tool' || a.kind === 'craft-tool') CardView.meet(D, 'tool', a.id, { how: 'use', label: a.kind === 'buy-tool' ? 'Bought' : 'Made' });
@@ -668,6 +676,7 @@
         `<button class="act" id="b-markets" title="Markets: the price board, where a good is dearer, and a trade planned (M)">${I('stall')}<span>Markets</span>${kb('M')}${(t.offers || []).some((o) => o.to === me) ? `<i class="badge" title="An offer is waiting for your answer">${t.offers.filter((o) => o.to === me).length}</i>` : ''}</button>` +
         `<button class="act" id="b-boards" title="The boards: your player board and items board with their markers, the price ledger, and your town's mini-map in 3D, as the printed game has them (I)">${I('boards')}<span>Boards</span>${kb('I')}</button>` +
         `<button class="act" id="b-book" data-tip="fieldbook" title="The field book: the animals of this place, how many there are, the hunter's code, and every lesson you have met (B)">${I('book')}<span>Field book</span>${kb('B')}</button>` +
+        (herb.on() ? `<button class="act" id="b-herb" title="Your herbarium: the plants you have found, to use, to plant and to name (${herb.key.toUpperCase()})">${I('leaf')}<span>Plants</span>${kb(herb.key.toUpperCase())}</button>` : '') +
         `<button class="act" id="b-magic" title="Magic: cast a spell or drink a potion and see and hear it, as big as it is (K)">${I('magic')}<span>Magic</span>${kb('K')}</button>` +
         `<button class="act" id="b-above" title="${view && view.aloft() ? 'Come down and walk (V)' : 'Bird\'s-eye view: lift up over your town and click what you want to open (V)'}" aria-pressed="${view && view.aloft() ? 'true' : 'false'}">${I('above')}<span>${view && view.aloft() ? 'On foot' : 'From above'}</span>${kb('V')}</button>` +
         (formNow() ? `<button class="act" id="b-form" title="${t.seats[me].hero.name} changes to stand ${formNow().next.as}: looks only, the card and its numbers are the same (${formKey()})">${I('form')}<span>${formNow().next.name}</span>${kb(formKey())}</button>` : '') +
@@ -700,6 +709,7 @@
     if ($('b-boards')) $('b-boards').onclick = () => boards.toggle();
     $('b-set').onclick = () => menu(!menuOpen);
     $('b-journal').onclick = () => journal.open();
+    if ($('b-herb')) $('b-herb').onclick = () => (open && open.kind === 'herbarium' ? hide() : show({ kind: 'herbarium' }));
     $('b-cards').onclick = () => CardView.collection(D);
     $('b-atlas').onclick = () => atlasSheet.toggle();
     { const d = $('bar').querySelector('.s-score'); if (d) d.onclick = () => show({ kind: 'score' }); }
@@ -943,6 +953,8 @@
       html += `<h2>${esc(what.species || 'Weeds')}</h2>` + (what.learn ? `<p class="key">${esc(what.learn)}</p>` : '') +
         `<p data-tip="weeds"><b>${UI.plural(tw.weeds || 0, 'weed')}</b> on your ground, at most ${W.max}. Every harvest gives ${W.harvestLossPerWeed} less for each weed. One comes up on any day the town is left alone; once there are ${W.spreadFrom} they seed themselves, one more a night whoever is here. A pasture grazes ${W.grazedPerPasture} a night, and Pull Weeds can go in your standing orders.</p>` +
         jobRow(pull);
+    } else if (what.kind === 'plant' || what.kind === 'herbarium') {
+      html += herb.sheet(what);
     } else if (what.kind === 'dig') {
       /* Dig and discover (P-105, docs/js/digs.js, data/digs.json): each spot is dug a layer at a time, the top layer the newest */
       const G = D.raw.digs, s0 = t.seats[me], b = Digs.bag(s0, t.round), why = Residency.whyNot(t, me), lsn = G.lesson;
@@ -1059,6 +1071,7 @@
     p.dataset.kind = what.kind; p.innerHTML = html.replace(/^(<button class="close"[\s\S]*?<\/button>)/, '$1<div class="pbody">') + '</div>'; p.style.display = 'block'; $('pad').style.display = 'none';
     p.querySelector('.pbody').scrollTop = scrolled;
     $('p-close').onclick = hide;
+    if (what.kind === 'plant' || what.kind === 'herbarium') herb.wire(p, what);
     p.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: b.dataset.job }); });
     /* a cast or a drink is a Table move (docs/js/arcana.js); the world shows it once the table has said yes (world.js seeCasts) */
     p.querySelectorAll('[data-cast]').forEach((b) => { b.onclick = () => {
@@ -1174,6 +1187,7 @@
     /* at your own pasture with animals on the rope: pen them (data/husbandry.json) */
     if (here && here.kind === 'building' && here.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length) { act({ kind: 'pen' }); return; }
     if (here && here.kind !== 'airfield') show(here);
+    else if (!here && !game.watch) { const n = herb.near(); if (n) show(n); }
   }
 
   /* ---- the night: your pass (or the sand running out), everybody else finishing, and the five phases nobody chooses in */
@@ -1691,6 +1705,8 @@
     };
     if (mode === 'herd') { view.wild.focus(c.a); go(c.a); } else view.wild.throwLoop(c.a, view.camera, go);
   }
+  /** A plant to look at in front of you, when nothing else is (docs/js/herbarium.js). */
+  function plantPrompt() { const n = view && !game.watch && !open && herb.near(); return n ? { key: 'E', text: herb.words(n), em: 'or Use' } : null; }
   function wildPrompt() {
     const c = catchAim();
     if (c) {
@@ -1780,6 +1796,7 @@
     if (k === 'k' && !game.watch) { if (open && open.kind === 'magic') hide(); else show({ kind: 'magic' }); return; }
     if (k === D.raw.components.townLife.aloft.key && view) { view.setAloft(!view.aloft()); return; }
     if (k === 'z') { CardView.collection(D); return; }
+    if (k === herb.key && herb.on() && !game.watch) { if (open && open.kind === 'herbarium') hide(); else show({ kind: 'herbarium' }); return; }
     if (k === 'j') { if (journal.isOpen()) journal.close(); else journal.open(); return; }
     if (k === 'y') { heroCard.toggle(); return; }
     if (k === storyScreen.key && t && (t.campaign || storyMine())) { storyScreen.toggle(); return; }
@@ -1819,7 +1836,7 @@
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();
-    const wp = here ? null : wildPrompt();
+    const wp = here ? null : wildPrompt() || plantPrompt();
     const far = here || wp ? null : view.aimedAt();
     let said = here ? names[here.kind](here) : wp ? `${wp.key}|${wp.text}` : '';
     const plate = here || far ? namePlate(here || far) : null;
