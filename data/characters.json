@@ -79,7 +79,7 @@
       "startsWith": ["pike"],
       "fate": "Eaten by the Cyclops in his cave, Book IX; named in Book II by the father who waits for him.",
       "story": "Homer names him in Ithaca before he names him in the cave: the son of old Egyptius, who stands up in the assembly and does not know his boy was the Cyclops's last supper. The poem is full of people waiting for someone on these cards." },
-    { "id": "telemachus", "start": { "burden": 9, "charisma": 3, "wisdom": 3, "level": 0, "hunger": 0, "thirst": 0, "pace": 5 }, "cardCode": "CHR-15", "figure": {"model": "ranger-man", "cloak": "#55687A", "held": "blade"}, "name": "Telemachus", "people": "human", "calling": "Prince of Ithaca", "temperament": "steady", "campaign": "homers-odyssey",
+    { "id": "telemachus", "start": { "burden": 9, "charisma": 3, "wisdom": 3, "level": 0, "hunger": 0, "thirst": 0, "pace": 5 }, "cardCode": "CHR-15", "figure": {"model": "telemachus"}, "name": "Telemachus", "people": "human", "calling": "Prince of Ithaca", "temperament": "steady", "campaign": "homers-odyssey",
       "strength": 3, "health": 10, "startingGold": 60, "manaCapacity": 0, "manaElement": "air",
       "traits": ["Athena's charge: +1 on any roll while a character with the Mentor trait stands in his hex.", "Coming of age: the first time he wounds an enemy, add 1 strength for the rest of the game - the board has the room."],
       "startsWith": ["sword"],

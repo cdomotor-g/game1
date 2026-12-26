@@ -6,8 +6,8 @@ Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from his own card plate
 `docs/book/art/character-chr-15.jpg` as its reference (LOOK.md: a thing with an approved card
 takes its card as the sheet's reference). Left to right: front, right side, back.
 
-**Status: approved by the designer, 26 Dec 2026** ("Build Telemachus"). His model is made and waits in
-`tools/blender/characters/staged/telemachus.glb`; it is not in the game until the designer says so. He is drawn with
+**Status: approved by the designer, 26 Dec 2026** ("Build Telemachus"). He is in the game since
+27 Dec 2026 ("Put him in the game"). He is drawn with
 Odysseus and Penelope so the family belongs together.
 
 ## Spec

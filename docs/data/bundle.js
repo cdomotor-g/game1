@@ -23844,9 +23844,7 @@ window.GAME_DATA = {
         },
         "cardCode": "CHR-15",
         "figure": {
-          "model": "ranger-man",
-          "cloak": "#55687A",
-          "held": "blade"
+          "model": "telemachus"
         },
         "name": "Telemachus",
         "people": "human",
@@ -33192,6 +33190,12 @@ window.GAME_DATA = {
             "source": "odysseus.glb",
             "hair": "man",
             "$note": "Odysseus (CHR-09) as his approved sheet draws him (docs/art/sheets/character-odysseus.md, tools/blender/characters/build_odysseus.py), in the game since 26 Dec 2026, on the ranger-man body and clips. His own colours, so his figure names no cloak. Nothing is in his hand: the sword stays in its sheath."
+          },
+          "telemachus": {
+            "source": "telemachus.glb",
+            "hair": "man",
+            "heightM": 1.74,
+            "$note": "Telemachus (CHR-15) as his approved sheet draws him (docs/art/sheets/character-telemachus.md, tools/blender/characters/build_telemachus.py), in the game since 27 Dec 2026, on the ranger-man body and clips. His own colours, so his figure names no cloak. Nothing is in his hand: the sword stays in its sheath."
           },
           "penelope": {
             "source": "penelope.glb",
