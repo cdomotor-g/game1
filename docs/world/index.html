@@ -160,6 +160,7 @@
 <script src="../js/observatory.js"></script>
 <script src="../js/castle.js"></script>
 <script src="../js/library.js"></script>
+<script src="../js/labyrinth.js"></script>
 <script src="../js/shingles.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
@@ -374,8 +375,8 @@
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
-  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live, switched off) with ?books=on. Its quest deck holds the card that shuts a monster in a cave (P-122). */
-  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}) } : {}), caveQuests: true }; }
+  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live, switched off) with ?books=on. The Labyrinth (P-120, world.labyrinth.live) is off for players: ?labyrinth=on. Its quest deck holds the card that shuts a monster in a cave (P-122). */
+  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true } : {}), caveQuests: true }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
@@ -471,9 +472,10 @@
     view.onPick = (x) => { if (x && names[x.kind] && x.kind !== 'airfield') show(x); };
     view.onAloft = () => hud();
     view.onRide = () => hud();
-    view.onRoom = (r) => (r && r.id === 'castle' || inCastle ? castleRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
+    view.onRoom = (r) => (r && r.id === 'castle' || inCastle ? castleRoom(r) : r && r.id === 'labyrinth' ? mazeRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
     dawn();
     if (params.get('stand') === 'castle' && params.has('seed')) { lookAtCastle(); return; }
+    if (params.get('stand') === 'labyrinth' && params.has('seed')) { lookAtCastle('mazeAt', D.raw.components.world.labyrinth.site.gateM + 9, 4.5, 'There is no labyrinth beside this village.'); return; }
     if (standing.length) { lookAtStand(standing[0]); return; }
     tut.start();
     journal.reach(t.seats[me].place, 'you');
@@ -485,18 +487,18 @@
     ids.forEach((id) => t.seats[me].town.buildings.push({ id, uid: `stand-${id}` }));
     return ids;
   }
-  /* ?seed=7&castle=on&stand=castle (&hour=night): on the path in front of the castle's bridge */
-  function lookAtCastle() {
+  /* ?seed=7&castle=on&stand=castle (&hour=night): on the path in front of the castle's bridge. ?seed=7&labyrinth=on&stand=labyrinth: before the Labyrinth's gate */
+  function lookAtCastle(where = 'castleAt', z = D.raw.components.world.castle.site.gateM + 11, x = 6, none = 'There is no castle beside this village.') {
     if (params.get('hour') === 'night') sky('night');
     if (view.skipDice) view.skipDice();
     /* it is placed again once the lie of the land has come, so you are stood in front of it again then */
     let was = null, n = 0;
     const stand = () => {
-      const c = view.castleAt(); if (!c || (was && was.x === c.x && was.z === c.z)) return;
-      const z = D.raw.components.world.castle.site.gateM + 11, x = 6, wx = c.x + Math.cos(c.yaw) * x + Math.sin(c.yaw) * z, wz = c.z - Math.sin(c.yaw) * x + Math.cos(c.yaw) * z;
+      const c = view[where](); if (!c || (was && was.x === c.x && was.z === c.z)) return;
+      const wx = c.x + Math.cos(c.yaw) * x + Math.sin(c.yaw) * z, wz = c.z - Math.sin(c.yaw) * x + Math.cos(c.yaw) * z;
       was = { x: c.x, z: c.z }; Object.assign(view.you, { x: wx, z: wz, yaw: Math.atan2(c.x - wx, c.z - wz), pitch: 0.12 });
     };
-    stand(); const wait = setInterval(() => { stand(); if (++n > 12) { clearInterval(wait); if (!was) toast('There is no castle beside this village.', true); } }, 250);
+    stand(); const wait = setInterval(() => { stand(); if (++n > 12) { clearInterval(wait); if (!was) toast(none, true); } }, 250);
   }
   function lookAtStand(id) {
     if (params.get('hour') === 'night') sky('night');
@@ -1418,6 +1420,8 @@
     if (first) toast(D.raw.castle.words.welcome, false, true);
     else if (r.castle !== 'bridge') toast(`${view.castle().name(r.castle)}.`, false, true);
   }
+  /** The Labyrinth (docs/js/labyrinth.js): a word at the gate, and at the round chamber. */
+  function mazeRoom(r) { const W = D.raw.labyrinth.words; if (r.first) toast(W.enter, false, true); else if (r.kind === 'chamber') toast(W.chamber, false, true); }
   /** A move in the castle: what came of it is shown on a sheet when it is worth reading twice. */
   function castleMove(a, title) {
     const log = t.seats[me].town.log, n = log.length;

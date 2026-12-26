@@ -1,0 +1,20 @@
+{
+  "$comment": "The Labyrinth: the deck its rooms are dealt from, and how they are dressed (docs/art/sheets/labyrinth-maze.md; draft rule P-120, PROPOSED). docs/js/labyrinth.js deals it afresh for every game from the game's own seed. The rooms themselves are docs/world/models/labyrinth/pieces.glb (tools/blender/build_labyrinth.py): `open` is each piece's open sides before it is turned, s towards the gate. A stair is only ever entered from its top.",
+  "status": "PROPOSED",
+  "words": { "enter": "The Labyrinth. Your thread runs out behind you: follow it back to the gate.", "chamber": "The round chamber. Nobody is here." },
+  "cellM": 5, "roomM": 1.75, "wallM": 3, "doorM": 1.25, "jambM": 0.3, "dropM": 2,
+  "pieces": {
+    "straight": { "open": "sn", "name": "Passage" },
+    "broken":   { "open": "sn", "name": "Fallen wall" },
+    "corner":   { "open": "se", "name": "Turn" },
+    "tee":      { "open": "sew", "name": "Three ways" },
+    "dead":     { "open": "s",  "name": "Dead end" },
+    "stair":    { "open": "sn", "name": "Stair down" },
+    "chamber":  { "open": "s",  "name": "The round chamber", "cells": 3 }
+  },
+  "first": "stair",
+  "deck": { "straight": 2, "broken": 2, "corner": 9, "tee": 5, "dead": 5, "stair": 1, "chamber": 1 },
+  "deal": { "$comment": "The chamber is among the last few cards. A deal is thrown back if the way to it is short, straight, or lets you see too far.", "chamberAmongLast": 4, "wide": 6, "deep": 11, "wayMin": 9, "turnsMin": 5, "straightMost": 2, "tries": 4000 },
+  "dress": { "torch": 0.46, "jars": 0.24, "jar": 0.2, "hay": 0.12, "stones": 0.18 },
+  "chamber": { "stand": [0, 0, 0.6], "faces": "s", "block": [0, 0, -2.5], "clearM": 2.4 }
+}

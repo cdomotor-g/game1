@@ -397,6 +397,11 @@ window.GAME_DATA = {
         "summary": "The library's picture books (P-123, PROPOSED and switched off - no chapter prints it yet): a classic retold in sixteen drawn pages, read in the castle's library, and one quest card that reading helps with and never gates. Nothing multiplies."
       },
       {
+        "key": "labyrinth",
+        "file": "labyrinth.json",
+        "summary": "The Labyrinth (draft rule P-120, PROPOSED - no chapter prints it and no player has it yet): the deck of room pieces, how they are dealt afresh from each game's seed so that the way to the round chamber winds, and what may stand in a room. Nothing multiplies."
+      },
+      {
         "key": "digs",
         "file": "digs.json",
         "collection": "finds",
@@ -35266,6 +35271,103 @@ window.GAME_DATA = {
         "live": false,
         "$note": "PROPOSED (P-123): the picture books in the castle's library and the one quest reading helps with. data/library.json is their words, docs/js/library.js the reader. `live` sets every new game that has the castle with them, and is off until the designer says yes; ?books=on is a new game with them, and docs/world/book.html opens a book on its own."
       },
+      "labyrinth": {
+        "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). OFF for players until the designer says yes: ?labyrinth=on puts it in one new game on one screen. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
+        "live": false,
+        "site": {
+          "padHalfM": 14,
+          "blendM": 9,
+          "wetMost": 0.2,
+          "orderM": 0.5,
+          "overPadM": 0.7,
+          "clearM": 17,
+          "gateM": 4.6,
+          "pathWidthM": 3
+        },
+        "gate": {
+          "openDeg": 76,
+          "halfM": 5.2,
+          "faceM": 1.7,
+          "backM": -6.4,
+          "porchM": 2.45,
+          "columnM": 1.8,
+          "stepsM": 3.4,
+          "stepHalfM": 2.8,
+          "hill": [
+            9.5,
+            6.6,
+            8.3,
+            5.2
+          ]
+        },
+        "walk": 0.62,
+        "paint": {
+          "rust": "#8c4a36",
+          "slate": "#5e6e7a",
+          "at": 0.86,
+          "chamber": [
+            118,
+            152,
+            180,
+            208,
+            242
+          ]
+        },
+        "thread": {
+          "colour": "#d8332c",
+          "radiusM": 0.016,
+          "planM": 0.11,
+          "everyM": 0.16,
+          "windM": 0.3,
+          "wanderM": 0.07
+        },
+        "light": {
+          "flicker": [
+            0.8,
+            0.12,
+            0.05,
+            0.03
+          ],
+          "hemi": {
+            "sky": "#ffe2b8",
+            "ground": "#6a4a30",
+            "at": 0.06
+          },
+          "plan": 0.62,
+          "pool": {
+            "desk": 6,
+            "phone": 4
+          },
+          "fire": {
+            "colour": "#ffa550",
+            "intensity": 1.7,
+            "distanceM": 8,
+            "decay": 1.7
+          },
+          "torch": {
+            "colour": "#ffb066",
+            "intensity": 0.34,
+            "distanceM": 6.5,
+            "decay": 1.5
+          },
+          "chamber": [
+            100,
+            164,
+            196,
+            260,
+            322,
+            38
+          ],
+          "env": {
+            "top": "#4a3a28",
+            "bottom": "#1c140d",
+            "house": 0.12,
+            "metal": 0.9
+          },
+          "night": "#060504",
+          "exposure": 1.05
+        }
+      },
       "castle": {
         "live": true,
         "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?castle=off starts one without it. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
@@ -66088,6 +66190,92 @@ window.GAME_DATA = {
       "unread": "There is a book about him in the castle library. Whoever has read it knows another way.",
       "again": "You have read it before, and it is as good the second time.",
       "first": "You close the book. It goes in your field book: {lesson}."
+    }
+  },
+  "labyrinth": {
+    "$comment": "The Labyrinth: the deck its rooms are dealt from, and how they are dressed (docs/art/sheets/labyrinth-maze.md; draft rule P-120, PROPOSED). docs/js/labyrinth.js deals it afresh for every game from the game's own seed. The rooms themselves are docs/world/models/labyrinth/pieces.glb (tools/blender/build_labyrinth.py): `open` is each piece's open sides before it is turned, s towards the gate. A stair is only ever entered from its top.",
+    "status": "PROPOSED",
+    "words": {
+      "enter": "The Labyrinth. Your thread runs out behind you: follow it back to the gate.",
+      "chamber": "The round chamber. Nobody is here."
+    },
+    "cellM": 5,
+    "roomM": 1.75,
+    "wallM": 3,
+    "doorM": 1.25,
+    "jambM": 0.3,
+    "dropM": 2,
+    "pieces": {
+      "straight": {
+        "open": "sn",
+        "name": "Passage"
+      },
+      "broken": {
+        "open": "sn",
+        "name": "Fallen wall"
+      },
+      "corner": {
+        "open": "se",
+        "name": "Turn"
+      },
+      "tee": {
+        "open": "sew",
+        "name": "Three ways"
+      },
+      "dead": {
+        "open": "s",
+        "name": "Dead end"
+      },
+      "stair": {
+        "open": "sn",
+        "name": "Stair down"
+      },
+      "chamber": {
+        "open": "s",
+        "name": "The round chamber",
+        "cells": 3
+      }
+    },
+    "first": "stair",
+    "deck": {
+      "straight": 2,
+      "broken": 2,
+      "corner": 9,
+      "tee": 5,
+      "dead": 5,
+      "stair": 1,
+      "chamber": 1
+    },
+    "deal": {
+      "$comment": "The chamber is among the last few cards. A deal is thrown back if the way to it is short, straight, or lets you see too far.",
+      "chamberAmongLast": 4,
+      "wide": 6,
+      "deep": 11,
+      "wayMin": 9,
+      "turnsMin": 5,
+      "straightMost": 2,
+      "tries": 4000
+    },
+    "dress": {
+      "torch": 0.46,
+      "jars": 0.24,
+      "jar": 0.2,
+      "hay": 0.12,
+      "stones": 0.18
+    },
+    "chamber": {
+      "stand": [
+        0,
+        0,
+        0.6
+      ],
+      "faces": "s",
+      "block": [
+        0,
+        0,
+        -2.5
+      ],
+      "clearM": 2.4
     }
   },
   "digs": {

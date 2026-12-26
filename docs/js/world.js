@@ -833,13 +833,14 @@
     }
     function standGround() {
       const g = groundOf(at);
-      if (!g) { ground = null; castleAt = castleSite(); fields = fieldsHere(); return; }
+      if (!g) { ground = null; castleAt = castleSite(); mazeAt = mazeSite(); fields = fieldsHere(); return; }
       const plots = [{ x: 0, z: 0 }];
       for (let k = 0; k < besideYou().length; k++) plots.push(centreOf(k + 1));
       const o = { bearing: bearingHere(), hexRadius: R, plots };
       ground = G().stage(g, groundSpec(), o);
       /* the ground under the castle and an airfield is levelled once its place is found on the ground as it lies */
       const castlePads = (castleAt = castleSite()) ? [{ ...castleAt.box, blend: w.castle.site.blendM, level: castleAt.level }] : [];
+      if ((mazeAt = mazeSite())) castlePads.push({ ...mazeAt.box, blend: w.labyrinth.site.blendM, level: mazeAt.level });
       if (castlePads.length) ground = G().stage(g, groundSpec(), { ...o, pads: castlePads });
       fields = fieldsHere();
       if (fields.length) ground = G().stage(g, groundSpec(), { ...o, pads: [...castlePads, ...fields.flatMap((f) => f.pads)] });
@@ -862,7 +863,26 @@
       }
       return castleSites.get(key);
     }
-    const castleKey = () => (castleAt ? `castle${castleAt.k}` : '');
+    /*
+     * The Labyrinth's gate (components.json world.labyrinth, docs/js/labyrinth.js; P-120, proposed): let into a hill of its
+     * own in another hex nobody has, on the castle's terms. The maze is under it, dealt from the game's seed.
+     */
+    let mazeAt = null;
+    const mazeSites = new Map(), mazeHere = () => !!(global.Labyrinth && global.Castle && global.Airfield && t.labyrinth && w.labyrinth && D.raw.labyrinth && home());
+    function mazeSite() {
+      if (!mazeHere()) return null;
+      const S = w.labyrinth.site, n = besideYou().length, key = `${at}|${ground ? ground.bearing : 'flat'}|${n}|${castleAt ? castleAt.k : ''}`;
+      if (!mazeSites.has(key)) {
+        const sea = ground ? ground.seaY + 0.3 : -Infinity;
+        const s = global.Castle.site({ spec: S, free: [4, 2, 5, 3, 1].filter((k) => k > n && !(castleAt && castleAt.k === k)), centreOf, H, wet: (x, z) => H(x, z) < sea || coverHere(x, z) === 'water', taken: (x, z) => onStation(x, z, 2) || (castleAt && global.Airfield.outside(castleAt.box, x, z) < w.castle.site.blendM), dry: ground ? ground.seaY + 0.6 : undefined });
+        if (s) s.box = global.Airfield.box(s.x, s.z, S.padHalfM, S.padHalfM, s.yaw);
+        mazeSites.set(key, s);
+      }
+      return mazeSites.get(key);
+    }
+    /** How far a point is outside the Labyrinth's levelled ground (0 on it). */
+    const offMaze = (x, z) => (mazeAt ? global.Airfield.outside(mazeAt.box, x, z) : Infinity);
+    const castleKey = () => (castleAt ? `castle${castleAt.k}` : '') + (mazeAt ? `maze${mazeAt.k}` : '');
     /** How far a point is outside the castle's levelled ground (0 on it). */
     const offCastle = (x, z) => (castleAt ? global.Airfield.outside(castleAt.box, x, z) : Infinity);
     /*
@@ -883,7 +903,7 @@
       const circles = [{ x: 0, z: 0, r: P.townM }, { ...stallAt, r: 6 }, { ...signAt, r: 4 }, ...towns.map((x) => ({ ...x.c, r: wide(x) })),
         ...(FLR ? towns.flatMap((x) => grovesOf(x.town, x.c).map((g) => ({ x: g.x, z: g.z, r: FK().grove.spread + 1 }))) : [])];
       const far = R * (w.trader.roadReach + 2), square = (b) => global.Airfield.box((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2, (b.z1 - b.z0) / 2, 0);
-      const boxes = [global.Airfield.box(0, -far / 2, P.roadM, far / 2, 0), ...(station ? station.boxes.map(square) : []), ...(castleAt ? [castleAt.box] : [])];
+      const boxes = [global.Airfield.box(0, -far / 2, P.roadM, far / 2, 0), ...(station ? station.boxes.map(square) : []), ...(castleAt ? [castleAt.box] : []), ...(mazeAt ? [mazeAt.box] : [])];
       const key = JSON.stringify([at, ground ? ground.bearing : null, mine.map((x) => x.i), circles.map((c) => [c.x, c.z, c.r].map((v) => Math.round(v * 10))), !!station, castleKey()]);
       if (!fieldSites.has(key)) {
         const sea = ground ? ground.seaY + 0.3 : -Infinity, out = [];
@@ -1096,7 +1116,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const k = FK(), plots = plotCentres();
       const list = FLR.scatter({
         where: whereHere(), level: detailLevel, coverAt: coverHere, realHeight: realHeightHere,
-        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || offCastle(x, z) < w.castle.site.clearM - w.castle.site.padHalfM || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
+        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || offCastle(x, z) < w.castle.site.clearM - w.castle.site.padHalfM || (mazeAt && offMaze(x, z) < w.labyrinth.site.clearM - w.labyrinth.site.padHalfM) || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
           fields.some((f) => [f.mast, f.hangar].some((p) => p && global.Airfield.outside(p.room, x, z) < 2)) || Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
       const g = FLR.plant(THREE, list, floraU, season, detailLevel);
@@ -1116,6 +1136,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       woods.filter((w) => w.camp).forEach((w, n) => lay(w, gv.campRadius, out + (n % 2 ? -1 : 1) * span * (0.75 + 0.5 * Math.floor(n / 2)), span * 0.8));
       /* a grove that would stand on the castle's ground stands nearer its town instead */
       if (castleAt) for (const g of list) for (let k = 0; k < 40 && offCastle(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
+      if (mazeAt) for (const g of list) for (let k = 0; k < 40 && offMaze(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
       return list;
     }
     /**
@@ -1507,12 +1528,15 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       castle.place(castleAt); castle.group.visible = true;
       stage.add(castle.group); picks.push(...castle.picks);
       castle.sync(global.Keep ? global.Keep.view(t, seat) : null);
-      /* the way to it: from the houses' edge to the foot of the bridge */
-      const S = w.castle.site, foot = castleOut(0, 0, S.gateM - 0.4), L = Math.hypot(foot.x, foot.z), a = Math.atan2(foot.z, foot.x), pts = [], flat = ((w.paths || {}).flatAt || []).includes(detailLevel);
+      wayFrom(castleOut(0, 0, w.castle.site.gateM - 0.4), w.castle.site.pathWidthM);
+    }
+    /** A worn way from the houses' edge to `foot`. */
+    function wayFrom(foot, width) {
+      const L = Math.hypot(foot.x, foot.z), a = Math.atan2(foot.z, foot.x), pts = [], flat = ((w.paths || {}).flatAt || []).includes(detailLevel);
       for (let d = R * 0.1; d <= L; d += flat ? 3 : 1) { const b = a + 0.05 * Math.sin((d / L) * Math.PI * 2) * (1 - d / L); pts.push({ x: Math.cos(b) * d, z: Math.sin(b) * d }); }
       pts.push({ x: foot.x, z: foot.z });
       const lane = w.paths && w.paths.lane;
-      if (lane) stage.add(wornWay([{ pts }], { ...lane, width: S.pathWidthM }, flat));
+      if (lane) stage.add(wornWay([{ pts }], { ...lane, width }, flat));
     }
     /** Whether you are standing in the castle out of doors: on its bridge, in its courtyard, up on its walls. */
     function inKeep() {
@@ -1574,6 +1598,58 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       castle.stand({ x: from[0], y: p.y, z: from[2], out: !!r.out, room: p.room });
       castleStand({ x: from[0], y: p.y, z: from[2], out: !!r.out, room: p.room, yaw: Math.atan2(to[0] - from[0], to[2] - from[2]) });
       you.pitch = Math.atan2(to[1] - p.y - w.eyeHeight, Math.hypot(to[0] - from[0], to[2] - from[2])); return true;
+    }
+
+    /* ---- the Labyrinth (docs/js/labyrinth.js): its gate out of doors, and its rooms, a hall of their own under the hill */
+    let maze = null;
+    const mazeOut = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(maze.matrix), mazeIn = (x, z) => new THREE.Vector3(x, 0, z).applyMatrix4(maze.matrix.clone().invert());
+    function standMaze() {
+      if (!mazeAt) { if (maze) maze.group.visible = false; return; }
+      if (!maze) maze = global.Labyrinth.create(THREE, { D: D.raw.labyrinth, spec: w.labyrinth, base: 'models/labyrinth/', renderer, seed: t.seed, weathered, phone: onPhone, onOutside: () => build() });
+      maze.place(mazeAt); maze.group.visible = true;
+      stage.add(maze.group); picks.push(...maze.picks);
+      wayFrom(mazeOut(0, 0, w.labyrinth.site.gateM), w.labyrinth.site.pathWidthM);
+    }
+    /** How far the gate's steps and porch lift you off the ground. */
+    function mazeLift(x, z) { if (!maze || !mazeAt || !maze.outside || Math.hypot(x - mazeAt.x, z - mazeAt.z) > w.labyrinth.site.padHalfM) return 0; const p = mazeIn(x, z); return maze.lift(p.x, p.z); }
+    /** Put yourself where the maze says you are, and tell the page when the room is another. */
+    function mazeStand(p, yaw) {
+      const q = mazeOut(p.x, p.y, p.z), first = !(inside && inside.maze), kind = maze.maze.cells[p.room].kind; you.x = q.x; you.z = q.z;
+      if (yaw !== undefined) you.yaw = yaw + mazeAt.yaw;
+      if (first) {
+        const m = maze.matrix.clone(); if (ride.on) setRide(false); you.pitch = -0.05;
+        inside = { key: 'labyrinth', id: 'labyrinth', room: null, maze: true, grand: { inst: maze, toWorld: m, toLocal: m.clone().invert(), floorY: q.y }, floorY: q.y, picks: [], I: { room: maze.room }, data: { kind: 'labyrinth' } };
+      }
+      inside.floorY = q.y;
+      if (first || p.room !== mazeStand.room) { mazeStand.room = p.room; if (handle.onRoom) handle.onRoom({ id: 'labyrinth', kind, first }); }
+    }
+    /** A step in the maze; out over the threshold is out of doors. */
+    function mazeStep() {
+      const b = mazeIn(you.x, you.z);
+      if (b.z > 0 && maze.at.z < 1.5 && maze.at.room === 0) { mazeLeave(); return; }
+      mazeStand(maze.walk(b.x, b.z));
+    }
+    function mazeLeave() {
+      if (inside && inside.maze) inside = null;
+      if (!maze) return;
+      const q = mazeOut(0, 0, 0.55); you.x = q.x; you.z = q.z; if (mazeAt) you.yaw = mazeAt.yaw; you.pitch = -0.05;
+      maze.quit(); if (handle.onRoom) handle.onRoom(null);
+    }
+    /** A step out of doors near the gate: up its steps and in, kept out of its walls and its hill, or nothing to do with it (false). */
+    function mazeBound(px, pz) {
+      if (!maze || !mazeAt || !maze.group.visible || !maze.outside || aloft.on || inside) return false;
+      const b = mazeIn(you.x, you.z); if (!maze.solid(b.x, b.z)) return false;
+      const a = mazeIn(px, pz);
+      if (maze.solid(a.x, a.z)) { const q = mazeOut(0, 0, w.labyrinth.site.gateM); you.x = q.x; you.z = q.z; return true; }   // put down in the middle of it: out before the gate
+      if (b.z <= 0 && a.z > 0 && Math.abs(b.x) < 1.2 && !ride.on && maze.ready) { mazeStand(maze.stand({ x: Math.max(-0.95, Math.min(0.95, b.x)), z: -0.3 })); return true; }
+      for (const [x, z] of [[you.x, pz], [px, you.z], [px, pz]]) { const q = mazeIn(x, z); if (!maze.solid(q.x, q.z)) { you.x = x; you.z = z; return true; } }
+      return true;
+    }
+    /** For a proof or a tool: stand in the maze at a point of its own metres, looking at another. */
+    function mazeGo(from, to) {
+      if (!maze || !mazeAt || !maze.ready || maze.walker.floor(from[0], from[1]) === null) return false;
+      if (inside && !inside.maze) leave();
+      mazeStand(maze.stand({ x: from[0], z: from[1] }), Math.atan2(to[0] - from[0], to[1] - from[1])); you.pitch = -0.04; return true;
     }
 
     /** A free town: what stands at a place nobody claims, in the middle hex, belonging to nobody. */
@@ -1664,7 +1740,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const ways = standPaths();
       if (ways) stage.add(ways);
       standCastle();
-      if (inside && inside.keep) { if (!castleAt) leave(); } else if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) { g.visible = false; inside.g = g; } else leave(); }
+      standMaze();
+      if (inside && (inside.keep || inside.maze)) { if (!(inside.maze ? mazeAt : castleAt)) leave(); } else if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) { g.visible = false; inside.g = g; } else leave(); }
       placeTraffic();
       if (life) life.birds(SL.birdsFor(D, holders, detailLevel), detailLevel, H);
       placeHero();
@@ -1780,7 +1857,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     function standWild() {
       if (!wild) return;
-      const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1)), ...(castleAt ? [{ x: castleAt.x, z: castleAt.z }] : [])];
+      const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1)), ...(castleAt ? [{ x: castleAt.x, z: castleAt.z }] : []), ...(mazeAt ? [{ x: mazeAt.x, z: mazeAt.z }] : [])];
       const counts = wildCounts();
       wild.at(`${castleKey()}${at}|${ground ? Math.round(ground.bearing) : 'flat'}|${besideYou().length}|${Object.keys(counts).length}`, { place: at, ground, plots, hexRadius: R, counts });
       /* what is on your rope is the Table's (data/husbandry.json): led home behind you, and only at home. Put on the rope
@@ -2633,6 +2710,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function leave(door) {
       if (!inside) return;
       if (inside.keep) { castleLeave(); return; }
+      if (inside.maze) { mazeLeave(); return; }
       const r = inside.I.room, d = door || r.doors[0], K = kitOf().interior;
       const p = new V3(d.x, 0, r.d / 2 + K.enter.standM).applyMatrix4(inside.toWorld);
       const away = new V3(d.x, 0, r.d * 2).applyMatrix4(inside.toWorld);
@@ -2658,6 +2736,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** Walking about a room: kept off the walls and the furniture, and out through a door. */
     function walkInside(px, pz) {
       if (inside.keep) { castleStep(); return; }
+      if (inside.maze) { mazeStep(); return; }
       if (inside.grand) {
         const G = inside.grand, a = new V3(px, 0, pz).applyMatrix4(G.toLocal), b = new V3(you.x, 0, you.z).applyMatrix4(G.toLocal);
         const s = G.inst.walk({ x: a.x, z: a.z }, { x: b.x, z: b.z });
@@ -2692,7 +2771,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function look3() {
       if (outing) { outing.camera(camera); return; }
       if (along && along.drive && !inside) { along.drive.camera(camera); return; }
-      camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : inKeep() ? castleY() : H(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
+      camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : inKeep() ? castleY() : H(you.x, you.z) + mazeLift(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       const aim = camera.position.clone().add(dir);
       /* the bird's-eye view (2.4): straight up over where you stand, looking down the way you face */
@@ -2819,7 +2898,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const s = ride.speed * dt * (aloft.k > 0.5 ? AK().panSpeed * 0.5 : 1), px = you.x, pz = you.z;
       you.x += Math.sin(you.yaw) * s; you.z += Math.cos(you.yaw) * s;
       if (s && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
-      castleBound(px, pz);
+      if (!castleBound(px, pz)) mazeBound(px, pz);
       const rr = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (rr > max) { you.x *= max / rr; you.z *= max / rr; if (!aloft.on) edgeAt = performance.now(); }
     }
@@ -2881,13 +2960,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.yaw -= turn * dt * 1.8;
       aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
       const creep = k.has('shift') && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1;
-      const s = w.walkSpeed * dt * (inside ? 0.5 : inKeep() ? w.castle.walk : 1) * (along && along.foot ? WRK().speedTimes : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
+      const s = w.walkSpeed * dt * (inside ? (inside.maze ? w.labyrinth.walk : 0.5) : inKeep() ? w.castle.walk : 1) * (along && along.foot ? WRK().speedTimes : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
       you.x += (Math.sin(you.yaw) * fwd - Math.cos(you.yaw) * side) * s;
       you.z += (Math.cos(you.yaw) * fwd + Math.sin(you.yaw) * side) * s;
       if (inside) { walkInside(px, pz); return; }
       if (along && along.foot) { footStep(); return; }
       if ((fwd || side) && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
-      if (castleBound(px, pz)) return;
+      if (castleBound(px, pz) || mazeBound(px, pz)) return;
       /* you may walk out into the hexes beside yours, to watch your neighbours work */
       const r = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (r > max) { you.x *= max / r; you.z *= max / r; if (!aloft.on) edgeAt = performance.now(); }
@@ -3092,6 +3171,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (trackside) trackside.update(dt, 1 - dome.light, camera.position);
       if (airfield) airfield.update(clock, 1 - dome.light, camera.position);
       if (castle && castleAt) { castle.outdoors(dt, 1 - dome.light); if (Math.hypot(castleAt.x - you.x, castleAt.z - you.z) < R * 1.2) castle.near(); }
+      if (maze && mazeAt) { maze.outdoors(dt, 1 - dome.light); if (Math.hypot(mazeAt.x - you.x, mazeAt.z - you.z) < R * 0.9) maze.near(); }
       if (moving.length) moveParts(clock, 1 - dome.light, scene);
       if (outing) outing.update(dt, 1 - dome.light, camera.position);
       if (along && along.drive) along.drive.update(dt, 1 - dome.light, camera.position);
@@ -3185,6 +3265,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       hall: () => (inside && inside.grand ? inside.grand.inst : null), hold: (v) => { still = !!v; },
       /** The castle beside the village (docs/js/castle.js), or null; castleClimb(id) takes a ladder of it, castleGo(room, from, to) puts you in a room of it for a proof, castleAt() is where it stands. */
       castle: () => (castle && castleAt ? castle : null), castleClimb, castleGo, castleAt: () => castleAt, inKeep: () => inKeep() || !!(inside && inside.keep),
+      /** The Labyrinth (docs/js/labyrinth.js), or null; mazeAt() is where its gate stands, mazeGo([x, z], [x, z]) stands you in it for a proof. */
+      maze: () => (maze && mazeAt ? maze : null), mazeGo, mazeAt: () => mazeAt,
       /** The music's clock (docs/js/music.js state()), so a hall's organ plays the notes of the piece you hear. */
       organClock: (fn) => { organClockFn = fn; },
       /** The edge of the walk (world.walkRadii): atEdge() is true while you are pressing into it. beckon(on) makes the signpost glow and bob (looks only; docs/js/tutorial.js says when). */

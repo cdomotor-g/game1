@@ -160,6 +160,8 @@
     if (o.caveQuests) t.caveQuests = true;
     /* The library's picture books and the quest reading helps with (data/library.json, P-123, proposed and switched off): they are read in the castle. */
     if (o.books && o.castle) t.books = true;
+    /* The Labyrinth (docs/js/labyrinth.js, P-120, proposed): its gate beside your own place, its maze dealt from the table's seed. */
+    if (o.labyrinth) t.labyrinth = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
