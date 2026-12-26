@@ -75,8 +75,9 @@
     '.lb-dim { position: fixed; inset: 0; z-index: 46; display: none; flex-direction: column; align-items: center; background: rgba(28,19,11,.86); padding: 6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); touch-action: pan-y; }',
     '.lb-dim.on { display: flex; } .lb-stage { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; }',
     '.lb-view { flex: 1 1 auto; min-height: 0; width: 100%; overflow: auto; display: flex; }',
-    /* the page fills the height there is; on a phone held sideways it keeps a width you can read, and scrolls */
-    '.lb-page { position: relative; margin: auto; flex: none; width: min(100%, max(min(100vw - 12px, 460px), calc((100vh - 76px) * var(--lb-shape)))); width: min(100%, max(min(100vw - 12px, 460px), calc((100dvh - 76px) * var(--lb-shape)))); aspect-ratio: var(--lb-shape); user-select: none; -webkit-user-select: none; cursor: pointer; }',
+    /* the page fills the height there is; on a phone held sideways it keeps a width you can read (--lb-least), and scrolls */
+    '.lb-page { --lb-least: 0px; position: relative; margin: auto; flex: none; width: min(100%, max(var(--lb-least), calc((100vh - 76px) * var(--lb-shape)))); width: min(100%, max(var(--lb-least), calc((100dvh - 76px) * var(--lb-shape)))); aspect-ratio: var(--lb-shape); user-select: none; -webkit-user-select: none; cursor: pointer; }',
+    '@media (max-height: 560px) { .lb-page { --lb-least: 460px; } }',
     '.lb-page img, .lb-page svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }',
     '.lb-page img { -webkit-user-drag: none; }',
     `.lb-page svg text { fill: ${INK}; } .lb-page .lb-f { font-family: 'Fondamento', 'IM Fell English', Georgia, serif; stroke: ${INK}; stroke-width: .7px; } .lb-page .lb-u { font-family: 'Uncial Antiqua', 'Fondamento', Georgia, serif; } .lb-page .lb-red { fill: ${RED}; }`,
