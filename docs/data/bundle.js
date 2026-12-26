@@ -74459,6 +74459,21 @@ window.GAME_DATA = {
           0.5
         ]
       },
+      "tile-theatre": {
+        "file": "art/renders/tile-theatre.png",
+        "width": 2048,
+        "height": 2048,
+        "subject": [
+          0.16,
+          0.065,
+          0.69,
+          0.76
+        ],
+        "focal": [
+          0.52,
+          0.45
+        ]
+      },
       "tile-timber-house": {
         "file": "art/renders/tile-timber-house.png",
         "width": 1248,
