@@ -685,6 +685,59 @@ def build(name, F, arm, src, out, *, target, keep, group, scale, paint, fix=None
     return o
 
 
+# ------------------------------------------------------------------ eyes: set in the skin, drawn with their lids
+def on_skin(F, y, z, x0=0.1, x1=1.2):
+    """The point of the right side of F at this y and z."""
+    x = np.linspace(x1, x0, 400)
+    d = F.sample(np.stack([x, np.full(400, y), np.full(400, z)], 1))
+    return np.array((x[np.argmax(d < 0)], y, z))
+
+
+def eye(col, p, at, out, nose, size, iris, white, pupil, rim, fold, duct=0.8):
+    """Paint an eye into the skin at `at`: an almond between two lids with the ball in their shade. out points out of the skin, nose along
+    the lids toward the nose; size is (half length, height of the upper lid, of the lower); pupil is (half length, half height)."""
+    q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], 1) - at
+    out = np.array(out, float) / np.linalg.norm(out)
+    u = np.array(nose, float)
+    u = u - out * (u @ out)
+    u /= np.linalg.norm(u)
+    v = np.cross(out, u)
+    v = v if v[2] > 0 else -v
+    L, up, lo = size
+    a, b = q @ u, q @ v
+    near = np.abs(q @ out) < 1.6 * L
+    t = np.clip(a / L, -1, 1)
+    top = up * np.maximum(1 - np.abs(t + 0.10 * (1 - t * t)) ** 2.2, 0) - 0.10 * L * t                 # the outer corner sits higher
+    bot = -lo * np.maximum(1 - np.abs(t - 0.10 * (1 - t * t)) ** 2.0, 0) - 0.10 * L * t
+    past = np.maximum(np.abs(a) - L, 0)
+    d = np.maximum(np.maximum(b - top, bot - b), -9) + past                                            # under 0 between the lids
+    d = np.where(near, d, 9.0)
+    e = L * 0.09
+    r = np.hypot(a / 1.35, b * 1.0)
+    # round about: a soft hollow, the fold of the upper lid, the corner that runs down to the nose
+    col = col * (1 - 0.30 * sm(1.1 * L, 0.2 * L, d))[:, None]
+    line = np.abs(b - top - 0.30 * L)
+    col = lay(col, col * fold, sm(0.09 * L, 0.02 * L, line) * sm(1.15 * L, 0.8 * L, np.abs(a)) * near * 0.8)
+    col = lay(col, col * 1.35, sm(0.10 * L, 0.03 * L, np.abs(b - top - 0.17 * L)) * sm(0.9 * L, 0.5 * L, np.abs(a)) * near * 0.6)
+    col = lay(col, col * 1.25, sm(0.12 * L, 0.03 * L, np.abs(bot - b - 0.20 * L)) * sm(0.9 * L, 0.5 * L, np.abs(a)) * near * 0.5)
+    s = np.clip((a - 0.9 * L) / (duct * L), 0, 1)
+    tear = np.abs(b + 0.10 * L + 0.55 * (a - L)) - 0.07 * L * (1 - s)
+    col = lay(col, rim[None], sm(0.05 * L, -0.02 * L, tear) * (a > 0.8 * L) * (s < 1) * near * 0.8)
+    col = lay(col, rim[None], sm(0.17 * L, 0.09 * L, d + 0.05 * L * (b < 0)))
+    # the ball
+    R = 0.62 * L
+    c = np.repeat(white[None], len(p), 0)
+    ir = iris * (0.75 + 0.55 * sm(0.2 * R, 0.8 * R, r) + 0.35 * sm(0.2 * R, -0.7 * R, b))[:, None]
+    ir = lay(ir, iris * 0.25, sm(0.82 * R, 0.98 * R, r))
+    c = lay(c, ir, sm(1.03 * R, 0.96 * R, r))
+    k = np.hypot(a / pupil[0], b / pupil[1])
+    c = lay(c, np.array((0.03, 0.025, 0.02))[None], sm(1.12, 0.92, k))
+    c = c * (1 - 0.65 * sm(-0.30 * L, 0.0, b - top))[:, None]                                         # the upper lid's shadow
+    c = lay(c, np.array((0.96, 0.95, 0.92))[None], sm(0.15 * L, 0.08 * L, np.hypot(a - 0.16 * L, b - 0.20 * L)))
+    c = lay(c, c + 0.10, sm(0.22 * L, 0.05 * L, np.hypot(a + 0.22 * L, (b + 0.24 * L) * 1.6)))
+    return lay(col, c, sm(0.015 * L, -0.03 * L, d)), d < 0.0
+
+
 def rgb(h):
     return np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 

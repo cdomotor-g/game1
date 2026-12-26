@@ -110,7 +110,9 @@ the wool or hide, and the weights. Look sheets: `docs/art/sheets/animal-sheep.md
     ~/bv/bin/python tools/blender/bpy_run.py tools/blender/monsters/build_cow.py
 
 Both write to `staged/`, never to `docs/world/models/animals/`: nothing the game reads changes
-until the designer says yes. `preview_animals.py` draws the stills and the film of the moves
+until the designer says yes. The head is a function of its own in each
+(`skull()`): `sculpt.eye()` paints the eye into the skin under a modelled brow, because an eyeball
+set in as its own ball stands out like a marble at this triangle count. `preview_animals.py` draws the stills and the film of the moves
 (`-- stills OUTDIR`, `-- film OUTDIR PART PARTS`, `-- join OUTDIR FILE.mp4`).
 
 To wire them in, follow the steps below, but the bodies are named in `data/husbandry.json`

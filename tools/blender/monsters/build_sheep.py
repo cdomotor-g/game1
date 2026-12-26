@@ -18,7 +18,8 @@ from sculpt import sm, lay, rgb  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 MOVES = ["Idle", "Walk", "Run", "Death"]
-EYE = np.array((0.385, -2.70, 3.74))
+EYE = np.array((0.38, -2.72, 3.70))            # its place on the skin is found once the skull is made
+OUT, NOSE = (0.84, -0.52, 0.12), (0, -0.90, -0.44)
 K = 0.97                                     # the spec's colours, a little darker: the game lights them brightly
 
 
@@ -34,16 +35,26 @@ def shape(h):
     # ---- fleece
     W.loft([(0, 1.55, 2.5), (0, 1.0, 2.47), (0, 0.2, 2.42), (0, -0.7, 2.44), (0, -1.35, 2.5), (0, -1.6, 2.55)],
            [(0.88, 0.90, 0.90), (1.14, 1.02, 1.02), (1.25, 1.0, 1.08), (1.19, 1.0, 1.06), (0.98, 0.95, 0.98), (0.76, 0.78, 0.80)], 0.1, power=2.2)
-    W.loft([(0, -1.2, 2.72), (0, -1.65, 3.05), (0, -2.0, 3.5), (0, -2.2, 3.82)],
-           [(0.84, 0.72, 0.8), (0.64, 0.56, 0.66), (0.47, 0.42, 0.5), (0.40, 0.40, 0.36)], 0.35)
-    W.ball((0, -2.38, 4.01), (0.40, 0.45, 0.32), 0.2)
+    W.loft([(0, -1.2, 2.72), (0, -1.65, 3.05), (0, -1.98, 3.42), (0, -2.12, 3.62)],
+           [(0.84, 0.72, 0.8), (0.64, 0.56, 0.66), (0.49, 0.44, 0.5), (0.44, 0.40, 0.40)], 0.35)
     W.loft([(0.5, 1.2, 2.6), (0.62, 1.55, 2.0), (0.62, 1.70, 1.55), (0.61, 1.70, 1.42)],
            [(0.52, 0.72, 0.72), (0.40, 0.56, 0.5), (0.27, 0.32, 0.33), (0.2, 0.25, 0.25)], 0.22, mirror=True)
     W.loft([(0.45, -1.15, 2.4), (0.6, -1.28, 1.8), (0.62, -1.32, 1.42), (0.62, -1.32, 1.3)],
            [(0.45, 0.55, 0.55), (0.34, 0.40, 0.40), (0.25, 0.28, 0.28), (0.2, 0.23, 0.23)], 0.22, mirror=True)
     W.loft([(0, 2.02, 3.02), (0, 2.27, 2.8), (0, 2.38, 2.4), (0, 2.38, 1.98)], [(0.17, 0.17), (0.23, 0.17), (0.19, 0.15), (0.07, 0.07)], 0.06)
-    # the face looks out of the wool: hollow it round the muzzle and cheeks
-    W.loft([(0, -2.62, 3.60), (0, -3.1, 3.3), (0, -3.6, 3.0)], [(0.46, 0.36, 0.62), (0.44, 0.44, 0.6), (0.44, 0.44, 0.5)], 0.08, mode="carve")
+    skull(B)
+    W.ball((0, -2.32, 3.97), (0.37, 0.38, 0.25), 0.16)                                        # the cap of wool on the poll
+    W.ball((0, -2.64, 3.92), (0.20, 0.27, 0.15), 0.12)                                        # and the forelock over the brow
+    # the fleece grows out of the skull: deep on the poll, thinning to nothing where the face begins
+    p = np.stack(np.meshgrid(*W.points(), indexing="ij"), -1).reshape(-1, 3)
+    near = p[:, 1] < -1.7
+    q = p[near]
+    s = face_edge(q)
+    deep = 0.02 + 0.09 * sm(0.02, -0.28, s)
+    w = W.d.reshape(-1)
+    b = B.d.reshape(-1)[near]
+    ears(B)
+    w[near] = S.smax(S.smin(w[near], b - deep, 0.10), 0.9 * s, 0.05).astype(np.float32)
     # curls: round lumps with creases between, larger on the back, small on the head
     ax = np.stack(np.meshgrid(*W.points(), indexing="ij"), -1).reshape(-1, 3)
     d = W.d.reshape(-1)
@@ -65,29 +76,6 @@ def shape(h):
     e = W.fine.reshape(-1)
     e[near] -= fine.astype(np.float32)
     d[near] -= lump.astype(np.float32)
-    # ---- head
-    B.loft([(0, -2.25, 3.62), (0, -2.62, 3.55), (0, -2.95, 3.32), (0, -3.22, 3.12), (0, -3.3, 3.06)],
-           [(0.38, 0.42, 0.44), (0.36, 0.40, 0.42), (0.235, 0.32, 0.31), (0.205, 0.215, 0.205), (0.185, 0.17, 0.185)], 0.05, power=2.2)
-    B.loft([(0.33, -2.62, 3.56), (0.25, -2.86, 3.36), (0.17, -3.10, 3.20)], [0.05, 0.055, 0.03], 0.08, mirror=True)      # the cheekbone
-    B.loft([(0.33, -2.80, 3.62), (0.23, -3.0, 3.46), (0.17, -3.2, 3.28)], [0.03, 0.045, 0.02], 0.09, mode="carve", mirror=True)
-    B.ball((0.26, -2.44, 3.32), (0.135, 0.30, 0.27), 0.15, mirror=True)                       # cheeks
-    B.ball((0.29, -2.68, 3.85), (0.10, 0.2, 0.05), 0.12, mirror=True)                        # brows
-    B.ball((0, -3.05, 3.44), (0.13, 0.33, 0.13), 0.12, rot=[(1, 0, 0), (0, 0.78, 0.62), (0, -0.62, 0.78)])     # the bowed nose
-    B.ball((0, -3.40, 3.11), (0.155, 0.10, 0.115), 0.05)                                       # the nose pad
-    B.ball((0.075, -3.36, 2.96), (0.11, 0.12, 0.08), 0.05, mirror=True)                      # the lips
-    B.ball((0, -3.24, 2.88), (0.14, 0.15, 0.07), 0.05)                                       # the chin
-    B.ball(EYE + (0.02, -0.005, 0), (0.105, 0.125, 0.095), 0.04, mode="carve", mirror=True)
-    B.ball(EYE - (0.025, 0, 0), (0.095, 0.108, 0.095), 0.012, mirror=True)
-    B.loft([EYE + (0.02, 0.13, -0.02), EYE + (0.045, 0.0, 0.085), EYE + (-0.015, -0.13, 0.01)], [0.016, 0.024, 0.014], 0.03, mirror=True)
-    B.loft([EYE + (0.02, 0.13, -0.02), EYE + (0.035, 0.0, -0.085), EYE + (-0.015, -0.13, 0.01)], [0.015, 0.022, 0.015], 0.03, mirror=True)
-    B.loft([(0.045, -3.52, 3.085), (0.10, -3.47, 3.12), (0.165, -3.37, 3.17)], [0.025, 0.05, 0.03], 0.03, mode="carve", mirror=True)
-    B.loft([(0.0, -3.53, 2.95), (0.13, -3.47, 2.95), (0.245, -3.26, 2.965), (0.28, -3.06, 2.99)], [0.03, 0.03, 0.03, 0.02], 0.03, mode="carve", mirror=True)
-    # ears, held out to the side and a little down
-    E0, E1 = np.array((0.34, -2.32, 3.86)), np.array((0.99, -2.24, 3.74))
-    B.loft([E0, E0 * 0.6 + E1 * 0.4 + (0, 0, 0.03), E1], [(0.10, 0.07, 0.07), (0.165, 0.055, 0.05), (0.035, 0.022, 0.022)], 0.05, side=(0, 0.5, 0.9),
-           mirror=True)
-    B.loft([E0 * 0.75 + E1 * 0.25 + (0, -0.075, 0), E0 * 0.5 + E1 * 0.5 + (0, -0.075, 0.03), E0 * 0.12 + E1 * 0.88 + (0, -0.05, 0.01)],
-           [(0.07, 0.045), (0.10, 0.045), (0.02, 0.025)], 0.025, side=(0, 0.5, 0.9), mode="carve", mirror=True)
     # ---- legs
     B.loft([(0.60, -1.3, 1.85), (0.62, -1.33, 1.2), (0.62, -1.27, 0.9), (0.62, -1.23, 0.55), (0.62, -1.22, 0.36), (0.62, -1.27, 0.22)],
            [(0.19, 0.22), (0.15, 0.165), (0.105, 0.12), (0.092, 0.11), (0.115, 0.135), (0.105, 0.12)], 0.04, mirror=True)
@@ -110,6 +98,44 @@ def shape(h):
     return F
 
 
+def face_edge(p):
+    """How far in front of the wool's edge a point is: the edge runs over the brow in a tongue, behind the eye and down behind the jaw."""
+    ax, z = np.abs(p[:, 0]), p[:, 2]
+    y = np.interp(z, [2.6, 2.95, 3.3, 3.65, 3.9, 4.05], [2.86, 2.74, 2.60, 2.44, 2.42, 2.44])
+    y = y + 0.50 * np.exp(-(ax / 0.17) ** 2) * sm(3.60, 3.8, z)
+    return -p[:, 1] - y + 0.07 * S.noise(p, 0.15, 61, 2)
+
+
+def skull(B):
+    """The skull and its muzzle, after the drawing: a broad brow, a straight nose, a deep jaw that runs level to the chin."""
+    global EYE
+    B.loft([(0, -2.20, 3.62), (0, -2.52, 3.52), (0, -2.82, 3.37), (0, -3.08, 3.23), (0, -3.28, 3.13), (0, -3.40, 3.07)],
+           [(0.37, 0.40, 0.42), (0.415, 0.44, 0.44), (0.35, 0.37, 0.41), (0.262, 0.29, 0.345), (0.228, 0.225, 0.275), (0.20, 0.16, 0.21)], 0.05, power=2.3)
+    B.ball((0.25, -2.50, 3.24), (0.12, 0.30, 0.25), 0.16, mirror=True)                        # the jaw muscle
+    B.ball((0, -3.02, 3.44), (0.105, 0.36, 0.09), 0.12, rot=[(1, 0, 0), (0, 0.80, 0.60), (0, -0.60, 0.80)])   # the nose bone
+    B.loft([(0.35, -2.66, 3.46), (0.29, -2.88, 3.36), (0.20, -3.10, 3.24)], [0.02, 0.02, 0.01], 0.20, mirror=True)       # the cheekbone, down from the eye
+    B.loft([(0.34, -2.98, 3.52), (0.25, -3.14, 3.34)], [0.03, 0.02], 0.16, mode="carve", mirror=True)                # the hollow beside the nose
+    EYE = S.on_skin(B, -2.80, 3.65)
+    B.ball(EYE - np.array(OUT) * 0.085, 0.105, 0.05, mirror=True)                             # the ball under its lids
+    B.loft([EYE + (-0.04, 0.24, 0.02), EYE + (-0.012, 0.06, 0.115), EYE + (-0.07, -0.05, 0.105), EYE + (-0.15, -0.13, 0.085)], [0.02, 0.034, 0.026, 0.01], 0.15, mirror=True)      # the brow
+    B.ball((0.085, -3.40, 3.06), (0.125, 0.125, 0.115), 0.06, mirror=True)                    # the upper lip, parted under the nose
+    B.ball((0, -3.44, 3.15), (0.12, 0.085, 0.085), 0.05)                                      # the nose pad
+    B.ball((0, -3.30, 2.935), (0.175, 0.185, 0.095), 0.06)                                    # the lower lip and chin
+    B.loft([(0.05, -3.56, 3.12), (0.105, -3.50, 3.165), (0.16, -3.42, 3.16)], [0.018, 0.032, 0.018], 0.03, mode="carve", mirror=True)
+    B.loft([(0, -3.56, 2.985), (0.14, -3.49, 2.975), (0.215, -3.33, 2.975), (0.235, -3.14, 3.015)], [0.016, 0.016, 0.016, 0.01], 0.03, mode="carve", mirror=True)
+    B.loft([(0, -3.55, 3.07), (0, -3.545, 2.99)], [0.012, 0.012], 0.03, mode="carve")
+
+
+def ears(B):
+    # held out to the side and a little down, cupped to the front
+    E0, E1 = np.array((0.34, -2.34, 3.84)), np.array((1.04, -2.26, 3.76))
+    at = lambda t, x=0, y=0, z=0: E0 + (E1 - E0) * t + np.array((x, y, z))
+    B.loft([at(0), at(0.3, 0, 0, 0.02), at(0.65, 0, 0, 0.03), at(1)], [(0.09, 0.08), (0.145, 0.065), (0.15, 0.05), (0.05, 0.03)], 0.05, side=(0, 0.45, 0.9),
+           mirror=True)
+    B.loft([at(0.2, 0, -0.085, 0), at(0.45, 0, -0.085, 0.02), at(0.7, 0, -0.07, 0.02), at(0.93, 0, -0.045, 0.01)],
+           [(0.05, 0.065), (0.105, 0.07), (0.10, 0.055), (0.02, 0.025)], 0.03, side=(0, 0.45, 0.9), mode="carve", mirror=True)
+
+
 def keep(co):
     k = 0.30 + 0.0 * co[:, 0]
     head = sm(-2.45, -2.6, co[:, 1]) * sm(4.1, 3.95, co[:, 2] - 0.25 * (-2.6 - co[:, 1]))
@@ -117,8 +143,8 @@ def keep(co):
     leg = sm(1.35, 1.2, co[:, 2])
     k = np.maximum(k, 0.72 * leg)
     k = np.maximum(k, 0.88 * head)
-    k = np.maximum(k, 0.72 * ear)
-    d = np.linalg.norm(np.abs(co) * (1, 1, 1) * np.array((1, -1, 1)) - EYE, axis=1)
+    k = np.maximum(k, 0.90 * ear)
+    d = np.linalg.norm(np.stack([np.abs(co[:, 0]), co[:, 1], co[:, 2]], 1) - EYE, axis=1)
     return np.maximum(k, 1.0 * (d < 0.17))
 
 
@@ -141,7 +167,8 @@ def paint(P, N, F, ao):
     head = sm(-2.2, -2.5, p[:, 1])
     w = sm(0.09, 0.03, inside + 0.02 * S.noise(p, 0.12, 3, 1))                   # 1 = fleece
     lum = S.tri(wl, p, N, size)
-    hair = S.tri(S.shrink(S.swatch("coat"), 2).mean(2), p, N, 1.5, turn=-0.5)
+    hair = S.tri(S.shrink(S.swatch("coat"), 2).mean(2), p, N, 1.1, turn=-0.5)
+    hair = np.clip(1 + 1.5 * (hair - 1), 0.3, 1.8)
     relief = w * 0.055 * np.clip(lum, 0.3, 1.5) + (1 - w) * 0.026 * hair
     if ao is None:
         return None, relief
@@ -162,38 +189,34 @@ def paint(P, N, F, ao):
     s = s * (1 + 0.22 * up)[:, None]
     leg = sm(1.5, 1.2, p[:, 2])
     s = lay(s, s * 1.12, leg * sm(0.2, 0.9, S.noise(p * (1, 1, 0.25), 0.2, 33, 2)))
-    nost = np.linalg.norm((np.stack([ax, p[:, 1], p[:, 2]], 1) - (0.105, -3.45, 3.12)) / (0.06, 0.09, 0.045), axis=1)
-    muz = sm(-3.12, -3.38, p[:, 1])
-    streak = sm(0.13, 0.05, ax + 0.03 * S.noise(p, 0.1, 35, 2)) * sm(3.10, 3.2, p[:, 2]) * sm(3.62, 3.3, p[:, 2]) * sm(-2.6, -2.9, p[:, 1])
-    s = lay(s, rgb("#B7A48E") * (0.7 + 0.3 * hair)[:, None], 0.95 * streak)
-    s = lay(s, s * (0.72, 0.68, 0.66), muz)
-    pad = sm(-3.42, -3.47, p[:, 1]) * sm(3.0, 3.03, p[:, 2]) * sm(3.24, 3.19, p[:, 2])
-    s = lay(s, rgb("#2A211D")[None], pad * 0.9)
-    s = lay(s, rgb("#0E0908")[None], sm(1.1, 0.7, nost))
-    mouth = sm(0.028, 0.008, np.abs(p[:, 2] - 2.948 - 0.045 * np.clip((ax - 0.1) / 0.15, 0, 1))) * sm(-3.0, -3.1, p[:, 1])
-    s = lay(s, rgb("#1A1310")[None], 0.85 * mouth)
+    # the face, after the drawing: pale down the nose and round the lips, dark at the nostrils, the parted lip and the mouth
+    y, z = -p[:, 1], p[:, 2]
+    n1 = S.noise(p, 0.10, 35, 2)
+    wide = np.interp(z, [3.16, 3.26, 3.45, 3.75], [0.17, 0.13, 0.06, 0.02])
+    pale = sm(wide + 0.07, wide - 0.05, ax + 0.04 * n1) * sm(3.80, 3.5, z) * sm(3.17, 3.22, z) * sm(2.85, 3.0, y)
+    s = lay(s, rgb("#CDB79C") * (0.45 + 0.55 * hair)[:, None], 0.80 * pale)
+    s = lay(s, rgb("#94806A") * (0.45 + 0.55 * hair)[:, None], 0.65 * sm(3.10, 3.34, y + 0.05 * n1) * sm(3.24, 3.14, z))
+    s = lay(s, s * 0.72, sm(0.08, 0.24, ax) * sm(3.0, 3.25, z + 0.1 * n1) * sm(3.7, 3.35, z) * sm(3.3, 3.0, y) * sm(2.6, 2.95, y) * 0.6)
+    pad = sm(3.46, 3.50, y) * sm(0.125, 0.10, ax + 0.5 * np.abs(z - 3.17)) * sm(3.06, 3.10, z) * sm(3.235, 3.21, z)
+    s = lay(s, rgb("#3A2D27")[None], pad * 0.9)
+    k = np.clip((ax - 0.05) / 0.11, 0, 1)
+    slit = np.abs(z - (3.125 + 0.045 * np.sin(k * 2.2))) - 0.026 * np.sin(np.pi * np.clip(k * 0.9 + 0.1, 0, 1))
+    s = lay(s, rgb("#140D0B")[None], sm(0.012, -0.006, slit) * sm(0.02, 0.045, ax) * sm(0.185, 0.165, ax) * sm(3.34, 3.38, y))
+    s = lay(s, rgb("#1E1512")[None], sm(0.014, 0.004, ax) * sm(3.46, 3.49, y) * sm(2.98, 2.99, z) * sm(3.12, 3.10, z) * 0.9)
+    mouth = np.abs(z - 2.978 - 0.04 * sm(3.35, 3.12, y))
+    s = lay(s, rgb("#1A1310")[None], sm(0.022, 0.007, mouth) * sm(3.08, 3.16, y) * 0.9)
     ear = sm(0.5, 0.6, ax) * sm(3.4, 3.5, p[:, 2]) * sm(-0.1, -0.6, N[:, 1])
-    s = lay(s, rgb("#7A5C4A") * (0.6 + 0.4 * hair)[:, None], 0.65 * ear * sm(0.6, 0.3, F.ao(p, N, 0.25)) + 0.25 * ear)
+    s = lay(s, rgb("#7A5C4A") * (0.6 + 0.4 * hair)[:, None], 0.25 * ear)
+    mid = np.abs(p[:, 2] - np.interp(ax, [0.34, 0.8, 1.04], [3.85, 3.82, 3.77])) / np.interp(ax, [0.45, 0.6, 0.85, 1.0], [0.08, 0.11, 0.11, 0.03])
+    s = lay(s, s * 0.42, sm(0.44, 0.54, ax) * sm(3.4, 3.5, p[:, 2]) * sm(0.0, -0.5, N[:, 1]) * sm(1.0, 0.3, mid + 0.3 * n1) * sm(1.02, 0.8, ax) * 0.85)
     hoof = sm(0.27, 0.23, p[:, 2])
     s = lay(s, rgb("#2B2420") * (1 + 0.15 * S.noise(p * (0.3, 0.3, 3), 0.2, 37, 2))[:, None], hoof)
-    # ---- eyes
-    q = np.stack([ax, p[:, 1], p[:, 2]], 1) - EYE
-    r = np.linalg.norm(q, axis=1)
-    lid = sm(0.19, 0.115, r)
-    s = lay(s, s * 0.6, lid)
-    ball = np.abs(np.linalg.norm((q + (0.025, 0, 0)) / (0.095, 0.108, 0.095), axis=1) - 1) < 0.09
-    ball &= r < 0.1
-    e = np.hypot(q[:, 1] * 1.0, q[:, 2])
-    iris = rgb("#7A5A2C") * (0.6 + 0.5 * sm(0.02, 0.07, e))[:, None]
-    iris = lay(iris, rgb("#120C08")[None], sm(0.072, 0.082, e))
-    iris = lay(iris, rgb("#0C0806")[None], sm(0.022, 0.014, np.abs(q[:, 2])) * sm(0.055, 0.045, np.abs(q[:, 1])))
-    iris = lay(iris, np.array((0.95, 0.93, 0.88))[None], sm(0.020, 0.010, np.hypot(q[:, 1] + 0.028, q[:, 2] - 0.030)))
     col = lay(s, f, w)
     a = 0.30 + 0.70 * ao
     a = np.where(w > 0.5, 0.62 + 0.38 * ao, a)
     col = col * a[:, None] ** np.array((0.85, 1.0, 1.2))                          # shade in wool and hair is warm
     col = col * K
-    col[ball] = iris[ball]
+    col, _ = S.eye(col, p, EYE, OUT, NOSE, (0.105, 0.043, 0.038), rgb("#6E4A20"), rgb("#4A3526"), (0.036, 0.019), rgb("#17100C"), 0.45)
     return col, relief
 
 
