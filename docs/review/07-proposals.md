@@ -1324,9 +1324,34 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 **The data.** `data/plantcards.json`, with the deck in `components.json`; the chapter is `docs/rules/18-plants.md`. The designer, on 26 December 2026: *Put in the cards and rules now*.
 
-### P-121 · The middle castle: finds, and quests that send you there — amends Law 15.1 (Quests) · proposed
+### P-120 · The Labyrinth: a maze shuffled every game, and a thread to find the way out — a new law · proposed
 
-*(P-120 is held for the Labyrinth.)*
+**The rule.** *The maze.* Fifteen square room tiles, shuffled face down, with the round chamber put back among the last four. *Going in.* A hero goes in at the gate with a ball of thread, which is twelve lengths. A step is one room: turn up a tile, lay it any way round against the doorway, and pay out one length. In a dead end, wind the thread back to the nearest doorway not yet tried. A tile that would shut the whole maze goes under the pile. *The chamber.* Find the Minotaur before the thread runs out, and fight. *Coming out.* Follow the thread: no rolls. *Without a thread.* A hero with none rolls a d6 at every fork, in and out. On a 1 or 2 they are lost: back a room, and one health.
+
+**What the numbers do.** 20,000 mazes laid by `tools/sim-labyrinth.mjs`. *Fifteen tiles, twelve lengths:* the thread reaches him 94 times in 100, and the day is about 25 steps in and out.
+
+| Tiles | Rooms to the chamber, usual | Steps in and out | Lengths that nearly always reach him (94 in 100 or better) | Health lost with no thread, usual |
+| --- | --- | --- | --- | --- |
+| 9 | 6 | 14 | 8 | 1.6 |
+| 12 | 7 | 19 | 10 | 2.4 |
+| **15** | **9** | **25** | **12** | **3.3** |
+| 18 | 10 | 30 | 14 | 4.1 |
+
+A hero of ten health who goes in with no thread leaves about a third of it on the walls before the Minotaur has moved. Lost on 1, 2 or 3 costs twice that, and is too much.
+
+**What it leaves alone.** Everything else. The 3D maze is dealt by the same idea with 26 rooms, because walking is quicker than laying tiles, and its thread does not run out.
+
+**The designer's.** The maze shuffled every game, and the look. The numbers are first guesses nobody has played.
+
+**Not adopted.** Theseus failing for good: he pays in health, hours and thread.
+
+**Left for later.** The Minotaur in his chamber (he lives in a cave until then, P-122), what a length of thread costs, and the tiles to print.
+
+**Played.** The gate and the maze are built and can be walked in the 3D game, switched off (`components.json world.labyrinth.live`; `?labyrinth=on`). `tools/check-labyrinth.mjs` checks the deal and the walking. The tile rule is not in the game.
+
+**The data.** `data/labyrinth.json`.
+
+### P-121 · The middle castle: finds, and quests that send you there — amends Law 15.1 (Quests) · proposed
 
 **The rule.** *Go there.* A castle that belongs to a lord stands on open ground in the hex beside the starting village. Nobody builds it and nobody owns it. Its gate is open from the first day, and walking there and looking round it costs no hours. *Look for things.* A player may look in three places a day, whatever they find. Three things are hidden for each player, so what one finds is still there for the next: the lord's ring in one of the suits of armour, the silver cup under one of the loose stones, and the founder's strongbox, always in the vault. The game's seed says which suit and which stone, so they lie somewhere new each game. The ring and the cup are the lord's: brought to his chair they earn 12 and 25 coin. The strongbox holds 40 coin and the first piece of a map (P-107). *The secret way.* A bookcase in the library opens to the right answer to the steward's riddle, one guess a day, and behind it a stair goes down to the vault. *Quests.* Five cards join the quest deck: The Lost Ring (35 coin), A Feast for the Lord (60 coin for 3 meat and 2 grain), A Noise in the Dungeon (30 coin), Light the Beacon (30 coin and 1,000 points) and The Steward's Riddle (55 coin).
 
