@@ -2463,16 +2463,23 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const toWorld = g.matrixWorld.clone().multiply(roomOf(g.userData.doorway.id).matrix);
       return { toWorld, toRoom: toWorld.clone().invert() };
     }
-    /* A building whose sculpted model has an `inside` (the cathedral) is entered into that full-size hall instead,
-       drawn in a scene of its own (docs/js/cathedral.js). Loaded once a model, when its door is first near. */
-    const grands = new Map();   // model id -> Cathedral instance
+    /* A building whose sculpted model has an `inside` (the cathedral, the Observatory) is entered into that full-size hall instead,
+       drawn in a scene of its own (docs/js/cathedral.js, docs/js/observatory.js). Loaded once a model, when its door is first near. */
+    const grands = new Map();   // model id -> Cathedral or Observatory instance
+    const makerOf = (S) => (S.kind === 'observatory' ? (global.Observatory && global.Observatory.on(w.observatory) ? global.Observatory : null) : global.Cathedral || null);
+    /** The town whose sky it is: the place on view, by name and by where it really is on the Earth (none for a made-up place). */
+    const skyPlace = () => ({ name: placeName(at), ...(earthOf(at) || {}) });
+    /** Real north on the ground, as compass() has it; straight up the page where there is no real ground. */
+    const northOf = () => { const b = ground ? (ground.bearing * Math.PI) / 180 : 0; return { x: -Math.sin(b), z: -Math.cos(b) }; };
+    let still = false;   // the page has something over the whole screen (the telescope), so nothing here is drawn
     let organClockFn = null, grandScan = 0;
     function grandOf(id, start) {
       const h = heroSpecOf(id);
-      if (!h || !h.spec.inside || !global.Cathedral) return null;
+      const maker = h && h.spec.inside && makerOf(h.spec.inside);
+      if (!maker) return null;
       if (!grands.has(h.mid)) {
         if (!start) return null;
-        grands.set(h.mid, global.Cathedral.create(THREE, { spec: h.spec.inside, base: h.base, renderer, TownLife: global.TownLife, people: me().peopleId, phone: onPhone }));
+        grands.set(h.mid, maker.create(THREE, { spec: h.spec.inside, base: h.base, renderer, TownLife: global.TownLife, people: me().peopleId, phone: onPhone, raw: D.raw, place: skyPlace }));
       }
       const c = grands.get(h.mid);
       return c.failed ? null : c;
@@ -2842,7 +2849,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         vehicles: inside ? [] : [...traders].filter(([k, f]) => f.look && !(along && along.drive && !along.air && k === `${seat}`)).map(([k, f]) => ({ key: f.sig, look: f.look, x: f.group.position.x, z: f.group.position.z, moving: !!((along && along.air && along.drive && k === `${seat}` && !along.drive.run.moored) || f.to && f.to && Math.hypot(f.group.position.x - f.to.x, f.group.position.z - f.to.z) > 0.3) })),
         underfoot: inside ? 'floor' : onRoad ? 'road' : coverHere(you.x, you.z),
         inside: inside ? (inside.grand ? inside.grand.inst.room : inside.I.room) : null,
-        organ: !!(inside && inside.grand),
+        organ: !!(inside && inside.grand && inside.grand.inst.spec.organ),
         night: Math.max(0, Math.min(1, 1 - dome.light)), season: season ? season.id : null, lat: e ? e.lat : null,
         site: at, port: at === 'harbour' || !!(ix && ix.kind === 'port'),
         ground: groundHeard, market: stallAt, towns: Math.max(1, heard.towns),
@@ -2885,6 +2892,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** What the middle of the view rests on, within reach: { kind, id, uid } or null. */
     function inReach() {
       if (outing) return null;
+      if (inside && inside.grand && inside.grand.inst.reach) return inside.grand.inst.reach(camera);
       /* from above, what the pointer rests on (2.4) */
       if (aloft.on) return aloft.k > 0.9 && aloft.pointer ? pickAt(aloft.pointer.x, aloft.pointer.y) : null;
       ray.setFromCamera(new THREE.Vector2(0, 0), camera);
@@ -2917,6 +2925,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function frame(now) {
       watchFrames(now - last, now);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (still) { global.requestAnimationFrame(frame); return; }
       walk(dt);
       poseRide(dt);
       clock = now / 1000;
@@ -2981,7 +2990,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         else if (gc.ready) { if (inside.room) scene.remove(inside.room); inside.room = null; inside.picks = []; inside.grand = enterGrand(inside.g, gc); inside.floorY = inside.grand.floorY; }
       }
       if (inside && inside.grand) {
-        inside.grand.inst.update(dt, { sunDir: dome.sunDir, light: dome.light * dome.lightScale, overcast: dome.overcast, camera, clock: organClockFn });
+        inside.grand.inst.update(dt, { sunDir: dome.sunDir, light: dome.light * dome.lightScale, overcast: dome.overcast, camera, clock: organClockFn, north: northOf() });
         inside.grand.inst.render(renderer, camera);
       } else renderer.render(scene, camera);
       if (tray) tray.render(renderer, canvas);
@@ -3052,6 +3061,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const handle = { refresh, did, table: () => t, seat: () => seat, diceMorning, diceNight, skipDice: () => (tray ? tray.skip() : false), diceUp: () => (tray ? { up: tray.up(), wanted: tray.wanted() } : null), diceActive: () => !!(tray && tray.active()), diceLanded: () => !!(tray && tray.landed()), diceLife: () => (tray ? tray.life() : null),
       diceMode: () => (TLF ? TLF.diceMode() : 'off'), setDiceMode: (v) => TLF && TLF.setDiceMode(v), crew: (i) => (crew ? crew.state(i === undefined ? seat : i) : null), settleCrew: (i) => crew && crew.settle(i === undefined ? seat : i), hurryCrew: (i) => crew && crew.hurry(i === undefined ? seat : i), sky, inReach, aimedAt, you, look, renderer, camera, scene, picks: () => picks, walkTo, arrived, spotOf, besideYou, visit, at: () => at, home, heightAt: H, hasGround: () => !!ground, heroFigure: () => (heroFig ? heroFig.group : null), roadKnown: () => roadKnown.slice(), roadCentre,
       inside: () => (inside ? { id: inside.id, data: inside.data, hall: inside.grand ? inside.grand.inst.state() : null } : null), goInside,
+      /** The room you are in, when it is a hall of its own (the cathedral's, the Observatory's); hold(true) stops the drawing while the page covers the screen. */
+      hall: () => (inside && inside.grand ? inside.grand.inst : null), hold: (v) => { still = !!v; },
       /** The music's clock (docs/js/music.js state()), so a hall's organ plays the notes of the piece you hear. */
       organClock: (fn) => { organClockFn = fn; },
       /** The edge of the walk (world.walkRadii): atEdge() is true while you are pressing into it. beckon(on) makes the signpost glow and bob (looks only; docs/js/tutorial.js says when). */

@@ -28190,7 +28190,194 @@ window.GAME_DATA = {
               -2.7,
               2.7
             ],
-            "turn": -90
+            "turn": -90,
+            "inside": {
+              "$note": "The Observatory's own inside, ON SCREEN ONLY and only while world.observatory is on (docs/js/observatory.js): the round room under the dome, docs/world/models/buildings/<model>.glb, made by tools/blender/build_observatory_interior.py and drawn in a scene of its own as the cathedral's hall is. Every figure is in that model's own metres (x across, y up, z towards the red door); an angle is from +x, anticlockwise from above. needs: what is fetched, in order, the first time a room is made. elsewhere: whose sky a town that is nowhere on the real Earth has.",
+              "kind": "observatory",
+              "model": "observatory-interior",
+              "needs": [
+                "vendor/astronomy.min.js",
+                "sky/stars.js",
+                "../js/nightsky.js",
+                "../js/skydraw.js",
+                "../js/stargaze.js"
+              ],
+              "faint": "sky/faint.js",
+              "elsewhere": "brisbane",
+              "enterAt": [
+                0,
+                5.5
+              ],
+              "doorZ": 6.9,
+              "exit": {
+                "zAbove": 6.3,
+                "halfWidth": 1.2
+              },
+              "walk": {
+                "$note": "Inside the wall's radius or in the way in [x0, x1, z0, z1], less marginM, and clear of the round things [x, z, r], the desk's curve and the telescope's step, whose box turns with it.",
+                "marginM": 0.25,
+                "radius": 4.15,
+                "way": [
+                  -1.2,
+                  1.2,
+                  3.2,
+                  6.8
+                ],
+                "round": [
+                  [
+                    0,
+                    0,
+                    1.38
+                  ],
+                  [
+                    3.01,
+                    -1.34,
+                    0.42
+                  ],
+                  [
+                    2.96,
+                    0.91,
+                    0.42
+                  ],
+                  [
+                    3.44,
+                    -0.24,
+                    0.3
+                  ],
+                  [
+                    2.71,
+                    0.19,
+                    0.24
+                  ]
+                ],
+                "desk": {
+                  "from": 150,
+                  "to": 214,
+                  "inner": 3.32
+                },
+                "step": [
+                  -0.49,
+                  0.49,
+                  1.3,
+                  2.42
+                ]
+              },
+              "reach": {
+                "$note": "How near you stand (m) and how close to the middle of the view a thing is (degrees) before E uses it.",
+                "gaze": {
+                  "m": 3.8,
+                  "deg": 34
+                },
+                "book": {
+                  "m": 2.3,
+                  "deg": 24
+                },
+                "swing": {
+                  "m": 1.9,
+                  "deg": 20
+                }
+              },
+              "swing": {
+                "$note": "The wheels swing the telescope to the next of the `of` best things up now: at most so fast, gathering way over easeS. wheel: turns of a wheel to one of the telescope. cord: how long the clock weight's cord is (m) when it is wound up and when it is run down.",
+                "of": 7,
+                "tiltDegPerS": 9,
+                "turnDegPerS": 17,
+                "easeS": 0.6,
+                "pull": 2.2,
+                "wheel": 6,
+                "orreryDegPerS": 2,
+                "cord": [
+                  0.5,
+                  1.15
+                ]
+              },
+              "lamps": [
+                [
+                  -3.4,
+                  2.1,
+                  -2.3
+                ],
+                [
+                  3.23,
+                  2.1,
+                  -2.53
+                ]
+              ],
+              "room": {
+                "inner": [
+                  8.4,
+                  8.4
+                ],
+                "h": 7.6,
+                "$note": "What the sound hears of the room (docs/js/worldsound.js reverb)."
+              },
+              "atlas": {
+                "$note": "The model's atlas strip, as the cathedral's: the cells that glow, and their colour.",
+                "size": 1024,
+                "rowY": [
+                  944,
+                  1024
+                ],
+                "x0": 512,
+                "cell": 64,
+                "glow": {
+                  "2": "#16264f",
+                  "5": "#ffcf86"
+                }
+              },
+              "light": {
+                "$note": "Night in the dome: two warm lanterns, a low fill so nothing is lost, and a cold gleam down through the slit on to the telescope. The scene is tone-mapped (ACES).",
+                "night": "#060a18",
+                "dusk": "#3b3f63",
+                "day": "#8db4d8",
+                "exposure": 1.1,
+                "glow": 1,
+                "hemi": {
+                  "sky": "#8b8fb0",
+                  "ground": "#4a3826",
+                  "at": 0.34
+                },
+                "env": {
+                  "top": "#9a98a8",
+                  "bottom": "#a87c4c",
+                  "lamp": "#fff0c8",
+                  "house": 0.26,
+                  "brass": 2.3
+                },
+                "lamps": {
+                  "colour": "#ffb060",
+                  "intensity": 1.5,
+                  "distanceM": 11,
+                  "decay": 1.6,
+                  "flicker": [
+                    0.8,
+                    0.12,
+                    0.05,
+                    0.03
+                  ]
+                },
+                "fill": {
+                  "at": [
+                    0,
+                    2.7,
+                    4.3
+                  ],
+                  "colour": "#ffbe7d",
+                  "intensity": 0.75,
+                  "distanceM": 9
+                },
+                "slit": {
+                  "colour": "#9fb8ff",
+                  "intensity": 0.55,
+                  "angleDeg": 17
+                },
+                "stars": {
+                  "faintest": 5.6,
+                  "farM": 300,
+                  "size": 8.5
+                }
+              }
+            }
           },
           "stables-timber": {
             "ownLook": true,
@@ -59243,7 +59430,9 @@ window.GAME_DATA = {
       "room": {
         "eyepiece": "Look through the telescope",
         "enter": "The astronomer is asleep. The telescope is yours.",
-        "leave": "Step back"
+        "leave": "Step back",
+        "book": "Open the logbook",
+        "swing": "Turn the telescope to {name}"
       },
       "pole": "The south pole of the sky",
       "compass": [

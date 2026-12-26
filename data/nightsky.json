@@ -1671,7 +1671,9 @@
     "room": {
       "eyepiece": "Look through the telescope",
       "enter": "The astronomer is asleep. The telescope is yours.",
-      "leave": "Step back"
+      "leave": "Step back",
+      "book": "Open the logbook",
+      "swing": "Turn the telescope to {name}"
     },
     "pole": "The south pole of the sky",
     "compass": [

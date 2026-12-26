@@ -1110,6 +1110,15 @@ stage are `docs/js/fishing.js`, the controls `docs/js/tackle.js`. Unlike the oth
 move (`cast`, `data/sea.json catch.byHand`), the table rolls the die and holds the limit, and only a game set with `hands` takes one.
 `node tools/check-fish.mjs` plays it; `tools/nobrowser/fish-proof.cjs` photographs or films a day (Addendum I, P-118).
 
+**Looking through the Observatory's telescope** is `components.json world.observatory`, and it is **off** until the designer has seen it
+(`live`; `?observatory=on` turns it on for one screen): the Observatory's red door leads into its own round room (`docs/js/observatory.js`,
+the `inside` of its model, drawn as the cathedral's hall is), where the wheels swing the telescope and the dome, and E at the telescope puts
+the real sky over the whole screen (`docs/js/stargaze.js`: the levers, the tours, the logbook, time travel). The sums are `docs/js/nightsky.js`
+over Astronomy Engine, the drawing `docs/js/skydraw.js`, the words `data/nightsky.json`, the stars `docs/world/sky/` (its README has the
+sources, licences and how right it is). It is the sky of the real place the town stands on, tonight. Looks only: the table never hears of it, and
+the card's peek is as it was. `node tools/check-nightsky.mjs` holds it to published figures; `docs/world/observatory.html` shows the controls;
+`tools/nobrowser/observatory-proof.cjs` walks in and plays it; `?seed=7&stand=observatory&observatory=on&in=1` is the room on the page.
+
 **Riding** is `components.json world.ride`: Q (or the bar's *Ride*) gets you up
 on your town's horse when it keeps one, and down again; going through a door
 gets you down. It is looks and feel only - not a move, and the table never hears
@@ -1333,6 +1342,7 @@ node tools/check-drive.mjs    # driving a train: every railway, by the crew and 
 node tools/check-rove.mjs     # pump cart, dog sled, paddle steamer, galley: every route, by the crew, a plain player and a careless one, always gets there
 node tools/check-fly.mjs      # flying an airship: every route, wind and crew, always ends moored at the mast
 node tools/check-fish.mjs     # fishing for yourself: every hand and weather, what the table allows, water beside every town that fishes (tools/nobrowser/fish-proof.cjs plays a day of it and films it)
+node tools/check-nightsky.mjs  # the Observatory's sky against published star places, planets, sunsets and eclipses, and every tour and card (tools/nobrowser/observatory-proof.cjs walks into the room)
 node tools/fish-balance.mjs [n]   # when a catch figure moves: n whole games on each water, fished six ways (slow; the figures go in P-118)
 node tools/check-botany.mjs   # the plant cards (P-119, switched off; ?botany=on): every USE is one the table can do, and finding, using, planting and naming play as written
 node tools/validate-art.mjs    # palette and layer contract

@@ -244,6 +244,9 @@ jobs:
       - name: The plant cards play as written, and stay switched off (P-119)
         run: node tools/check-botany.mjs
 
+      - name: The Observatory's sky is where the published figures say it is
+        run: node tools/check-nightsky.mjs
+
       # The 3D world's ground: the real samples in data/earth/ground/, classified
       # and cleared of what people built by data/ground.json, written for the page.
       - name: Check the 3D world's ground is current

@@ -691,6 +691,7 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .gaze .cab-lever { --lever-h: 176px; } .gaze-turn .wheel { min-height: 40px; } .gaze-turn button { min-height: 36px; }
   .gaze-strip { min-height: 0; width: min(560px, calc(100vw - 260px)); padding: 6px 12px; } .gaze-strip p.say { font-size: 14px; margin-top: 1px; }
   .gaze-leave { top: 8px; }
+  .gaze .cab-mid .cab-buttons i { display: none; } .gaze .cab-mid .cab-buttons { gap: 5px; } .gaze .cab-mid { gap: 6px; padding: 8px; }
   .gaze-low { left: 52%; right: var(--edge); max-width: none; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
   .gaze:not([data-panel=""]) .gaze-strip { left: var(--edge); transform: none; width: calc(50% - var(--edge) - 4px); }
   .gaze:not([data-panel=""]) .gaze-leave { display: none; }

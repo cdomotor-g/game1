@@ -156,6 +156,7 @@
 <script src="../js/magic.js"></script>
 <script src="../js/formchange.js"></script>
 <script src="../js/cathedral.js"></script>
+<script src="../js/observatory.js"></script>
 <script src="../js/shingles.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
@@ -465,7 +466,7 @@
     view.onPick = (x) => { if (x && names[x.kind] && x.kind !== 'airfield') show(x); };
     view.onAloft = () => hud();
     view.onRide = () => hud();
-    view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. Walk out through the door to leave.` : 'Outside.');
+    view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.');
     dawn();
     if (standing.length) { lookAtStand(standing[0]); return; }
     tut.start();
@@ -489,6 +490,8 @@
     const h = D.raw.components.buildingModel.heroes.models[D.byId.building.get(id).hero], q = new THREE.Vector3(0, 0, 1).applyQuaternion(g.quaternion), yaw = Math.atan2(q.x, q.z) + (((h && h.turn) || 0) * Math.PI) / 180 + 0.5;
     const x = g.position.x + Math.sin(yaw) * 17, z = g.position.z + Math.cos(yaw) * 17;
     Object.assign(view.you, { x, z, yaw: Math.atan2(g.position.x - x, g.position.z - z), pitch: 0.12 });
+    /* &in=1: and straight in at its door, once its hall has come */
+    if (params.get('in') === '1') { let n = 0; const go = setInterval(() => { view.goInside(id); if (view.hall() || ++n > 40) clearInterval(go); }, 400); }
   }
 
   /* ---- the computer players: every move a Table move, kept with yours */
@@ -1186,6 +1189,7 @@
     const here = view && view.inReach();
     /* at your own pasture with animals on the rope: pen them (data/husbandry.json) */
     if (here && here.kind === 'building' && here.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length) { act({ kind: 'pen' }); return; }
+    if (here && here.kind === 'observatory') { atTelescope(here.do); return; }
     if (here && here.kind !== 'airfield') show(here);
     else if (!here && !game.watch) { const n = herb.near(); if (n) show(n); }
   }
@@ -1362,12 +1366,23 @@
   }
   /** Ashore again: when you say so, or when the day ends (`quiet`: something else has the word). */
   function fishEnd(quiet) {
+    if (gaze) gazeEnd();
     if (!fishing) return;
     fishing = false; if (cab) { cab.close(); cab = null; } document.body.classList.remove('fishing');
     view.fishStop(); view.refresh(); hud();
     const n = T.castsToday(t, me).crates, fish = D.name('commodity', D.raw.sea.catch.fish);
     if (!quiet) toast(n ? fillIn(FSW().ended, { n: `${n} ${fish}` }) : FSW().endedNone);
   }
+  /* the Observatory's telescope (docs/js/observatory.js, docs/js/stargaze.js, components.json world.observatory): the sky over the whole screen until you step back. Looks only, never a move */
+  let gaze = null;
+  function atTelescope(what) {
+    const room = view.hall(); if (!room || !room.gaze || gaze) return;
+    if (what === 'swing') { room.swing(); Looks.sound('click'); return; }
+    hide(); view.you.keys.clear(); view.hold(true); Looks.sound('open');
+    gaze = room.gaze({ show: what === 'book' ? 'log' : null, done: () => { gaze = null; view.hold(false); } });
+  }
+  /** Your eye taken from the telescope because the day is over. */
+  function gazeEnd() { const g = gaze; gaze = null; if (g) g.leave(); }
   function rideButton() {
     if (rideAlongWhy()) return '';
     const tp = Journey.trip(D, t, me), home = tp.to === t.seats[me].place;
@@ -1784,6 +1799,7 @@
   /* ---- keys, the pad, the prompt, the hourglass */
   addEventListener('keydown', (e) => {
     if (!view || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (gaze) { if (!e.ctrlKey && !e.metaKey && !e.altKey && gaze.key(e, true)) e.preventDefault(); return; }
     if (CardView.isOpen()) return; /* a card or your cards is open: its own keys (docs/js/cardview.js) */
     const k = e.key.toLowerCase();
     if (cab && !e.ctrlKey && !e.metaKey && !e.altKey && cab.key(e, true)) { e.preventDefault(); return; }
@@ -1812,13 +1828,13 @@
     if (!game.watch && !dayOver && (k === 't' || k === 'c' || k === 'g' || k === 'x')) { const b = $({ t: 'b-town', c: 'b-choices', g: 'b-away', x: 'b-dig' }[k]); if (b && !b.hidden) b.click(); return; }
     view.you.keys.add(k);
   });
-  addEventListener('keyup', (e) => { if (view) view.you.keys.delete(e.key.toLowerCase()); if (cab) cab.key(e, false); });
+  addEventListener('keyup', (e) => { if (view) view.you.keys.delete(e.key.toLowerCase()); if (gaze) gaze.key(e, false); if (cab) cab.key(e, false); });
   $('use').onclick = use;
   /* the stockpile folds to its first lines (its fold button, or a press on it); the HUD folds it for you when there is no room */
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
+  const names = { observatory: (x) => x.name, airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   /* a building or a site you point at, as the pop-up says it: its trade's picture, its name, whose it is and how far its building has got.
      A building is named from further off than you can use it (docs/js/shingles.js; components.json world.shingle.aimM). */
   function namePlate(x) {

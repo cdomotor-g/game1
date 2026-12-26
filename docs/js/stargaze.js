@@ -46,6 +46,17 @@
     });
   }
 
+  /** The things best worth a look that stand well up now, best first, no more than two of a kind: what the wheel in the room swings the telescope to. */
+  function upNow(K, ms, home, n) {
+    const kinds = {}, out = [];
+    for (const t of [...K.targets.values()].sort((a, b) => b.best - a.best)) {
+      if (out.length >= n) break; if (t.kind.endsWith('eclipse') || (kinds[t.kind] || 0) >= 2) continue; const h = K.height(t, ms, home); if (h < 22 || h > 80) continue; kinds[t.kind] = (kinds[t.kind] || 0) + 1; out.push(t);
+    }
+    return out;
+  }
+  /** The best picture in the stars that is well up now. */
+  function first(K, ms, home) { let best = null; for (const t of K.targets.values()) if (t.kind === 'constellation') { const h = K.height(t, ms, home); if (h > 22 && h < 78 && (!best || t.best > best.best)) best = t; } return best; }
+
   /**
    * `o`: K (NightSky.create's), D (SkyDraw.create's), place { id, name, lat, lon } (your town), leave() (you step back), faint (where the
    * faint stars' file is), still (true: no clock of its own; call frame(dt) yourself), now (the moment, for a check).
@@ -334,17 +345,19 @@
       text(N.lens, W.eyepieces[s.zoom]); B.names.classList.toggle('on', names); B.follow.classList.toggle('on', s.follow);
     }
     /** Point at the best picture in the stars that is up now, to open on. */
-    function look() { let best = null; for (const t of K.targets.values()) if (t.kind === 'constellation') { const h = K.height(t, ms, place); if (h > 22 && h < 78 && (!best || t.best > best.best)) best = t; } if (best) visit(best, 'eye'); }
+    function look() { const best = first(K, ms, place); if (best) visit(best, 'eye'); }
 
     let tick = null, was = 0;
     function run(t) { const dt = was ? clamp((t - was) / 1000, 0, 0.1) : 0; was = t; frame(dt); tick = requestAnimationFrame(run); }
     function close() { if (tick) cancelAnimationFrame(tick); tick = null; removeEventListener('resize', onSize); el.remove(); document.body.classList.remove('gazing'); }
     const onSize = () => { drawn = -1; }; addEventListener('resize', onSize);
-    look(); if (book.found && s.going) { const h = s.going.at(K.frame(ms, place)), q = M.toAltAz(h); s.az = M.turn(q.az - 24); s.dome = s.az; s.alt = Math.max(12, q.alt - 12); }
+    /* `from`: where the telescope in the room stands (docs/js/observatory.js), so your eye goes to what it is already on */
+    if (o.from) { s.alt = o.from.alt; s.az = s.dome = M.turn(o.from.az); const t = K.targets.get(o.from.target); if (t && (altAz(t) || { alt: 0 }).alt > 5) visit(t, 'eye'); }
+    else { look(); if (s.going) { const h = s.going.at(K.frame(ms, place)), q = M.toAltAz(h); s.az = M.turn(q.az - 24); s.dome = s.az; s.alt = Math.max(12, q.alt - 12); } }
     if (!o.still) tick = requestAnimationFrame(run);
-    return { el, key, frame, close, visit, tap, jump: (id) => { const x = K.data.eclipses.find((q) => q.id === id); jump(K.eclipse(x), x, K.places.get(x.place)); }, start: (id) => start(K.data.tours.find((t) => t.id === id)), next, show: (k) => (k === 'time' ? showTime() : openSheet(k)), shut, card: (id) => { const t = K.targets.get(id); visit(t); showCard(t); }, find: (id) => find(K.targets.get(id)), lens, log: (id) => log(K.targets.get(id), true), draw: () => {},
+    return { el, key, frame, close, leave, visit, tap, jump: (id) => { const x = K.data.eclipses.find((q) => q.id === id); jump(K.eclipse(x), x, K.places.get(x.place)); }, start: (id) => start(K.data.tours.find((t) => t.id === id)), next, show: (k) => (k === 'time' ? showTime() : openSheet(k)), shut, card: (id) => { const t = K.targets.get(id); visit(t); showCard(t); }, find: (id) => find(K.targets.get(id)), lens, log: (id) => log(K.targets.get(id), true), draw: () => {},
       state: () => ({ ms, place: place.id, alt: s.alt, az: s.az, dome: s.dome, deg: s.deg, zoom: s.zoom, follow: s.follow, going: !!s.going, chosen: chosen && (chosen.id || chosen.name), ring: ring && ring.name, panel, sheet: el.dataset.sheet || null, tour: tour && { id: tour.def.id, i: tour.i, n: tour.steps.length }, found: count(), rate: effective(), live, eclipse: ecl && ecl.e.kind, cover: last && last.cover.share, light: last && last.light }) };
   }
 
-  global.Stargaze = { create, plan, KEY };
+  global.Stargaze = { create, plan, upNow, first, KEY };
 })(typeof window !== 'undefined' ? window : globalThis);
