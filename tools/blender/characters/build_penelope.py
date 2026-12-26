@@ -77,7 +77,7 @@ def grid_weights(o, W, bones):
 
 
 # ------------------------------------------------------------------ the gown's top
-NECK = (0.0, 0.034, 0.084, 0.084, 0.076)                                         # the neckline seen from above: middle x, y; half width, front, back
+NECK = (0.0, 0.034, 0.076, 0.116, 0.072)                                         # the neckline seen from above: middle x, y; half width, front, back
 
 
 def in_neck(x, y, k=1.0):
@@ -146,25 +146,24 @@ def gown_top(up, ref):
 
 def ruffle(bv, ref_w):
     """a narrow cream frill round the neck of the shift, in ripples"""
-    M = 73
-    th = np.linspace(0, TAU, M)
+    M = 41                                                                       # only as far as the shawl leaves open: beyond that it would come through
+    th = np.linspace(-1.35, 1.35, M)
     cx, cy, a, f, b = NECK
     rows = []
     for k, up, rip in ((1.10, 0.000, 0.0), (1.06, 0.0045, 0.0012), (0.98, 0.0075, 0.0030), (0.89, 0.0060, 0.0045), (0.86, 0.0010, 0.0030)):
-        p = []
+        p, sink = [], []
         for i, t in enumerate(th):
             x, y = cx + a * k * math.sin(t), cy - (f if math.cos(t) > 0 else b) * k * math.cos(t)
             h = bv.ray_cast(Vector((x, y, 1.62)), Vector((0, 0, -1)))[0]
             p.append((x, y, (h.z if h else 1.44)))
+            sink.append(np.interp(abs(x), [0.040, 0.058], [0, 1]))
         p = np.array(p)
         for _ in range(2):
-            z = p[:-1, 2]
-            p[:-1, 2] = (np.roll(z, 1) + 2 * z + np.roll(z, -1)) / 4
-            p[-1] = p[0]
+            p[1:-1, 2] = (p[:-2, 2] + 2 * p[1:-1, 2] + p[2:, 2]) / 4
         w = np.sin(th * 24) + 0.4 * np.sin(th * 11 + 1)
-        p[:, 2] += up + rip * w
+        p[:, 2] += (up + rip * w) * (1 - np.array(sink)) - 0.004 * np.array(sink)
         rows.append(p)
-    o = grid("Penelope_Ruffle", rows, lambda j, i: P.at("cuff", i, 0.2 + 0.6 * j), flip=True)
+    o = grid("Penelope_Ruffle", rows, lambda j, i: P.at("cuff", 0.6 * i, 0.2 + 0.6 * j), flip=True)
     C.transfer_weights(o, ref_w, 1)
     return o
 
@@ -255,7 +254,7 @@ def bib(bv, ref):
     """the apron's breast, lying on the gown; its top is under the shawl"""
     M, R = 15, 13
     G = []
-    for j, z in enumerate(np.linspace(1.092, 1.392, R)):
+    for j, z in enumerate(np.linspace(1.092, 1.372, R)):
         hw = np.interp(z, [1.092, 1.20, 1.30, 1.40], [0.086, 0.092, 0.092, 0.080])
         row = []
         for i, x in enumerate(np.linspace(-hw, hw, M)):
@@ -329,23 +328,24 @@ def cord(S):
     return [belt, bow, ends]
 
 
-def knot(bv, rim, edge, ref):
+def knot(bv, edge, ref):
     """the shawl tied at her breast: a lump of cloth, a turn over it, and two tails lying down her front"""
     c = (edge[0] + edge[1]) / 2
     y = bv.ray_cast(Vector((0, -0.5, c[2])), Vector((0, 1, 0)))[0].y - 0.022
-    c = np.array([0.0, min(y, c[1]) - 0.004, c[2] + 0.004])
+    c = np.array([0.0, min(y, c[1]) - 0.004, c[2] + 0.010])
     print("KNOT", c.round(3), "edges", edge.round(3).tolist())
-    runs = [(c + np.array([(-0.030, 0.012, 0.010), (-0.018, 0.000, 0.005), (0.0, -0.007, 0.0), (0.018, -0.001, -0.004), (0.030, 0.012, -0.006)]), [0.010, 0.0175, 0.0205, 0.0175, 0.010], 2),
-            (c + np.array([(0.012, 0.012, 0.024), (0.006, -0.012, 0.019), (-0.002, -0.022, 0.002), (-0.006, -0.014, -0.017), (-0.006, 0.010, -0.024)]), [0.008, 0.0115, 0.0125, 0.0115, 0.008], 2)]
+    runs = [(c + np.array([(-0.030, 0.012, 0.010), (-0.018, 0.000, 0.005), (0.0, -0.007, 0.0), (0.018, -0.001, -0.004), (0.030, 0.012, -0.006)]), [0.012, 0.0205, 0.0245, 0.0205, 0.012], 2),
+            (c + np.array([(0.014, 0.012, 0.028), (0.008, -0.013, 0.023), (-0.001, -0.026, 0.003), (-0.006, -0.016, -0.020), (-0.007, 0.010, -0.028)]), [0.010, 0.0140, 0.0155, 0.0140, 0.010], 2)]
     lump = tubes("Penelope_Knot", runs, 8, "cord")
     lay = lump.data.uv_layers.active
     for l in lay.data:
         a, b = l.uv
         u0, v0, u1, v1 = AP.TILES["cord"]
         l.uv = P.cloth_at("tail", 0.15 + 0.7 * (a - u0) / (u1 - u0), 0.55 + 0.4 * (b - v0) / (v1 - v0))
-    C.transfer_weights(lump, ref, 2)
+    chest = lambda i, p: {"spine_03": 1.0}                                       # as the shawl's two ends
+    C.set_weights(lump, chest)
     out = [lump]
-    for k, (dx, ln, wd, lift) in enumerate(((-0.040, 0.170, 0.050, 0.006), (0.030, 0.200, 0.056, 0.012))):
+    for k, (dx, ln, wd, lift) in enumerate(((-0.044, 0.185, 0.066, 0.006), (0.034, 0.215, 0.070, 0.012))):
         R, M = 12, 7
         G = []
         for j, t in enumerate(np.linspace(0, 1, R)):
@@ -367,19 +367,6 @@ def knot(bv, rim, edge, ref):
         C.transfer_weights(o, ref, 2)
         out.append(o)
     return out
-
-
-def rim_tube(rim, W, bones):
-    """the shawl's edge rolled over: it gives the thin cloth a thickness round her neck"""
-    n = len(rim)
-    r = np.interp(rim[:, 2], [1.33, 1.42, 1.48], [0.0060, 0.0075, 0.0105])         # thick where it is folded back round her neck
-    o = tubes("Penelope_Rim", [(rim, r, 1)], 5, "cord")
-    lay = o.data.uv_layers.active
-    for l in o.data.loops:
-        i, k = divmod(l.vertex_index, 5)
-        lay.data[l.index].uv = P.cloth_at("shawl", i / n, 0.90 + 0.015 * k)
-    grid_weights(o, np.repeat(W, 5, 0), bones)
-    return o
 
 
 # ------------------------------------------------------------------ the shade
@@ -451,8 +438,9 @@ def main():
     for l in lay.data:
         l.uv = P.at("hands", (l.uv[0] - lo[0]) / (hi[0] - lo[0]), (l.uv[1] - lo[1]) / (hi[1] - lo[1]), 0.5)
     face = D("Superhero_Female")
-    blush = H.marks(face, [(0.55, 40, [(0.032, 1.628), (0.046, 1.634)])], 26)
-    atlas = P.atlas(skin, htex, (lo[0], lo[1], hi[0], hi[1]), A.neck_mask(face), AH.brow_hairs(face), AH.lids(face), H.marks(face, H.LINES), blush, H.marks(face, H.baby_hairs(), 0.8))
+    H.older(face)
+    blush, sunk = H.marks(face, H.RUDDY, 26), H.marks(face, H.SUNK, 18)
+    atlas = P.atlas(skin, htex, (lo[0], lo[1], hi[0], hi[1]), A.neck_mask(face), AH.brow_hairs(face), AH.lids(face), H.marks(face, H.LINES), blush, sunk)
     cloth = P.cloths()
 
     up = whole_upper(D("Female_Ranger_Arms"), B.pts(hands))
@@ -499,7 +487,7 @@ def main():
     up.data.normals_split_custom_set_from_vertices(N)
     C.transfer_weights(up, ref, 3)
     A.uvs(up, lambda p, q: [P.at("skin", 0.5 + v.x / 1.3, 0.1 + (v.z - 1.2) * 1.2 + 0.8 * (v.y + 0.12)) for v in q])
-    B.apply(hands, "DECIMATE", ratio=0.68)
+    B.apply(hands, "DECIMATE", ratio=0.58)
     for o in (up, hands):                                                        # forearm and hand turn into each other over the wrist's length: with a bone each they came apart in a step
         wr = {}
         for v in o.data.vertices:
@@ -533,6 +521,11 @@ def main():
         C.set_weights(o, lambda i, p: B.leg_weights(p, s, "leg"))
         on_atlas.append(o)
     on_atlas += shoes()
+    bm = bmesh.new()                                                             # the head's neck cut level: Athena's cut leaves whole triangles, a ragged edge
+    bm.from_mesh(face.data)
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 1.5085), plane_no=(0, 0, 1), clear_inner=True)
+    bm.to_mesh(face.data)
+    bm.free()
     ho, e, b = A.head(None)
     lash = b.data.uv_layers.active                                               # her lashes are her hair's brown, not a painted line
     for l in lash.data:
@@ -561,9 +554,16 @@ def main():
     on_cloth.append(ap)
     on_atlas.append(lining)
     on_atlas += cord(S)
-    W = Q.Shawl(arm, ref, both)
-    sh, fr, rim, rw = Q.shawl(W, lambda a, b: P.cloth_at("shawl", a, b), lambda a, b: P.cloth_at("fringe", a, b))
-    on_cloth += [sh, rim_tube(rim, rw, W.bones)]
+    W = Q.Shawl(arm, gown, [bb, up], [o for o in on_atlas if "Cuff" in o.name])
+    bm = bmesh.new()
+    bm.from_mesh(gown.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(W.hid[v.index] for v in f.verts)], context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(gown.data)
+    bm.free()
+    sh, fr = Q.shawl(W, lambda a, b: P.cloth_at("shawl", a, b), lambda a, b: P.cloth_at("fringe", a, b))
+    on_cloth.append(sh)
     bbib = dg(bb)
 
     class Front:
@@ -571,7 +571,7 @@ def main():
             h = [t.ray_cast(Vector(o), Vector(d)) for t in (bgown, bbib)]
             h = [q for q in h if q[0] is not None]
             return min(h, key=lambda q: q[3]) if h else (None, None, None, None)
-    on_cloth += knot(Front(), rim, np.array([W.G[-1, 0], W.G[-1, -1]]), ref)
+    on_cloth += knot(Front(), np.array([W.G[len(W.G) // 2, 0], W.G[len(W.G) // 2, -1]]), ref)
     for n in [o.name for o in bpy.data.objects if o.type == "MESH" and ("Ranger" in o.name or o.name in ("Icosphere", "ref"))]:
         bpy.data.objects.remove(D(n))
     heads = [ho, e, b]

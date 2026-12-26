@@ -6,12 +6,14 @@ A model waits here until the designer approves it. `living-test-villager-colab.g
 
 ## penelope.glb: waiting for the designer (26 Dec 2026)
 
-Penelope (CHR-16), built on `ranger-woman` by `build_penelope.py` from her approved sheet. 32,886 triangles, 2.94 MB, 65 bones, seven clips. Not in the game:
+Penelope (CHR-16), built on `ranger-woman` by `build_penelope.py` from her approved sheet. 31,848 triangles, 2.98 MB, 65 bones, seven clips. Not in the game:
 waiting for the designer. Photographed in a private copy of the running game with `tools/nobrowser/hero-proof.cjs`; not tried on a phone.
 
-Still off: her hair is smoother and more solid than the sheet's, and her face a little younger; the shawl stands full at the shoulders, sits open at the
-neck, and its point behind stops short of the waist; kneeling, the toe of her front shoe comes through the apron; running, a few small blue specks show near
-the apron's hem for a moment, and a bit of shin from low behind.
+Round 2, after the designer saw round 1 and said "Touch up first": an older, lined face; loose greying waves, a fuller coiled bun and stray wisps; the shawl
+laid close round the neck and shoulders, its point behind reaching the waist; no ragged line where the neck meets the body.
+
+Still off: her hair is chunkier than the sheet's fine strands, and the shawl shows a little chest above the knot; kneeling, the toe of her front shoe comes
+through the apron; running, a few small specks show near the apron's hem for a moment, and a bit of shin from low behind.
 
 **Licence.** The body, head and clips are CC0 (Quaternius); everything else was made in this repository.
 

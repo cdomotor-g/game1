@@ -32,7 +32,7 @@ The spec wins over the sheet. Where the picture slips, Blender follows this list
 
 - **Skirt**: a closed gown to the ankle, the hardest cloth yet: Athena's is open down one side and this one is not. Drape and teach it (`skirt`, `over_knees`), with extra fullness at the front for the jog and the kneel.
 - **Apron**: lies on the skirt and follows it exactly, a finger's width in front.
-- **Shawl**: laid over the shoulders as cloth and skinned to the arms, like Athena's goatskin.
+- **Shawl**: laid close over the gown with her arms down, and moved by the gown's own weights.
 - **Hair**: fixed to the head; the bun must clear the shawl when she looks up.
 
 ## What there is to reuse

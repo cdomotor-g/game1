@@ -1,9 +1,10 @@
-"""Penelope: her gown's skirt and her shawl, hung and taught by the villager's cloak tool, and the apron that lies on the skirt.
+"""Penelope: her gown's skirt, hung and taught by the villager's cloak tool, the apron that lies on the skirt, and the shawl laid round her.
 
 What is new here against Athena's (athena_goddess_cloth.py):
   - the skirt is CLOSED: the drape's two free edges are tied to each other down the middle of the back, and made one again after the bones are taught;
   - the apron is the skirt's own front let out a finger, with the skirt's own weights, so the two can never cross;
-  - the shawl is a short cloth whose lower edge is not level: every column of the grid has its own length (a point behind, short over the arms, both front edges held at the knot).
+  - the shawl is not hung at all: hung cloth stood off her like a cape. Its grid is laid on her body with her arms at her sides, pulled taut over the hollows, and every row runs from the knot round her and back to the knot, as the folds of a tied
+    shawl do.
 """
 import hashlib
 import math
@@ -75,128 +76,25 @@ def skirt_solids(M, H):
 
 
 # ------------------------------------------------------------------ the shawl
-WNC, WNR, WPIN = 60, 16, 4
-FRONT = [(1.500, 62), (1.487, 58), (1.470, 50), (1.448, 42), (1.420, 34), (1.395, 25), (1.365, 14), (1.340, 6), (1.250, 5)]                     # where the front edges run: from the sides of her neck down to the knot
-CZ = [1.500, 1.487, 1.470, 1.448]
-TOP = [(0.076, 0.066, 0.066), (0.098, 0.080, 0.076), (0.128, 0.094, 0.086), (0.164, 0.104, 0.094), (0.196, 0.110, 0.100)]
-KNOT = 1.338
-
-
-def shawl_foot(s):
-    """how low the shawl hangs: x 0 down the middle of her back, 1 at the front edges"""
-    x = np.abs(np.asarray(s) - 0.5) * 2
-    return np.interp(x, [0, 0.08, 0.20, 0.36, 0.50, 0.68, 0.84, 1.0], [1.090, 1.116, 1.164, 1.216, 1.232, 1.236, 1.268, KNOT - 0.022])
-
-
-def shawl_ring(z, th):
-    """the outline round her and her hanging arms at height z, in direction th"""
-    sh, el = np.array(VK.SHOULDER), np.array(VK.ELBOW)
-    c, ball = np.array([0.0, 0.050]), 0.088
-    t = np.clip((sh[2] - z) / (sh[2] - el[2]), 0, 1)
-    a = sh + (el - sh) * t
-    r = 0.076 - 0.006 * t + VK.CLEAR
-    dz, low = max(0.0, z - sh[2]), max(0.0, el[2] - z)
-    discs = []
-    if dz < ball:
-        rr, k = math.sqrt(max(0.0, ball ** 2 - dz ** 2)), 1 - dz / ball
-        discs += [(s * (a[0] * (0.55 + 0.45 * k) + 0.02 * low), a[1], min(r, rr)) for s in (1, -1)]
-    zs = [1.05, 1.12, 1.24, 1.33, 1.40, 1.44, 1.51]
-    tw, tb = np.interp(z, zs, [0.165, 0.150, 0.160, 0.165, 0.160, 0.13, 0.08]), np.interp(z, zs, [0.125, 0.120, 0.135, 0.140, 0.125, 0.100, 0.072])
-    discs += [(s * max(0.0, tw - tb), 0.040, tb + 0.010) for s in (1, -1)]
-    if 1.18 < z < 1.42:                                                          # her breast
-        discs += [(s * 0.060, -0.022, 0.120 * math.sqrt(max(0.05, 1 - ((z - 1.30) / 0.13) ** 2))) for s in (1, -1)]
-    return VK.hull_radius(discs, c, np.atleast_1d(th))
-
-
-def shawl_cut(old_top):
-    P = np.zeros((WNR + 1, WNC + 1, 3))
-    S = np.linspace(0, 1, WNC + 1)
-    foot = shawl_foot(S)
-    c = np.array([0.0, 0.050])
-    P[:WPIN] = old_top[:WPIN]
-    for i, s in enumerate(S):
-        for j in range(WPIN, WNR + 1):
-            q = (j - WPIN + 1) / (WNR - WPIN + 1)
-            z = CZ[-1] + (foot[i] - CZ[-1]) * q
-            e = math.radians(VK.lerp_table(FRONT, z))
-            th = e + (TAU - 2 * e) * s
-            R = shawl_ring(z, th)[0]
-            f = q ** 1.2
-            R *= 1 + (0.020 * math.sin(th * 7 + 0.6) + 0.012 * math.sin(th * 13 + 1.9)) * f * min(1, 4 * s, 4 * (1 - s))
-            P[j, i] = (c[0] + R * math.sin(th), c[1] - R * math.cos(th), z)
-    return P
-
-
-def shawl_solids(M, H):
-    x = lambda n, p: (M[n] @ np.array([*p, 1.0]))[:3]
-    C = []
-    for s, q in (("l", 1), ("r", -1)):
-        u, e, h = H["upperarm_" + s], H["lowerarm_" + s], H["hand_" + s]
-        C.append((u, u + (e - u) * 0.45, 0.050, 0.061))
-        C.append((u + (e - u) * 0.45, e, 0.061, 0.074))
-        C.append((e, e + (h - e) * 0.35, 0.078, 0.070))
-        C.append((e + (h - e) * 0.35, h, 0.054, 0.048))
-        C.append((x("clavicle_" + s, (q * 0.06, 0.05, 1.416)), u, 0.052, 0.050))
-        C.append((x("spine_03", (q * 0.060, -0.022, 1.30)), x("spine_03", (q * 0.050, -0.002, 1.35)), 0.126, 0.118))
-        C.append((x("clavicle_" + s, (q * 0.045, -0.024, 1.392)), x("clavicle_" + s, (q * 0.115, -0.010, 1.392)), 0.098, 0.088))
-    C.append((x("spine_03", (-0.075, 0.040, 1.33)), x("spine_03", (0.075, 0.040, 1.33)), 0.142, 0.142))
-    C.append((x("spine_02", (-0.045, 0.030, 1.20)), x("spine_02", (0.045, 0.030, 1.20)), 0.130, 0.130))
-    C.append((x("pelvis", (-0.05, 0.040, 1.03)), x("pelvis", (0.05, 0.040, 1.03)), 0.140, 0.140))
-    return [np.concatenate([np.asarray(a), np.asarray(b), [r0, r1]]) for a, b, r0, r1 in C]
-
-
-HELD = np.array([1.0, 1.0, 0.6, 0.3, 0.12])                                      # how firmly the columns next to the front edge are held
-
-
-class Knotted(VK.Cloth):
-    """the front edges are tied at her breast from the first moment: they go where her breast goes, as the rows round her neck show it"""
-
-    def __init__(self, P):
-        super().__init__(P)
-        self.ref = P.copy()
-        self.free[:, :2] = self.free[:, -2:] = 0
-
-    def step(self, top, caps, sub=1, iters=22, g=0.010, M=None):
-        a, b = self.ref[:VK.PIN].reshape(-1, 3), np.asarray(top).reshape(-1, 3)
-        ca, cb = a.mean(0), b.mean(0)
-        u, _, vt = np.linalg.svd((a - ca).T @ (b - cb))
-        d = np.diag([1, 1, np.sign(np.linalg.det(u @ vt))])
-        want = (self.ref - ca) @ (u @ d @ vt) + cb
-        k = len(HELD)
-        for _ in range(sub):
-            for q, h in enumerate(HELD):
-                for c in (q, -1 - q):
-                    self.P[VK.PIN:, c] += h * (want[VK.PIN:, c] - self.P[VK.PIN:, c])
-            super().step(top, caps, 1, iters, g, M)
-        for q in (0, 1):
-            for c in (q, -1 - q):
-                self.P[VK.PIN:, c] = want[VK.PIN:, c]
+# It is not hung by the drape: a shawl wrapped close is laid on her instead, further down (Shawl), standing with her arms at her sides, and taken back to the bind pose.
 
 
 # ------------------------------------------------------------------ running the tool
-def run(kind, arm, src, skin=None):
+def run(kind, arm, src):
     """-> rest (rows, cols, 3), weights (rows, cols, bones), bones. Kept in TEMP under a print of everything it depends on."""
     names = ("NC", "NR", "PIN", "BONES", "cut", "solids", "SHOULDER", "ELBOW", "WRIST", "Cloth")
     keep = {k: getattr(VK, k) for k in names}
-    kk = {k: getattr(K, k) for k in ("FRONT", "RIGHT", "CZ", "TOP")}
     VK.SHOULDER, VK.ELBOW, VK.WRIST = (0.160, 0.055, 1.412), (0.226, 0.075, 1.182), (0.255, -0.030, 0.950)
-    if kind == "shawl":
-        VK.NC, VK.NR, VK.PIN, VK.cut, VK.solids, VK.Cloth = WNC, WNR, WPIN, shawl_cut, shawl_solids, Knotted
-        K.FRONT = K.RIGHT = FRONT
-        K.TOP = TOP
-        top = K.cloak_top(skin, 5)
-    else:
-        VK.NC, VK.NR, VK.PIN, VK.cut, VK.solids, VK.Cloth = SNC, SNR, 3, skirt_cut, skirt_solids, Closed
-        VK.BONES = list(K.SBONES)
-        Closed.catch = lambda self, M, H: None
-        top = skirt_cut()
+    VK.NC, VK.NR, VK.PIN, VK.cut, VK.solids, VK.Cloth = SNC, SNR, 3, skirt_cut, skirt_solids, Closed
+    VK.BONES = list(K.SBONES)
+    Closed.catch = lambda self, M, H: None
+    top = skirt_cut()
     w = K.near_weights(top[:VK.PIN].reshape(-1, 3), src, VK.BONES)
-    if kind == "skirt":
-        w = w.reshape(VK.PIN, VK.NC + 1, -1)
-        w[:, 0] = w[:, -1] = (w[:, 0] + w[:, -1]) / 2
-        w = w.reshape(-1, w.shape[-1])
+    w = w.reshape(VK.PIN, VK.NC + 1, -1)
+    w[:, 0] = w[:, -1] = (w[:, 0] + w[:, -1]) / 2
+    w = w.reshape(-1, w.shape[-1])
     me = open(__file__).read().split("# ---- after the drape")[0]
-    cut = {"skirt": (me.split("# ------------------------------------------------------------------ the shawl")[0]), "shawl": me[me.index("the shawl\nWNC"):]}[kind]
+    cut = me.split("# ------------------------------------------------------------------ the shawl")[0]
     text = open(VK.__file__).read() + cut + "2"
     key = hashlib.sha1((kind + text).encode() + np.round(w, 2).tobytes() + np.round(top, 3).tobytes()).hexdigest()[:12]
     path = os.path.join(os.environ.get("TEMP", "/tmp"), "penelope_%s_%s.npz" % (kind, key))
@@ -206,13 +104,11 @@ def run(kind, arm, src, skin=None):
     d = np.load(path)
     rest, W, tag = d["rest"], d["W"], [str(t) for t in d["tag"]]
     shape = (VK.NR + 1, VK.NC + 1, -1)
-    W = (over_heels if kind == "skirt" else over_arms)(rest.reshape(shape), W.reshape(shape).copy(), list(VK.BONES)).reshape(-1, len(VK.BONES))
-    rest = settle(d["T"], d["Ms"], rest.copy(), W, d["So"], [VK.COUNT.get(t, 1) / tag.count(t) for t in tag], VK.PIN * (VK.NC + 1), kind, stiff=0.6 if kind == "skirt" else 1.0)
+    W = over_heels(rest.reshape(shape), W.reshape(shape).copy(), list(VK.BONES)).reshape(-1, len(VK.BONES))
+    rest = settle(d["T"], d["Ms"], rest.copy(), W, d["So"], [VK.COUNT.get(t, 1) / tag.count(t) for t in tag], VK.PIN * (VK.NC + 1), kind)
     n, m, bones = VK.NR + 1, VK.NC + 1, list(VK.BONES)
     for k, v in keep.items():
         setattr(VK, k, v)
-    for k, v in kk.items():
-        setattr(K, k, v)
     return rest.reshape(n, m, 3), W.reshape(n, m, -1), bones
 
 
@@ -237,32 +133,6 @@ def over_heels(G, W, bones):
         S[1:-1] = (S[:-2] + 2 * S[1:-1] + S[2:]) / 4
         S[:3] = out[:3]
         out = S
-    return K.four(out)
-
-
-def over_arms(G, W, bones):
-    """the shawl's shoulders go with her arms, its front edges and its middle with her breast"""
-    ax = np.abs(G[..., 0])
-    a = np.clip((ax - 0.100) / 0.150, 0, 1)
-    a = 0.92 * a * a * (3 - 2 * a)
-    out = W.copy()
-    for s, q in (("l", 1), ("r", -1)):
-        k = (a * (q * G[..., 0] > 0))[..., None]
-        E = np.zeros(W.shape[-1])
-        E[bones.index("upperarm_" + s)] = 1
-        out = out * (1 - k) + E * k
-    n = W.shape[1] - 1
-    edge = np.minimum(np.arange(n + 1), n - np.arange(n + 1))
-    k = np.interp(edge, [0, 1, 3, 9], [1, 1, 0.85, 0])[None, :, None] * np.ones(W.shape[:2] + (1,))
-    E = np.zeros(W.shape[-1])
-    E[bones.index("spine_03")] = 1
-    for _ in range(8):
-        S = out.copy()
-        S[1:-1] = (out[:-2] + 2 * out[1:-1] + out[2:]) / 4
-        S[:, 1:-1] = (S[:, :-2] + 2 * S[:, 1:-1] + S[:, 2:]) / 4
-        out = S
-    out[VK.PIN:] = (out * (1 - k) + E * k)[VK.PIN:]
-    out[:VK.PIN] = W[:VK.PIN]
     return K.four(out)
 
 
@@ -292,7 +162,7 @@ def settle(T, Mats, rest, W, solid, count, npin, kind, rounds=7, stiff=0.6):
         out = VK.skin(rest, W, Mats)
         pen = 0
         for f in range(F):
-            d = VK.push_out(out[f].copy(), solid[f], extra=0.014 if kind == "skirt" else 0.010) - out[f]
+            d = VK.push_out(out[f].copy(), solid[f], extra=0.014) - out[f]
             pen += (np.linalg.norm(d, axis=1) > 0.012).sum()
             T[f] = T[f] + 0.8 * d
     err = np.linalg.norm(out - base, axis=2)
@@ -507,46 +377,259 @@ def apron(S, uv, inside, arm):
     return out, o
 
 
-class Shawl:
-    def __init__(self, arm, src, skin):
-        self.G, self.W, self.bones = run("shawl", arm, src, skin)
-        self.n = K.normals(self.G)
-
-    def at(self, r, s):
-        r, s = np.broadcast_arrays(np.asarray(r, float), np.asarray(s, float))
-        c = s * WNC
-        P, n, w = (K.resample(A, r, c) for A in (self.G, self.n, self.W))
-        return P, n / np.linalg.norm(n, axis=-1, keepdims=True), w
+# half of the shawl's inner edge, from the knot at her breast up the side of her neck to the nape (across, back, height; back None: it lies on her there), and half of its outer one (angle from the front, height)
+INNER = [(0.003, None, 1.368), (0.012, None, 1.390), (0.027, None, 1.418), (0.042, None, 1.448), (0.0590, -0.006, 1.478), (0.0655, 0.024, 1.500), (0.0645, 0.056, 1.514), (0.0490, 0.088, 1.523), (0.0250, 0.1055, 1.527), (0.0, 0.1095, 1.528)]
+OUTER = [(3, 1.340), (14, 1.322), (32, 1.303), (55, 1.288), (80, 1.272), (103, 1.254), (120, 1.212), (136, 1.158), (150, 1.126), (165, 1.104), (180, 1.088)]
+MIDDLE = np.array([0.0, 0.045, 1.22])                                            # what it is wrapped round, seen from here
+ROLL = 0.0100                                                                    # how thick its folded edge is
 
 
 def wfold(s, q):
-    """the shawl's folds (q 0 at her neck, 1 at the edge): they run from the knot up over her shoulders and round her neck, and die away down the back"""
+    """the shawl's folds (q 0 at her neck, 1 at the edge). Every row runs from the knot round her and back to the knot, so a fold that keeps to its row fans out from the knot, over her shoulder and round behind her neck. They are deep near the
+    knot and near her neck, and die away down her back and over her arms"""
     x = np.abs(s - 0.5) * 2
-    front = np.clip((x - 0.35) / 0.45, 0, 1)
-    wave = 0.5 + 0.5 * np.sin(TAU * (3.4 * q ** 0.8 + 0.30 * np.sin(s * TAU * 2 + 0.7) + 0.10 * np.sin(s * 40)))
-    return np.sin(np.pi * np.clip(q * 1.02, 0, 1)) ** 0.5 * wave ** 1.2, front
+    front = np.clip((x - 0.30) / 0.45, 0, 1)
+    wob = 0.10 * np.sin(s * TAU * 2 + 0.7) + 0.05 * np.sin(s * TAU * 5 + 2)
+    wave = (0.5 + 0.5 * np.sin(TAU * (4.4 * q ** 0.72 + wob + 0.05))) ** 0.75
+    deep = np.maximum(np.clip(1.15 - 1.5 * q, 0, 1), front * np.clip(1.25 - q, 0, 1) ** 0.7)
+    return wave * deep, front, deep
+
+
+class Shawl:
+    """laid on her as she stands with her arms at her sides: taut from her neck over her shoulders and upper arms, straight across every hollow, and weighted as the gown under it"""
+
+    def __init__(self, arm, gown, extra, over):
+        import bpy
+        from mathutils import Matrix, Vector
+        from mathutils.bvhtree import BVHTree
+        names = [b.name for b in arm.data.bones]
+        if arm.animation_data:                                                   # whatever clip it was left in
+            arm.animation_data.action = None
+        for pb in arm.pose.bones:
+            pb.matrix_basis = Matrix()
+        bpy.context.view_layer.update()
+        for s, a in (("l", 1), ("r", -1)):
+            pb = arm.pose.bones["upperarm_" + s]
+            h = arm.data.bones["upperarm_" + s].head_local
+            pb.matrix = Matrix.Translation(h) @ Matrix.Rotation(math.radians(70 * a), 4, "Y") @ Matrix.Translation(-h) @ arm.data.bones["upperarm_" + s].matrix_local
+        bpy.context.view_layer.update()
+        M = np.array([np.array(arm.pose.bones[b].matrix @ arm.data.bones[b].matrix_local.inverted()) for b in names])
+
+        def posed(o):
+            W = np.zeros((len(o.data.vertices), len(names)))
+            g = {q.index: names.index(q.name) for q in o.vertex_groups if q.name in names}
+            for v in o.data.vertices:
+                for q in v.groups:
+                    if q.group in g:
+                        W[v.index, g[q.group]] = q.weight
+            W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+            P = np.array([v.co[:] + (1.0,) for v in o.data.vertices])
+            return np.einsum("vb,bij,vj->vi", W, M, P)[:, :3], W, [p.vertices[:] for p in o.data.polygons]
+        GP, GW, GF = posed(gown)
+        print("ARM side", GP[np.argmax(GP[:, 0])].round(3))
+        trees = [BVHTree.FromPolygons(GP.tolist(), GF)]
+        for o in extra:
+            P, _, F = posed(o)
+            trees.append(BVHTree.FromPolygons(P.tolist(), F))
+
+        def far(a, d, reach):                                                    # the first thing met coming in along -d toward a
+            h = [t.ray_cast(Vector(a + d * reach), Vector(-d), reach) for t in trees]
+            h = [reach - q[3] for q in h if q[0] is not None]
+            return max(h) if h else 0.0
+        k, R = 77, 23
+        self.k, self.R = k, R
+        s = np.linspace(0, 1, k)
+        half = 1 - np.abs(2 * s - 1)                                             # 0 at the knot, 1 at the nape
+        sg = np.where(s < 0.5, 1.0, -1.0)
+        inn = np.array([(x, 0 if y is None else y, z) for x, y, z in INNER])
+        for i, (x, y, z) in enumerate(INNER):
+            if y is None:
+                r = far(np.array([x, 0.06, z]), np.array([0, -1.0, 0]), 0.4)
+                inn[i, 1] = 0.06 - r - 0.013
+        t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(inn, axis=0), axis=1))]
+        t /= t[-1]
+        q = np.interp(half, [0, 0.25, 0.5, 1], [0, 0.30, 0.58, 1])
+        N = np.stack([np.interp(q, t, inn[:, c]) for c in range(3)], 1)
+        N[:, 0] *= sg
+        ang = np.interp(half, np.linspace(0, 1, len(OUTER)), [a for a, _ in OUTER])
+        z = np.interp(ang, [a for a, _ in OUTER], [b for _, b in OUTER])
+        ang = np.radians(ang)
+        ax = np.array([0, 0.045, 0.0])
+        E = []
+        for a, h, g in zip(ang, z, sg):
+            d = np.array([math.sin(a) * g, -math.cos(a), 0])
+            E.append(ax + [0, 0, h] + d * max(far(ax + [0, 0, h], d, 0.5), 0.10))
+        E = np.array(E)
+        rows = np.linspace(0, 1, R) ** 1.15                                      # closer together at her neck, where the folds are
+        self.q = rows
+        D = np.zeros((R, k, 3))
+        rad = np.zeros((R, k))
+        for i in range(k):
+            a, b = N[i] - MIDDLE, E[i] - MIDDLE
+            ra, rb = np.linalg.norm(a), np.linalg.norm(b)
+            a, b = a / ra, b / rb
+            w = math.acos(np.clip(a @ b, -1, 1))
+            for j, f in enumerate(rows):
+                d = (math.sin((1 - f) * w) * a + math.sin(f * w) * b) / math.sin(w)
+                D[j, i] = d
+                rad[j, i] = far(MIDDLE, d, 0.6) if j else ra
+        body = rad.copy()
+        body[1:] += 0.015
+        body[-6:] += 0.004                                                       # it stands off a little at the edge
+        low = D * body[..., None] + MIDDLE
+        body += 0.014 * np.clip((1.150 - low[..., 2]) / 0.03, 0, 1) * (low[..., 1] > 0.05)      # room for the cord and its bow at the point
+        r = body.copy()
+
+        def chord(a, b, da, db):                                                 # where a string pulled straight from one neighbour to the other passes
+            c = np.sqrt(np.clip((1 + (da * db).sum(-1)) / 2, 0, 1))
+            return 2 * a * b * c / (a + b)
+        for _ in range(400):                                                     # taut: no lower than the string
+            m = r.copy()
+            m[1:-1] = np.maximum(m[1:-1], chord(r[:-2], r[2:], D[:-2], D[2:]) - 0.00015)
+            m[:, 1:-1] = np.maximum(m[:, 1:-1], chord(r[:, :-2], r[:, 2:], D[:, :-2], D[:, 2:]) - 0.00015)
+            m[0] = body[0]
+            r = m
+        for _ in range(3):
+            m = r.copy()
+            m[1:-1, 1:-1] = (r[:-2, 1:-1] + r[2:, 1:-1] + r[1:-1, :-2] + r[1:-1, 2:]) / 4
+            r = np.maximum(m, body - 0.004)
+            r[0] = body[0]
+        r = r + 0.016 * np.sin(math.pi * np.clip(rows / 0.42, 0, 1))[:, None] * np.interp(half, [0.15, 0.45], [0, 1])[None, :]       # thick and loose about her neck: it slopes up to it, it does not stand like a collar
+        P = D * r[..., None] + MIDDLE
+        n = K.normals(P)
+        out = P - MIDDLE
+        n *= np.sign((n * out).sum(-1, keepdims=True))
+        for _ in range(2):
+            n[1:-1] = n[:-2] + 2 * n[1:-1] + n[2:]
+            n /= np.linalg.norm(n, axis=-1, keepdims=True)
+        f, front, _ = wfold(s[None, :], rows[:, None])
+        amp = 0.0040 + 0.0150 * np.maximum(front, np.clip(1 - 1.6 * rows[:, None], 0, 1))
+        amp = amp * np.interp(half, [0, 0.12, 0.3], [0.35, 0.8, 1])[None, :]
+        P = P + n * (amp * f)[..., None]
+        # its weights are the gown's under it, eased
+        A = P.reshape(-1, 3)
+        W = np.zeros((len(A), len(names)))
+        for i in range(0, len(A), 200):
+            d = ((A[i:i + 200, None] - GP[None]) ** 2).sum(-1)
+            c = np.argsort(d, 1)[:, :10]
+            wt = 1 / (np.take_along_axis(d, c, 1) + 2e-4)
+            W[i:i + 200] = (GW[c] * wt[..., None]).sum(1) / wt.sum(1, keepdims=True)
+        W = W.reshape(R, k, -1)
+        for _ in range(8):
+            S = W.copy()
+            S[1:-1] = (W[:-2] + 2 * W[1:-1] + W[2:]) / 4
+            S[:, 1:-1] = (S[:, :-2] + 2 * S[:, 1:-1] + S[:, 2:]) / 4
+            W = S
+        t = np.interp(half, [0, 0.10, 0.28], [1, 1, 0])[None, :, None]                 # both ends go where the knot goes
+        W = W * (1 - t) + np.eye(len(names))[names.index("spine_03")] * t
+        W = K.four(W)
+        # the folded edge: two rows more, turned in under the first
+        up = N - MIDDLE
+        up /= np.linalg.norm(up, axis=1, keepdims=True)
+        tn = np.gradient(N, axis=0)
+        inw = np.cross(tn, up)
+        inw /= np.linalg.norm(inw, axis=1, keepdims=True)
+        inw *= np.sign((inw * (np.array([0, 0.045, 0]) - N * [1, 1, 0])).sum(1, keepdims=True))
+        th = (ROLL * np.interp(half, [0, 0.10, 0.4], [0.4, 0.8, 1.0]))[:, None]
+        P[0] = P[0] + up * th * 0.5
+        lip = [N + inw * th * 0.45 - up * th * 1.6, N + inw * th * 0.75 - up * th * 0.35]
+        P = np.concatenate([np.stack(lip), P])
+        W = np.concatenate([W[:1], W[:1], W])
+        # what of the gown it always covers, with a hand's breadth to spare at its edges: left out, so that a sleeve cannot come through it
+        d = GP - MIDDLE
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        flat = D.reshape(-1, 3)
+        near = np.array([np.argmax(flat @ q) for q in d])
+        j, i = near // k, near % k
+        self.hid = (rows[j] > 0.16) & (rows[j] < 0.80) & (half[i] > 0.12) & ((d * flat[near]).sum(1) > 0.99) & (np.linalg.norm(GP - MIDDLE, axis=1) > 0.6 * r[j, i])
+        inv = np.linalg.inv(np.einsum("...b,bij->...ij", W, M))
+        self.P = np.einsum("...ij,...j->...i", inv, np.concatenate([P, np.ones(P.shape[:2] + (1,))], -1))[..., :3]
+        self.clear(arm, names, W, gown, over)
+        self.W, self.bones, self.s = W, names, s
+        self.v = np.r_[0.985, 0.995, 1 - rows * 0.98]
+        for pb in arm.pose.bones:
+            pb.matrix_basis = Matrix()
+        bpy.context.view_layer.update()
+        self.G = self.P[2:]
+
+    def clear(self, arm, names, W, gown, over):
+        """let out wherever a sleeve comes through it in one of her movements"""
+        import bpy
+        from mathutils import Vector
+        from mathutils.bvhtree import BVHTree
+        V, G, F = [], [], []
+        for o in [gown] + over:
+            w = np.zeros((len(o.data.vertices), len(names)))
+            g = {q.index: names.index(q.name) for q in o.vertex_groups if q.name in names}
+            for v in o.data.vertices:
+                for q in v.groups:
+                    if q.group in g:
+                        w[v.index, g[q.group]] = q.weight
+            b = sum(len(x) for x in V)
+            F += [[i + b for i in p.vertices] for p in o.data.polygons if o is not gown or not all(self.hid[i] for i in p.vertices)]
+            V.append(np.array([v.co[:] + (1.0,) for v in o.data.vertices]))
+            G.append(w / np.maximum(w.sum(1, keepdims=True), 1e-9))
+        V, G = np.concatenate(V), np.concatenate(G)
+        frames = []
+        for c, k in (("Idle_Loop", 5), ("Walk_Loop", 6), ("Jog_Fwd_Loop", 6), ("Fixing_Kneeling", 6), ("Sword_Attack", 6), ("Interact", 5), ("PickUp_Table", 5)):
+            a = bpy.data.actions[c]
+            arm.animation_data_create()
+            arm.animation_data.action = a
+            arm.animation_data.action_slot = a.slots[0]
+            for f in np.linspace(*a.frame_range, k):
+                bpy.context.scene.frame_set(int(f))
+                M = np.array([np.array(arm.pose.bones[b].matrix @ arm.data.bones[b].matrix_local.inverted()) for b in names])
+                frames.append((c, M, BVHTree.FromPolygons(np.einsum("vb,bij,vj->vi", G, M, V)[:, :3].tolist(), F)))
+        arm.animation_data.action = None
+        n0 = K.normals(self.P)
+        sg = np.sign((n0[12, 38] * (self.P[12, 38] - [0, 0.045, 1.3])).sum())
+        for rd in range(9):
+            D, L, bad = np.zeros_like(self.P), np.zeros(self.P.shape[:2]), 0
+            H = np.concatenate([self.P, np.ones(self.P.shape[:2] + (1,))], -1)
+            for c, M, T in frames:
+                MM = np.einsum("...b,bij->...ij", W, M)
+                Q = np.einsum("...ij,...j->...i", MM, H)[..., :3]
+                n = K.normals(Q) * sg
+                for j in range(4, Q.shape[0]):
+                    for i in range(6, Q.shape[1] - 6):
+                        q, m = Vector(Q[j, i]), Vector(n[j, i])
+                        push = 0.0
+                        h = T.ray_cast(q, m, 0.030)
+                        if h[0] is not None and h[1] @ m > 0.2:
+                            push = h[3] + 0.007
+                            bad += 1
+                        else:
+                            h = T.ray_cast(q, -m, 0.007)
+                            if h[0] is not None:
+                                push = 0.007 - h[3]
+                        if push > L[j, i]:
+                            L[j, i] = push
+                            d = np.linalg.solve(MM[j, i, :3, :3], np.array(m) * push)      # where a blend of two bones has squashed it, no further than that all the same
+                            D[j, i] = d * min(1, push / max(np.linalg.norm(d), 1e-9))
+            print("SHAWL clear", rd, "through", bad, "most %.1f mm" % (1000 * L.max()))
+            for _ in range(5):                                                   # its neighbours give with it
+                S = D.copy()
+                S[3:-1] = (D[2:-2] + 2 * D[3:-1] + D[4:]) / 4
+                S[-1] = (D[-2] + 3 * D[-1]) / 4
+                S[:, 1:-1] = (S[:, :-2] + 2 * S[:, 1:-1] + S[:, 2:]) / 4
+                D = S
+            self.P = self.P + 1.6 * D
+        for pb in arm.pose.bones:
+            pb.matrix_basis.identity()
+        bpy.context.view_layer.update()
 
 
 def shawl(H, uv, uv_fringe):
-    """-> the shawl, its fringe, and the line of its edge (places, weights) for the rolled rim"""
-    k, R = 77, 24
-    s = np.linspace(0, 1, k)[None, :]
-    q = np.linspace(0, 1, R)[:, None]
-    P, n, w = H.at(q * WNR, s)
-    f, front = wfold(s, q)
-    P = P + n * (0.004 + (0.0035 + 0.0085 * front) * f)[..., None]
-    U = np.stack(np.broadcast_arrays(s, 1 - q), 2)
-    U = np.array([[uv(a, b) for a, b in row] for row in U])
+    """-> the shawl and its fringe"""
+    P, w, k = H.P, H.W, H.k
+    U = np.array([[uv(a, b) for a in H.s] for b in H.v])
     cloth = K.grid_mesh("Penelope_Shawl", P, w, H.bones, U)
     # the fringe goes on down from the last row, a little fuller than the edge it hangs from
+    n = K.normals(P)
+    n *= np.sign((n * (P - [0, 0.045, 1.30])).sum(-1, keepdims=True))
     d = P[-1] - P[-3]
     d = d / np.linalg.norm(d, axis=1, keepdims=True)
-    d = d * 0.55 + np.array([0, 0, -0.45])
-    d /= np.linalg.norm(d, axis=1, keepdims=True)
-    F = np.stack([P[-1] - d * 0.004 + n[-1] * 0.003, P[-1] + d * 0.022 + n[-1] * 0.005, P[-1] + d * 0.046 + n[-1] * 0.004])
+    F = np.stack([P[-1] - d * 0.004 + n[-1] * 0.002, P[-1] + d * 0.022 + n[-1] * 0.007, P[-1] + d * 0.046 + n[-1] * 0.011])
     a = np.abs(((np.arange(k) / 11) % 2) - 1)
     U = np.array([[uv_fringe(p, b) for p in a] for b in (1.0, 0.5, 0.0)])
-    fr = K.grid_mesh("Penelope_Fringe", F, np.stack([w[-1]] * 3), H.bones, U)
-    rim = np.concatenate([P[::-1, 0], P[0, 1:-1], P[:, -1]])
-    rw = np.concatenate([w[::-1, 0], w[0, 1:-1], w[:, -1]])
-    return cloth, fr, rim, rw
+    return cloth, K.grid_mesh("Penelope_Fringe", F, np.stack([w[-1]] * 3), H.bones, U)

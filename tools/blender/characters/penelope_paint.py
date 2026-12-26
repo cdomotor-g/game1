@@ -12,7 +12,7 @@ N = 1024
 P.TILES.clear()
 P.TILES.update({k: tuple(q / N for q in v) for k, v in {                         # left, bottom, right, top in pixels
     "face": (0, 400, 416, 1024), "scalp": (416, 864, 736, 1024), "hands": (416, 534, 736, 864), "skin": (736, 832, 1024, 1024), "plait": (736, 534, 1024, 832), "eye": (416, 416, 512, 512), "cap": (512, 336, 1024, 534),
-    "skirt": (0, 0, 512, 400), "gown": (512, 0, 832, 336), "cuff": (832, 208, 1024, 336), "leather": (832, 80, 960, 208), "brow": (960, 80, 1024, 208), "cord": (832, 0, 1024, 80)}.items()})
+    "skirt": (0, 0, 512, 400), "gown": (512, 0, 832, 336), "cuff": (832, 208, 1024, 336), "leather": (832, 80, 960, 208), "brow": (960, 80, 1008, 208), "wisp": (1008, 80, 1024, 208), "cord": (832, 0, 1024, 80)}.items()})
 CLOTH = {k: tuple(q / N for q in v) for k, v in {"shawl": (0, 656, 1024, 1024), "apron": (0, 0, 640, 640), "fringe": (656, 0, 1024, 128), "tail": (656, 144, 1024, 400), "bib": (656, 416, 1024, 640)}.items()}
 hexc = P.hexc
 P.SKIN, P.HAIR = hexc("#C49675"), hexc("#46362C")
@@ -48,7 +48,7 @@ def wool(h, w, base, seed, fine=2, grain=0.10, warp=0.08):
     return a * (1 + 0.10 * (fleck - 0.5))[..., None]
 
 
-def atlas(head, hands, hands_box, plain, brow, lids, lines, blush, baby):
+def atlas(head, hands, hands_box, plain, brow, lids, lines, blush, sunk):
     A = np.zeros((N, N, 3), np.float32) + SKIN
     px = {k: tuple(int(round(q * N)) for q in v) for k, v in P.TILES.items()}
 
@@ -63,10 +63,12 @@ def atlas(head, hands, hands_box, plain, brow, lids, lines, blush, baby):
     a = P.to_skin(P.crop(head, 0, .34, .449, .996, w, h), mean, 0.95, 0.66)
     a = a * (1 - plain[..., None]) + SKIN * plain[..., None]
     a = a + (np.maximum(SKIN * 0.97, a) - a) * 0.72 * lids[..., None]
-    a = a * (1 - blush[..., None] * np.array([0.02, 0.16, 0.18], np.float32))
-    a = a * (1 - lines[..., None] * np.array([0.26, 0.34, 0.36], np.float32))
-    a = a * (1 - 0.40 * brow[..., None]) + HAIR * 0.95 * 0.40 * brow[..., None]
-    a = a * (1 - 0.7 * baby[..., None]) + HAIR * 0.7 * baby[..., None]
+    m = C.fbm(h, w, 5, (60, 24, 9, 3))                                           # weathered: never one even colour
+    a = a * (1 + (m - 0.5)[..., None] * np.array([0.10, 0.20, 0.20], np.float32))
+    a = a * (1 - blush[..., None] * np.array([0.03, 0.24, 0.26], np.float32))
+    a = a * (1 - sunk[..., None] * np.array([0.20, 0.27, 0.27], np.float32))
+    a = a * (1 - lines[..., None] * np.array([0.34, 0.44, 0.46], np.float32))
+    a = a * (1 - 0.30 * brow[..., None]) + HAIR * 0.80 * 0.30 * brow[..., None]
     put("face", a)
     h, w = size("scalp")
     put("scalp", P.to_skin(P.crop(head, .45, .575, .995, .856, w, h), mean))
@@ -78,9 +80,9 @@ def atlas(head, hands, hands_box, plain, brow, lids, lines, blush, baby):
     m = C.fbm(h, w, 3, (90, 40, 14, 4))
     put("skin", SKIN * (1 + 0.10 * (m - 0.5))[..., None])
     h, w = size("plait")
-    put("plait", grey_locks(P.strands(h, w, HAIR * 1.32, 21, spread=0.46), 5, [(0.22, 0.05, 0.55), (0.71, 0.04, 0.45)]))
+    put("plait", grey_locks(P.strands(h, w, HAIR * 1.50, 21, spread=0.46), 5, [(0.10, 0.025, 0.55), (0.24, 0.05, 0.75), (0.45, 0.02, 0.45), (0.58, 0.03, 0.6), (0.76, 0.05, 0.75), (0.92, 0.02, 0.5)]))
     h, w = size("cap")
-    a = P.strands(h, w, HAIR * 1.08, 31, spread=0.46)
+    a = P.strands(h, w, HAIR * 1.20, 31, spread=0.46)
     a = grey_locks(a, 7, [(0.052, 0.010, 0.75), (0.118, 0.012, 0.80), (0.150, 0.006, 0.6), (0.262, 0.008, 0.45), (0.420, 0.008, 0.4), (0.965, 0.007, 0.6), (0.893, 0.012, 0.80), (0.850, 0.007, 0.6), (0.730, 0.008, 0.45)])
     v = np.linspace(0, 1, h)[:, None, None]                                      # v 1 is the hairline: it thins into her skin there
     a = a * (1 - 0.22 * np.clip((v - 0.90) / 0.1, 0, 1))
@@ -89,6 +91,8 @@ def atlas(head, hands, hands_box, plain, brow, lids, lines, blush, baby):
     a = P.strands(h, w, HAIR * 1.12, 41, spread=0.3)
     a[-h // 4:] = HAIR * 0.55 + SKIN * 0.45                                      # her lashes: soft, never a drawn line
     put("brow", a)
+    h, w = size("wisp")
+    put("wisp", P.strands(h, w, HAIR * 1.75, 43, spread=0.3))
     # the eye: white, a clear hazel iris (brown by the pupil, green-grey at the edge)
     h, w = size("eye")
     y, x = (np.mgrid[0:h, 0:w].astype(np.float32) + 0.5) / h
@@ -192,8 +196,8 @@ def cloths():
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     row = 0.5 + 0.5 * np.sin(2 * math.pi * y / 11)
     a *= (0.96 + 0.06 * row)[..., None]
-    f, front = K.wfold((x + 0.5) / w, 1 - (y + 0.5) / h)
-    a *= (0.80 + 0.30 * (f * (0.45 + 0.55 * front) + 0.45 * (1 - front)))[..., None]
+    f, front, deep = K.wfold((x + 0.5) / w, 1 - (y + 0.5) / h)
+    a *= (0.52 + 0.58 * np.clip(f / np.maximum(deep, 0.05) * np.clip(deep * 1.4, 0, 1) + 1 - np.clip(deep * 1.4, 0, 1), 0, 1) ** 0.8)[..., None]      # the hollows between the folds, dark
     fl = C.noise(h, w, 3, 171)
     a = np.where(((fl > 0.80) & (row > 0.5))[..., None], a * 0.55 + hexc("#B4694F") * 0.45, a)
     a *= (0.93 + 0.14 * C.fbm(h, w, 173, (70, 30, 12)))[..., None]

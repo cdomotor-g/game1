@@ -101,9 +101,9 @@ What is there to reuse:
 | `odysseus_head.py` | A full beard and moustache, heavy brows, wild wavy hair with grey streaks, a weathered face |
 | `odysseus_body.py` | A man's open chest, bare shins and feet, and the paint for all bare skin (hair, nails, dust) |
 | `build_odysseus.py` | A sleeveless coat open in front and belted behind, ragged shoulder flaps, rolled sleeves and trousers, a strap, a belt, a sheathed sword, a coil of rope |
-| `penelope_cloth.py` | A full skirt closed all round (`over_heels`), an apron on top of it with its own lining, a fringed shawl knotted in front (`over_arms`), `settle` (keeps cloth outside what is under it in every movement) |
-| `penelope_hair.py` | Hair drawn back into a round bun, grey strands, loose wisps |
-| `penelope_paint.py`, `build_penelope.py` | A calm woman's face of about forty; plain wool and linen; rolled cuffs, a cord tied in a bow, plain shoes; a neck that joins the head without a seam |
+| `penelope_cloth.py` | A full skirt closed all round (`over_heels`), an apron on top of it with its own lining, a fringed shawl laid close over the shoulders and knotted in front (`Shawl`), `settle` (keeps cloth outside what is under it in every movement) |
+| `penelope_hair.py` | Loose greying waves drawn back into a coiled bun, stray wisps; `older`, which ages a face |
+| `penelope_paint.py`, `build_penelope.py` | A lined, weathered woman's face; plain wool and linen; rolled cuffs, a cord tied in a bow, plain shoes; a neck that joins the head without a seam |
 | `measure_body.py`, `preview_person.py`, `check_person.py`, `picture_sheet.py` | As they are, for anybody. `preview_person.py` hides the back of a one-sided material, as the game does |
 
 ### 5. Check it, then look at it
@@ -238,7 +238,13 @@ Each is new work for the next person who needs it. Put what you learn back on th
 - **Blender draws both sides of everything; the game does not.** Without `one_sided` in `preview_person.py` a lining looks like a fault.
 - **A neck seam that only shows in the game** is usually the light, not the shape: give the neck's top edge the head's own normals,
   tuck it in fast, and fade the baked shade out before the join.
-- **Drawn-back hair** is one smooth cap with painted strands, then the bun, then a few loose wisps. Raised locks on the cap read as horns.
+- **Drawn-back hair** is a cap with long flat waves laid along it, both ends sunk into the cap, whole locks grey, then a bun made of coils,
+  then thin curling wisps at the temples, ears and nape. A smooth cap alone read as a swimming cap; lock ends left proud read as horns.
+- **A shawl is laid on, not hung.** Cloth hung by the simulation ballooned off the back and gaped at the neck. `Shawl` poses her with her
+  arms down, casts it onto the gown, pulls it taut as a string would lie, adds folds running to the knot, and gives it the gown's own
+  weights. `clear` then steps through every movement and pushes it out wherever a sleeve shows. Leave out the gown it always hides.
+- **An older face is shape first, lines second.** Drop the cheeks and jowls a little, hollow under the cheekbone, sink the eyes, then
+  paint soft lines, blush and mottled skin. Full strength read as past seventy, so the lines are eased (`EASE`), and the mouth's corners stay level.
 
 ## How Corin got here
 
