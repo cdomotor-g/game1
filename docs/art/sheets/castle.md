@@ -6,7 +6,7 @@ Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from [a plain massing model](castle-
 [castle_massing.py](../../../tools/blender/castle_massing.py) and the observatory sheet as the style reference. Left to
 right: front, right side, back. Second drawing: in the first the three views did not agree on where the towers stood.
 
-**Status: waiting for the designer's look.** Nothing of it is in the game. *Castle* is a working name.
+**Status: approved 26 Dec 2026 (*Build it like this*), built, and switched off.** `?castle=on` on the 3D page is a new game with it; the rule is P-121, proposed. *Castle* is a working name.
 
 The designer asked for three castles, simple, medium and complex, *a location with multiple internal locations*, with
 treasures hidden inside and tasks that send the player there, and said *Middle castle first*. The other two are not drawn.
@@ -45,8 +45,7 @@ wine cellar.
 | Light the beacon | Climb the tall tower after dark and light the fire. |
 | The steward's riddle | Solve it, and the bookcase opens. |
 
-Quest codes start at QST-16. The rule needs a proposal number when it is written: P-120 is held for the Labyrinth, so
-P-121 is the next one free.
+The cards are QST-16 to QST-20 in `data/castle.json`, and the rule is P-121 (P-120 is held for the Labyrinth).
 
 ## Spec
 

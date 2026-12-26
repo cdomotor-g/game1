@@ -154,6 +154,8 @@
     t.hands = !!o.hands;
     /* The plant cards (docs/js/botany.js, Addendum I, P-119). A game kept before them replays as it was. */
     t.botany = !!o.botany;
+    /* The middle castle (docs/js/keep.js, P-121, proposed): only a table set with it has its finds and its five quest cards. */
+    if (o.castle) t.castle = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
@@ -672,6 +674,7 @@
    *   borrow / repay      a loan of rules.bank.loan; repay {debt} pays the figure its chit stands on
    *   dig {spot}          dig the next layer of a dig spot at your place (P-105, docs/js/digs.js)
    *   hand-in             hand your finds to the antiquary at home (P-105)
+   *   castle {do, ...}  the middle castle (P-121, docs/js/keep.js): search it, hand the lord what you find, take a task, light the beacon
    *   plant {do, id, ...}  the plant cards (P-119, docs/js/botany.js): find a plant, look round for one, use its card, plant it
    *   mayor               a resident stands for mayor (P-109, docs/js/residency.js)
    *   assembly {jobs, same}  the morning assembly (P-112, docs/js/clock.js): the day's jobs in one move
@@ -749,6 +752,7 @@
       /* dig and discover (P-105, docs/js/digs.js) and a resident's mayoralty (P-109, docs/js/residency.js): proposed, played by the online game first */
       case 'dig': ok = global.Digs ? global.Digs.dig(t, i, action) : bad(town, t.round, 'No digging at this table.'); break;
       case 'hand-in': ok = global.Digs ? global.Digs.handIn(t, i) : bad(town, t.round, 'No digging at this table.'); break;
+      case 'castle': ok = global.Keep ? global.Keep.act(t, i, action) : bad(town, t.round, 'No castle at this table.'); break;
       case 'plant': ok = global.Botany ? global.Botany.act(t, i, action) : bad(town, t.round, 'No plant cards at this table.'); break;
       case 'mayor': ok = global.Residency ? global.Residency.mayor(t, i) : bad(town, t.round, 'No residents at this table.'); break;
       case 'assembly': ok = C.assemble(t, i, action); break;

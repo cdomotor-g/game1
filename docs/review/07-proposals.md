@@ -1323,3 +1323,23 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 **Played.** All four are in the game (`docs/js/botany.js`, `docs/js/herbarium.js`; `components.json world.botany.live`), and each player keeps their own cards. `?botany=off` on the 3D page is a new game without them, and a game kept from before plays on as it was. The computer players do not play them yet. `tools/check-botany.mjs` checks the rules and `tools/nobrowser/botany-proof.cjs` films them.
 
 **The data.** `data/plantcards.json`, with the deck in `components.json`; the chapter is `docs/rules/18-plants.md`. The designer, on 26 December 2026: *Put in the cards and rules now*.
+
+### P-121 · The middle castle: finds, and quests that send you there — amends Law 15.1 (Quests) · proposed
+
+*(P-120 is held for the Labyrinth.)*
+
+**The rule.** *Go there.* A castle that belongs to a lord stands on open ground in the hex beside the starting village. Nobody builds it and nobody owns it. Its gate is open from the first day, and walking there and looking round it costs no hours. *Look for things.* A player may look in three places a day, whatever they find. Three things are hidden for each player, so what one finds is still there for the next: the lord's ring in one of the suits of armour, the silver cup under one of the loose stones, and the founder's strongbox, always in the vault. The game's seed says which suit and which stone, so they lie somewhere new each game. The ring and the cup are the lord's: brought to his chair they earn 12 and 25 coin. The strongbox holds 40 coin and the first piece of a map (P-107). *The secret way.* A bookcase in the library opens to the right answer to the steward's riddle, one guess a day, and behind it a stair goes down to the vault. *Quests.* Five cards join the quest deck: The Lost Ring (35 coin), A Feast for the Lord (60 coin for 3 meat and 2 grain), A Noise in the Dungeon (30 coin), Light the Beacon (30 coin and 1,000 points) and The Steward's Riddle (55 coin).
+
+**What it earns.** Everything hidden comes to 77 coin, once a game, and all five cards to 210 coin and 1,000 points. That is about the size of the other small quests, and the finds are worth one good day's trade. It has been played through by hand and by a check, not yet in whole games between players.
+
+**What it leaves alone.** The board, the hexes, building, trade and every other card. A table without the castle deals the quest deck it always had. The computer players do not go to the castle, and the five cards are never dealt to them.
+
+**The designer's.** The names, the prices and the riddles are first guesses. Whether the castle stands beside every player's village or once on the board: beside each, because a player who has to walk past a rival's town to look for a ring will not go.
+
+**Not adopted.** A guard to fight, and a room that can only be opened once by one player: this is the castle for the first days of a game. Both suit the big castle.
+
+**Left for later.** The table with no screen, which needs the floor plan on a sheet and cards for the hiding places. The simple castle, the big one, and the rest of the map.
+
+**Played.** Built and switched off (`docs/js/keep.js`, `docs/js/castle.js`; `components.json world.castle.live` is false). `?castle=on` on the 3D page is a new game with it. `tools/check-castle.mjs` checks the rules and the walking, and `tools/nobrowser/castle-proof.cjs` walks it and photographs it.
+
+**The data.** `data/castle.json`, with the switch and the colours in `components.json`. The five cards stay out of `quests.json` until this is adopted, so the printed deck does not change.

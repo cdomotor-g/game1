@@ -42,8 +42,10 @@
   const E = global.Engine;
 
   const QR = () => R.quests;
-  const all = () => D.raw.quests.quests;
-  const qOf = (id) => all().find((q) => q.id === id) || null;
+  /* the castle's five cards (data/castle.json quests, P-121, proposed) are in the deck only at a table set with the castle */
+  const castleCards = () => (D.raw.castle ? D.raw.castle.quests : []);
+  const all = (t) => (t && t.castle ? [...D.raw.quests.quests, ...castleCards()] : D.raw.quests.quests);
+  const qOf = (id) => all().find((q) => q.id === id) || castleCards().find((q) => q.id === id) || null;
   const placeOf = (id) => D.raw.places.places.find((p) => p.id === id) || null;
   const placeName = (id) => (placeOf(id) || { name: id }).name;
   const routeOf = (id) => D.raw.places.routes.find((r) => r.id === id) || null;
@@ -84,21 +86,22 @@
     const g = q.goal;
     if (!g) return false;
     if (g.kind === 'story') return !!(global.Campaigns && D.raw.campaigns.campaigns.some((c) => c.id === g.campaign));
+    if (g.kind === 'castle') return !!(t.castle && global.Keep);
     if (g.at === 'nearest') return t.seats.some((_, i) => nearestOf(t, i));
     if (g.kind === 'carry') return inPlay(t, g.from) && inPlay(t, g.at);
     if (g.at) return inPlay(t, g.at);
     return true;
   }
   /** Whether seat i could ever do it: a delivery due at its own place is no errand. */
-  const forSeat = (t, i, q) => { const at = target(t, i, q.goal); return !(q.goal.at && (!at || at === t.seats[i].place)); };
+  const forSeat = (t, i, q) => { if (q.goal.kind === 'castle') return global.Keep.open(t, i, q); const at = target(t, i, q.goal); return !(q.goal.at && (!at || at === t.seats[i].place)); };
 
   function setUp(t, o, gap) {
     t.quests = { rolls: 0, people: [], computer: [], story: null, gap };
-    const deal = all().filter((q) => playable(t, q));
-    const left = all().filter((q) => !deal.includes(q));
+    const deal = all(t).filter((q) => playable(t, q));
+    const left = all(t).filter((q) => !deal.includes(q));
     if (left.length) gap(null, 'quest-deck', `The twin leaves ${left.map((q) => q.cardCode).join(', ')} out of the deck: ${left.some((q) => q.stages) ? 'a campaign quest\'s stages carry no goal yet, and ' : ''}a card naming a place not in play at this table could never be done here.`);
     t.quests.people = shuffle(t, deal.map((q) => q.id));
-    t.quests.computer = shuffle(t, deal.filter((q) => q.goal.kind !== 'story').map((q) => q.id));
+    t.quests.computer = shuffle(t, deal.filter((q) => q.goal.kind !== 'story' && q.goal.kind !== 'castle').map((q) => q.id));
     if (t.seats.some((s) => s.computer)) gap(null, 'quest-computer-deck', 'Computer players draw from a quest deck of their own, so none of them ever takes a card a person could have had (the designer\'s ask, 2026-12-14). Book I has no computer players.');
     /* a game may begin with one card on top: the start sheet's "free play with the Odyssey" */
     if (o.questFirst && t.quests.people.includes(o.questFirst)) t.quests.people = [o.questFirst, ...t.quests.people.filter((x) => x !== o.questFirst)];
@@ -131,14 +134,14 @@
   /* ------------------------------------------------------------ how one reaches you */
 
   /** Draw the top card for seat i (an omen, a rumour or a notice): it is offered. */
-  function draw(t, i, how) {
+  function draw(t, i, how, only) {
     const deck = deckOf(t, i), s = t.seats[i];
     for (let tries = deck.length; tries > 0; tries--) {
       const id = deck.shift();
       const q = qOf(id);
-      if (!q || !forSeat(t, i, q) || (q.goal.kind === 'story' && t.quests.story)) { deck.push(id); continue; }
+      if (!q || (only && !only(q)) || !forSeat(t, i, q) || (q.goal.kind === 'story' && t.quests.story)) { deck.push(id); continue; }
       s.quests.offers.push({ id, how, round: t.round });
-      const where = { omen: 'An omen on the road', rumour: 'A rumour at the inn', notice: 'A notice on the town hall' }[how];
+      const where = { omen: 'An omen on the road', rumour: 'A rumour at the inn', notice: 'A notice on the town hall', castle: 'The lord of the castle has a task' }[how];
       return say(t, i, `${where}: ${q.name} (${q.cardCode}). ${q.hook} ${taskText(t, i, q)} Pays ${paysText(q)}. Accept or decline it (Law 15.1).`, 'good');
     }
     return say(t, i, 'The quest deck has nothing for you just now.');
@@ -284,6 +287,13 @@
     if (!t.quests) return;
     for (const hq of t.seats[i].quests.held.slice()) if (qOf(hq.id).goal.kind === 'cave') complete(t, i, hq);
   }
+  /** Something done in the castle by seat i (docs/js/keep.js): the card that asks for it is finished. */
+  function castle(t, i, what) {
+    if (!t.quests) return;
+    for (const hq of t.seats[i].quests.held.slice()) { const g = qOf(hq.id).goal; if (g.kind === 'castle' && g.what === what) complete(t, i, hq); }
+  }
+  /** The lord of the castle gives the next of the castle's own cards in the deck. */
+  const fromCastle = (t, i) => draw(t, i, 'castle', (q) => q.goal.kind === 'castle');
   /** A hex of road laid by seat i on `route`. */
   function laid(t, i, route) {
     if (!t.quests) return;
@@ -469,6 +479,7 @@
       case 'lay': return `${hq.count} of ${g.qty} hexes laid`;
       case 'slay': return g.monster ? `the ${(D.raw.monsters.monsters.find((m) => m.id === g.monster) || { name: g.monster }).name}, near ${placeName(g.at)}` : 'any monster on a road out of your town';
       case 'cave': return 'any cave, with a light';
+      case 'castle': return g.what === 'ring' ? (global.Keep.view(t, i).carry.includes('ring') ? 'found: hand it to the lord' : `at the castle: ${global.Keep.clue(t, i, 'ring').split(': ').pop()}`) : 'at the castle beside your village';
       case 'story': { const st = t.quests.story; const ca = st && storyTable(t).campaign; return ca ? `${ca.told.length} of ${D.raw.campaigns.cards.filter((k) => k.campaign === g.campaign).length} chapters finished${ca.lost ? ' - the rounds ran out' : ''}` : 'not begun'; }
       default: return '';
     }
@@ -526,5 +537,5 @@
     return null;
   }
 
-  global.Quests = { setUp, dawn, night, act, view, check, omen, slain, caved, laid, storyAct, storyTable, storyTally, botMoves, wanted, nearestOf, playable, refusal, rumourWhy, VERBS };
+  global.Quests = { setUp, dawn, night, act, view, check, omen, slain, caved, laid, castle, fromCastle, storyAct, storyTable, storyTally, botMoves, wanted, nearestOf, playable, refusal, rumourWhy, VERBS };
 })(typeof window !== 'undefined' ? window : globalThis);

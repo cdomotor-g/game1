@@ -833,15 +833,38 @@
     }
     function standGround() {
       const g = groundOf(at);
-      if (!g) { ground = null; fields = fieldsHere(); return; }
+      if (!g) { ground = null; castleAt = castleSite(); fields = fieldsHere(); return; }
       const plots = [{ x: 0, z: 0 }];
       for (let k = 0; k < besideYou().length; k++) plots.push(centreOf(k + 1));
       const o = { bearing: bearingHere(), hexRadius: R, plots };
       ground = G().stage(g, groundSpec(), o);
-      /* the ground under an airfield is levelled once its place is found on the ground as it lies */
+      /* the ground under the castle and an airfield is levelled once its place is found on the ground as it lies */
+      const castlePads = (castleAt = castleSite()) ? [{ ...castleAt.box, blend: w.castle.site.blendM, level: castleAt.level }] : [];
+      if (castlePads.length) ground = G().stage(g, groundSpec(), { ...o, pads: castlePads });
       fields = fieldsHere();
-      if (fields.length) ground = G().stage(g, groundSpec(), { ...o, pads: fields.flatMap((f) => f.pads) });
+      if (fields.length) ground = G().stage(g, groundSpec(), { ...o, pads: [...castlePads, ...fields.flatMap((f) => f.pads)] });
     }
+    /*
+     * The castle beside the village (components.json world.castle, docs/js/castle.js; P-121): on a levelled pad in a
+     * hex nobody has, its gate to the village. Only at a table set with it, and only at your own place.
+     * Its place is kept, so it stands where it stood whatever the town grows into.
+     */
+    let castleAt = null;   // { x, z, yaw, k, level, box }
+    const castleSites = new Map(), castleHere = () => !!(global.Castle && global.Airfield && t.castle && w.castle && D.raw.castle && home());
+    function castleSite() {
+      if (!castleHere()) return null;
+      const n = besideYou().length, key = `${at}|${ground ? ground.bearing : 'flat'}|${n}`;
+      if (!castleSites.has(key)) {
+        const sea = ground ? ground.seaY + 0.3 : -Infinity;
+        const s = global.Castle.site({ spec: w.castle.site, free: [1, 5, 2, 4, 3].filter((k) => k > n), centreOf, H, wet: (x, z) => H(x, z) < sea || coverHere(x, z) === 'water', taken: (x, z) => onStation(x, z, 2), dry: ground ? ground.seaY + 0.6 : undefined });
+        if (s) s.box = global.Airfield.box(s.x, s.z, w.castle.site.padHalfM, w.castle.site.padHalfM, s.yaw);
+        castleSites.set(key, s);
+      }
+      return castleSites.get(key);
+    }
+    const castleKey = () => (castleAt ? `castle${castleAt.k}` : '');
+    /** How far a point is outside the castle's levelled ground (0 on it). */
+    const offCastle = (x, z) => (castleAt ? global.Airfield.outside(castleAt.box, x, z) : Infinity);
     /*
      * The airfield beside a town that owns an airship (components.json world.airfield, docs/js/airfield.js): where its
      * mooring mast and its hangar stand, clear of every town on view, their woods, the road and the station.
@@ -860,8 +883,8 @@
       const circles = [{ x: 0, z: 0, r: P.townM }, { ...stallAt, r: 6 }, { ...signAt, r: 4 }, ...towns.map((x) => ({ ...x.c, r: wide(x) })),
         ...(FLR ? towns.flatMap((x) => grovesOf(x.town, x.c).map((g) => ({ x: g.x, z: g.z, r: FK().grove.spread + 1 }))) : [])];
       const far = R * (w.trader.roadReach + 2), square = (b) => global.Airfield.box((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2, (b.z1 - b.z0) / 2, 0);
-      const boxes = [global.Airfield.box(0, -far / 2, P.roadM, far / 2, 0), ...(station ? station.boxes.map(square) : [])];
-      const key = JSON.stringify([at, ground ? ground.bearing : null, mine.map((x) => x.i), circles.map((c) => [c.x, c.z, c.r].map((v) => Math.round(v * 10))), !!station]);
+      const boxes = [global.Airfield.box(0, -far / 2, P.roadM, far / 2, 0), ...(station ? station.boxes.map(square) : []), ...(castleAt ? [castleAt.box] : [])];
+      const key = JSON.stringify([at, ground ? ground.bearing : null, mine.map((x) => x.i), circles.map((c) => [c.x, c.z, c.r].map((v) => Math.round(v * 10))), !!station, castleKey()]);
       if (!fieldSites.has(key)) {
         const sea = ground ? ground.seaY + 0.3 : -Infinity, out = [];
         for (const x of mine) {
@@ -876,7 +899,7 @@
     const groundMeshes = new Map();
     function groundMesh() {
       const season = FLR ? FLR.seasonOf(t.round, whereHere().lat) : null;
-      const key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${fieldKey()}`;
+      const key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${fieldKey()}|${castleKey()}`;
       if (groundMeshes.has(key)) return groundMeshes.get(key);
       const half = ground.half, segs = 192;
       const geo = new THREE.PlaneGeometry(half * 2, half * 2, segs, segs);
@@ -1068,12 +1091,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** The land's own plants round the place on view: scattered once per place and detail level, kept, and stood up again on every refresh. */
     function wildPlants() {
       if (!FLR) return null;
-      const season = FLR.seasonOf(t.round, whereHere().lat), key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${station ? 'station' : ''}|${fieldKey()}`;
+      const season = FLR.seasonOf(t.round, whereHere().lat), key = `${at}|${ground ? ground.bearing : 'flat'}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${station ? 'station' : ''}|${fieldKey()}|${castleKey()}`;
       if (floraMeshes.has(key)) return floraMeshes.get(key);
       const k = FK(), plots = plotCentres();
       const list = FLR.scatter({
         where: whereHere(), level: detailLevel, coverAt: coverHere, realHeight: realHeightHere,
-        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
+        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || offCastle(x, z) < w.castle.site.clearM - w.castle.site.padHalfM || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
           fields.some((f) => [f.mast, f.hangar].some((p) => p && global.Airfield.outside(p.room, x, z) < 2)) || Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
       const g = FLR.plant(THREE, list, floraU, season, detailLevel);
@@ -1091,6 +1114,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* one you planted (docs/js/botany.js) stands on your open grass, to one side */
       woods.filter((w) => w.planted).forEach((w, n) => lay(w, gv.plantedRadius, out + (n % 2 ? -1 : 1) * gv.plantedAt, gv.plantedArc));
       woods.filter((w) => w.camp).forEach((w, n) => lay(w, gv.campRadius, out + (n % 2 ? -1 : 1) * span * (0.75 + 0.5 * Math.floor(n / 2)), span * 0.8));
+      /* a grove that would stand on the castle's ground stands nearer its town instead */
+      if (castleAt) for (const g of list) for (let k = 0; k < 40 && offCastle(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
       return list;
     }
     /**
@@ -1450,22 +1475,105 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       for (const kind of ['lane', 'link']) {
         const spec = P[kind], list = ways.filter((x) => x.kind === kind);
         if (!spec || !list.length) continue;
-        const into = { pos: [], uv: [], col: [], idx: [] };
-        for (const x of list) ribbon(into, x.pts, spec.width, spec.surface);
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(into.pos, 3));
-        geo.setAttribute('uv', new THREE.Float32BufferAttribute(into.uv, 2));
-        geo.setAttribute('color', new THREE.Float32BufferAttribute(into.col, 4));
-        geo.setIndex(into.idx);
-        geo.computeVertexNormals();
-        const wide = spec.width * ((spec.surface && spec.surface.spread) || 1);
-        const tx = !flat && spec.surface && global.Surfaces ? roadSurface(spec.surface, w.road.colour, wide) : null;
-        const mat = new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, tx ? { map: tx } : { color: w.road.colour }));
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.receiveShadow = true;
-        g.add(mesh);
+        g.add(wornWay(list, spec, flat));
       }
       return g;
+    }
+    /** Worn ways as one mesh: every polyline of `list` as a strip of `spec`'s width and surface. */
+    function wornWay(list, spec, flat) {
+      const into = { pos: [], uv: [], col: [], idx: [] };
+      for (const x of list) ribbon(into, x.pts, spec.width, spec.surface);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(into.pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(into.uv, 2));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(into.col, 4));
+      geo.setIndex(into.idx);
+      geo.computeVertexNormals();
+      const wide = spec.width * ((spec.surface && spec.surface.spread) || 1);
+      const tx = !flat && spec.surface && global.Surfaces ? roadSurface(spec.surface, w.road.colour, wide) : null;
+      const mat = new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, tx ? { map: tx } : { color: w.road.colour }));
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.receiveShadow = true;
+      return mesh;
+    }
+    /* ---- the castle (docs/js/castle.js): stood on its ground, walked into over its bridge */
+    let castle = null, castleRoom = false;
+    const gateOut = 2.2;   // how far out from the foot of the bridge you are put
+    /** From the castle's own metres to the world's, and back. */
+    const castleOut = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(castle.matrix), castleIn = (x, z) => new THREE.Vector3(x, 0, z).applyMatrix4(castle.matrix.clone().invert());
+    function standCastle() {
+      if (!castleAt) { if (castle) { castle.group.visible = false; castleGone(); } return; }
+      if (!castle) castle = global.Castle.create(THREE, { C: D.raw.castle, spec: w.castle, base: 'models/castle/', renderer, TownLife: global.TownLife, people: me().peopleId, weathered, phone: onPhone, onOutside: () => build() });
+      castle.place(castleAt); castle.group.visible = true;
+      stage.add(castle.group); picks.push(...castle.picks);
+      castle.sync(global.Keep ? global.Keep.view(t, seat) : null);
+      /* the way to it: from the houses' edge to the foot of the bridge */
+      const S = w.castle.site, foot = castleOut(0, 0, S.gateM - 0.4), L = Math.hypot(foot.x, foot.z), a = Math.atan2(foot.z, foot.x), pts = [], flat = ((w.paths || {}).flatAt || []).includes(detailLevel);
+      for (let d = R * 0.1; d <= L; d += flat ? 3 : 1) { const b = a + 0.05 * Math.sin((d / L) * Math.PI * 2) * (1 - d / L); pts.push({ x: Math.cos(b) * d, z: Math.sin(b) * d }); }
+      pts.push({ x: foot.x, z: foot.z });
+      const lane = w.paths && w.paths.lane;
+      if (lane) stage.add(wornWay([{ pts }], { ...lane, width: S.pathWidthM }, flat));
+    }
+    /** Whether you are standing in the castle out of doors: on its bridge, in its courtyard, up on its walls. */
+    function inKeep() {
+      if (!castle || !castleAt || inside || aloft.on || outing || (along && along.on)) return false;
+      const p = castle.at; if (!p || !p.out) return false;
+      const q = castleOut(p.x, p.y, p.z); if (Math.hypot(q.x - you.x, q.z - you.z) < 1.2) return true;
+      castleGone(); return false;   // you were put somewhere else
+    }
+    function castleGone() { castle.quit(); castleRoom = false; if (castleStand.room) { castleStand.room = null; if (handle.onRoom) handle.onRoom(null); } }
+    const castleY = () => castleOut(0, castle.at.y, 0).y;
+    /** Put yourself where the castle says you are, indoors or out, and tell the page when that has changed. */
+    function castleStand(p) {
+      const q = castleOut(p.x, p.y, p.z); you.x = q.x; you.z = q.z;
+      if (p.yaw !== undefined) you.yaw = p.yaw + castleAt.yaw;
+      if (!p.out && !castleRoom) {
+        const m = castle.matrix.clone();
+        inside = { key: 'castle', id: 'castle', room: null, keep: true, grand: { inst: castle, toWorld: m, toLocal: m.clone().invert(), floorY: q.y }, floorY: q.y, picks: [], I: { room: castle.room }, data: { kind: 'castle' } };
+        if (ride.on) setRide(false);
+      }
+      if (p.out && castleRoom) inside = null;
+      const was = castleRoom; castleRoom = !p.out;
+      if (inside) inside.floorY = q.y;
+      if (was !== castleRoom || p.room !== castleStand.room) { castleStand.room = p.room; if (handle.onRoom) handle.onRoom({ id: 'castle', castle: p.room, out: !!p.out, was }); }
+    }
+    /** One step in the castle's own metres, from (px, pz) of the world to where you asked to be. */
+    function castleStep() { const b = castleIn(you.x, you.z); castleStand(castle.walk(b.x, b.z)); }
+    /** Out of the castle, to the foot of its bridge. */
+    function castleLeave() {
+      if (inside && inside.keep) inside = null;
+      if (!castle) return;
+      const q = castleOut(0, 0, w.castle.site.gateM + gateOut); you.x = q.x; you.z = q.z; if (castleAt) you.yaw = castleAt.yaw; you.pitch = -0.05;
+      castleGone();
+    }
+    /** A step out of doors, near it: over the bridge and in, kept out of its walls and ditch, or nothing to do with it (false). */
+    function castleBound(px, pz) {
+      if (!castle || !castleAt || !castle.group.visible || aloft.on) return false;
+      const S = w.castle.site, foot = S.gateM, half = S.ditchHalfM, side = 1.45;
+      if (inKeep()) {
+        const b = castleIn(you.x, you.z);
+        if (b.z > foot && Math.abs(b.x) < side + 0.6) { castleGone(); return true; }
+        castleStep(); return true;
+      }
+      const on = (q) => (Math.abs(q.x) < half && Math.abs(q.z) < half) || (Math.abs(q.x) < side + 0.4 && q.z >= half && q.z < foot);
+      const b = castleIn(you.x, you.z); if (!on(b)) return false;
+      const a = castleIn(px, pz);
+      if (on(a)) { castleLeave(); return true; }   // put down in the middle of it: out to the gate
+      if (a.z >= foot && Math.abs(b.x) < side && !ride.on && castle.outside) { castle.stand({ x: b.x, y: -0.7, z: Math.min(b.z, foot - 0.05), out: true, room: 'bridge' }); castleStep(); return true; }
+      for (const [x, z] of [[you.x, pz], [px, you.z], [px, pz]]) if (!on(castleIn(x, z))) { you.x = x; you.z = z; return true; }
+      return true;
+    }
+    /** Up or down a ladder or a trapdoor of the castle. */
+    function castleClimb(id) { if (!castle || !castle.at) return false; const p = castle.climb(id); if (!p || (!p.out && !castle.ready)) return false; castle.stand(p); castleStand(p); you.pitch = -0.05; return true; }
+    /** For a proof or a tool: stand in a room of the castle, at a point of its own metres, looking at another. */
+    function castleGo(room, from, to) {
+      if (!castle || !castleAt || !castle.outside) return false;
+      const r = D.raw.castle.rooms.find((x) => x.id === room); if (!r || (!r.out && !castle.ready)) return false;
+      const p = castle.walker.stand(from[0], from[2], from[1], !!r.out, castle.view); if (!p) return false;
+      if (inside && !inside.keep) leave();
+      castle.stand({ x: from[0], y: p.y, z: from[2], out: !!r.out, room: p.room });
+      castleStand({ x: from[0], y: p.y, z: from[2], out: !!r.out, room: p.room, yaw: Math.atan2(to[0] - from[0], to[2] - from[2]) });
+      you.pitch = Math.atan2(to[1] - p.y - w.eyeHeight, Math.hypot(to[0] - from[0], to[2] - from[2])); return true;
     }
 
     /** A free town: what stands at a place nobody claims, in the middle hex, belonging to nobody. */
@@ -1555,7 +1663,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* the ways worn between the buildings just stood */
       const ways = standPaths();
       if (ways) stage.add(ways);
-      if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) { g.visible = false; inside.g = g; } else leave(); }
+      standCastle();
+      if (inside && inside.keep) { if (!castleAt) leave(); } else if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) { g.visible = false; inside.g = g; } else leave(); }
       placeTraffic();
       if (life) life.birds(SL.birdsFor(D, holders, detailLevel), detailLevel, H);
       placeHero();
@@ -1671,9 +1780,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     function standWild() {
       if (!wild) return;
-      const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1))];
+      const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1)), ...(castleAt ? [{ x: castleAt.x, z: castleAt.z }] : [])];
       const counts = wildCounts();
-      wild.at(`${at}|${ground ? Math.round(ground.bearing) : 'flat'}|${besideYou().length}|${Object.keys(counts).length}`, { place: at, ground, plots, hexRadius: R, counts });
+      wild.at(`${castleKey()}${at}|${ground ? Math.round(ground.bearing) : 'flat'}|${besideYou().length}|${Object.keys(counts).length}`, { place: at, ground, plots, hexRadius: R, counts });
       /* what is on your rope is the Table's (data/husbandry.json): led home behind you, and only at home. Put on the rope
          first - the animal the loop caught and its herd - so the count's sync then takes nothing else off the ground. */
       if (wild.ropes) wild.ropes(home() && me() ? (me().town.led || []).map((h) => h.kind) : [], you);
@@ -2522,6 +2631,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     function leave(door) {
       if (!inside) return;
+      if (inside.keep) { castleLeave(); return; }
       const r = inside.I.room, d = door || r.doors[0], K = kitOf().interior;
       const p = new V3(d.x, 0, r.d / 2 + K.enter.standM).applyMatrix4(inside.toWorld);
       const away = new V3(d.x, 0, r.d * 2).applyMatrix4(inside.toWorld);
@@ -2546,6 +2656,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     /** Walking about a room: kept off the walls and the furniture, and out through a door. */
     function walkInside(px, pz) {
+      if (inside.keep) { castleStep(); return; }
       if (inside.grand) {
         const G = inside.grand, a = new V3(px, 0, pz).applyMatrix4(G.toLocal), b = new V3(you.x, 0, you.z).applyMatrix4(G.toLocal);
         const s = G.inst.walk({ x: a.x, z: a.z }, { x: b.x, z: b.z });
@@ -2580,7 +2691,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function look3() {
       if (outing) { outing.camera(camera); return; }
       if (along && along.drive && !inside) { along.drive.camera(camera); return; }
-      camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : H(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
+      camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : inKeep() ? castleY() : H(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       const aim = camera.position.clone().add(dir);
       /* the bird's-eye view (2.4): straight up over where you stand, looking down the way you face */
@@ -2602,6 +2713,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       on = !!on;
       if (on && outing) return;
       if (on && inside) leave();
+      if (on && inKeep()) castleLeave();
       aloft.on = on; aloft.hover = null;
       try { global.localStorage.setItem(ALOFT, on ? '1' : '0'); } catch (e) { /* lasts as long as the tab */ }
       if (handle.onAloft) handle.onAloft(on);
@@ -2628,6 +2740,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const r = RD();
       if (!r) return 'There is no riding here.';
       if (inside) return 'Not indoors: go out first.';
+      if (inKeep()) return 'Not in the castle: the horse waits outside the gate.';
       const town = me() && me().town, n = (town && town.stock && town.stock[r.needs]) || 0;
       if (n < 1) {
         const c = (D.raw.commodities.commodities || []).find((x) => x.id === r.needs);
@@ -2705,6 +2818,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const s = ride.speed * dt * (aloft.k > 0.5 ? AK().panSpeed * 0.5 : 1), px = you.x, pz = you.z;
       you.x += Math.sin(you.yaw) * s; you.z += Math.cos(you.yaw) * s;
       if (s && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
+      castleBound(px, pz);
       const rr = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (rr > max) { you.x *= max / rr; you.z *= max / rr; if (!aloft.on) edgeAt = performance.now(); }
     }
@@ -2766,12 +2880,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.yaw -= turn * dt * 1.8;
       aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
       const creep = k.has('shift') && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1;
-      const s = w.walkSpeed * dt * (inside ? 0.5 : 1) * (along && along.foot ? WRK().speedTimes : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
+      const s = w.walkSpeed * dt * (inside ? 0.5 : inKeep() ? w.castle.walk : 1) * (along && along.foot ? WRK().speedTimes : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
       you.x += (Math.sin(you.yaw) * fwd - Math.cos(you.yaw) * side) * s;
       you.z += (Math.cos(you.yaw) * fwd + Math.sin(you.yaw) * side) * s;
       if (inside) { walkInside(px, pz); return; }
       if (along && along.foot) { footStep(); return; }
       if ((fwd || side) && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
+      if (castleBound(px, pz)) return;
       /* you may walk out into the hexes beside yours, to watch your neighbours work */
       const r = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (r > max) { you.x *= max / r; you.z *= max / r; if (!aloft.on) edgeAt = performance.now(); }
@@ -2898,7 +3013,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       ray.setFromCamera(new THREE.Vector2(0, 0), camera);
       ray.far = w.reach + w.cutout.height;
       const hit = ray.intersectObjects(inside ? inside.picks : picks, false)[0];
-      if (!hit) return null;
+      if (inKeep()) { const c = castle.reach(camera); if (c) return c; }
+      if (!hit || hit.object.userData.do === 'far') return null;
       return Math.hypot(hit.point.x - you.x, hit.point.z - you.z) <= w.reach ? hit.object.userData : null;
     }
     /** The building or site the middle of the view rests on, out of reach but near enough to be named (components.json world.shingle.aimM). */
@@ -2974,6 +3090,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (tray) tray.update(dt);
       if (trackside) trackside.update(dt, 1 - dome.light, camera.position);
       if (airfield) airfield.update(clock, 1 - dome.light, camera.position);
+      if (castle && castleAt) { castle.outdoors(dt, 1 - dome.light); if (Math.hypot(castleAt.x - you.x, castleAt.z - you.z) < R * 1.2) castle.near(); }
       if (moving.length) moveParts(clock, 1 - dome.light, scene);
       if (outing) outing.update(dt, 1 - dome.light, camera.position);
       if (along && along.drive) along.drive.update(dt, 1 - dome.light, camera.position);
@@ -3063,6 +3180,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       inside: () => (inside ? { id: inside.id, data: inside.data, hall: inside.grand ? inside.grand.inst.state() : null } : null), goInside,
       /** The room you are in, when it is a hall of its own (the cathedral's, the Observatory's); hold(true) stops the drawing while the page covers the screen. */
       hall: () => (inside && inside.grand ? inside.grand.inst : null), hold: (v) => { still = !!v; },
+      /** The castle beside the village (docs/js/castle.js), or null; castleClimb(id) takes a ladder of it, castleGo(room, from, to) puts you in a room of it for a proof, castleAt() is where it stands. */
+      castle: () => (castle && castleAt ? castle : null), castleClimb, castleGo, castleAt: () => castleAt, inKeep: () => inKeep() || !!(inside && inside.keep),
       /** The music's clock (docs/js/music.js state()), so a hall's organ plays the notes of the piece you hear. */
       organClock: (fn) => { organClockFn = fn; },
       /** The edge of the walk (world.walkRadii): atEdge() is true while you are pressing into it. beckon(on) makes the signpost glow and bob (looks only; docs/js/tutorial.js says when). */

@@ -150,7 +150,7 @@
     const leader = o.role === 'leader';
     /* a hero's own figure (characters.json figure): the cloak their card draws, and what is in their hand */
     const dress = o.dress || null, cloak = (dress && dress.cloak) || own;
-    const tunic = leader ? paint('paper.foxing') : own, trousers = paint(C.trousers), boots = f.barefoot ? f.skin : paint(C.boots);
+    const tunic = (dress && dress.tunic) || (leader ? paint('paper.foxing') : own), trousers = (dress && dress.trousers) || paint(C.trousers), boots = f.barefoot ? f.skin : paint(C.boots);
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     const part = (w, h, d, hex, surf) => BF.blob(THREE, w, h, d, hex, surf);
     const limbOf = (a, bb, r1, r2, hex, surf) => BF.limb(THREE, a, bb, r1, r2, hex, surf);

@@ -98,6 +98,7 @@
 <script src="../js/clock.js"></script>
 <script src="../js/table.js"></script>
 <script src="../js/digs.js"></script>
+<script src="../js/keep.js"></script>
 <script src="../js/botany.js"></script>
 <script src="../js/herbarium.js"></script>
 <script src="../js/residency.js"></script>
@@ -156,6 +157,7 @@
 <script src="../js/formchange.js"></script>
 <script src="../js/cathedral.js"></script>
 <script src="../js/observatory.js"></script>
+<script src="../js/castle.js"></script>
 <script src="../js/shingles.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
@@ -368,8 +370,8 @@
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
-  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). */
-  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}) }; }
+  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121) is off unless ?castle=on. */
+  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true } : {}) }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
@@ -465,8 +467,9 @@
     view.onPick = (x) => { if (x && names[x.kind] && x.kind !== 'airfield') show(x); };
     view.onAloft = () => hud();
     view.onRide = () => hud();
-    view.onRoom = (r) => toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.');
+    view.onRoom = (r) => (r && r.id === 'castle' || inCastle ? castleRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
     dawn();
+    if (params.get('stand') === 'castle' && params.has('seed')) { lookAtCastle(); return; }
     if (standing.length) { lookAtStand(standing[0]); return; }
     tut.start();
     journal.reach(t.seats[me].place, 'you');
@@ -477,6 +480,19 @@
     const ids = (params.get('stand') || '').split(',').filter((id) => D.byId.building.has(id));
     ids.forEach((id) => t.seats[me].town.buildings.push({ id, uid: `stand-${id}` }));
     return ids;
+  }
+  /* ?seed=7&castle=on&stand=castle (&hour=night): on the path in front of the castle's bridge */
+  function lookAtCastle() {
+    if (params.get('hour') === 'night') sky('night');
+    if (view.skipDice) view.skipDice();
+    /* it is placed again once the lie of the land has come, so you are stood in front of it again then */
+    let was = null, n = 0;
+    const stand = () => {
+      const c = view.castleAt(); if (!c || (was && was.x === c.x && was.z === c.z)) return;
+      const z = D.raw.components.world.castle.site.gateM + 11, x = 6, wx = c.x + Math.cos(c.yaw) * x + Math.sin(c.yaw) * z, wz = c.z - Math.sin(c.yaw) * x + Math.cos(c.yaw) * z;
+      was = { x: c.x, z: c.z }; Object.assign(view.you, { x: wx, z: wz, yaw: Math.atan2(c.x - wx, c.z - wz), pitch: 0.12 });
+    };
+    stand(); const wait = setInterval(() => { stand(); if (++n > 12) { clearInterval(wait); if (!was) toast('There is no castle beside this village.', true); } }, 250);
   }
   function lookAtStand(id) {
     if (params.get('hour') === 'night') sky('night');
@@ -641,9 +657,9 @@
   /** The Markets sheet opens on Deals while an offer waits for your answer, on the price board otherwise. */
   const marketsTab = () => ((t.offers || []).some((o) => o.to === me) ? 'deals' : 'board');
   let toastTimer = 0, lastBar = '', lastStock = '';
-  function toast(text, bad) {
+  function toast(text, bad, quiet) {
     const el = $('toast'); el.innerHTML = `<span class="t-ic">${Looks.icon(bad ? 'bad' : 'ok')}</span><span>${esc(Words.tidy(text) || text)}</span>`; el.className = `toast${bad ? ' bad' : ''}`;
-    el.style.display = 'none'; void el.offsetWidth; el.style.display = 'flex'; Looks.sound(bad ? 'bad' : 'good');
+    el.style.display = 'none'; void el.offsetWidth; el.style.display = 'flex'; if (!quiet) Looks.sound(bad ? 'bad' : 'good');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
   }
 
@@ -957,6 +973,8 @@
         jobRow(pull);
     } else if (what.kind === 'plant' || what.kind === 'herbarium') {
       html += herb.sheet(what);
+    } else if (what.kind === 'castle') {
+      html += castleSheet(what);
     } else if (what.kind === 'dig') {
       /* Dig and discover (P-105, docs/js/digs.js, data/digs.json): each spot is dug a layer at a time, the top layer the newest */
       const G = D.raw.digs, s0 = t.seats[me], b = Digs.bag(s0, t.round), why = Residency.whyNot(t, me), lsn = G.lesson;
@@ -1074,6 +1092,7 @@
     p.querySelector('.pbody').scrollTop = scrolled;
     $('p-close').onclick = hide;
     if (what.kind === 'plant' || what.kind === 'herbarium') herb.wire(p, what);
+    if (what.kind === 'castle') castleWire(p);
     p.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: b.dataset.job }); });
     /* a cast or a drink is a Table move (docs/js/arcana.js); the world shows it once the table has said yes (world.js seeCasts) */
     p.querySelectorAll('[data-cast]').forEach((b) => { b.onclick = () => {
@@ -1189,6 +1208,7 @@
     /* at your own pasture with animals on the rope: pen them (data/husbandry.json) */
     if (here && here.kind === 'building' && here.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length) { act({ kind: 'pen' }); return; }
     if (here && here.kind === 'observatory') { atTelescope(here.do); return; }
+    if (here && here.kind === 'castle') { atCastle(here); return; }
     if (here && here.kind !== 'airfield') show(here);
     else if (!here && !game.watch) { const n = herb.near(); if (n) show(n); }
   }
@@ -1379,6 +1399,73 @@
     if (what === 'swing') { room.swing(); Looks.sound('click'); return; }
     hide(); view.you.keys.clear(); view.hold(true); Looks.sound('open');
     gaze = room.gaze({ show: what === 'book' ? 'log' : null, done: () => { gaze = null; view.hold(false); } });
+  }
+  /* ---- the castle beside the village (docs/js/castle.js draws it, docs/js/keep.js plays it, data/castle.json is its words; P-121, switched off) */
+  let inCastle = false;
+  const keepNow = () => Keep.view(t, me);
+  /** You have gone from one room of it to another, or in, or out (null). A dark you waited for on the tower lasts until you leave. */
+  function castleRoom(r) {
+    const first = !inCastle; inCastle = !!r;
+    if (open && open.kind === 'castle') hide();
+    if (!r) { if (t.phase === 'actions' && !dayOver && document.body.dataset.sky === 'night') sky('day'); return; }
+    if (keepNow().dark && document.body.dataset.sky !== 'night') sky('night');
+    if (first) toast(D.raw.castle.words.welcome, false, true);
+    else if (r.castle !== 'bridge') toast(`${view.castle().name(r.castle)}.`, false, true);
+  }
+  /** A move in the castle: what came of it is shown on a sheet when it is worth reading twice. */
+  function castleMove(a, title) {
+    const log = t.seats[me].town.log, n = log.length;
+    if (!act({ kind: 'castle', ...a })) return false;
+    const lines = log.slice(n).filter((l) => l.kind !== 'bad').map((l) => l.text);
+    view.castle().sync(keepNow());
+    if (lines.join(' ').length > 90) show({ kind: 'castle', do: 'said', name: title, lines });
+    return true;
+  }
+  /** E at something in the castle. */
+  function atCastle(x) {
+    const c = view.castle(), v = keepNow(), was = v.find;
+    if (!c) return;
+    if (x.do === 'ladder') { if (view.castleClimb(x.id)) Looks.sound('click'); return; }
+    if (x.do === 'bell') { c.ring(); Looks.sound('open'); toast(c.spotOf(x.id).words, false, true); return; }
+    if (['far', 'look', 'clue', 'lord', 'riddle', 'bookcase'].includes(x.do) || x.id === 'tun') { show(x); return; }
+    if (x.do === 'search') {
+      castleMove({ do: 'search', spot: x.id }, x.name);
+      const now = keepNow().find, got = ['ring', 'cup'].find((k) => now[k] && !was[k]);
+      if (got) { c.hold(got, x.id); setTimeout(() => { if (view.castle()) view.castle().hold(null); }, 9000); }
+      return;
+    }
+    if (x.do === 'beacon') {
+      if (!v.dark) { if (castleMove({ do: 'wait' }, 'The tower top')) sky('night'); } else castleMove({ do: 'beacon' }, 'The beacon');
+      return;
+    }
+    castleMove({ do: x.do }, x.name);
+  }
+  /** What the sheet says of a thing in the castle. */
+  function castleSheet(x) {
+    const K = D.raw.castle, v = keepNow(), s = K.spots.find((q) => q.id === x.id) || {}, room = s.room ? view.castle().name(s.room) : 'The castle';
+    const head = (h) => `<h2>${esc(h)}</h2>`;
+    if (x.do === 'said') return head(x.name || 'The castle') + x.lines.map((l) => `<p>${esc(l)}</p>`).join('');
+    if (x.do === 'far') return head('The castle') + `<p>${esc(K.words.welcome)}</p><p class="key">Walk up the path and over the bridge.</p>`;
+    if (x.do === 'clue') return head(room) + `<p>${esc(Keep.clue(t, me, x.id === 'hall_chest' ? 'ring' : 'cup'))}</p>`;
+    if (x.do === 'bookcase') return head(room) + `<p>${esc(K.words.bookcaseShut)}</p>`;
+    if (x.id === 'tun') return head(room) + `<p>${esc(v.tun ? K.words.tunIn : K.words.tunFront)}</p>`;
+    if (x.do === 'riddle') return head('The steward\'s book') + `<p>${esc(v.riddle.ask)}</p>` + (v.guessed ? `<p class="key">One guess a day, it says on the cover. Come back tomorrow.</p>` : v.riddle.choices.map((q, n) => `<p><button class="go" data-castle="riddle" data-n="${n}">${esc(q)}</button></p>`).join('') + `<p class="key">One guess a day.</p>`);
+    if (x.do === 'lord') {
+      const held = (v.quest ? t.seats[me].quests.held : []).map((h) => K.quests.find((q) => q.id === h.id)).filter(Boolean);
+      return head('The lord of the castle') + `<p>${esc(K.words.lord)}</p>` +
+        (v.carry.length ? `<p><button class="go" data-castle="give">Hand over ${esc(v.carry.map((k) => K.finds[k].name.replace(/^The/, 'the')).join(' and '))}</button></p>` : '') +
+        held.map((q) => `<p><b>${esc(q.name)}.</b> ${esc(q.task)}</p>`).join('') +
+        (v.quest ? `<p><button data-castle="ask" ${v.asked ? 'disabled' : ''}>Ask for a task</button>${v.asked ? ' <span class="key">The lord has said all there is to say today.</span>' : ''}</p>` : '');
+    }
+    return head(room) + `<p>${esc(s.words || '')}</p>`;
+  }
+  function castleWire(p) {
+    p.querySelectorAll('[data-castle]').forEach((b) => { b.onclick = () => {
+      const k = b.dataset.castle;
+      if (k === 'riddle') { const shut = !keepNow().bookcase; castleMove({ do: 'riddle', answer: keepNow().riddle.choices[Number(b.dataset.n)] }, 'The steward\'s book'); if (shut && keepNow().bookcase) Looks.sound('open'); }
+      else if (k === 'ask') { if (castleMove({ do: 'ask' }, 'The lord of the castle')) { hide(); questSheet.open(); } }
+      else castleMove({ do: k }, 'The lord of the castle');
+    }; });
   }
   /** Your eye taken from the telescope because the day is over. */
   function gazeEnd() { const g = gaze; gaze = null; if (g) g.leave(); }
@@ -1833,7 +1920,7 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { observatory: (x) => x.name, airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
+  const names = { observatory: (x) => x.name, castle: (x) => (x.do === 'far' ? 'The castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   /* a building or a site you point at, as the pop-up says it: its trade's picture, its name, whose it is and how far its building has got.
      A building is named from further off than you can use it (docs/js/shingles.js; components.json world.shingle.aimM). */
   function namePlate(x) {

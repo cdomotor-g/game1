@@ -87,3 +87,7 @@ On screen every material carries a texture: brick courses, dressed stone, boards
 What each material's surface is, and how big one brick, board or slate is, is `data/components.json buildingModel.surfaces`. How much the screen draws is `buildingModel.detail`: three levels (low, normal, high) and an **auto** that starts at normal and steps down on a slow machine. The reader picks one from the world's top bar, and the pick is kept in their browser. Far off, a surface is drawn from its own average, which `surfaces.js` holds to the material's wash, so a town keeps its colours as you walk away from it; `tools/check-world.mjs` checks that.
 
 The printed model has no texture: a player paints it, or does not.
+
+## The middle castle
+
+`castle/` holds the print of the middle castle (P-121), at the town's scale (2.0875 mm to the metre): 102 mm square with its ditch and bank, and its tall tower 47 mm above the courtyard. It is scenery, so it has no tile. The flags, the portcullis and the drawbridge's chains are left off, being too thin, and the ditch is crossed by solid ground. It is made by `tools/blender/castle_print.py`. The rooms are not in it. Nobody has printed it yet.

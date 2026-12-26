@@ -383,6 +383,13 @@ window.GAME_DATA = {
         "summary": "Foreign exchange (P-61, PROPOSED - no chapter prints it yet): a coin per currency area, each area a set of regions on one board in one period; a rate row stepped by the market's own sum; and the four pulls on a rate, each read off something already on the table. Nothing multiplies: coin is changed in lots of ten through silver."
       },
       {
+        "key": "castle",
+        "file": "castle.json",
+        "collection": "spots",
+        "idField": "id",
+        "summary": "The middle castle (P-121, PROPOSED - no chapter prints it yet, and switched off): its rooms and where you may stand in them, the things in it you can use, its three finds and its five quest cards. Where the ring and the cup are hidden is fixed by the seed. Nothing multiplies."
+      },
+      {
         "key": "digs",
         "file": "digs.json",
         "collection": "finds",
@@ -35009,6 +35016,343 @@ window.GAME_DATA = {
           3600
         ]
       },
+      "castle": {
+        "live": false,
+        "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` false keeps it off for everybody: ?castle=on puts it on one screen and deals it into a new game started there. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
+        "site": {
+          "padHalfM": 27,
+          "blendM": 9,
+          "wetMost": 0.2,
+          "orderM": 0.5,
+          "overPadM": 0.62,
+          "clearM": 30,
+          "gateM": 31.4,
+          "ditchHalfM": 24.3,
+          "pathWidthM": 3.4
+        },
+        "walk": 0.6,
+        "reach": {
+          "m": 2.2,
+          "deg": 28
+        },
+        "gone": {
+          "bookcase": "bookcase",
+          "tun": "tun",
+          "tun_back": "tun"
+        },
+        "with": {
+          "bookcase": [
+            "library",
+            "secret",
+            "hall"
+          ],
+          "tun": [
+            "cellar",
+            "passage"
+          ],
+          "slab": [
+            "chapel"
+          ],
+          "lid": [
+            "vault"
+          ],
+          "coins": [
+            "vault"
+          ],
+          "bellrope": [
+            "chapel"
+          ],
+          "cat": [
+            "kitchen"
+          ],
+          "kittens": [
+            "dungeon"
+          ],
+          "eyes": [
+            "dungeon"
+          ]
+        },
+        "hearths": [
+          "flame_hall_0",
+          "flame_kitchen_0",
+          "flame_chamber_0"
+        ],
+        "shafts": {
+          "hall": [
+            [
+              [
+                -3,
+                5.6,
+                -15.1
+              ],
+              [
+                0,
+                0.9
+              ]
+            ],
+            [
+              [
+                3,
+                5.6,
+                -15.1
+              ],
+              [
+                0,
+                0.9
+              ]
+            ]
+          ],
+          "library": [
+            [
+              [
+                -12,
+                7.3,
+                5.9
+              ],
+              [
+                0,
+                -0.8
+              ]
+            ],
+            [
+              [
+                -9.1,
+                7.2,
+                -3
+              ],
+              [
+                -0.8,
+                0
+              ]
+            ]
+          ],
+          "chapel": [
+            [
+              [
+                -12,
+                3.3,
+                5.9
+              ],
+              [
+                0,
+                -0.8
+              ]
+            ]
+          ],
+          "chamber": [
+            [
+              [
+                12,
+                7.3,
+                5.9
+              ],
+              [
+                0,
+                -0.8
+              ]
+            ]
+          ]
+        },
+        "outside": [
+          [
+            18,
+            4.3,
+            -9,
+            90
+          ],
+          [
+            18,
+            4.3,
+            0,
+            90
+          ],
+          [
+            18,
+            4.3,
+            9,
+            90
+          ],
+          [
+            -18,
+            4.3,
+            -9,
+            -90
+          ],
+          [
+            -18,
+            4.3,
+            0,
+            -90
+          ],
+          [
+            -18,
+            4.3,
+            9,
+            -90
+          ],
+          [
+            -11.5,
+            4.3,
+            18,
+            0
+          ],
+          [
+            11.5,
+            4.3,
+            18,
+            0
+          ],
+          [
+            0,
+            7.9,
+            20,
+            0
+          ]
+        ],
+        "people": {
+          "guard": {
+            "at": [
+              2.3,
+              0,
+              13.6
+            ],
+            "yaw": 0
+          },
+          "lord": {
+            "at": [
+              8,
+              0.55,
+              -11.2
+            ],
+            "yaw": -90,
+            "seed": 40,
+            "rooms": [
+              "hall"
+            ],
+            "dress": {
+              "cloak": "#8e1f1c",
+              "tunic": "#2f4a63",
+              "trousers": "#4a3b2c"
+            }
+          },
+          "cook": {
+            "at": [
+              12.6,
+              0,
+              3.1
+            ],
+            "yaw": 180,
+            "seed": 17,
+            "rooms": [
+              "kitchen"
+            ],
+            "dress": {
+              "tunic": "#7d5a3a",
+              "trousers": "#4a3b2c"
+            }
+          }
+        },
+        "moves": {
+          "flagDeg": 14,
+          "bookcaseDeg": -82,
+          "tunDeg": 78,
+          "lidDeg": -72,
+          "slab": [
+            0.9,
+            0.35,
+            0.06
+          ]
+        },
+        "light": {
+          "flicker": [
+            0.8,
+            0.12,
+            0.05,
+            0.03
+          ],
+          "hemi": {
+            "sky": "#fff1dc",
+            "ground": "#8a6a4a",
+            "at": 0.5
+          },
+          "pool": {
+            "desk": 6,
+            "phone": 4
+          },
+          "fire": {
+            "colour": "#ffb066",
+            "intensity": 1.3,
+            "distanceM": 9,
+            "decay": 1.6
+          },
+          "torch": {
+            "colour": "#ffb066",
+            "intensity": 1.3,
+            "under": 0.3,
+            "distanceM": 10,
+            "decay": 1.4
+          },
+          "outside": {
+            "colour": "#ffc46b",
+            "glowM": 2.6,
+            "torchM": 0.8,
+            "beaconM": 4.8,
+            "haloM": 30
+          },
+          "window": {
+            "colour": "#fff0d2",
+            "intensity": 0.9,
+            "distanceM": 10
+          },
+          "cold": {
+            "colour": "#9fb6d8",
+            "intensity": 0.35
+          },
+          "env": {
+            "top": "#8f8574",
+            "bottom": "#3a2a1c",
+            "house": 0.35,
+            "metal": 1
+          },
+          "rooms": {
+            "cellar": {
+              "fill": 0.18,
+              "torch": 0.7,
+              "under": true
+            },
+            "dungeon": {
+              "fill": 0.08,
+              "torch": 0.45,
+              "under": true
+            },
+            "secret": {
+              "fill": 0.08,
+              "torch": 0.45,
+              "under": true
+            },
+            "vault": {
+              "fill": 0.12,
+              "torch": 0.55,
+              "under": true
+            },
+            "passage": {
+              "fill": 0.08,
+              "torch": 0.45,
+              "under": true
+            }
+          },
+          "hearthTimes": 1.8,
+          "glass": {
+            "day": 1,
+            "night": 0.12
+          },
+          "shaft": 0.1,
+          "night": "#0b0d14",
+          "sky": "#bcd3e6",
+          "exposure": 1.05,
+          "under": 0.72
+        }
+      },
       "fish": {
         "live": false,
         "$note": "Going out in your town's fishing boat and casting for yourself (docs/js/fishing.js, docs/js/tackle.js, docs/js/world.js; Addendum I, P-118). `live` turns it on for everybody; until then ?fish=on shows it on one screen. Looks and feel only: the table rolls the day's fish and hears each cast as lost, fair or clean (data/sea.json catch.byHand). water: how fine the water is looked over, how near the edge of the ground you may sail, how big a piece of water has to be. boat: metres, metres a second and seconds; roomM is the water she needs round her middle; windTimes how much a wind astern helps and one ahead hinders. shoals: how many, how near, how they drift, and how long one stays down after a haul (goneS). net: reachM how far the softest and the hardest throw goes, swingS one swing there and back, onM how far from a shoal's middle still catches, cleanM how near is right in it, bulgeS when the net fills, goodS how long it stays full. rod: seconds to a bite near a shoal (biteS) and away from one (slowS), dipS how long the float stays under, and the line's pull from slack to red to snapped. weather: how much of each (docs/js/sky.js) counts as wind, rain and mist (from), and what they do to all that.",
@@ -62010,6 +62354,2315 @@ window.GAME_DATA = {
       }
     ]
   },
+  "castle": {
+    "$comment": "The middle castle (docs/art/sheets/castle.md; P-121, PROPOSED and switched off: components.json world.castle.live). One frame in metres: x east, y up, z towards the gate, 0 on the courtyard's ground, as both models are made (docs/world/models/castle/). docs/js/keep.js plays it at the table and docs/js/castle.js walks it.",
+    "version": "0.1.0",
+    "rooms": [
+      {
+        "id": "court",
+        "name": "The courtyard",
+        "out": true
+      },
+      {
+        "id": "bridge",
+        "name": "The drawbridge",
+        "out": true
+      },
+      {
+        "id": "wall",
+        "name": "The wall walk",
+        "out": true
+      },
+      {
+        "id": "towertop",
+        "name": "The top of the tall tower",
+        "out": true
+      },
+      {
+        "id": "hall",
+        "name": "The great hall",
+        "sees": [
+          "library",
+          "chamber"
+        ],
+        "size": [
+          22,
+          9
+        ],
+        "h": 9,
+        "floor": 0
+      },
+      {
+        "id": "chapel",
+        "name": "The chapel",
+        "sees": [],
+        "size": [
+          6,
+          11
+        ],
+        "h": 6,
+        "floor": 0
+      },
+      {
+        "id": "kitchen",
+        "name": "The kitchen",
+        "sees": [],
+        "size": [
+          6,
+          11
+        ],
+        "h": 4,
+        "floor": 0
+      },
+      {
+        "id": "armoury",
+        "name": "The armoury",
+        "sees": [],
+        "size": [
+          6,
+          6
+        ],
+        "h": 4,
+        "floor": 0
+      },
+      {
+        "id": "library",
+        "name": "The library",
+        "sees": [
+          "hall",
+          "secret"
+        ],
+        "size": [
+          6,
+          11
+        ],
+        "h": 5,
+        "floor": 4.4
+      },
+      {
+        "id": "chamber",
+        "name": "The lord's chamber",
+        "sees": [
+          "hall",
+          "wallwalk"
+        ],
+        "size": [
+          6,
+          11
+        ],
+        "h": 5,
+        "floor": 4.4
+      },
+      {
+        "id": "wallwalk",
+        "name": "The stair to the wall walk",
+        "sees": [
+          "chamber"
+        ],
+        "size": [
+          2,
+          8
+        ],
+        "h": 4,
+        "floor": 4.4
+      },
+      {
+        "id": "tower",
+        "name": "The tall tower",
+        "sees": [],
+        "size": [
+          7,
+          7
+        ],
+        "h": 12,
+        "floor": 8
+      },
+      {
+        "id": "cellar",
+        "name": "The cellar",
+        "sees": [
+          "passage"
+        ],
+        "size": [
+          6,
+          11
+        ],
+        "h": 3.4,
+        "floor": -4
+      },
+      {
+        "id": "dungeon",
+        "name": "The dungeon",
+        "sees": [],
+        "size": [
+          6,
+          6
+        ],
+        "h": 3.4,
+        "floor": -4
+      },
+      {
+        "id": "secret",
+        "name": "The secret stair",
+        "sees": [
+          "library",
+          "vault",
+          "passage"
+        ],
+        "size": [
+          2,
+          14
+        ],
+        "h": 3,
+        "floor": -4
+      },
+      {
+        "id": "vault",
+        "name": "The vault",
+        "sees": [
+          "secret",
+          "passage"
+        ],
+        "size": [
+          9,
+          6
+        ],
+        "h": 5,
+        "floor": -4
+      },
+      {
+        "id": "passage",
+        "name": "The secret passage",
+        "sees": [
+          "vault",
+          "cellar"
+        ],
+        "size": [
+          2,
+          8
+        ],
+        "h": 3,
+        "floor": -4
+      }
+    ],
+    "$zones": "Where you can stand: a rect [x0, x1, z0, z1] or a circle [x, z, r], already in from the walls, at height y or on a slope [axis, from, y, to, y]. You step into the highest zone that holds the point and is within `step` of where you stand (up, down). `when` opens a secret way.",
+    "step": [
+      0.62,
+      0.72
+    ],
+    "zones": [
+      {
+        "id": "ramp",
+        "room": "bridge",
+        "rect": [
+          -1.55,
+          1.55,
+          27.35,
+          31.6
+        ],
+        "slope": [
+          "z",
+          27.4,
+          0.18,
+          31.4,
+          -0.7
+        ]
+      },
+      {
+        "id": "bridge",
+        "room": "bridge",
+        "rect": [
+          -1.55,
+          1.55,
+          19.45,
+          27.45
+        ],
+        "slope": [
+          "z",
+          19.5,
+          0.1,
+          27.4,
+          0.18
+        ]
+      },
+      {
+        "id": "gate",
+        "room": "court",
+        "rect": [
+          -1.55,
+          1.55,
+          12.4,
+          19.5
+        ],
+        "y": 0
+      },
+      {
+        "id": "court",
+        "room": "court",
+        "rect": [
+          -7.6,
+          7.6,
+          -5.6,
+          15.6
+        ],
+        "y": 0
+      },
+      {
+        "id": "alley-w",
+        "room": "court",
+        "rect": [
+          -15.6,
+          -7.6,
+          7.4,
+          8.65
+        ],
+        "y": 0
+      },
+      {
+        "id": "stable",
+        "room": "court",
+        "rect": [
+          -15.9,
+          -9.1,
+          8.6,
+          15.5
+        ],
+        "y": 0
+      },
+      {
+        "id": "alley-e",
+        "room": "court",
+        "rect": [
+          7.6,
+          15.6,
+          7.35,
+          8.65
+        ],
+        "y": 0
+      },
+      {
+        "id": "walk",
+        "room": "wall",
+        "rect": [
+          16,
+          17.4,
+          -12.3,
+          -6.9
+        ],
+        "y": 8
+      },
+      {
+        "id": "top",
+        "room": "towertop",
+        "circle": [
+          17,
+          -17,
+          4.2
+        ],
+        "y": 22
+      },
+      {
+        "id": "hall",
+        "room": "hall",
+        "rect": [
+          -9.05,
+          9.05,
+          -15.4,
+          -7
+        ],
+        "y": 0
+      },
+      {
+        "id": "dais-1",
+        "room": "hall",
+        "rect": [
+          6.7,
+          9,
+          -13.1,
+          -9.3
+        ],
+        "y": 0.16
+      },
+      {
+        "id": "dais-2",
+        "room": "hall",
+        "rect": [
+          7.1,
+          9,
+          -12.7,
+          -9.7
+        ],
+        "y": 0.32
+      },
+      {
+        "id": "foot-w",
+        "room": "hall",
+        "rect": [
+          -11,
+          -9,
+          -15.4,
+          -14.45
+        ],
+        "y": 0
+      },
+      {
+        "id": "stair-w",
+        "room": "hall",
+        "rect": [
+          -11.05,
+          -9.55,
+          -14.5,
+          -8.45
+        ],
+        "slope": [
+          "z",
+          -14.5,
+          0,
+          -8.5,
+          4.4
+        ]
+      },
+      {
+        "id": "landing-w",
+        "room": "hall",
+        "rect": [
+          -11.1,
+          -9.5,
+          -8.5,
+          -6.85
+        ],
+        "y": 4.4
+      },
+      {
+        "id": "arch-w",
+        "room": "hall",
+        "rect": [
+          -10.8,
+          -9.8,
+          -6.9,
+          -4.9
+        ],
+        "y": 4.4
+      },
+      {
+        "id": "foot-e",
+        "room": "hall",
+        "rect": [
+          9,
+          11,
+          -15.4,
+          -14.45
+        ],
+        "y": 0
+      },
+      {
+        "id": "stair-e",
+        "room": "hall",
+        "rect": [
+          9.55,
+          11.05,
+          -14.5,
+          -8.45
+        ],
+        "slope": [
+          "z",
+          -14.5,
+          0,
+          -8.5,
+          4.4
+        ]
+      },
+      {
+        "id": "landing-e",
+        "room": "hall",
+        "rect": [
+          9.5,
+          11.1,
+          -8.5,
+          -6.85
+        ],
+        "y": 4.4
+      },
+      {
+        "id": "arch-e",
+        "room": "hall",
+        "rect": [
+          9.8,
+          10.8,
+          -6.9,
+          -4.9
+        ],
+        "y": 4.4
+      },
+      {
+        "id": "chapel",
+        "room": "chapel",
+        "rect": [
+          -15,
+          -9,
+          -5,
+          6
+        ],
+        "y": 0
+      },
+      {
+        "id": "altar-step",
+        "room": "chapel",
+        "rect": [
+          -15,
+          -9,
+          4.55,
+          6
+        ],
+        "y": 0.15
+      },
+      {
+        "id": "chapel-door",
+        "room": "chapel",
+        "rect": [
+          -9.05,
+          -8.6,
+          0.45,
+          1.55
+        ],
+        "y": 0
+      },
+      {
+        "id": "kitchen",
+        "room": "kitchen",
+        "rect": [
+          9,
+          15,
+          -5,
+          6
+        ],
+        "y": 0
+      },
+      {
+        "id": "kitchen-door",
+        "room": "kitchen",
+        "rect": [
+          8.6,
+          9.05,
+          0.45,
+          1.55
+        ],
+        "y": 0
+      },
+      {
+        "id": "armoury",
+        "room": "armoury",
+        "rect": [
+          8.9,
+          15.1,
+          9.9,
+          15.2
+        ],
+        "y": 0
+      },
+      {
+        "id": "armoury-door",
+        "room": "armoury",
+        "rect": [
+          8.45,
+          8.95,
+          11.95,
+          13.05
+        ],
+        "y": 0
+      },
+      {
+        "id": "library",
+        "room": "library",
+        "rect": [
+          -15,
+          -9,
+          -5,
+          6
+        ],
+        "y": 4.4
+      },
+      {
+        "id": "chamber",
+        "room": "chamber",
+        "rect": [
+          9,
+          15,
+          -5,
+          6
+        ],
+        "y": 4.4
+      },
+      {
+        "id": "chamber-door",
+        "room": "chamber",
+        "rect": [
+          14.95,
+          16.4,
+          3.2,
+          3.8
+        ],
+        "y": 4.4
+      },
+      {
+        "id": "ww-foot",
+        "room": "wallwalk",
+        "rect": [
+          16.35,
+          17.1,
+          2.45,
+          3.95
+        ],
+        "y": 4.4
+      },
+      {
+        "id": "ww-stair",
+        "room": "wallwalk",
+        "rect": [
+          16.35,
+          17.1,
+          -4.55,
+          2.5
+        ],
+        "slope": [
+          "z",
+          2.5,
+          4.4,
+          -4.5,
+          8
+        ]
+      },
+      {
+        "id": "ww-head",
+        "room": "wallwalk",
+        "rect": [
+          16.35,
+          17.1,
+          -6.4,
+          -4.5
+        ],
+        "y": 8
+      },
+      {
+        "id": "gap",
+        "room": "secret",
+        "rect": [
+          -16.45,
+          -14.9,
+          1.05,
+          1.95
+        ],
+        "y": 4.4,
+        "when": "bookcase"
+      },
+      {
+        "id": "secret-head",
+        "room": "secret",
+        "rect": [
+          -17.25,
+          -16.3,
+          0.85,
+          1.95
+        ],
+        "y": 4.4
+      },
+      {
+        "id": "secret-stair",
+        "room": "secret",
+        "rect": [
+          -17.25,
+          -16.7,
+          -12.1,
+          0.9
+        ],
+        "slope": [
+          "z",
+          0.9,
+          4.4,
+          -12.1,
+          -4
+        ]
+      },
+      {
+        "id": "secret-foot",
+        "room": "secret",
+        "rect": [
+          -17.25,
+          -5.55,
+          -13.2,
+          -12.05
+        ],
+        "y": -4
+      },
+      {
+        "id": "vault",
+        "room": "vault",
+        "rect": [
+          -5.6,
+          3.65,
+          -14.6,
+          -8
+        ],
+        "y": -4
+      },
+      {
+        "id": "vault-out",
+        "room": "vault",
+        "rect": [
+          3.6,
+          4.35,
+          -10.3,
+          -9.7
+        ],
+        "y": -4
+      },
+      {
+        "id": "passage-1",
+        "room": "passage",
+        "rect": [
+          4.3,
+          11.3,
+          -10.3,
+          -9.7
+        ],
+        "y": -4
+      },
+      {
+        "id": "passage-2",
+        "room": "passage",
+        "rect": [
+          10.7,
+          11.3,
+          -10.3,
+          -5.2
+        ],
+        "y": -4
+      },
+      {
+        "id": "tun-way",
+        "room": "passage",
+        "rect": [
+          10.75,
+          11.25,
+          -5.3,
+          -3.6
+        ],
+        "y": -4,
+        "when": "tun"
+      },
+      {
+        "id": "cellar",
+        "room": "cellar",
+        "rect": [
+          9,
+          15,
+          -5,
+          6
+        ],
+        "y": -4
+      },
+      {
+        "id": "dungeon",
+        "room": "dungeon",
+        "rect": [
+          8.9,
+          15.1,
+          11.9,
+          15.2
+        ],
+        "y": -4
+      },
+      {
+        "id": "cell-gap",
+        "room": "dungeon",
+        "rect": [
+          11.5,
+          12.4,
+          11.35,
+          12
+        ],
+        "y": -4
+      },
+      {
+        "id": "cell",
+        "room": "dungeon",
+        "rect": [
+          11.3,
+          13.1,
+          9.9,
+          11.4
+        ],
+        "y": -4
+      },
+      {
+        "id": "tower-floor",
+        "room": "tower",
+        "circle": [
+          17,
+          -17,
+          3.6
+        ],
+        "y": 8
+      },
+      {
+        "id": "tower-door",
+        "room": "tower",
+        "rect": [
+          16.4,
+          17.6,
+          -13.75,
+          -13.1
+        ],
+        "y": 8
+      },
+      {
+        "id": "turn-0",
+        "room": "tower",
+        "rect": [
+          18.75,
+          19.85,
+          -15.25,
+          -14.15
+        ],
+        "y": 8
+      },
+      {
+        "id": "flight-0",
+        "room": "tower",
+        "rect": [
+          18.88,
+          19.72,
+          -18.8,
+          -15.2
+        ],
+        "slope": [
+          "z",
+          -15.7,
+          8,
+          -18.3,
+          9.643
+        ]
+      },
+      {
+        "id": "turn-1",
+        "room": "tower",
+        "rect": [
+          18.75,
+          19.85,
+          -19.85,
+          -18.75
+        ],
+        "y": 9.643
+      },
+      {
+        "id": "flight-1",
+        "room": "tower",
+        "rect": [
+          15.2,
+          18.8,
+          -19.72,
+          -18.88
+        ],
+        "slope": [
+          "x",
+          18.3,
+          9.643,
+          15.7,
+          11.286
+        ]
+      },
+      {
+        "id": "turn-2",
+        "room": "tower",
+        "rect": [
+          14.15,
+          15.25,
+          -19.85,
+          -18.75
+        ],
+        "y": 11.286
+      },
+      {
+        "id": "flight-2",
+        "room": "tower",
+        "rect": [
+          14.28,
+          15.12,
+          -18.8,
+          -15.2
+        ],
+        "slope": [
+          "z",
+          -18.3,
+          11.286,
+          -15.7,
+          12.929
+        ]
+      },
+      {
+        "id": "turn-3",
+        "room": "tower",
+        "rect": [
+          14.15,
+          15.25,
+          -15.25,
+          -14.15
+        ],
+        "y": 12.929
+      },
+      {
+        "id": "flight-3",
+        "room": "tower",
+        "rect": [
+          15.2,
+          18.8,
+          -15.12,
+          -14.28
+        ],
+        "slope": [
+          "x",
+          15.7,
+          12.929,
+          18.3,
+          14.571
+        ]
+      },
+      {
+        "id": "turn-4",
+        "room": "tower",
+        "rect": [
+          18.75,
+          19.85,
+          -15.25,
+          -14.15
+        ],
+        "y": 14.571
+      },
+      {
+        "id": "flight-4",
+        "room": "tower",
+        "rect": [
+          18.88,
+          19.72,
+          -18.8,
+          -15.2
+        ],
+        "slope": [
+          "z",
+          -15.7,
+          14.571,
+          -18.3,
+          16.214
+        ]
+      },
+      {
+        "id": "turn-5",
+        "room": "tower",
+        "rect": [
+          18.75,
+          19.85,
+          -19.85,
+          -18.75
+        ],
+        "y": 16.214
+      },
+      {
+        "id": "flight-5",
+        "room": "tower",
+        "rect": [
+          15.2,
+          18.8,
+          -19.72,
+          -18.88
+        ],
+        "slope": [
+          "x",
+          18.3,
+          16.214,
+          15.7,
+          17.857
+        ]
+      },
+      {
+        "id": "turn-6",
+        "room": "tower",
+        "rect": [
+          14.15,
+          15.25,
+          -19.85,
+          -18.75
+        ],
+        "y": 17.857
+      },
+      {
+        "id": "flight-6",
+        "room": "tower",
+        "rect": [
+          14.28,
+          15.12,
+          -18.8,
+          -15.2
+        ],
+        "slope": [
+          "z",
+          -18.3,
+          17.857,
+          -15.7,
+          19.5
+        ]
+      },
+      {
+        "id": "turn-7",
+        "room": "tower",
+        "rect": [
+          14.15,
+          15.25,
+          -15.25,
+          -14.15
+        ],
+        "y": 19.5
+      }
+    ],
+    "$blocks": "What stands in the way in a room, each [x0, x1, z0, z1], for anybody standing within 1.5 m of y.",
+    "blocks": [
+      {
+        "room": "court",
+        "y": 0,
+        "rects": [
+          [
+            -1.35,
+            1.35,
+            1.65,
+            4.35
+          ],
+          [
+            -7.6,
+            -6.8,
+            14.5,
+            15.6
+          ],
+          [
+            -7.6,
+            -6.6,
+            -5.6,
+            -4.6
+          ],
+          [
+            6.1,
+            7.6,
+            -5.6,
+            -4.7
+          ],
+          [
+            6.1,
+            7.5,
+            7.1,
+            9
+          ],
+          [
+            -7.6,
+            -1.65,
+            12.45,
+            15.6
+          ],
+          [
+            1.65,
+            7.6,
+            15.3,
+            15.6
+          ],
+          [
+            1.65,
+            3.2,
+            12.45,
+            15.6
+          ]
+        ]
+      },
+      {
+        "room": "towertop",
+        "y": 22,
+        "rects": [
+          [
+            16.1,
+            17.9,
+            -17.9,
+            -16.1
+          ],
+          [
+            17.8,
+            19.4,
+            -19.6,
+            -18.1
+          ]
+        ]
+      },
+      {
+        "room": "hall",
+        "y": 0,
+        "rects": [
+          [
+            -6.45,
+            5.45,
+            -13.1,
+            -9.3
+          ],
+          [
+            7.9,
+            9.1,
+            -11.8,
+            -10.6
+          ],
+          [
+            3.4,
+            6,
+            -7.45,
+            -7
+          ],
+          [
+            -8.9,
+            -7.5,
+            -7.8,
+            -7
+          ],
+          [
+            -2.3,
+            -1.5,
+            -7.6,
+            -7
+          ],
+          [
+            1.5,
+            2.3,
+            -7.6,
+            -7
+          ],
+          [
+            -6.4,
+            -5.6,
+            -15.4,
+            -14.8
+          ],
+          [
+            5.6,
+            6.4,
+            -15.4,
+            -14.8
+          ]
+        ]
+      },
+      {
+        "room": "chapel",
+        "y": 0,
+        "rects": [
+          [
+            -14.5,
+            -12.4,
+            -3.2,
+            -2.55
+          ],
+          [
+            -14.5,
+            -12.4,
+            -1.65,
+            -1
+          ],
+          [
+            -14.5,
+            -12.4,
+            -0.1,
+            0.55
+          ],
+          [
+            -14.5,
+            -12.4,
+            1.45,
+            2.1
+          ],
+          [
+            -11.6,
+            -9.75,
+            -3.2,
+            -2.55
+          ],
+          [
+            -11.6,
+            -9.75,
+            -1.65,
+            -1
+          ],
+          [
+            -11.6,
+            -9.75,
+            -0.1,
+            0.4
+          ],
+          [
+            -13.5,
+            -10.5,
+            4.95,
+            6
+          ],
+          [
+            -15,
+            -14.05,
+            -5,
+            -2.5
+          ]
+        ]
+      },
+      {
+        "room": "kitchen",
+        "y": 0,
+        "rects": [
+          [
+            10.8,
+            13.6,
+            1.4,
+            3.1
+          ],
+          [
+            14.2,
+            15,
+            -2.6,
+            0.4
+          ],
+          [
+            13,
+            15,
+            -5,
+            -4.4
+          ],
+          [
+            9,
+            9.75,
+            -5,
+            -3.5
+          ],
+          [
+            14,
+            15,
+            4.1,
+            6
+          ]
+        ]
+      },
+      {
+        "room": "armoury",
+        "y": 0,
+        "rects": [
+          [
+            10.1,
+            14.5,
+            9.9,
+            10.3
+          ],
+          [
+            10.3,
+            12.7,
+            14.6,
+            15.2
+          ],
+          [
+            12.7,
+            13.5,
+            12.25,
+            12.95
+          ],
+          [
+            9.95,
+            10.85,
+            13,
+            13.8
+          ],
+          [
+            8.9,
+            9.7,
+            9.9,
+            10.45
+          ],
+          [
+            14.6,
+            15.1,
+            11,
+            11.8
+          ],
+          [
+            8.9,
+            9.7,
+            14.7,
+            15.2
+          ],
+          [
+            8.9,
+            9.45,
+            10.6,
+            11.4
+          ],
+          [
+            8.9,
+            9.4,
+            13.5,
+            14.3
+          ],
+          [
+            11.8,
+            13,
+            10.3,
+            10.95
+          ]
+        ]
+      },
+      {
+        "room": "library",
+        "y": 4.4,
+        "rects": [
+          [
+            -12.9,
+            -10.7,
+            1.1,
+            2.5
+          ],
+          [
+            -10.15,
+            -9.25,
+            2.05,
+            2.95
+          ],
+          [
+            -15,
+            -14.1,
+            -2.4,
+            -1.3
+          ]
+        ]
+      },
+      {
+        "room": "chamber",
+        "y": 4.4,
+        "rects": [
+          [
+            9,
+            11.25,
+            0,
+            2.2
+          ],
+          [
+            11.2,
+            11.95,
+            0.4,
+            1.8
+          ],
+          [
+            11,
+            13.2,
+            4.85,
+            6
+          ],
+          [
+            14.3,
+            15,
+            -2.3,
+            0.1
+          ],
+          [
+            12.6,
+            13.4,
+            -5,
+            -4.5
+          ],
+          [
+            14.5,
+            15,
+            4.9,
+            5.7
+          ],
+          [
+            9,
+            9.55,
+            -5,
+            -3.9
+          ]
+        ]
+      },
+      {
+        "room": "vault",
+        "y": -4,
+        "rects": [
+          [
+            -2.85,
+            0.85,
+            -14.05,
+            -11.6
+          ]
+        ]
+      },
+      {
+        "room": "cellar",
+        "y": -4,
+        "rects": [
+          [
+            14.3,
+            15,
+            -2.2,
+            5.2
+          ],
+          [
+            9,
+            10.2,
+            -4.4,
+            2.8
+          ],
+          [
+            9.85,
+            10.15,
+            4.7,
+            5
+          ]
+        ]
+      },
+      {
+        "room": "dungeon",
+        "y": -4,
+        "rects": [
+          [
+            8.9,
+            10.2,
+            14.8,
+            15.2
+          ]
+        ]
+      }
+    ],
+    "$doors": "A door between the open air and a room: walk into `out` and you stand at `inAt`, walk into `inside` and you stand at `outAt` (x, y, z).",
+    "doors": [
+      {
+        "id": "hall",
+        "name": "The hall door",
+        "out": [
+          -1.3,
+          1.3,
+          -5.6,
+          -5.2
+        ],
+        "outAt": [
+          0,
+          0,
+          -4.5
+        ],
+        "inside": [
+          -1.3,
+          1.3,
+          -7.3,
+          -7
+        ],
+        "inAt": [
+          0,
+          0,
+          -8
+        ]
+      },
+      {
+        "id": "chapel",
+        "name": "The chapel door",
+        "out": [
+          -7.6,
+          -7.25,
+          0.3,
+          1.7
+        ],
+        "outAt": [
+          -6.6,
+          0,
+          1
+        ],
+        "inside": [
+          -8.9,
+          -8.6,
+          0.4,
+          1.6
+        ],
+        "inAt": [
+          -9.35,
+          0,
+          1
+        ]
+      },
+      {
+        "id": "kitchen",
+        "name": "The kitchen door",
+        "out": [
+          7.25,
+          7.6,
+          0.3,
+          1.7
+        ],
+        "outAt": [
+          6.6,
+          0,
+          1
+        ],
+        "inside": [
+          8.6,
+          8.9,
+          0.4,
+          1.6
+        ],
+        "inAt": [
+          9.6,
+          0,
+          1
+        ]
+      },
+      {
+        "id": "armoury",
+        "name": "The armoury door",
+        "out": [
+          7.25,
+          7.6,
+          11.9,
+          13.1
+        ],
+        "outAt": [
+          6.6,
+          0,
+          12.5
+        ],
+        "inside": [
+          8.45,
+          8.75,
+          11.9,
+          13.1
+        ],
+        "inAt": [
+          9.6,
+          0,
+          12.5
+        ]
+      },
+      {
+        "id": "wall",
+        "name": "The door to the wall walk",
+        "out": [
+          16,
+          17.4,
+          -7.2,
+          -6.9
+        ],
+        "outAt": [
+          16.7,
+          8,
+          -7.9
+        ],
+        "inside": [
+          16.3,
+          17.2,
+          -6.4,
+          -6.05
+        ],
+        "inAt": [
+          16.75,
+          8,
+          -5.4
+        ]
+      },
+      {
+        "id": "tower",
+        "name": "The tower door",
+        "out": [
+          16,
+          17.4,
+          -12.3,
+          -12
+        ],
+        "outAt": [
+          16.7,
+          8,
+          -11.3
+        ],
+        "inside": [
+          16.4,
+          17.6,
+          -13.45,
+          -13.1
+        ],
+        "inAt": [
+          17,
+          8,
+          -14.4
+        ]
+      }
+    ],
+    "ladders": [
+      {
+        "id": "trap-cellar",
+        "name": "Climb down to the cellar",
+        "room": "kitchen",
+        "at": [
+          10,
+          0.2,
+          4.6
+        ],
+        "to": [
+          10.7,
+          -4,
+          4.2
+        ],
+        "yaw": 135
+      },
+      {
+        "id": "ladder-cellar",
+        "name": "Climb up to the kitchen",
+        "room": "cellar",
+        "at": [
+          10,
+          -2.7,
+          4.6
+        ],
+        "to": [
+          10.9,
+          0,
+          4.4
+        ],
+        "yaw": 90
+      },
+      {
+        "id": "trap-dungeon",
+        "name": "Climb down to the dungeon",
+        "room": "armoury",
+        "at": [
+          14,
+          0.2,
+          14
+        ],
+        "to": [
+          13.2,
+          -4,
+          13.6
+        ],
+        "yaw": -135
+      },
+      {
+        "id": "ladder-dungeon",
+        "name": "Climb up to the armoury",
+        "room": "dungeon",
+        "at": [
+          14,
+          -2.7,
+          14
+        ],
+        "to": [
+          13.2,
+          0,
+          13.9
+        ],
+        "yaw": -90
+      },
+      {
+        "id": "hatch",
+        "out": true,
+        "name": "Climb out on to the tower top",
+        "room": "tower",
+        "at": [
+          14.6,
+          20.9,
+          -15.2
+        ],
+        "to": [
+          15.5,
+          22,
+          -15.7
+        ],
+        "yaw": 0
+      },
+      {
+        "id": "hatch-down",
+        "name": "Climb down into the tower",
+        "room": "towertop",
+        "at": [
+          14.6,
+          22.1,
+          -15.2
+        ],
+        "to": [
+          14.7,
+          19.5,
+          -14.7
+        ],
+        "yaw": 45
+      }
+    ],
+    "$spots": "What E uses: where it is, what doing it is (keep.js for the moves, castle.js for the rest) and what the button says. m: how near.",
+    "spots": [
+      {
+        "id": "well",
+        "room": "court",
+        "at": [
+          0,
+          1,
+          3
+        ],
+        "do": "look",
+        "name": "Look down the well",
+        "words": "Cool air and a coin or two winking a long way down. The water goes on under the whole castle.",
+        "m": 3
+      },
+      {
+        "id": "chair",
+        "room": "hall",
+        "at": [
+          8,
+          1.2,
+          -11.2
+        ],
+        "do": "lord",
+        "name": "Speak to the lord",
+        "m": 3.4
+      },
+      {
+        "id": "hearth",
+        "room": "hall",
+        "at": [
+          4.7,
+          1,
+          -7.6
+        ],
+        "do": "torch",
+        "name": "Light a torch at the fire",
+        "m": 3
+      },
+      {
+        "id": "hall_chest",
+        "room": "hall",
+        "at": [
+          -8.2,
+          0.6,
+          -7.4
+        ],
+        "do": "clue",
+        "name": "Open the chest by the door",
+        "of": "ring"
+      },
+      {
+        "id": "suit_0",
+        "room": "hall",
+        "at": [
+          -1.9,
+          1.3,
+          -7.12
+        ],
+        "do": "search",
+        "name": "Search the suit of armour",
+        "hides": "ring"
+      },
+      {
+        "id": "suit_1",
+        "room": "hall",
+        "at": [
+          1.9,
+          1.3,
+          -7.12
+        ],
+        "do": "search",
+        "name": "Search the suit of armour",
+        "hides": "ring"
+      },
+      {
+        "id": "suit_2",
+        "room": "hall",
+        "at": [
+          -6,
+          1.3,
+          -15.28
+        ],
+        "do": "search",
+        "name": "Search the suit of armour",
+        "hides": "ring"
+      },
+      {
+        "id": "suit_3",
+        "room": "hall",
+        "at": [
+          6,
+          1.3,
+          -15.28
+        ],
+        "do": "search",
+        "name": "Search the suit of armour",
+        "hides": "ring"
+      },
+      {
+        "id": "suit_4",
+        "room": "armoury",
+        "at": [
+          9.3,
+          1.3,
+          10.05
+        ],
+        "do": "search",
+        "name": "Search the suit of armour",
+        "hides": "ring"
+      },
+      {
+        "id": "suit_5",
+        "room": "armoury",
+        "at": [
+          15,
+          1.3,
+          11.4
+        ],
+        "do": "search",
+        "name": "Search the suit of armour",
+        "hides": "ring"
+      },
+      {
+        "id": "suit_6",
+        "room": "armoury",
+        "at": [
+          9.3,
+          1.3,
+          15.05
+        ],
+        "do": "search",
+        "name": "Search the suit of armour",
+        "hides": "ring"
+      },
+      {
+        "id": "suit_7",
+        "room": "chamber",
+        "at": [
+          13,
+          5.7,
+          -4.85
+        ],
+        "do": "search",
+        "name": "Search the suit of armour",
+        "hides": "ring"
+      },
+      {
+        "id": "suit_8",
+        "room": "chamber",
+        "at": [
+          14.9,
+          5.7,
+          5.3
+        ],
+        "do": "search",
+        "name": "Search the suit of armour",
+        "hides": "ring"
+      },
+      {
+        "id": "stone_0",
+        "room": "chapel",
+        "at": [
+          -14.15,
+          0.1,
+          4
+        ],
+        "do": "search",
+        "name": "Lift the floor stone by the altar",
+        "hides": "cup",
+        "m": 2.4,
+        "deg": 40
+      },
+      {
+        "id": "stone_1",
+        "room": "chapel",
+        "at": [
+          -14.4,
+          0.1,
+          -1.2
+        ],
+        "do": "search",
+        "name": "Lift the floor stone by the west wall",
+        "hides": "cup",
+        "m": 2.4,
+        "deg": 40
+      },
+      {
+        "id": "stone_2",
+        "room": "chapel",
+        "at": [
+          -9.6,
+          0.1,
+          3.9
+        ],
+        "do": "search",
+        "name": "Lift the floor stone under the east window",
+        "hides": "cup",
+        "m": 2.4,
+        "deg": 40
+      },
+      {
+        "id": "stone_3",
+        "room": "chapel",
+        "at": [
+          -12,
+          0.1,
+          -4.4
+        ],
+        "do": "search",
+        "name": "Lift the floor stone at the back",
+        "hides": "cup",
+        "m": 2.4,
+        "deg": 40
+      },
+      {
+        "id": "altar",
+        "room": "chapel",
+        "at": [
+          -12,
+          1.3,
+          5.3
+        ],
+        "do": "look",
+        "name": "Look at the altar",
+        "words": "Two candles and a cloth. In the dust between them is a ring where something round has stood for years, and does not stand now."
+      },
+      {
+        "id": "tomb",
+        "room": "chapel",
+        "at": [
+          -14.5,
+          0.9,
+          -3.8
+        ],
+        "do": "look",
+        "name": "Read the tomb",
+        "words": "Here lies the first lord, who built four doors out of every room and told nobody about the fifth."
+      },
+      {
+        "id": "bell",
+        "room": "chapel",
+        "at": [
+          -9.3,
+          1.4,
+          -4.7
+        ],
+        "do": "bell",
+        "name": "Pull the bell rope",
+        "words": "The bell speaks once, over your head, and a dozen pigeons leave."
+      },
+      {
+        "id": "oven",
+        "room": "kitchen",
+        "at": [
+          14.3,
+          1,
+          -1.1
+        ],
+        "do": "torch",
+        "name": "Light a torch at the oven",
+        "m": 2.8
+      },
+      {
+        "id": "larder",
+        "room": "kitchen",
+        "at": [
+          12.2,
+          1,
+          1.9
+        ],
+        "do": "feast",
+        "name": "Set food on the cook's table",
+        "m": 3
+      },
+      {
+        "id": "cat",
+        "room": "kitchen",
+        "at": [
+          14.2,
+          0.4,
+          0.75
+        ],
+        "do": "look",
+        "name": "Look at the empty basket",
+        "words": "A cat's basket, still warm at the edges. The cook has not seen the cat for a week."
+      },
+      {
+        "id": "sacks",
+        "room": "kitchen",
+        "at": [
+          14.6,
+          0.5,
+          4.8
+        ],
+        "do": "look",
+        "name": "Look in the sacks",
+        "words": "Flour, lentils, more flour, and one very fat mouse."
+      },
+      {
+        "id": "arms_chest",
+        "room": "armoury",
+        "at": [
+          12.4,
+          0.5,
+          10.7
+        ],
+        "do": "look",
+        "name": "Open the arms chest",
+        "words": "Buckles, straps, a tin of goose grease and a glove for a hand much bigger than yours."
+      },
+      {
+        "id": "keys",
+        "room": "dungeon",
+        "at": [
+          15.3,
+          -2.6,
+          12.4
+        ],
+        "do": "look",
+        "name": "Look at the keys",
+        "words": "Six keys on a ring and four doors. Somebody has locked two of them away for good."
+      },
+      {
+        "id": "noise",
+        "room": "dungeon",
+        "at": [
+          12.2,
+          -3.5,
+          10.6
+        ],
+        "do": "noise",
+        "name": "Hold up your torch",
+        "m": 3.4,
+        "deg": 40
+      },
+      {
+        "id": "book",
+        "room": "library",
+        "at": [
+          -12.15,
+          5.35,
+          1.8
+        ],
+        "do": "riddle",
+        "name": "Read the steward's book",
+        "m": 2.6
+      },
+      {
+        "id": "bookcase",
+        "room": "library",
+        "at": [
+          -14.9,
+          5.8,
+          1.5
+        ],
+        "do": "bookcase",
+        "name": "Look at the bookcase",
+        "m": 2.6
+      },
+      {
+        "id": "bed",
+        "room": "chamber",
+        "at": [
+          10.85,
+          5,
+          2.05
+        ],
+        "do": "look",
+        "name": "Look at the bed",
+        "words": "Four posts, six blankets and a hot stone wrapped in flannel. It is a cold castle in winter."
+      },
+      {
+        "id": "lord_chest",
+        "room": "chamber",
+        "at": [
+          11.8,
+          4.9,
+          1.1
+        ],
+        "do": "clue",
+        "name": "Open the chest at the foot of the bed",
+        "of": "cup"
+      },
+      {
+        "id": "wardrobe",
+        "room": "chamber",
+        "at": [
+          9.4,
+          5.6,
+          -4.5
+        ],
+        "do": "look",
+        "name": "Open the wardrobe",
+        "words": "Three red cloaks and a hook for a fourth."
+      },
+      {
+        "id": "racks",
+        "room": "cellar",
+        "at": [
+          14.8,
+          -3,
+          1.5
+        ],
+        "do": "look",
+        "name": "Look along the wine racks",
+        "words": "Every bottle has a year on it. One year has been drunk to the last drop: it must have been a good one."
+      },
+      {
+        "id": "tun",
+        "room": "cellar",
+        "at": [
+          11,
+          -2.7,
+          -3.7
+        ],
+        "do": "tun",
+        "name": "Look at the great barrel",
+        "m": 2.4
+      },
+      {
+        "id": "tun_back",
+        "room": "passage",
+        "at": [
+          11,
+          -2.7,
+          -5.4
+        ],
+        "do": "tun",
+        "name": "Push the back of the barrel",
+        "m": 2.4,
+        "back": true
+      },
+      {
+        "id": "strongbox",
+        "room": "vault",
+        "at": [
+          -1,
+          -2.95,
+          -12.45
+        ],
+        "do": "box",
+        "name": "Open the strongbox",
+        "m": 3.2
+      },
+      {
+        "id": "old_chests",
+        "room": "vault",
+        "at": [
+          2,
+          -3.5,
+          -8.4
+        ],
+        "do": "look",
+        "name": "Look in the old chests",
+        "words": "Mouldy account books. The castle has been careful with its money for three hundred years, all but once."
+      },
+      {
+        "id": "beacon",
+        "room": "towertop",
+        "at": [
+          17,
+          23.4,
+          -17
+        ],
+        "do": "beacon",
+        "name": "Light the beacon",
+        "m": 3.6,
+        "deg": 40
+      }
+    ],
+    "finds": {
+      "perDay": 3,
+      "ring": {
+        "name": "The lord's ring",
+        "code": "CAS-01",
+        "coin": 12,
+        "of": "suit",
+        "words": "Something rattles in the left glove: a gold ring with a red stone.",
+        "given": "He turns the ring over twice, puts it on, and for a moment looks ten years younger."
+      },
+      "cup": {
+        "name": "The silver cup",
+        "code": "CAS-02",
+        "coin": 25,
+        "of": "stone",
+        "words": "The stone lifts. Under it, wrapped in a sleeve, is a silver cup.",
+        "given": "He sets the cup in front of him and will not say who hid it, though it is plain he knows."
+      },
+      "box": {
+        "name": "The founder's strongbox",
+        "code": "CAS-03",
+        "coin": 40,
+        "words": "The lid goes back on its chains. Coin, a good deal of it, and on top one torn corner of an old map: mountains, a river, and half of a fortress far bigger than this one.",
+        "map": "The first piece of a map (P-107). Nobody in the castle knows where the others are."
+      },
+      "empty": {
+        "suit": [
+          "Nothing but a spider, who was here first.",
+          "Hollow, dusty and slightly offended.",
+          "A moth, a button, and no ring."
+        ],
+        "stone": [
+          "Sand, and the date somebody laid it.",
+          "Earth, a snail shell and nothing more.",
+          "It lifts, but there is nothing under it except more castle."
+        ]
+      },
+      "clue": {
+        "ring": "Under the blankets is the steward's cleaning list. The last line reads: armour in {room}, his lordship helped.",
+        "cup": "Under the winter shirts is a page from the chaplain's day book: relaid one stone {where}, poorly."
+      },
+      "where": {
+        "stone_0": "by the altar",
+        "stone_1": "by the west wall",
+        "stone_2": "under the east window",
+        "stone_3": "at the back"
+      }
+    },
+    "riddles": [
+      {
+        "id": "well",
+        "ask": "I drink all winter and am never drunk. Send down a rope and I will send you back a piece of the sky.",
+        "answer": "The well",
+        "others": [
+          "The ditch",
+          "The wine barrel"
+        ]
+      },
+      {
+        "id": "candle",
+        "ask": "I stand up straight in the dark. The longer I live the shorter I grow, and what I am eaten by is what I am for.",
+        "answer": "A candle",
+        "others": [
+          "A night watchman",
+          "A key"
+        ]
+      },
+      {
+        "id": "bell",
+        "ask": "I have a tongue and no mouth, a rope and no dog, and I only speak when I am pulled.",
+        "answer": "The bell",
+        "others": [
+          "The drawbridge",
+          "The cook"
+        ]
+      },
+      {
+        "id": "shadow",
+        "ask": "I have lain beside every lord of this castle and none of them was ever warmer for it. I am longest when the day is nearly over.",
+        "answer": "A shadow",
+        "others": [
+          "A sword",
+          "A blanket"
+        ]
+      },
+      {
+        "id": "bridge",
+        "ask": "I lie down for friends and stand up for enemies.",
+        "answer": "The drawbridge",
+        "others": [
+          "The guard",
+          "The gate"
+        ]
+      }
+    ],
+    "waitHours": 1,
+    "$quests": "Five cards for the quest deck (Law 15.1), dealt only at a table set with the castle on. Kept here and not in quests.json until the castle is adopted, so the printed deck does not change. goal.kind castle: done by keep.js when `what` is done.",
+    "quests": [
+      {
+        "id": "the-lost-ring",
+        "cardCode": "QST-16",
+        "type": "mini",
+        "complexity": 1,
+        "name": "The Lost Ring",
+        "hook": "The lord of the castle has looked in his own pockets four times. It was there on feast day.",
+        "task": "Find the lord's ring in the castle and bring it to him at his chair in the great hall.",
+        "goal": {
+          "kind": "castle",
+          "what": "ring"
+        },
+        "reward": {
+          "coin": 35
+        }
+      },
+      {
+        "id": "a-feast-for-the-lord",
+        "cardCode": "QST-17",
+        "type": "mini",
+        "complexity": 2,
+        "name": "A Feast for the Lord",
+        "hook": "Forty guests by tomorrow, says the cook, and the larder holds an onion.",
+        "task": "Bring 3 meat and 2 grain to the cook's table in the castle kitchen.",
+        "goal": {
+          "kind": "castle",
+          "what": "feast",
+          "goods": {
+            "meat": 3,
+            "grain": 2
+          }
+        },
+        "reward": {
+          "coin": 60
+        }
+      },
+      {
+        "id": "a-noise-in-the-dungeon",
+        "cardCode": "QST-18",
+        "type": "mini",
+        "complexity": 1,
+        "name": "A Noise in the Dungeon",
+        "hook": "The cells have been empty for thirty years. The guard would like somebody else to go and see why they are not quiet.",
+        "task": "Go down into the castle dungeon with a lit torch and find out what is making the noise. A torch may be lit at the hall fire or the kitchen oven.",
+        "goal": {
+          "kind": "castle",
+          "what": "noise"
+        },
+        "reward": {
+          "coin": 30
+        }
+      },
+      {
+        "id": "light-the-beacon",
+        "cardCode": "QST-19",
+        "type": "mini",
+        "complexity": 2,
+        "name": "Light the Beacon",
+        "hook": "A ship is due up the coast tonight, and the man who lights the fire has a cold.",
+        "task": "Climb the tall tower of the castle and light the beacon after dark. You may wait on the tower top for the dark to come: it takes an hour.",
+        "goal": {
+          "kind": "castle",
+          "what": "beacon"
+        },
+        "reward": {
+          "coin": 30,
+          "vp": 1000
+        }
+      },
+      {
+        "id": "the-stewards-riddle",
+        "cardCode": "QST-20",
+        "type": "mini",
+        "complexity": 2,
+        "name": "The Steward's Riddle",
+        "hook": "The old steward left a riddle on the library desk, and a bookcase that nobody has been able to move since.",
+        "task": "Answer the riddle in the steward's book in the castle library. One guess a day.",
+        "goal": {
+          "kind": "castle",
+          "what": "riddle"
+        },
+        "reward": {
+          "coin": 55
+        }
+      }
+    ],
+    "words": {
+      "welcome": "The gate is open and the bridge is down. Nobody asks your business, which is either trust or lunch.",
+      "lord": "The lord of the castle looks up from a letter. \"Yes?\"",
+      "noise": "The light goes into the last cell, and eight green eyes look back at it. The cook's cat has had kittens, and has no intention of moving.",
+      "noTorch": "Something shifts in the dark, over there. You cannot see your own hand: a torch would help, from the hall fire or the kitchen oven.",
+      "beacon": "The oil catches, the iron basket roars, and far out along the coast a window lights in answer.",
+      "feast": "The cook looks at the meat, looks at the grain, and forgives everybody.",
+      "bookcase": "The case swings out as if it weighed nothing. Behind it a stair goes down, and the air that comes up is cold.",
+      "bookcaseShut": "The books on this one are painted wood. It has hinges, and no handle.",
+      "tunFront": "A great barrel, big enough to stand in. It sounds hollow, but this side of it does not move.",
+      "tunOpen": "The barrel swings into the cellar on oiled hinges. Somebody still uses this.",
+      "tunIn": "The front of the barrel stands open, and a passage goes back into the dark behind it.",
+      "dark": "You sit against the warm side of the basket and watch the light go off the hills. It takes an hour.",
+      "torch": "You take a brand from the fire. It will burn until the day is out."
+    }
+  },
   "digs": {
     "$comment": "Dig and discover (P-105, design note 21). PROPOSED, not a rule of the base game: no chapter of Book I prints any of this until the designer adopts P-105. The online game plays it first (P-105.3), the way P-61's foreign exchange was offered. Every place has a few DIG SPOTS on its ground, and under each spot lie the same five LAYERS, newest on top. A dig takes the next layer of one spot, never a lower one first (the law of superposition: what lies deeper was laid down earlier), and turns up what that layer holds there - often nothing but soil. What a spot holds is fixed by the game's seed, so the same game replays to the same finds, and nobody can dig the same layer twice. A find is handed in to the antiquary at your own town hall for its coin and its standing. Nothing multiplies: a find pays the coin printed on it and the standing printed on it. Each rule is stated twice on purpose: prose for the book, and the fields beside it for docs/js/digs.js, which plays it off these same numbers.",
     "version": "0.1.0",
@@ -74729,6 +77382,21 @@ window.GAME_DATA = {
   "art": {
     "$comment": "derived from the committed PNGs - see docs/art/prompts/ and docs/minimaps/prompts/ - plus the subject boxes in docs/art/framing.json",
     "renders": {
+      "castle": {
+        "file": "art/renders/castle.png",
+        "width": 2496,
+        "height": 1664,
+        "subject": [
+          0.12,
+          0.08,
+          0.84,
+          0.84
+        ],
+        "focal": [
+          0.34,
+          0.68
+        ]
+      },
       "character-chr-01": {
         "file": "art/renders/character-chr-01.png",
         "width": 1055,

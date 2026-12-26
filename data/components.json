@@ -2161,6 +2161,35 @@
       "sky": { "darkDeg": 12, "settleMin": 60, "lowDeg": 12, "faintEye": 5.6, "faintHigh": 9 },
       "play": [1, 60, 600, 3600]
     },
+    "castle": {
+      "live": false,
+      "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` false keeps it off for everybody: ?castle=on puts it on one screen and deals it into a new game started there. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
+      "site": { "padHalfM": 27, "blendM": 9, "wetMost": 0.2, "orderM": 0.5, "overPadM": 0.62, "clearM": 30, "gateM": 31.4, "ditchHalfM": 24.3, "pathWidthM": 3.4 },
+      "walk": 0.6,
+      "reach": { "m": 2.2, "deg": 28 },
+      "gone": { "bookcase": "bookcase", "tun": "tun", "tun_back": "tun" },
+      "with": { "bookcase": ["library", "secret", "hall"], "tun": ["cellar", "passage"], "slab": ["chapel"], "lid": ["vault"], "coins": ["vault"], "bellrope": ["chapel"], "cat": ["kitchen"], "kittens": ["dungeon"], "eyes": ["dungeon"] },
+      "hearths": ["flame_hall_0", "flame_kitchen_0", "flame_chamber_0"],
+      "shafts": { "hall": [[[-3, 5.6, -15.1], [0, 0.9]], [[3, 5.6, -15.1], [0, 0.9]]], "library": [[[-12, 7.3, 5.9], [0, -0.8]], [[-9.1, 7.2, -3], [-0.8, 0]]], "chapel": [[[-12, 3.3, 5.9], [0, -0.8]]], "chamber": [[[12, 7.3, 5.9], [0, -0.8]]] },
+      "outside": [[18, 4.3, -9, 90], [18, 4.3, 0, 90], [18, 4.3, 9, 90], [-18, 4.3, -9, -90], [-18, 4.3, 0, -90], [-18, 4.3, 9, -90], [-11.5, 4.3, 18, 0], [11.5, 4.3, 18, 0], [0, 7.9, 20, 0]],
+      "people": { "guard": { "at": [2.3, 0, 13.6], "yaw": 0 }, "lord": { "at": [8, 0.55, -11.2], "yaw": -90, "seed": 40, "rooms": ["hall"], "dress": { "cloak": "#8e1f1c", "tunic": "#2f4a63", "trousers": "#4a3b2c" } }, "cook": { "at": [12.6, 0, 3.1], "yaw": 180, "seed": 17, "rooms": ["kitchen"], "dress": { "tunic": "#7d5a3a", "trousers": "#4a3b2c" } } },
+      "moves": { "flagDeg": 14, "bookcaseDeg": -82, "tunDeg": 78, "lidDeg": -72, "slab": [0.9, 0.35, 0.06] },
+      "light": {
+        "flicker": [0.8, 0.12, 0.05, 0.03],
+        "hemi": { "sky": "#fff1dc", "ground": "#8a6a4a", "at": 0.5 },
+        "pool": { "desk": 6, "phone": 4 },
+        "fire": { "colour": "#ffb066", "intensity": 1.3, "distanceM": 9, "decay": 1.6 },
+        "torch": { "colour": "#ffb066", "intensity": 1.3, "under": 0.3, "distanceM": 10, "decay": 1.4 },
+        "outside": { "colour": "#ffc46b", "glowM": 2.6, "torchM": 0.8, "beaconM": 4.8, "haloM": 30 },
+        "window": { "colour": "#fff0d2", "intensity": 0.9, "distanceM": 10 },
+        "cold": { "colour": "#9fb6d8", "intensity": 0.35 },
+        "env": { "top": "#8f8574", "bottom": "#3a2a1c", "house": 0.35, "metal": 1 },
+        "rooms": { "cellar": { "fill": 0.18, "torch": 0.7, "under": true }, "dungeon": { "fill": 0.08, "torch": 0.45, "under": true }, "secret": { "fill": 0.08, "torch": 0.45, "under": true }, "vault": { "fill": 0.12, "torch": 0.55, "under": true }, "passage": { "fill": 0.08, "torch": 0.45, "under": true } },
+        "hearthTimes": 1.8,
+        "glass": { "day": 1, "night": 0.12 },
+        "shaft": 0.1, "night": "#0b0d14", "sky": "#bcd3e6", "exposure": 1.05, "under": 0.72
+      }
+    },
     "fish": {
       "live": false,
       "$note": "Going out in your town's fishing boat and casting for yourself (docs/js/fishing.js, docs/js/tackle.js, docs/js/world.js; Addendum I, P-118). `live` turns it on for everybody; until then ?fish=on shows it on one screen. Looks and feel only: the table rolls the day's fish and hears each cast as lost, fair or clean (data/sea.json catch.byHand). water: how fine the water is looked over, how near the edge of the ground you may sail, how big a piece of water has to be. boat: metres, metres a second and seconds; roomM is the water she needs round her middle; windTimes how much a wind astern helps and one ahead hinders. shoals: how many, how near, how they drift, and how long one stays down after a haul (goneS). net: reachM how far the softest and the hardest throw goes, swingS one swing there and back, onM how far from a shoal's middle still catches, cleanM how near is right in it, bulgeS when the net fills, goodS how long it stays full. rod: seconds to a bite near a shoal (biteS) and away from one (slowS), dipS how long the float stays under, and the line's pull from slack to red to snapped. weather: how much of each (docs/js/sky.js) counts as wind, rain and mist (from), and what they do to all that.",

@@ -95,6 +95,19 @@ OVERRIDES = {
             for i, c in enumerate((-2.2, 0.0, 2.2))
         ],
     },
+    # the middle castle (scenery, castle_print.py; heights from the ditch's floor, 0.6 under the courtyard): the earth it stands on and the ditch's far
+    # bank are solid with 45-degree sides, the drawbridge is a causeway, the fire basket a solid drum, the gate's passage a deep pointed recess
+    "castle": {
+        "solids": [
+            {"name": "earth", "along": "z", "z": [-19.2, 19.2], "poly": [(-19.8, -0.3), (19.8, -0.3), (19.8, 0.0), (19.2, 0.6), (-19.2, 0.6), (-19.8, 0.0)]},
+            {"name": "causeway", "along": "z", "z": [19.0, 24.15], "poly": [(-1.9, -0.3), (1.9, -0.3), (1.9, 0.8), (-1.9, 0.8)]},
+            {"name": "bank w", "along": "z", "z": [-24.15, 24.15], "poly": [(-24.15, -0.3), (-23.2, -0.3), (-23.2, 0.0), (-23.8, 0.6), (-24.15, 0.6)]},
+            {"name": "bank e", "along": "z", "z": [-24.15, 24.15], "poly": [(24.15, -0.3), (23.2, -0.3), (23.2, 0.0), (23.8, 0.6), (24.15, 0.6)]},
+            {"name": "bank n", "along": "x", "x": [-24.15, 24.15], "poly": [(-24.15, -0.3), (-23.2, -0.3), (-23.2, 0.0), (-23.8, 0.6), (-24.15, 0.6)]},
+            {"name": "bank s", "along": "x", "x": [-24.15, 24.15], "poly": [(24.15, -0.3), (23.2, -0.3), (23.2, 0.0), (23.8, 0.6), (24.15, 0.6)]},
+        ],
+        "rounds": [{"name": "fire basket", "c": [17, -17], "r": [0.6, 0.85], "h": [21.9, 23.9]}],
+    },
     # The four below: gx is across the model gz towards the front door.
     # the iron rail is a low wall, the glass room one solid drum with its bars standing on it
     "lighthouse": {
@@ -846,9 +859,19 @@ def check_file(path, base_tris, hulls):
     over = np.full(len(P), 1e9); at = 0
     for n in hulls:
         t = base_tris[at:at + n]; at += n
+        if n > 500:                                          # a base with letters cut under it (scenery): the solid round it, not each letter's walls
+            bm = bmesh.new()
+            for p in np.unique(np.round(t.reshape(-1, 3), 3), axis=0):
+                bm.verts.new(p)
+            for f in [f for f in bmesh.ops.convex_hull(bm, input=bm.verts)["geom_interior"] if isinstance(f, bmesh.types.BMVert)]:
+                bm.verts.remove(f)
+            bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            t = np.array([[list(v.co) for v in f.verts] for f in bm.faces]); bm.free()
         q = t.reshape(-1, 3)
         nrm = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); ln = np.linalg.norm(nrm, axis=1)
         nrm = nrm[ln > 1e-9] / ln[ln > 1e-9, None]; d = (nrm * t[ln > 1e-9][:, 0]).sum(1)
+        if n > 500:
+            d = (q @ nrm.T).max(0)                               # slivers point anywhere: push every plane out till the base is behind it
         Q = P.copy(); Q[:, 2] = np.clip(Q[:, 2], q[:, 2].min(), q[:, 2].max())     # above the base: straight up from its top
         over = np.minimum(over, np.max(Q @ nrm.T - d, axis=1))
     past = over.reshape(-1, 3).max(1)

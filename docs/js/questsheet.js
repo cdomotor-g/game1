@@ -69,7 +69,8 @@
           : c.kind === 'carry' ? 'Your hero takes it up at the first place and hands it over at the second.'
           : c.kind === 'slay' ? 'Your hero walks the road (Y, then set out); a monster met on a road out of your town counts.'
           : c.kind === 'cave' ? 'Your hero needs a lit torch or a lantern and a cave on the road (Y).'
-          : c.kind === 'lay' ? 'The signpost lays road, a hex at a time, on the road out of your town.' : '';
+          : c.kind === 'lay' ? 'The signpost lays road, a hex at a time, on the road out of your town.'
+          : c.kind === 'castle' ? 'Walk to the castle beside your village: the bridge is down and the gate is open.' : '';
         row = '<p class="qs-prog"><b>So far:</b> ' + esc(c.progress) + '</p>' + (hint ? '<p class="qs-prog">' + esc(hint) + '</p>' : '') + '<div class="qs-row">' +
           (c.story ? '<button class="go" data-qs="story" title="The story screen: the chapter card open now and what it asks of you">Open the story</button>' : '') +
           '<button data-qs="abandon" data-id="' + esc(c.id) + '" title="Give it up: it costs nothing but its deeds, and the card leaves the game">Give up</button></div>';

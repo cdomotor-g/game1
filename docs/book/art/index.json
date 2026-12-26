@@ -1,6 +1,7 @@
 {
   "settings": "640/0.72/0.78",
   "plates": {
+    "castle": "8d80e5c53c54e3cf415c06b44634317be44a689d877e533c9a1e43c43533ad19",
     "character-chr-01": "7d4fb4eb5b6b7279a8706633c5545d557cc476f5905bf946b8b4ba9bd0339e78",
     "character-chr-02": "27f5986aaa62441b5ac1c248a16ae676e68086c4ab555dc20684ed1ebb5aed4c",
     "character-chr-03": "8ad3fafd7750ae01b40e11e9debfa97dace87a093b73bc3245f2d96169148eea",

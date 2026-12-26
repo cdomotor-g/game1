@@ -1355,6 +1355,7 @@ node tools/check-rove.mjs     # pump cart, dog sled, paddle steamer, galley: eve
 node tools/check-fly.mjs      # flying an airship: every route, wind and crew, always ends moored at the mast
 node tools/check-fish.mjs     # fishing for yourself: every hand and weather, what the table allows, water beside every town that fishes (tools/nobrowser/fish-proof.cjs plays a day of it and films it)
 node tools/check-nightsky.mjs  # the Observatory's sky against published star places, planets, sunsets and eclipses, and every tour and card (tools/nobrowser/observatory-proof.cjs walks into the room)
+node tools/check-castle.mjs   # the middle castle (P-121, switched off; ?castle=on is a new game with it): every room can be walked to, every find and quest works (tools/nobrowser/castle-proof.cjs walks and photographs it)
 node tools/fish-balance.mjs [n]   # when a catch figure moves: n whole games on each water, fished six ways (slow; the figures go in P-118)
 node tools/check-botany.mjs   # the plant cards (Law 18; ?botany=off is without them): every USE is one the table can do, and finding, using, planting and naming play as written
 node tools/validate-art.mjs    # palette and layer contract
