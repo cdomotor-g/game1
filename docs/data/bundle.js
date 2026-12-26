@@ -29205,10 +29205,22 @@ window.GAME_DATA = {
               "run": "Run",
               "graze": "Idle"
             }
+          },
+          "farm-sheep": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_sheep.py",
+            "clips": {
+              "run": "Run",
+              "graze": "Idle"
+            }
+          },
+          "farm-cow": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_cow.py"
           }
         },
-        "$modelsNote": "Eleven of the first set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral and kept horses, the bull and the cow by feral and kept cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal, the donkey by the town's donkeys, and the husky and the Shiba Inu by the town's dogs (the Shiba in its own colours; it was tried as the jackal and read as a pet, which a town's dog may). The alpaca is kept in assets/ and not copied: the game has no alpaca for it to be. Two come from the Farm Animals pack, exported from the maker's Blender files (which hold Idle, Walk, Run and Death but no eating clip, so grazing plays Idle): the pig, worn by the town's pigs and the wild boar, and the sheep, worn by the town's sheep and the mouflon.",
-        "$ownLookNote": "A body we make ourselves in Blender (first the monsters, tools/blender/monsters/) says ownLook: true and names its script. It keeps its own baked atlas and materials (docs/js/wildlife.js dressHero paints nothing on it), its script writes docs/world/models/animals/<id>.glb directly, and node tools/build-animals.mjs only checks it: the file is there, under ownLookMaxMB, and carries every clip in clips plus the model's own clips. A CC0 pack's body is still repainted with the drawn fur.",
+        "$modelsNote": "Eleven of the first set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral and kept horses, the bull and the cow by feral and kept cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal, the donkey by the town's donkeys, and the husky and the Shiba Inu by the town's dogs (the Shiba in its own colours; it was tried as the jackal and read as a pet, which a town's dog may). The alpaca is kept in assets/ and not copied: the game has no alpaca for it to be. Two come from the Farm Animals pack, exported from the maker's Blender files (which hold Idle, Walk, Run and Death but no eating clip, so grazing plays Idle): the pig, worn by the town's pigs and the wild boar, and the sheep, worn by the mouflon. The town's own sheep, cows and calves wear farm-sheep and farm-cow, made by us (ownLook); its bulls, and feral cattle, keep the pack's bull and cow.",
+        "$ownLookNote": "A body we make ourselves in Blender (the monsters, and the farm's sheep and cow, tools/blender/monsters/) says ownLook: true and names its script. It keeps its own baked atlas and materials (docs/js/wildlife.js dressHero paints nothing on it), its script writes docs/world/models/animals/<id>.glb directly, and node tools/build-animals.mjs only checks it: the file is there, under ownLookMaxMB, and carries every clip in clips plus the model's own clips. A CC0 pack's body is still repainted with the drawn fur.",
         "ownLookMaxMB": 1.5
       },
       "antlers": {
@@ -40875,7 +40887,7 @@ window.GAME_DATA = {
           "face": "#3A3028",
           "legs": "#3A3028"
         },
-        "hero": "sheep"
+        "hero": "farm-sheep"
       },
       {
         "id": "pig",
@@ -40904,8 +40916,8 @@ window.GAME_DATA = {
         },
         "hero": {
           "male": "bull",
-          "female": "cow",
-          "young": "cow"
+          "female": "farm-cow",
+          "young": "farm-cow"
         }
       },
       {

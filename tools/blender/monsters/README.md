@@ -109,16 +109,18 @@ the wool or hide, and the weights. Look sheets: `docs/art/sheets/animal-sheep.md
     ~/bv/bin/python tools/blender/bpy_run.py tools/blender/monsters/build_sheep.py
     ~/bv/bin/python tools/blender/bpy_run.py tools/blender/monsters/build_cow.py
 
-Both write to `staged/`, never to `docs/world/models/animals/`: nothing the game reads changes
-until the designer says yes. The head is a function of its own in each
+Both write to `staged/`, never to `docs/world/models/animals/`. The head is a function of its own in each
 (`skull()`): `sculpt.eye()` paints the eye into the skin under a modelled brow, because an eyeball
 set in as its own ball stands out like a marble at this triangle count. `preview_animals.py` draws the stills and the film of the moves
 (`-- stills OUTDIR`, `-- film OUTDIR PART PARTS`, `-- join OUTDIR FILE.mp4`).
 
-To wire them in, follow the steps below, but the bodies are named in `data/husbandry.json`
-(farm) and `data/wildlife.json` (the mouflon and feral cattle borrow the pack's sheep and cow).
-The sheep's pack has `Run` and no eating clip; the cow has `Gallop` and `Eating`. These are the
-first bodies with a normal map, so look at one in the running game before shipping.
+**They are in the game** (the
+designer, 26 Dec 2026) as `farm-sheep` and `farm-cow`: after a rebuild, look at the pictures, then copy
+`staged/animal-sheep.glb` over `docs/world/models/animals/farm-sheep.glb` (the cow the same way).
+Only the town's livestock wears them (`data/husbandry.json stock`); the mouflon and feral cattle keep
+the pack's `sheep` and `cow` (`data/wildlife.json`), and every bull the pack's `bull`. The sheep's
+pack has `Run` and no eating clip; the cow has `Gallop` and `Eating`. They are the first bodies with a
+normal map, and went in at the designer's word before anyone had looked at them in the running game.
 
 ## Wire it in (only after the designer approves the previews)
 
