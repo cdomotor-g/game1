@@ -17,6 +17,12 @@ getting one; see
 [08 — Two registers](08-influences-and-distance.md#two-registers-and-which-one-you-are-working-in).
 The plates' register is declared in [`../../data/artstyle.json`](../../data/artstyle.json).
 
+**Nor is it the 3D world's ground.** On screen the ground you walk on is drawn to look
+real: grass, soil, sand, leaves and stone at their true size, with no pen line and no
+hatching (`docs/js/groundform.js`; CLAUDE.md, *The 3D world stands on the real Earth*).
+The terrain tiles and the boards keep the drawn ground described in
+[06 — Components](06-components.md).
+
 **Hatching, material vocabulary, wear and grime, below, apply to both.** Those four are
 the house hand, and they are why a token and a plate look like the same world.
 

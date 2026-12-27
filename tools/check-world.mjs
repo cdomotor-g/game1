@@ -150,6 +150,17 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   }
   check('far off, every body surface averages to within 24/255 of the grey it is drawn in', far.length === 0, far.join(', '));
 }
+{ // the realistic ground (docs/js/groundform.js): every cover has its surface, its pictures and its say on what stands on it, and every Detail level its size
+  const g = D.raw.ground, R = g.real, dir = join(ROOT, 'docs/world/ground/surfaces'), shelf = readdirSync(dir), levels = Object.keys(D.raw.components.buildingModel.detail.levels), box = {};
+  new Function('window', readFileSync(join(dir, 'surfaces.js'), 'utf8'))(box);
+  const ids = [...g.covers.filter((c) => !c.developed && c.id !== 'water').map((c) => c.id), 'track'], sizes = [...new Set(levels.flatMap((l) => [R.levels[l].colour, R.levels[l].relief]))];
+  const lost = ids.flatMap((id) => sizes.flatMap((px) => [`${id}-colour-${px}.webp`, `${id}-height-${px}.webp`])).filter((f) => !shelf.includes(f));
+  check('every kind of ground has its pictures at every size a detail level asks for', lost.length === 0, lost.join(', '));
+  check('every kind of ground says how it looks, how high it stands and what grows on it', ids.every((id) => R.covers[id] && R.bits.covers[id] && box.GroundSurfaces[id] && box.GroundSurfaces[id].metres > 0), ids.filter((id) => !(R.covers[id] && R.bits.covers[id] && box.GroundSurfaces[id])).join(', '));
+  check('every detail level sizes the realistic ground and what stands on it, the lightest least', levels.every((l) => R.levels[l] && R.bits.levels[l]) && R.levels[levels[0]].colour <= R.levels[levels[levels.length - 1]].colour && R.bits.levels[levels[0]].reachM < R.bits.levels[levels[levels.length - 1]].reachM);
+  const heavy = levels.map((l) => [l, ids.reduce((sum, id) => sum + [`${id}-colour-${R.levels[l].colour}.webp`, `${id}-height-${R.levels[l].colour}.webp`].reduce((t, f) => t + (shelf.includes(f) ? readFileSync(join(dir, f)).length : 0), 0), 0)]);
+  check('all nine surfaces together weigh under 1.2 MB on a phone', heavy[0][1] < 1.2e6, `${(heavy[0][1] / 1e6).toFixed(2)} MB`);
+}
 { // the ground's surfaces, and the road's track: each draws, and far off is still the wash it is laid over
   const g = D.raw.ground, terrains = D.raw.terrain.terrains, road = D.raw.components.world.road;
   for (const f of ['docs/js/ground.js']) new Function('window', 'document', `with (this) { ${readFileSync(join(ROOT, f), 'utf8')} }`).call(shim, shim, undefined);

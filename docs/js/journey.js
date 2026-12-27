@@ -164,7 +164,7 @@
    *   THREE, list (from pieces()), centreOf(step) -> { x, z }, radius (the
    *   stage's hex radius), heightAt(x, z), real(x, z) -> true where the stage
    *   has real ground already (data/ground.json), spec (world.rideAlong),
-   *   terrain(code) -> { id, colour } (and a `map` with its `tileM` for one seen close to), road { colour, width }, rock (a hex colour).
+   *   terrain(code) -> { id, colour } (and a `map` with its `tileM` for one seen close to, or `real`, the material of real ground), road { colour, width, lay(x, z0, z1, lift) -> a mesh, where the ground is drawn real }, rock (a hex colour).
    * Where the stage has real ground the real ground shows, and only the
    * track and what grows on it are added; past it, the piece is the board's
    * own terrain, painted in its wash. The track starts where the stage's own
@@ -181,14 +181,15 @@
       if (!o.real(c.x, c.z)) {
         const g = sheet(THREE, radius, c, heightAt, spec.lift, spec.cuts);
         if (tr.map) { const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / tr.tileM; uv[i * 2 + 1] = p.getZ(i) / tr.tileM; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
-        const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial(tr.map ? { map: tr.map } : { color: tr.colour }));
+        const m = new THREE.Mesh(g, tr.real || new THREE.MeshLambertMaterial(tr.map ? { map: tr.map } : { color: tr.colour }));
         m.receiveShadow = true;
         piece.add(m);
       }
       {
         /* the track across it, a hand above the wash, from where the stage's own road ends (o.road.end, a z) */
         const half = radius * Math.sqrt(3) / 2, z0 = c.z - half, z1 = Math.min(c.z + half, o.road.end === undefined ? c.z + half : o.road.end);
-        if (z1 > z0 + 0.1) {
+        if (z1 > z0 + 0.1 && o.road.lay) piece.add(o.road.lay(c.x, z0, z1, spec.lift * 2));
+        else if (z1 > z0 + 0.1) {
           const geo = new THREE.PlaneGeometry(o.road.width, z1 - z0, 1, 8);
           geo.rotateX(-Math.PI / 2);                     // lie flat: the strip runs along z
           const sp = geo.attributes.position, mid = (z0 + z1) / 2;

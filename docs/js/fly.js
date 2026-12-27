@@ -175,7 +175,7 @@
       }
       if (pos.length) {
         const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); m.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); m.computeVertexNormals();
-        const mesh = new THREE.Mesh(m, mat(`land ${T.id || T.colour}`, () => new THREE.MeshLambertMaterial({ map: T.map || null, vertexColors: true }))); mesh.receiveShadow = true; mesh.name = 'land'; g.add(mesh);
+        const mesh = new THREE.Mesh(m, T.real || mat(`land ${T.id || T.colour}`, () => new THREE.MeshLambertMaterial({ map: T.map || null, vertexColors: true }))); mesh.receiveShadow = true; mesh.name = 'land'; g.add(mesh);
       }
       const many = (list, gk, make, colour) => { if (!list.length) return; const im = new THREE.InstancedMesh(shape(gk, make), mat(`prop ${colour}`, () => new THREE.MeshLambertMaterial({ color: colour, flatShading: true })), list.length); list.forEach((x, i) => im.setMatrixAt(i, x)); im.frustumCulled = false; g.add(im); };
       if (P) {

@@ -14,6 +14,7 @@
  *                            turned so the road leaves towards o.bearing, with
  *                            o.plots levelled flat
  *   paint(stage, size, ...)  an RGBA texture of the covers, painted, not photographed
+ *   coverGrid(stage, n)      which cover lies at every cell of a grid (docs/js/groundform.js)
  *   splat(stage, n)          which cover lies where, as shares, for the page to
  *                            lay each cover's close-up surface (docs/js/surfaces.js)
  */
@@ -334,6 +335,13 @@
     ];
   }
 
+  /** The cover at the middle of every cell of an n x n grid over the square paint() covers, its edges as ragged as the painting's (docs/js/groundform.js). */
+  function coverGrid(sg, n) {
+    const cellStage = (2 * sg.half) / sg.ground.cn, warp = sg.spec.paint.edgeWarp * cellStage, step = (2 * sg.half) / n, out = new Uint8Array(n * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const [x, z] = warped(-sg.half + (i + 0.5) * step, -sg.half + (j + 0.5) * step, warp, cellStage); out[j * n + i] = sg.coverAt(x, z); }
+    return out;
+  }
+
   /**
    * The SPLAT: which cover lies where, as shares. An n x n grid over the same
    * square paint() covers (row 0 the far edge, -z), each texel holding the
@@ -463,7 +471,7 @@
     return { terrain, waters: wet / cover.length >= pg.watersShare ? [pg.waters] : [] };
   }
 
-  const api = { readRoad, readPlace, read, classify, clear, pack, unpack, stage, paint, splat, washes, bearing, waterBearing, coverIndex, bilinear };
+  const api = { readRoad, readPlace, read, classify, clear, pack, unpack, stage, paint, coverGrid, splat, washes, bearing, waterBearing, coverIndex, bilinear };
   global.Ground = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -851,7 +851,7 @@ hung from the legs, V-cut lettering. Change the pose and the costume, never
 add supports. Start a new figure from `athena.py`, not `corin-vale.py` (Corin
 predates the rules and prints with supports). Put the proof sheet in the reply.
 
-## The 3D world stands on the real Earth, and its ground is painted, not photographed
+## The 3D world stands on the real Earth, and its ground looks like ground
 
 Every place the 3D world shows has a real latitude and longitude: `earth` on a place
 in `data/places.json`, or a harbour on a region board. `python3 tools/earth/ground.py`
@@ -862,23 +862,33 @@ and the Sentinel-2 cloudless 2016 imagery there into `data/earth/ground/`, and
 
 **The imagery is read, never shown.** Each cell becomes one of a closed list of
 covers (water, marsh, sand, meadow, dry grass, scrub, forest, rock, snow), and the
-page paints the covers at whatever resolution it wants, in each terrain's own wash.
+page draws the covers at whatever resolution it wants.
 **Anything people built is cleared**: a `developed` cover is never painted, and
 each such cell takes the cover of the nearest natural ground. The world is
 undeveloped until the players develop it. If a city comes out wrong, change a rule
 in `classify.rules`, never a cell. `build-ground --proof <site>` puts the satellite,
 the covers read, the covers cleared and the painting side by side.
 
-**Underfoot the ground has surfaces, the way a building does.** Each cover names
-one (`covers[].surface` in `data/ground.json`: a pattern from the closed list
-`docs/js/surfaces.js` draws, at its true size), and the page lays it over the
-painting through a splat (`Ground.splat`) that blends one cover into the next,
-fading out with distance, with pen hatching on steep slopes (`slopeHatch`). A
-surface multiplies the painting by its change from the cover's own wash, so it
-adds blades and stones and never moves the colour of the country;
-`tools/check-world.mjs` fails one that drifts. The road is a `track` surface
-(`components.json world.road.surface`) that frays into the ground. Never add an
-image file for any of it.
+**Close up the ground looks like ground.** The designer asked for it to be realistic
+(*Option 3*: real surfaces, loose bits, wet weather and shores), so the old rule that
+it is painted, not photographed, holds only for the satellite: that is still never
+shown. Nine surfaces (`real.covers` in `data/ground.json`, one a cover and `track`
+for trodden earth) are drawn blade by blade by `node tools/ground/make-surfaces.mjs`,
+a colour and a height each, into `docs/world/ground/surfaces/`. They are the one set
+of image files the ground may have, and they are made here: never add a photograph,
+or a texture from anywhere else, without a licence that allows it written down beside
+it. `docs/js/groundform.js` lays them, moves their colour to the cover's own and the
+season's, leans the light by their height, and does the weather (soaked earth,
+puddles, frost, lying snow), the water's edge and the ruts of a road; `real.bits`
+says how much grass, stone and litter stands up near you. **The Detail setting's
+`real.levels` size all of it**: the lightest is a phone's, half the picture size and
+the least grass, and a phone that keeps up climbs by itself. One still crawling at the
+lightest (`tooSlowMs`) goes back to the painted ground, which `?ground=old` shows too:
+each cover's `surface` pattern from `docs/js/surfaces.js`, blended by `Ground.splat`,
+with pen hatching on steep slopes. Keep both working; `tools/check-world.mjs` checks
+them. `tools/nobrowser/ground-proof.cjs` photographs the same twenty-one places in any
+weather, on a desk or a phone (`TIME=1` says what each costs to draw) - look at it
+before shipping a change here.
 
 The ways people wear between a town's buildings are drawn the same way:
 `components.json world.paths` says how wide and how worn, `TownLife.paths`

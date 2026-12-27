@@ -643,8 +643,8 @@
   }
 
   /** A flat hexagon of ground, a point to the east. */
-  function hex(radius, colour, at) {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 6), weathered(new THREE.MeshLambertMaterial({ color: colour })));
+  function hex(radius, colour, at, real) {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 6), real || weathered(new THREE.MeshLambertMaterial({ color: colour })));
     m.rotation.x = -Math.PI / 2;
     if (at) m.position.set(at.x, -0.02, at.z);
     return m;
@@ -710,6 +710,7 @@
     surfaceHeard.clear();
     surfaceHeard.add((mat) => scene.traverse((o) => { if (o.isMesh && o.material && o.material.userData && o.material.userData.surface === mat && !surfaceMats.has(o.material)) dress(o.material); }));
     const watch = { since: 0, frames: 0, ms: 0 };
+    let tooSlow = false, crawls = 0;
     /** Frame times, measured over auto.windowS once auto.warmS has passed; too slow, and auto drops a level; keeping up with the screen, and it climbs one, never back to a level it left. */
     function watchFrames(ms, now) {
       if (pick !== 'auto' || ms > 250) return;   // a tab put away, or a pick made: nothing to learn
@@ -721,11 +722,12 @@
       watch.since = now; watch.frames = 0; watch.ms = 0;
       if (avg > dspec.auto.slowFrameMs && i > 0) { fellFrom = Math.min(fellFrom, i); setDetailLevel(names[i - 1]); applyPixels(); applyShadows(); size(); build(); }
       else if (dspec.auto.fastFrameMs && avg < dspec.auto.fastFrameMs && i + 1 < names.length && i + 1 < fellFrom) { setDetailLevel(names[i + 1]); applyPixels(); applyShadows(); size(); build(); }
+      else if (i === 0 && !tooSlow) { crawls = avg > ((groundSpec().real || {}).tooSlowMs || Infinity) ? crawls + 1 : 0; if (crawls > 2) { tooSlow = true; build(); } }   // already at the lightest and crawling three looks running (a page still loading is slow once): back to the painted ground
     }
     /** Pick a level ('auto', 'low', 'normal', 'high'): kept in the browser, applied at once. */
     function setDetail(v) {
       if (v !== 'auto' && !dspec.levels[v]) return;
-      pick = v; keepDetailPick(v); watch.since = 0; fellFrom = Infinity;
+      pick = v; tooSlow = false; crawls = 0; keepDetailPick(v); watch.since = 0; fellFrom = Infinity;
       setDetailLevel(v === 'auto' ? autoStart : v);
       applyPixels(); applyShadows(); size(); build();
     }
@@ -917,9 +919,27 @@
       return fieldSites.get(key);
     }
     const groundMeshes = new Map();
+    let realKit = null, realKey = '', groundBits = null, waysLaid = [], builds = 0; const bitsLook = new THREE.Vector3();
+    /** What the real ground's materials share at the place on view (docs/js/groundform.js), or null where the painted ground is drawn. */
+    function groundKit() {
+      const GF = global.GroundForm;
+      if (!ground || !GF || tooSlow || !GF.on(groundSpec(), renderer.capabilities.isWebGL2)) return null;
+      const season = FLR ? FLR.seasonOf(t.round, whereHere().lat) : null, key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${fieldKey()}|${castleKey()}`;
+      if (key !== realKey) { if (!wxGround.value) wxGround.value = new THREE.Vector4(); realKit = GF.kit(THREE, { sg: ground, spec: groundSpec(), level: detailLevel, tints: FLR ? FLR.groundTints(season, groundSpec().covers) : null, wx: wxGround.value, aniso: renderer.capabilities.getMaxAnisotropy() }); realKey = key; }
+      return realKit;
+    }
+    let realCountry = null, countryKey = '';
+    /** A board terrain as real ground, for the country beside the road and for a place with no land of its own; null where that is not drawn. */
+    function realTerrain(code) {
+      const GF = global.GroundForm, spec = groundSpec();
+      if (!GF || tooSlow || !GF.on(spec, renderer.capabilities.isWebGL2)) return null;
+      const season = FLR ? FLR.seasonOf(t.round, whereHere().lat) : null, key = `${detailLevel}|${season ? season.id : ''}`;
+      if (key !== countryKey) { if (!wxGround.value) wxGround.value = new THREE.Vector4(); countryKey = key; realCountry = GF.country(THREE, { spec, level: detailLevel, ids: [...new Set(Object.values(spec.boardCover))].filter((c) => c !== 'water'), tints: FLR ? FLR.groundTints(season, spec.covers) : null, wx: wxGround.value, aniso: renderer.capabilities.getMaxAnisotropy() }); }
+      return realCountry.of(spec.boardCover[code]);
+    }
     function groundMesh() {
       const season = FLR ? FLR.seasonOf(t.round, whereHere().lat) : null;
-      const key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${fieldKey()}|${castleKey()}`;
+      const key = `${at}|${ground.bearing}|${besideYou().length}|${detailLevel}|${season ? season.id : ''}|${fieldKey()}|${castleKey()}|${tooSlow}`;
       if (groundMeshes.has(key)) return groundMeshes.get(key);
       const half = ground.half, segs = 192;
       const geo = new THREE.PlaneGeometry(half * 2, half * 2, segs, segs);
@@ -927,6 +947,13 @@
       const pos = geo.attributes.position;
       for (let i = 0; i < pos.count; i++) pos.setY(i, ground.heightAt(pos.getX(i), pos.getZ(i)));
       geo.computeVertexNormals();
+      const real = groundKit();
+      if (real) {
+        const mesh = new THREE.Mesh(geo, global.GroundForm.ground(THREE, real)); mesh.receiveShadow = true; mesh.userData.ground = true; mesh.name = 'ground-land';
+        const heights = new Float32Array(pos.count); for (let i = 0; i < pos.count; i++) heights[i] = pos.getY(i);
+        mesh.userData.bits = real.real.bits ? global.GroundForm.bits(THREE, real, { heights, segs }) : null;
+        groundMeshes.set(key, mesh); return mesh;
+      }
       const p = groundSpec().paint, size = Math.min(p.maxSize, Math.round(half * 2 * p.texelsPerStageMetre));
       const pal = D.raw.palette || {};
       const rgba = G().paint(ground, size, D.raw.terrain.terrains, ((pal.ink || {}).soot || {}).hex, ((pal.paper || {}).tallow || {}).hex, FLR ? FLR.groundTints(season, groundSpec().covers) : null);
@@ -1064,6 +1091,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
      * texel is square. Without one it is the flat wash it always was.
      */
     function drape(width, fromZ, toZ, colour, surface) {
+      const real = surface && groundKit();
+      if (real) {
+        const len0 = Math.abs(toZ - fromZ), k0 = Math.max(2, Math.round(len0)), pts = Array.from({ length: k0 + 1 }, (_, i) => ({ x: 0, z: fromZ + ((toZ - fromZ) * i) / k0 }));
+        return realWay([pts], width, surface, 0.12);
+      }
       const wide = surface ? width * (surface.spread || 1) : width, len = Math.abs(toZ - fromZ);
       const n = Math.max(2, Math.round(len / 1));
       const geo = new THREE.PlaneGeometry(wide, len, surface ? 6 : 2, n);
@@ -1085,6 +1117,14 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       return new THREE.Mesh(geo, new THREE.MeshLambertMaterial(tx
         ? { map: tx, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }
         : { color: colour, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    }
+
+    /** A road or a lane as trodden earth on the real ground: ruts, a grassed spine, sides that fray into what is under them. */
+    function realWay(lines, width, surface, lift, Hof) {
+      const real = groundKit(), GF = global.GroundForm, wide = width * (surface.spread || 1) * 1.15;
+      const mesh = new THREE.Mesh(GF.strip(THREE, lines, wide, Hof || H, { lift, ends: wide * (surface.fadeEnds || 1.5) }), GF.way(THREE, real, { wide, ruts: surface.ruts, rutWidth: surface.rutWidth, spine: surface.spine !== false }));
+      mesh.receiveShadow = true; mesh.userData.ground = true; if (!Hof) waysLaid.push({ lines, wide });
+      return mesh;
     }
 
     /* ---- what grows (data/flora.json, docs/js/flora.js) */
@@ -1502,6 +1542,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     /** Worn ways as one mesh: every polyline of `list` as a strip of `spec`'s width and surface. */
     function wornWay(list, spec, flat) {
+      if (spec.surface && groundKit()) return realWay(list.map((x) => x.pts), spec.width, spec.surface, 0.1);
       const into = { pos: [], uv: [], col: [], idx: [] };
       for (const x of list) ribbon(into, x.pts, spec.width, spec.surface);
       const geo = new THREE.BufferGeometry();
@@ -1672,21 +1713,22 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       heard = { buildings: [], herds: [], towns: 0 };
       if (life) life.clear();
       if (magic) magic.clear();
-      holders = []; atStall = 0; trodden = [];
+      holders = []; atStall = 0; trodden = []; groundBits = null; waysLaid = []; builds++;
       groundHeard = null;
       station = stationHere();
       standGround();
       if (global.FloraForm && florasAt !== `${at}|${detailLevel}`) { florasAt = `${at}|${detailLevel}`; floraMeshes.clear(); global.FloraForm.arrive(florasAt); global.FloraForm.breathe(floraU, detailLevel); }
       const tw = town();
       if (ground) {
-        stage.add(groundMesh());
+        const land = groundMesh(); stage.add(land);
+        groundBits = land.userData.bits || null; if (groundBits) stage.add(groundBits);
         const centres = [centreOf(null)];
         for (let k = 0; k < 6; k++) centres.push(centreOf(k));
         stage.add(edges = hexLines(centres));
       } else {
         /* no real ground: the hex, and its six neighbours in the town's own country */
         const host = middle() !== undefined ? t.seats[middle()].town : tw;
-        stage.add(hex(R, terrainColour(host.terrain[0])));
+        stage.add(hex(R, terrainColour(host.terrain[0]), null, realTerrain(host.terrain[0])));
         if (w.neighbourRing) {
           const around = [...host.terrain, ...host.waters];
           const rt = route();
@@ -1695,7 +1737,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
             let gr = around[k % around.length];
             if (k === 0 && rt) gr = rt.between[0] === at ? rt.ground[0] : rt.ground[rt.ground.length - 1];
             if (k > 0 && beside[k - 1] !== undefined) gr = t.seats[beside[k - 1]].town.terrain[0];
-            stage.add(hex(R * 0.98, terrainColour(gr), centreOf(k)));
+            stage.add(hex(R * 0.98, terrainColour(gr), centreOf(k), realTerrain(gr)));
           }
         }
       }
@@ -2189,7 +2231,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         THREE, list, radius: R, heightAt: HA, seaY: ground ? ground.seaY : undefined, spec: A, rock: A.props.mountain.colour,
         centreOf: (k) => ({ x: 0, z: zOf(k + 0.5) }),
         real: realHere, terrain: countryOf,
-        road: { colour: w.road.colour, width: w.road.width, end: roadEnd },
+        road: { colour: w.road.colour, width: w.road.width, end: roadEnd, lay: groundKit() && w.road.surface ? (x, z0, z1, lift) => realWay([Array.from({ length: 25 }, (_, i) => ({ x, z: z0 + ((z1 - z0) * i) / 24 }))], w.road.width, { ...w.road.surface, fadeEnds: 0.001 }, lift, HA) : null },
       });
       stage.add(along.pieces);
       /* the gate of the far end, once the road's last hex is laid */
@@ -2203,7 +2245,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** Is this spot on the real ground the place on view stands on? */
     const realHere = (x, z) => (ground ? Math.abs(x) < ground.half && Math.abs(z) < ground.half : Math.hypot(x, z) < R * SQ3 * 1.05);
     /** A terrain as the country beside the road wears it: its wash, and close up too while you drive or fly. */
-    function countryOf(code) { const tr = (D.raw.terrain.terrains || []).find((x) => x.code === code || x.id === code) || {}, colour = tr.colour || terrainColour(code); return { id: tr.id, colour, ...(along.wants ? underfoot(tr.id, colour) : {}) }; }
+    function countryOf(code) { const tr = (D.raw.terrain.terrains || []).find((x) => x.code === code || x.id === code) || {}, colour = tr.colour || terrainColour(code), real = realTerrain(tr.code); return { id: tr.id, colour, ...(real ? { real } : along.wants ? underfoot(tr.id, colour) : {}) }; }
     /** The grass, litter or stones a terrain wears close up, in its own wash: from the footplate the country goes by at your elbow. */
     function underfoot(id, colour) {
       const cv = global.Surfaces && (D.raw.ground.covers || []).find((x) => x.terrain === id && x.surface);
@@ -3166,6 +3208,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (sound) sound.update(dt, dome, !!inside);
       if (ws) ws.update(dt, (heardScene = soundScene(dt)));
       /* the plants lean with the wind and sway, harder under cloud and hardest in rain */
+      if (global.GroundForm) global.GroundForm.tick({ seconds: now / 1000, rain: dome.rain, wind: windDir });
+      if (groundBits && groundBits.parent) { camera.getWorldDirection(bitsLook); groundBits.userData.around(now, camera.position, bitsLook, stage, H, waysLaid, builds); }
       if (floraU) { const sw = FK().sway; floraU.uFTime.value = now / 1000; floraU.uFWind.value.copy(windDir).multiplyScalar(1 + sw.overcast * (dome.overcast || 0) + sw.rain * (dome.rain || 0)); }
       scene.background = dome.horizon;
       scene.fog.color.copy(dome.horizon);

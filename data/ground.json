@@ -87,6 +87,49 @@
     "$note": "A new place's ground (data/places.json `ground`, the terrain and waters its town stands on) is read off its cleared covers the same way: first the terrain of stage.plotCover, because a town clears its own plot to that (the classifier reads dark summer farmland as wood, so without it the Vale itself would read as a town with nothing to sow), then every terrain whose covers hold terrainShare of the dry ground round the place, and `waters` when water holds watersShare of the whole. Deposits cannot be seen from above, so a read ground names none and the town keeps the game's common deposits (Addendum I, P-51)."
   },
   "boardCover": { "G": "meadow", "F": "forest", "H": "scrub", "M": "rock", "B": "marsh", "T": "snow", "D": "sand", "R": "meadow", "L": "water", "S": "water", "O": "water" },
+  "real": {
+    "$note": "How the ground LOOKS in the 3D world (docs/js/groundform.js), where `covers` above is what it is. Each cover, and `track` for trodden earth, wears a picture tools/ground/make-surfaces.mjs drew, a colour and a height, in docs/world/ground/surfaces; the picture's colour is moved to `colour`, and in sweeps to `other`, then the season's ground tint moves both by `season` of its way. `relief` is how hard its height leans the light, `soak` how much rain darkens it, `pools` how readily water stands on it, `shine` how it glints dry, `parches` how far a drought takes it. `levels` are the Detail setting's: the pictures' size, the relief's, and `vary`, which lays each picture twice so no repeat shows; low is the phone's. `tooSlowMs`: when the Detail setting is on auto, already at its lightest, and a frame still takes longer than this, the painted ground comes back. `cells` and `cellsPerStageMetre` size the grid that says what lies where. Past `far` metres the relief lies down and a wood is drawn as its crowns, in `crowns`. ?ground=old on the address shows the painted ground this replaced.",
+    "levels": {
+      "low": { "colour": 512, "relief": 512, "vary": false, "anisotropy": 2 },
+      "normal": { "colour": 1024, "relief": 512, "vary": true, "anisotropy": 4 },
+      "high": { "colour": 1024, "relief": 1024, "vary": true, "anisotropy": 8 }
+    },
+    "tooSlowMs": 50, "cells": 640, "cellsPerStageMetre": 1.07, "far": [70, 125], "season": 0.7, "crowns": "#4C5D30",
+    "covers": {
+      "marsh": { "colour": "#6A6A40", "other": "#5A6636", "relief": 0.9, "soak": 0.7, "pools": 1, "shine": 1.5, "parches": 0.6 },
+      "sand": { "colour": "#D0B78E", "other": "#C3A67A", "relief": 1.2, "soak": 0.8, "pools": 0.2, "shine": 1, "parches": 0 },
+      "meadow": { "colour": "#687C3A", "other": "#7D8644", "relief": 0.85, "soak": 0.45, "pools": 0.55, "shine": 1.6, "parches": 1 },
+      "dry-grass": { "colour": "#A08F5C", "other": "#8C8450", "relief": 0.85, "soak": 0.6, "pools": 0.45, "shine": 1.4, "parches": 0.7 },
+      "scrub": { "colour": "#87764F", "other": "#7A7448", "relief": 1, "soak": 0.75, "pools": 0.6, "shine": 1, "parches": 0.6 },
+      "forest": { "colour": "#6E5A3E", "other": "#625A38", "relief": 1, "soak": 0.7, "pools": 0.5, "shine": 1.3, "parches": 0.3 },
+      "rock": { "colour": "#958C7D", "other": "#87806F", "relief": 1.1, "soak": 0.7, "pools": 0.6, "shine": 1.6, "parches": 0 },
+      "snow": { "colour": "#E6EBF1", "other": "#DAE3EE", "relief": 1, "soak": 0.1, "pools": 0, "shine": 4, "parches": 0 },
+      "track": { "colour": "#957F5E", "other": "#86714F", "relief": 1.1, "soak": 0.85, "pools": 1, "shine": 0.8, "parches": 0.3 }
+    },
+    "shore": { "reachM": 16, "bankM": [0.4, 3.2], "wetM": 2.4, "wetDarken": 0.62, "$note": "Where the water stops: every point knows its distance from it, up to reachM. Up to bankM the ground is sand by the sea or where a place has sand, and mud by fresh water; the last wetM of it is soaked." },
+    "water": { "shallow": "#4F7F7C", "deep": "#1F4350", "murk": 0.42, "foam": 0.75 },
+    "bits": {
+      "$note": "What stands on the ground close to you: tufts of grass, stones, and fallen leaves and twigs, in a square that goes where you look (docs/js/groundform.js bits). `levels` say how far it reaches either way in metres, how many a square metre before a cover thins them, and how many blades a tuft has; a phone gets the least. For each cover: `tufts`, `stones` and `litter` are the shares of those that stand on it, `tall` a tuft's height from and to in metres, `straw` how many of its blades are dead, `stone` how big its stones run. `track` is a road's and a lane's own ground.",
+      "levels": {
+        "low": { "reachM": 8, "tufts": 8, "blades": 5, "stones": 0.8, "litter": 1.2 },
+        "normal": { "reachM": 14, "tufts": 14, "blades": 7, "stones": 1.2, "litter": 3 },
+        "high": { "reachM": 20, "tufts": 13, "blades": 9, "stones": 1.4, "litter": 3.5 }
+      },
+      "covers": {
+        "marsh": { "tufts": 0.75, "tall": [0.16, 0.5], "straw": 0.25, "stones": 0.02, "stone": 0.05, "litter": 0.1 },
+        "sand": { "tufts": 0.012, "tall": [0.14, 0.34], "straw": 0.5, "stones": 0.12, "stone": 0.03, "litter": 0 },
+        "meadow": { "tufts": 1, "tall": [0.07, 0.24], "straw": 0.1, "stones": 0.02, "stone": 0.05, "litter": 0 },
+        "dry-grass": { "tufts": 0.8, "tall": [0.08, 0.32], "straw": 0.6, "stones": 0.25, "stone": 0.05, "litter": 0.02 },
+        "scrub": { "tufts": 0.35, "tall": [0.07, 0.24], "straw": 0.45, "stones": 0.6, "stone": 0.07, "litter": 0.35 },
+        "forest": { "tufts": 0.07, "tall": [0.07, 0.22], "straw": 0.15, "stones": 0.1, "stone": 0.07, "litter": 1 },
+        "rock": { "tufts": 0.05, "tall": [0.05, 0.16], "straw": 0.5, "stones": 1, "stone": 0.09, "litter": 0.02 },
+        "snow": { "tufts": 0, "tall": [0.05, 0.1], "straw": 1, "stones": 0.05, "stone": 0.1, "litter": 0 },
+        "track": { "tufts": 0.05, "tall": [0.03, 0.09], "straw": 0.3, "stones": 0.7, "stone": 0.035, "litter": 0.04 }
+      }
+    },
+    "ways": { "rutM": 0.05, "rutDarken": 0.16, "rutHolds": 0.21, "bare": [0.5, 0.95], "spine": 0.8, "sand": 0.75, "$note": "A road's and a lane's trodden earth: how deep the ruts are pressed, how much darker, how readily they hold water, how far to the sides the earth is bare, how much grass stands on the spine, and how much of a sandy place's sand lies on it." },
+    "weather": { "frost": "#DCE5EE", "snow": "#EEF2F7", "parched": "#C9A764", "parchedAmount": 0.6, "poolM": 13, "poolFrom": 0.5, "poolTint": [0.62, 0.6, 0.56] }
+  },
   "paint": {
     "texelsPerStageMetre": 2.5,
     "maxSize": 2048,
