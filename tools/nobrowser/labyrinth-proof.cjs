@@ -6,14 +6,14 @@
  *   xvfb-run -a node tools/nobrowser/labyrinth-proof.cjs <folder> [part:gate|walk|solid|off] [seed:7] [w:1280x800] [hour:night] [phone]
  *
  * gate: pictures of the gate in your own valley. walk: in on the W key alone, along the maze to the chamber and back to daylight.
- * solid: walked at from all round, its walls and its hill keep you out. off: the page as a player has it, with no Labyrinth.
+ * solid: walked at from all round, its walls and its hill keep you out. off: ?labyrinth=off, no Labyrinth. The page is opened as a player has it.
  */
 const { open } = require('./page.cjs'), fs = require('fs'), path = require('path');
 const out = process.argv[2] || '/tmp/labyrinth-proof', args = process.argv.slice(3), opt = (k, d) => { const a = args.find((x) => x.startsWith(`${k}:`)); return a ? a.slice(k.length + 1) : d; };
 const part = opt('part', 'walk'), seed = opt('seed', '7'), [w, h] = opt('w', '1280x800').split('x').map(Number), night = opt('hour', '') === 'night'; fs.mkdirSync(out, { recursive: true });
 let bad = 0; const check = (n, ok, x) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${n}${x !== undefined ? ` - ${x}` : ''}`); if (!ok) bad++; };
 (async () => {
-  const p = await open(`?seed=${seed}&heroes=1${part === 'off' ? '' : '&labyrinth=on&stand=labyrinth'}${night ? '&hour=night' : ''}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': args.includes('phone') ? 'low' : 'normal', 'game1.world.weather': 'clear' } });
+  const p = await open(`?seed=${seed}&heroes=1${part === 'off' ? '&labyrinth=off' : '&stand=labyrinth'}${night ? '&hour=night' : ''}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': args.includes('phone') ? 'low' : 'normal', 'game1.world.weather': 'clear' } });
   const W = p.W, cur = () => W.World.current, $ = (s) => W.document.querySelector(s), end = () => { if (p.errs.length) { bad++; console.log('page errors:', p.errs.slice(0, 5)); } console.log(bad ? `${bad} bad` : 'all good'); process.exit(bad ? 1 : 0); };
   if (args.includes('why')) W.addEventListener('error', (e) => console.log('ERR', e.message, e.error && e.error.stack));
   for (let k = 0; k < 60 && !cur(); k++) await p.pump(1, 100);

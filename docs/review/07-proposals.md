@@ -1347,7 +1347,7 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **Left for later.** The Minotaur in his chamber (he lives in a cave until then, P-122), what a length of thread costs, and how often the round chamber, three rooms wide, finds no room on the table.
 
-**Played.** The gate and the maze are built and can be walked in the 3D game, switched off (`components.json world.labyrinth.live`; `?labyrinth=on`). `tools/check-labyrinth.mjs` checks the deal and the walking. The tile rule is not in the game. The tiles and the gate can be printed (`docs/models/labyrinth/`); nobody has yet.
+**Played.** The gate and the maze have been in the 3D game since 27 December 2026 (`docs/js/labyrinth.js`; `components.json world.labyrinth.live`). Every new game on the 3D page has them, `?labyrinth=off` starts one without them, and a game kept from before plays on as it was. `tools/check-labyrinth.mjs` checks the deal and the walking. The tile rule is not in the game. The tiles and the gate can be printed (`docs/models/labyrinth/`); nobody has yet.
 
 **The data.** `data/labyrinth.json`.
 

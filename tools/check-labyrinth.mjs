@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The Labyrinth (draft rule P-120, PROPOSED; switched off for players), checked against data/labyrinth.json and
+ * The Labyrinth (draft rule P-120, PROPOSED; in every new 3D game, ?labyrinth=off starts one without it), checked against data/labyrinth.json and
  * docs/js/labyrinth.js:
  *
  *   - every deal lays the whole deck: no room on top of another, no doorway on to nothing, the round chamber among
@@ -62,5 +62,5 @@ check('and the gate has its two doors and two torches', ['model', 'leaf_0', 'lea
 const print = ['gate', ...Object.keys(D.pieces).map((k) => `room-${k}`)].map((id) => { const f = join(ROOT, 'docs/models/labyrinth', id); const r = JSON.parse(readFileSync(`${f}.report.json`, 'utf8')); return { id, r, tris: readFileSync(`${f}.stl`).readUInt32LE(80) }; });
 check('every print is one sound piece', print.every(({ r, tris }) => r.ok && r.watertight && r.pieces === 1 && r.triangles === tris && r.overhangShare < 0.001), print.filter(({ r }) => !r.ok).map((x) => x.id).join(' ') || `${print.length} pieces`);
 check('and the printed rooms fit together', Object.entries(D.pieces).every(([k, p]) => { const want = (p.cells || 1) * D.cellM * print[0].r.ownMmPerM, [w, d] = print.find((x) => x.id === `room-${k}`).r.sizeMm; return w === d && want - w > 0.1 && want - w < 0.4; }));
-check('the switch is there', typeof W.live === 'boolean', W.live ? 'ON for players' : 'off for players: ?labyrinth=on to look');
+check('new games are set with it (world.labyrinth.live)', W.live === true);
 console.log(failed ? `\n${failed} FAILED` : '\nall good'); process.exit(failed ? 1 : 0);

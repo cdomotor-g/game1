@@ -1,7 +1,7 @@
 # batch-17: the Labyrinth
 
 Kind: a maze you walk through. Started 27 Dec 2026 (*Labyrinth maze*).
-**Built and switched off for players** (`components.json world.labyrinth.live` is false). To look: `docs/world/?seed=7&labyrinth=on&stand=labyrinth`; add `&hour=night`.
+**Built, and in the 3D game since 27 Dec 2026.** Every new game on the 3D page has it; `docs/world/?labyrinth=off` starts one without it. To look: `docs/world/?seed=7&stand=labyrinth`; add `&hour=night`.
 
 ![The gate](../sheets/labyrinth-rooms/1-gate.jpg)
 
@@ -22,7 +22,7 @@ The look is in [the gate's sheet](../sheets/labyrinth-gate.md) and [the maze's s
 | B - gate, pieces, a maze to walk, switched off | 27 Dec 2026 | *Finish it like this* |
 | Print files | 27 Dec 2026 | Shown |
 | Card picture | | Not asked for: it spends picture credits |
-| Live | | |
+| Live | 27 Dec 2026 | *Put it live* |
 
 No picture credits spent since the two drawings.
 
@@ -44,9 +44,15 @@ No picture credits spent since the two drawings.
 - **Seven pieces, not six**: the fallen wall is a straight passage of its own.
 - **Air shaft on the back**: it stands on the hill's top, and more than the horn tips shows from behind at a height: the roof's edge and a corner of the wall.
 
+## Where it stands
+
+- With one neighbour, as a new game is offered, the gate finds room at 47 of the 48 starting places. Harbour, by the sea, has no room for it or for the castle.
+- With three neighbours, the most there can be, it finds room at 43. Marseille, Harbour, Tunis, Abu Qir and Nafpaktos have none.
+- Easy mode and a game shared through your own server are set without it, as they are without the castle.
+
 ## For whoever puts the Minotaur in
 
-`data/labyrinth.json chamber`: he stands at `stand`, facing the only door, with 2.4 m clear all round but for the stone block behind. In the world the gate is at `view.mazeAt()`. His quest (P-122, QST-21) shuts him in a cave on a road until the Labyrinth is live.
+`data/labyrinth.json chamber`: he stands at `stand`, facing the only door, with 2.4 m clear all round but for the stone block behind. In the world the gate is at `view.mazeAt()`. His quest (P-122, QST-21) still shuts him in a cave on a road: the chamber is empty until he is moved in.
 
 ## Notes
 

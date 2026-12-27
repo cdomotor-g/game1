@@ -399,7 +399,7 @@ window.GAME_DATA = {
       {
         "key": "labyrinth",
         "file": "labyrinth.json",
-        "summary": "The Labyrinth (draft rule P-120, PROPOSED - no chapter prints it and no player has it yet): the deck of room pieces, how they are dealt afresh from each game's seed so that the way to the round chamber winds, and what may stand in a room. Nothing multiplies."
+        "summary": "The Labyrinth (draft rule P-120, PROPOSED - no chapter prints it yet, but every new 3D game has it): the deck of room pieces, how they are dealt afresh from each game's seed so that the way to the round chamber winds, and what may stand in a room. Nothing multiplies."
       },
       {
         "key": "digs",
@@ -35339,8 +35339,8 @@ window.GAME_DATA = {
         "$note": "PROPOSED (P-123): the picture books in the castle's library and the one quest reading helps with. data/library.json is their words, docs/js/library.js the reader. `live` sets every new game that has the castle with them (the designer, 27 Dec 2026); a game kept from before plays on without them, ?books=off starts one without them, and docs/world/book.html opens a book on its own."
       },
       "labyrinth": {
-        "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). OFF for players until the designer says yes: ?labyrinth=on puts it in one new game on one screen. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
-        "live": false,
+        "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?labyrinth=off starts one without it. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
+        "live": true,
         "site": {
           "padHalfM": 14,
           "blendM": 9,

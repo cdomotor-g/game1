@@ -1,7 +1,7 @@
 /*
  * game1 labyrinth - the maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; draft rule P-120, PROPOSED).
  *
- * Switched off for players: data/components.json world.labyrinth.live, or `?labyrinth=on` on one screen.
+ * On for every new game (data/components.json world.labyrinth.live): `?labyrinth=off` starts one without it.
  *
  * A deck of room pieces (data/labyrinth.json) is dealt afresh for every game from the game's own seed, so no other die in the
  * game moves for it and a saved game has its own maze again. The pieces are square blocks that fit any way round

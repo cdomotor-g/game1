@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the quarry's sheet as the style and layout reference. First drawing.
 
-**Status: approved by the designer, 26 Dec 2026. Built 27 Dec 2026 and switched off for players** ([the batch log](../batches/batch-17.md)).
+**Status: approved by the designer, 26 Dec 2026. Built and in the 3D game since 27 Dec 2026** ([the batch log](../batches/batch-17.md)).
 
 ![As built, in the game](labyrinth-rooms/1-gate.jpg)
 
