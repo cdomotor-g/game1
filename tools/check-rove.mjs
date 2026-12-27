@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Driving the pump cart, dog sled, paddle steamer, galley and submarines (docs/js/rove.js, docs/js/roveboard.js; components.json
+ * Driving the pump cart, dog sled, paddle steamer, galley, sailing ships and submarines (docs/js/rove.js, docs/js/roveboard.js; components.json
  * world.rove), with no picture: every road in the game driven end to end by the crew, by a plain player and by a careless
  * one. The nights must fall on the days the trip was always going to take and nobody may be stranded. Then the pieces the
- * models must have by name, and a word for everything the panel can say. Reads off data/, so nothing moves when it does.
+ * models must have by name (each sailing ship by her own numbers), and a word for everything the panel can say. Reads off data/, so nothing moves when it does.
  *
  *   node tools/check-rove.mjs
  */
@@ -21,7 +21,7 @@ let failed = 0, passed = 0; const check = (name, ok, extra = '') => { if (ok) pa
 check('driving them is switched on by the data, and the address can refuse it', Rove.on() === !!spec.live && (g.location.search = '?rove=off', true)); g.location.search = '';
 const looks = C.townLife.traffic.looks, kinds = {}; for (const [id, l] of Object.entries(looks)) if (typeof l === 'object') { const k = Rove.kindOf(l); if (k) (kinds[k] = kinds[k] || []).push(id); }
 /* a card can wear a model of its own that is driven another way (Traffic.specOf) */
-const models = C.vehicleModel.heroes.models, modes = JSON.parse(read('data/transport.json')).modes, cards = {}; for (const card of JSON.parse(read('data/vehicles.json')).vehicles) { const m = modes.find((x) => x.id === card.mode), l = m && looks[m.look]; if (!l || !models[card.id] || !['hull', 'submarine'].includes(l.shape)) continue; const k = Rove.kindOf({ ...l, hero: card.id }); if (k && !(kinds[k] || []).some((id) => looks[id].hero === card.id)) { cards[card.id] = k; (kinds[k] = kinds[k] || []).push(card.id); } }
+const models = C.vehicleModel.heroes.models, modes = JSON.parse(read('data/transport.json')).modes, cards = {}; for (const card of JSON.parse(read('data/vehicles.json')).vehicles) { const m = modes.find((x) => x.id === card.mode), l = m && looks[m.look]; if (!l || !models[card.id] || !['hull', 'submarine'].includes(l.shape)) continue; const k = Rove.kindOf({ ...l, hero: card.id }); if (k && !(kinds[k] || []).some((id) => looks[id] && looks[id].hero === card.id)) { cards[card.id] = k; (kinds[k] = kinds[k] || []).push(card.id); } }
 for (const k of Object.keys(spec.kinds)) check(`${k}: some look in the game is driven this way`, !!kinds[k]);
 check('nothing on wheels or wings is taken for one of these', !Rove.kindOf(looks.wagon) && !Rove.kindOf(looks.train));
 
@@ -36,6 +36,9 @@ const plain = {
 const wheel = (r) => { r.c.engine = clamp((r.c.left + r.c.right) / 2, -1, 1); r.c.wheel = clamp((r.c.left - r.c.right) * 1.4, -1, 1) * (r.v < -0.2 ? -1 : 1); };
 plain.sculls = (r) => { plain.boat(r); for (const s of ['left', 'right']) r.c[s] = r.c[s] > 0.45 ? 1 : r.c[s] < -0.3 ? -1 : r.togo() < 75 && r.c[s] > 0.2 && r.o.t % 2 < 1 ? 1 : 0; const say = Rove.advice(r); if (say === 'dive' && r.o.t % 1 < 0.05) r.dive(); if (say === 'comeUp' && r.o.t % 1 < 0.05) r.rise(); };
 plain.screw = (r) => { plain.boat(r); wheel(r); const say = Rove.advice(r); if (say === 'dive') r.c.deep = 1; if (say === 'comeUp' || say === 'air') r.c.deep = 0; };
+/* under sail: the wheel as the submarine has it, and the sails swung to the green a step at a time, as a hand on the lever would */
+const helm = (r) => { r.c.cloth = clamp((r.c.left + r.c.right) / 2, -1, 1); r.c.wheel = clamp((r.c.left - r.c.right) * 1.4, -1, 1) * (r.v < -0.2 ? -1 : 1); };
+plain.sail = (r) => { plain.boat(r); helm(r); if (r.o.t % 0.5 < 0.05 && Math.abs(r.s.best - r.c.trim) > 0.15) r.c.trim = clamp(r.c.trim + Math.sign(r.s.best - r.c.trim) * 0.1, -1, 1); };
 const careless = {
   pump(r) { r.c.brake = r.togo() < 2 ? 1 : 0; if (!r.c.brake && r.o.t % 0.4 < 0.05) r.push(); },
   sled(r) { r.c.brake = r.togo() < 1 ? 1 : 0; if (!r.c.brake && r.o.t % 0.7 < 0.05) { r.hike(); if (r.o.t % 5 < 0.7) r.gee(); } },
@@ -43,19 +46,22 @@ const careless = {
 };
 careless.sculls = (r) => { careless.boat(r); if (r.o.t % 9 < 0.05) r.dive(); if (r.togo() < 1 && r.o.t % 1 < 0.05) r.rise(); };
 careless.screw = (r) => { careless.boat(r); wheel(r); r.c.deep = r.togo() < 6 ? 0 : 1; };
+/* and one who sets the sails hard over the wrong way and forgets them */
+careless.sail = (r) => { careless.boat(r); helm(r); r.c.trim = r.s.best > 0 ? -1 : 1; };
+const craft = Object.keys(spec.kinds).flatMap((kind) => (spec.kinds[kind].ships ? Object.keys(spec.kinds[kind].ships).map((hero) => [kind, hero]) : [[kind]]));
 const times = {};
-for (const rt of places.routes.filter((r) => r.ground && r.ground.length)) for (const kind of Object.keys(spec.kinds)) for (const side of [1, -1]) for (const who of ['crew', 'plain', 'careless']) for (const legsN of [...new Set([1, Math.max(1, Math.ceil(rt.ground.length / 2)), rt.ground.length])]) {
-  const n = rt.ground.length, K = spec.kinds[kind], boat = Rove.wet(kind), plan = Array.from({ length: legsN }, (_, k) => Math.floor((n * (k + 1)) / legsN) - Math.floor((n * k) / legsN)), span = n * HEX - 10, ch = Rove.channelOf(spec, kind);
+for (const rt of places.routes.filter((r) => r.ground && r.ground.length)) for (const [kind, hero] of craft) for (const side of [1, -1]) for (const who of ['crew', 'plain', 'careless']) for (const legsN of [...new Set([1, Math.max(1, Math.ceil(rt.ground.length / 2)), rt.ground.length])]) {
+  const n = rt.ground.length, K = Rove.kitOf(spec, kind, hero), boat = Rove.wet(kind), plan = Array.from({ length: legsN }, (_, k) => Math.floor((n * (k + 1)) / legsN) - Math.floor((n * k) / legsN)), span = n * HEX - 10, ch = Rove.channelOf(spec, kind);
   const f = (u) => { const q = clamp(u / span, 0, 1), e = (t) => { const c = clamp(t, 0, 1); return c * c * (3 - 2 * c); }; return side * ch.bendM * Math.sin(q * Math.PI * 2 * Math.max(1, Math.round(span / ch.bendEveryM))) * e((q * span) / 60) * e(((1 - q) * span) / 60); };
-  const w = boat ? side * (ch.halfM - K.beamM / 2 - ch.jettyM) : 0, tp = { n, plan, total: legsN, legsLeft: legsN }, o = { kind, spec, tp, along: Journey.along, legs: 0, span, start: { w }, target: { w }, mid: boat ? f : null, halfM: boat ? ch.halfM : K.halfM, slopeAt: () => side * 0.015, t: 0 };
+  const w = boat ? side * (ch.halfM - K.beamM / 2 - ch.jettyM) : 0, tp = { n, plan, total: legsN, legsLeft: legsN }, o = { kind, hero, spec, tp, along: Journey.along, legs: 0, span, start: { w }, target: { w }, mid: boat ? f : null, halfM: boat ? ch.halfM : K.halfM, slopeAt: () => side * 0.015, t: 0 };
   const r = Rove.run(o), play = who === 'crew' ? null : ((P) => P[kind] || P.boat)(who === 'plain' ? plain : careless); if (!play) r.setCrew('crew');
   let nights = 0, down = 0, scrape = 0, air = 0; while (tp.legsLeft > 0 && o.t < 1500) { if (play) play(r); r.step(0.05); o.t += 0.05; if (K.dive) { down = Math.max(down, r.deep); scrape = Math.max(scrape, r.deep + K.dive.keelM - 0.9 - r.floor()); if (r.arrived && r.deep > 0.3) air++; } if (r.due(tp)) { nights++; tp.legsLeft--; } }
-  const name = `${rt.id}, ${kind}, ${who}, ${legsN} days`;
+  const name = `${rt.id}, ${hero || kind}, ${who}, ${legsN} days`;
   check(`${name}: gets there`, r.arrived, `u ${r.u.toFixed(1)} of ${span.toFixed(1)}, w ${r.w.toFixed(1)} for ${w.toFixed(1)}, v ${r.v.toFixed(2)}, says ${Rove.advice(r)}`);
   check(`${name}: the same nights as sending it`, nights === legsN, `${nights}`); check(`${name}: sums hold`, [r.u, r.w, r.psi, r.v].every(Number.isFinite));
   if (K.dive) { if (span > 230 && who !== 'careless') check(`${name}: goes under on the way`, down > 2, down.toFixed(1)); check(`${name}: her keel stays off the bottom`, r.deep === 0 || scrape < 0.6, scrape.toFixed(2)); check(`${name}: is up before she is there`, !air && r.deep < 0.3, `${r.deep.toFixed(2)}`); }
   if (who === 'crew') check(`${name}: stops well`, r.score().stars >= 2, `${JSON.stringify(r.score())} ${r.togo().toFixed(1)} m out, hit ${r.hit.toFixed(2)}`);
-  const T = (times[`${kind} ${who}`] = times[`${kind} ${who}`] || { s: [], stars: [] }); T.s.push(o.t / n); T.stars.push(r.score().stars);
+  const T = (times[`${hero || kind} ${who}`] = times[`${hero || kind} ${who}`] || { s: [], stars: [] }); T.s.push(o.t / n); T.stars.push(r.score().stars);
 }
 { const rt = places.routes.find((x) => x.ground && x.ground.length > 1), n = rt.ground.length; for (const kind of Object.keys(spec.kinds)) { const tp = { n, plan: Array(n).fill(1), total: n, legsLeft: 1 }, r = Rove.run({ kind, spec, tp, along: Journey.along, legs: n - 1, span: n * HEX, start: { w: 0 }, target: { w: 0 } }); check(`${kind}: a trip taken up on the last day starts there`, Math.abs(r.hexes() - (n - 1)) < 0.01 && !r.due(tp)); } }
 
@@ -71,9 +77,18 @@ for (const [kind, set, want] of [['sculls', (r, on) => { r.c.deep = on ? 2 : 0; 
   set(r, false); go(25); check(`${kind}: comes up and opens her hatch`, r.deep === 0 && r.s.lid === 0 && !wet, `${r.deep.toFixed(2)} m, lid ${r.s.lid}, ${wet} wet steps`); r.w = 34; set(r, true); go(20); check(`${kind}: will not go down in the shallows at the side`, r.deep < 0.6, r.deep.toFixed(2));
 }
 
+/* under sail: the wheel turns her the way it says, ahead and astern; sails on the green take her faster than sails set wrong, and set wrong she still goes; every ship that can be sailed has her own numbers and every one of those is a ship */
+for (const [, hero] of craft.filter((x) => x[0] === 'sail')) {
+  const r = at('sail', { hero, span: 99 * HEX }), go = (s, f) => { for (let t = 0; t < s; t += 0.05) { if (f) f(); r.step(0.05); } }; r.u = 200; r.c.cloth = 1; let ok = true;
+  go(30, () => { r.c.trim = r.s.best; r.psi = 0; ok = ok && Math.abs(r.s.best) <= 1; }); const good = r.v; r.c.wheel = 1; let p = r.psi; go(2); check(`${hero}: Right turns her right`, Math.sin(r.psi - p) > 0.05, (r.psi - p).toFixed(2)); r.c.wheel = 0; go(6);
+  go(30, () => { r.c.trim = r.s.best > 0 ? -1 : 1; r.psi = 0; }); const bad = r.v; check(`${hero}: sails on the green pull harder, and set wrong she still goes`, ok && good > bad * 1.05 && bad > 2, `${good.toFixed(1)} and ${bad.toFixed(1)} m/s`);
+  r.c.cloth = -1; go(20); check(`${hero}: she can be backed`, r.v < -1, r.v.toFixed(1)); check(`${hero}: is a ship with sails to swing`, !!(models[hero] && models[hero].sails) && Object.keys(models[hero].sails.turn).every((x) => models[hero].pieces.includes(x)));
+}
+for (const [id, m] of Object.entries(models)) if (m.sails) check(`${id}: has numbers of her own`, !!spec.kinds.sail.ships[id]);
+
 /* the pieces by name, in the files the game wears */
 const glb = (f) => { const b = readFileSync(f); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
-const need = { pump: ['beam', 'crank', 'brake', 'bell', 'pumper-front', 'pumper-rear'], sled: ['driver', 'hands', 'brake', 'trace'], paddles: ['helm', 'funnel', 'paddle-left', 'paddle-right', 'churn-left', 'churn-right'], oars: ['helm', 'drum', 'oars-left-1', 'oars-right-1', 'steer-left', 'steer-right'], sculls: ['hatch', 'oars-left', 'oars-right', 'tubes', 'floats', 'rudder', 'port-bow'], screw: ['hatch', 'funnel-lid', 'propeller', 'planes-bow', 'planes-stern', 'lantern', 'lamp', 'rudder', 'bow'] };
+const need = { sail: ['helm', 'rudder', 'bow', 'stern', 'gangway', 'cargo'], pump: ['beam', 'crank', 'brake', 'bell', 'pumper-front', 'pumper-rear'], sled: ['driver', 'hands', 'brake', 'trace'], paddles: ['helm', 'funnel', 'paddle-left', 'paddle-right', 'churn-left', 'churn-right'], oars: ['helm', 'drum', 'oars-left-1', 'oars-right-1', 'steer-left', 'steer-right'], sculls: ['hatch', 'oars-left', 'oars-right', 'tubes', 'floats', 'rudder', 'port-bow'], screw: ['hatch', 'funnel-lid', 'propeller', 'planes-bow', 'planes-stern', 'lantern', 'lamp', 'rudder', 'bow'] };
 for (const [k, ids] of Object.entries(kinds)) for (const id of ids) { const hero = cards[id] ? id : looks[id].hero, h = models[hero], f = join(ROOT, 'docs/world', h.file || `models/vehicles/${hero}.glb`); if (!existsSync(f)) { check(`${id}: its model is in the game`, false, f); continue; } const names = glb(f).nodes.map((q) => q.name); for (const q of need[k]) check(`${id}: has a ${q}`, names.includes(q)); check(`${id}: you stand on a mark it has`, names.includes(spec.kinds[k].seat)); }
 
 /* a word for everything the panel can say */

@@ -32372,7 +32372,7 @@ window.GAME_DATA = {
         "nodDeg": 0.7,
         "rollS": 6.5,
         "stillShare": 0.45,
-        "$note": "A sculpted boat on the water (heroes with a waterline: gullwing, river-barge). Past farM metres its light copy, `<id>-far` in the same file, is drawn instead. It is `full` from fullFrom of what its mode carries, `half` for less. It lifts liftM, rolls rollDeg and nods nodDeg, once in rollS seconds; stillShare of that at rest."
+        "$note": "A sculpted boat on the water (heroes with a waterline: the ships and river-barge). Past farM metres its light copy, `<id>-far` in the same file, is drawn instead. It is `full` from fullFrom of what its mode carries, `half` for less. It lifts liftM, rolls rollDeg and nods nodDeg, once in rollS seconds; stillShare of that at rest."
       },
       "airship": {
         "fatness": 0.17,
@@ -32564,6 +32564,189 @@ window.GAME_DATA = {
               "lantern-2"
             ],
             "$note": "Gullwing (docs/art/sheets/gullwing.md). Approved by the designer on 26 Dec 2026. A ship wears the vessel of the card its town drew when it bought it, as an airship does; the `ship` look's own `hero` is worn where there is no card. A boat's water line is y = 0 and it faces +z; heightM is how far its mast stands above the water; `loads` names the pile shown in it for a full load and a half one (an empty boat shows neither)."
+          },
+          "saltreach-pride": {
+            "lengthM": 20.8,
+            "heightM": 12.6,
+            "beamM": 5.1,
+            "loads": {
+              "full": "cargo",
+              "half": "cargo"
+            },
+            "rudders": [
+              "rudder"
+            ],
+            "sails": {
+              "set": "sails-set",
+              "rolled": "sails-rolled",
+              "turn": {
+                "yard-fore": -26,
+                "yard-main": -26,
+                "yard-mizzen": 18
+              },
+              "wheel": "wheel",
+              "swing": [
+                "tackle"
+              ]
+            },
+            "pieces": [
+              "cargo",
+              "rudder",
+              "sails-rolled",
+              "sails-set",
+              "saltreach-pride",
+              "saltreach-pride-far",
+              "hoist-crate",
+              "tackle",
+              "wheel",
+              "yard-fore",
+              "yard-main",
+              "yard-mizzen"
+            ],
+            "marks": [
+              "bow",
+              "gangway",
+              "helm",
+              "lookout",
+              "stern"
+            ],
+            "$note": "VEH-05 (docs/art/sheets/saltreach-pride.md). Approved by the designer on 26 Dec 2026; live and drivable from 27 Dec 2026. `sails-rolled` shows at her mooring and `sails-set` under way, never both. `sails` is worked by docs/js/runabouts.js."
+          },
+          "ember-coast-trader": {
+            "lengthM": 13.5,
+            "heightM": 8.4,
+            "beamM": 3.8,
+            "loads": {
+              "full": "cargo",
+              "half": "cargo"
+            },
+            "rudders": [
+              "rudder"
+            ],
+            "sails": {
+              "turn": {
+                "yard": 30
+              },
+              "tiller": "tiller",
+              "swing": [
+                "washing"
+              ]
+            },
+            "pieces": [
+              "cargo",
+              "ember-coast-trader",
+              "ember-coast-trader-far",
+              "goat",
+              "rudder",
+              "tiller",
+              "washing",
+              "yard"
+            ],
+            "marks": [
+              "bow",
+              "gangway",
+              "helm",
+              "stern"
+            ],
+            "$note": "VEH-06 (docs/art/sheets/ember-coast-trader.md). Approved by the designer on 26 Dec 2026; live and drivable from 27 Dec 2026. One lateen sail, always set. `sails` is worked by docs/js/runabouts.js."
+          },
+          "red-lantern": {
+            "lengthM": 19.3,
+            "heightM": 11.7,
+            "beamM": 4.4,
+            "loads": {
+              "full": "cargo",
+              "half": "cargo"
+            },
+            "rudders": [
+              "rudder"
+            ],
+            "lamps": {
+              "lantern-light": {
+                "colour": "#FF7A4A",
+                "sizeM": 1
+              }
+            },
+            "sails": {
+              "fold": 0.72,
+              "turn": {
+                "sail-1": 26,
+                "sail-2": 26,
+                "sail-3": 26,
+                "sail-4": 26,
+                "sail-5": 26
+              },
+              "tiller": "tiller",
+              "swing": [
+                "lantern"
+              ]
+            },
+            "pieces": [
+              "cargo",
+              "lantern",
+              "red-lantern",
+              "red-lantern-far",
+              "rudder",
+              "sail-1",
+              "sail-2",
+              "sail-3",
+              "sail-4",
+              "sail-5",
+              "tiller"
+            ],
+            "marks": [
+              "bow",
+              "funnel",
+              "gangway",
+              "helm",
+              "lantern-light",
+              "stern"
+            ],
+            "$note": "VEH-14 (docs/art/sheets/red-lantern.md). Approved by the designer on 26 Dec 2026; live and drivable from 27 Dec 2026. Five battened sails, each turning on its own mast, and a boiler besides. `sails` is worked by docs/js/runabouts.js."
+          },
+          "carrion-queen": {
+            "lengthM": 22,
+            "heightM": 13.8,
+            "beamM": 4.4,
+            "loads": {
+              "full": "cargo",
+              "half": "cargo"
+            },
+            "rudders": [
+              "rudder"
+            ],
+            "sails": {
+              "turn": {
+                "yards-fore": -26,
+                "yards-main": -26,
+                "yards-mizzen": -26
+              },
+              "wheel": "wheel"
+            },
+            "pieces": [
+              "cargo",
+              "carrion-queen",
+              "carrion-queen-far",
+              "grapnel-1",
+              "grapnel-2",
+              "grapnel-3",
+              "grapnel-4",
+              "gun",
+              "rudder",
+              "wheel",
+              "yards-fore",
+              "yards-main",
+              "yards-mizzen"
+            ],
+            "marks": [
+              "bow",
+              "funnel",
+              "gangway",
+              "gun-muzzle",
+              "helm",
+              "stern"
+            ],
+            "$note": "VEH-15 (docs/art/sheets/carrion-queen.md). Approved by the designer on 26 Dec 2026; live and drivable from 27 Dec 2026. Three masts of square sails, ragged and always set, and a boiler besides. `sails` is worked by docs/js/runabouts.js."
           },
           "river-barge": {
             "lengthM": 11.1,
@@ -36429,7 +36612,7 @@ window.GAME_DATA = {
         }
       },
       "rove": {
-        "$note": "Driving the pump cart, the dog sled, the paddle steamer, the galley and the two submarines yourself (docs/js/rove.js, docs/js/undersea.js, docs/js/roveboard.js, docs/js/world.js roveStart). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the same days however you drive. Metres, seconds and degrees. `kinds` by what drives them: pump (a push of the bar each turn, best at the half of the turn; `window` is how much of a turn either side of it still counts, `offBeat` what a wrong push leaves of the speed), sled (paces the dogs are called up to), paddles (a lever for each wheel off one boiler), oars (a drum and two sides), sculls (two sides and three depths) and screw (an engine, a wheel and a depth lever; her steam rises while she is up and only falls while she is down). `dive`: the depths in metres, keelM the water she keeps under y = 0, topM her highest point, shutS the time her hatch takes, crewM when the crew go down (metres out) and how far from the landing they come up, upAtM where the panel says to, glass and glassAt where you look out from with the hatch shut. A kind's own `channel` changes the water it goes down: a shelf shelfM deep at each side and a slope slopeM wide to the deep. `undersea`: what is down there. `channel`: the water a boat goes down, winding bendM either side. A boat starts past the edge of the place's own ground, edgeM out. `platform`: within reachM of either station the outside view keeps within clearM of the line, easing out over easeM.",
+        "$note": "Driving the pump cart, the dog sled, the paddle steamer, the galley, the four sailing ships and the two submarines yourself (docs/js/rove.js, docs/js/undersea.js, docs/js/roveboard.js, docs/js/world.js roveStart). Looks and feel only: the trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes the same days however you drive. Metres, seconds and degrees. `kinds` by what drives them: pump (a push of the bar each turn, best at the half of the turn; `window` is how much of a turn either side of it still counts, `offBeat` what a wrong push leaves of the speed), sled (paces the dogs are called up to), paddles (a lever for each wheel off one boiler), oars (a drum and two sides), sculls (two sides and three depths) and screw (an engine, a wheel and a depth lever; her steam rises while she is up and only falls while she is down). `dive`: the depths in metres, keelM the water she keeps under y = 0, topM her highest point, shutS the time her hatch takes, crewM when the crew go down (metres out) and how far from the landing they come up, upAtM where the panel says to, glass and glassAt where you look out from with the hatch shut. A kind's own `channel` changes the water it goes down: a shelf shelfM deep at each side and a slope slopeM wide to the deep. `undersea`: what is down there. `channel`: the water a boat goes down, winding bendM either side. A boat starts past the edge of the place's own ground, edgeM out. `platform`: within reachM of either station the outside view keeps within clearM of the line, easing out over easeM.",
         "live": true,
         "fog": 1.5,
         "land": {
@@ -36442,7 +36625,8 @@ window.GAME_DATA = {
             "paddles": 12,
             "oars": 14,
             "sculls": 12,
-            "screw": 12
+            "screw": 12,
+            "sail": 14
           },
           "stillMps": {
             "pump": 0.05,
@@ -36450,7 +36634,8 @@ window.GAME_DATA = {
             "paddles": 0.5,
             "oars": 0.5,
             "sculls": 0.5,
-            "screw": 0.5
+            "screw": 0.5,
+            "sail": 0.5
           },
           "pastM": {
             "pump": 9,
@@ -36458,7 +36643,8 @@ window.GAME_DATA = {
             "paddles": 30,
             "oars": 30,
             "sculls": 30,
-            "screw": 30
+            "screw": 30,
+            "sail": 32
           },
           "stars": {
             "pump": [
@@ -36484,6 +36670,10 @@ window.GAME_DATA = {
             "screw": [
               3,
               7
+            ],
+            "sail": [
+              3.5,
+              8
             ]
           }
         },
@@ -36577,6 +36767,115 @@ window.GAME_DATA = {
                 }
               }
             }
+          },
+          "sail": {
+            "beamM": 5.2,
+            "halfLongM": 9.3,
+            "topMps": 5.2,
+            "asternTimes": 0.4,
+            "turnDegPerS": 13,
+            "wheelS": 1.6,
+            "rudderS": 0.5,
+            "wash": 1,
+            "biteMps": 2.2,
+            "gatherS": 3.6,
+            "runOnS": 4.6,
+            "easeIn": 1.4,
+            "swingS": 1.1,
+            "lapM": 7,
+            "bowAt": 0.86,
+            "heel": 0.12,
+            "lean": 0.07,
+            "seat": "helm",
+            "wind": {
+              "wanderDeg": 46,
+              "wanderS": 74,
+              "gustDeg": 11,
+              "gustS": 17,
+              "mostDeg": 62,
+              "free": 0.16,
+              "fall": 0.7,
+              "slack": 0.55,
+              "fillS": 0.6,
+              "$note": "Always somewhere behind you, so nobody is ever stuck with it. `mostDeg` is the wind that asks for the lever hard over; within `free` of the best place the sails draw all they can, and `fall` further off nothing; `slack` is the speed she keeps even then."
+            },
+            "views": {
+              "seat": {
+                "eyeM": 4.1,
+                "rightM": 3.1,
+                "backM": 3,
+                "pitchDeg": -10,
+                "tall": {
+                  "rightM": 2.4,
+                  "pitchDeg": -13
+                }
+              },
+              "outside": {
+                "yawDeg": 40,
+                "pitchDeg": -10,
+                "awayM": 27,
+                "upM": 4.6,
+                "tall": {
+                  "awayM": 38
+                }
+              }
+            },
+            "ships": {
+              "saltreach-pride": {
+                "seatAt": [
+                  0,
+                  -0.35,
+                  1.5
+                ]
+              },
+              "ember-coast-trader": {
+                "beamM": 3.8,
+                "halfLongM": 6.2,
+                "topMps": 4.8,
+                "turnDegPerS": 18,
+                "wheelS": 1.2,
+                "gatherS": 3,
+                "runOnS": 3.8,
+                "views": {
+                  "seat": {
+                    "eyeM": 3.4,
+                    "rightM": 1.7,
+                    "backM": 2.4,
+                    "tall": {
+                      "rightM": 1.4
+                    }
+                  },
+                  "outside": {
+                    "awayM": 18,
+                    "upM": 2.8,
+                    "tall": {
+                      "awayM": 26
+                    }
+                  }
+                }
+              },
+              "red-lantern": {
+                "beamM": 4.6,
+                "halfLongM": 9.6,
+                "turnDegPerS": 12,
+                "boiler": true,
+                "chuffM": 2.6,
+                "wind": {
+                  "slack": 0.75
+                }
+              },
+              "carrion-queen": {
+                "beamM": 4.6,
+                "halfLongM": 9.4,
+                "topMps": 5.8,
+                "boiler": true,
+                "chuffM": 2.3,
+                "wind": {
+                  "slack": 0.85
+                }
+              }
+            },
+            "$note": "One lever for how much sail, one that swings the sails round to the wind, and a wheel. `ships`: what each of the four changes, by the model it wears; `boiler` gives her smoke and a beat, and she loses less when her sails are badly set."
           },
           "paddles": {
             "beamM": 6.5,
@@ -36990,6 +37289,28 @@ window.GAME_DATA = {
             "up": {
               "voice": "lapping",
               "gain": 0.9
+            }
+          },
+          "sail": {
+            "fill": {
+              "voice": "bucket",
+              "gain": 0.35,
+              "pitch": 1.6,
+              "everyS": 3
+            },
+            "wash": {
+              "voice": "lapping",
+              "gain": 0.45
+            },
+            "chuff": {
+              "voice": "chuff",
+              "gain": 0.45,
+              "pitch": 0.9
+            },
+            "bell": {
+              "voice": "bell",
+              "gain": 0.8,
+              "everyS": 1
             }
           },
           "screw": {
@@ -49162,7 +49483,7 @@ window.GAME_DATA = {
         }
       },
       "rove": {
-        "$note": "Driving the pump cart, dog sled, paddle steamer, galley and submarines (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
+        "$note": "Driving the pump cart, dog sled, paddle steamer, galley, sailing ships and submarines (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
         "toGo": "{m} m to {to}",
         "past": "{m} m past {to}",
         "speed": "{n} km/h",
@@ -49423,6 +49744,57 @@ window.GAME_DATA = {
               "coming": "Coming up. Hold her steady.",
               "dive": "Deep water. Time to dive!",
               "under": "Keep between the lamps."
+            }
+          },
+          "sail": {
+            "button": "Sail {ship} to {to}",
+            "buttonHome": "Sail {ship} home",
+            "hint": "One lever for how much sail, one to swing the sails, and hold Left or Right to steer. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you sail.",
+            "start": "Push the sails lever up to go. Then keep the other lever on the green: that is where the wind is.",
+            "arrived": "You brought {ship} in at {to}. It took {days}, the same as sending her.",
+            "arrivedHome": "You brought {ship} home. It took {days}.",
+            "stops": {
+              "soft": "Alongside like a feather. Not a rope creaked.",
+              "fair": "A fair landing. The ropes just reach.",
+              "far": "A long throw for the ropes, but they have her.",
+              "bumped": "You gave the landing a knock. The crew are looking at the sky."
+            },
+            "act": {
+              "cloth": {
+                "name": "Sails",
+                "hint": "Up for more sail, down to back her."
+              },
+              "trim": {
+                "name": "Swing",
+                "hint": "Swings the sails to the wind. They pull hardest on the green."
+              },
+              "port": {
+                "name": "Left",
+                "hint": "Hold it to steer left."
+              },
+              "starboard": {
+                "name": "Right",
+                "hint": "Hold it to steer right."
+              },
+              "bell": {
+                "name": "Bell",
+                "hint": "Ring the ship's bell."
+              }
+            },
+            "wind": "Wind",
+            "say": {
+              "start": "Push the sails lever up.",
+              "run": "Keep between the posts.",
+              "more": "More sail for more speed.",
+              "trim": "Swing the sails to the green.",
+              "left": "Hold Left to turn left.",
+              "right": "Hold Right to turn right.",
+              "slow": "The landing is near. Take in sail.",
+              "landing": "Come in beside the planks.",
+              "back": "Sails lever down to stop her.",
+              "stopHere": "Stop here, sails lever in the middle.",
+              "past": "You are past it. Back her up.",
+              "aground": "You are touching the bank. Steer off."
             }
           },
           "screw": {
@@ -67044,6 +67416,118 @@ window.GAME_DATA = {
               "n": 2
             },
             "done": "All the oars came in together."
+          }
+        ]
+      },
+      {
+        "id": "saltreach-pride",
+        "group": "Boats",
+        "picture": "easy/saltreach-pride.jpg",
+        "jobs": [
+          {
+            "id": "pride-cargo",
+            "way": "out",
+            "name": "Cloth for Pompeii",
+            "ask": "Sail the great trader to Pompeii with a hold full of cloth.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "Pompeii will be well dressed for years."
+          },
+          {
+            "id": "pride-landing",
+            "way": "home",
+            "name": "Mind the masts",
+            "ask": "Bring her home without a knock: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "She has lost her masts twice. Not today."
+          }
+        ]
+      },
+      {
+        "id": "ember-coast-trader",
+        "group": "Boats",
+        "picture": "easy/ember-coast-trader.jpg",
+        "jobs": [
+          {
+            "id": "ember-washing",
+            "way": "out",
+            "name": "Good drying weather",
+            "ask": "Sail to Pompeii while the washing dries on its line.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "Dry as toast, and only one sock lost."
+          },
+          {
+            "id": "ember-goat",
+            "way": "home",
+            "name": "Don't wake the goat",
+            "ask": "Bring her home gently: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "The goat slept through all of it."
+          }
+        ]
+      },
+      {
+        "id": "red-lantern",
+        "group": "Boats",
+        "picture": "easy/red-lantern.jpg",
+        "jobs": [
+          {
+            "id": "lantern-sails",
+            "way": "out",
+            "name": "Five red sails",
+            "ask": "Sail to Pompeii with all five sails up.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "Half of Pompeii came down to look."
+          },
+          {
+            "id": "lantern-steady",
+            "way": "home",
+            "name": "Keep the lantern still",
+            "ask": "Bring her home without a knock: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "The big lantern hardly swung."
+          }
+        ]
+      },
+      {
+        "id": "carrion-queen",
+        "group": "Boats",
+        "picture": "easy/carrion-queen.jpg",
+        "jobs": [
+          {
+            "id": "queen-visit",
+            "way": "out",
+            "name": "An unusual visit",
+            "ask": "Sail the black ship to Pompeii. Wave, and look friendly.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "They were very polite about it."
+          },
+          {
+            "id": "queen-manners",
+            "way": "home",
+            "name": "Best manners",
+            "ask": "Land her nicely at home: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "Nobody has ever parked her so neatly."
           }
         ]
       },

@@ -3322,6 +3322,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       vehicles: () => [...traders.values()].filter((f) => f.vehicle || f.boat).map((f) => ({ look: f.look, group: f.group, vehicle: f.vehicle })),
       /** Riding along with your trader (components.json world.rideAlong): alongStart() gets you up beside the cart (or says why not), alongTo(legs, ms, done) creeps it, alongRead() reads the trip again after a night (false once it has ended), alongStop() gets you off. alongState() is for proofs and checks. */
       alongStart, alongTo, alongRead, alongStop, ridingAlong: () => !!(along && along.on && !along.foot),
+      /** Do `then` once the ground of the place on view is in the page: at once when it is. */
+      landed: (then) => { let said; loadGround(at, () => { said = then(); }); return said; },
       /** Driving your trader's train (components.json world.drive): the drive in hand, or null, and what to do when a day's line is passed. */
       driving: () => (along && along.drive) || null, onDriveDue: (fn) => { if (along) along.onDue = fn; },
       /** Out with the nets (components.json world.fish): fishBerth() is where the boat would put out (null: no water wide enough), fishStart(o) goes (or says why not), fishing() is the outing in hand, fishStop() comes home. */

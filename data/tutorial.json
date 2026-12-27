@@ -123,7 +123,7 @@
       }
     },
     "rove": {
-      "$note": "Driving the pump cart, dog sled, paddle steamer, galley and submarines (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
+      "$note": "Driving the pump cart, dog sled, paddle steamer, galley, sailing ships and submarines (docs/js/rove.js, docs/js/roveboard.js; components.json world.rove). Shown only while that is on.",
       "toGo": "{m} m to {to}",
       "past": "{m} m past {to}",
       "speed": "{n} km/h",
@@ -384,6 +384,57 @@
             "coming": "Coming up. Hold her steady.",
             "dive": "Deep water. Time to dive!",
             "under": "Keep between the lamps."
+          }
+        },
+        "sail": {
+          "button": "Sail {ship} to {to}",
+          "buttonHome": "Sail {ship} home",
+          "hint": "One lever for how much sail, one to swing the sails, and hold Left or Right to steer. Each day's water you cross is a night, just as if you had waited, and the trip takes the same days however you sail.",
+          "start": "Push the sails lever up to go. Then keep the other lever on the green: that is where the wind is.",
+          "arrived": "You brought {ship} in at {to}. It took {days}, the same as sending her.",
+          "arrivedHome": "You brought {ship} home. It took {days}.",
+          "stops": {
+            "soft": "Alongside like a feather. Not a rope creaked.",
+            "fair": "A fair landing. The ropes just reach.",
+            "far": "A long throw for the ropes, but they have her.",
+            "bumped": "You gave the landing a knock. The crew are looking at the sky."
+          },
+          "act": {
+            "cloth": {
+              "name": "Sails",
+              "hint": "Up for more sail, down to back her."
+            },
+            "trim": {
+              "name": "Swing",
+              "hint": "Swings the sails to the wind. They pull hardest on the green."
+            },
+            "port": {
+              "name": "Left",
+              "hint": "Hold it to steer left."
+            },
+            "starboard": {
+              "name": "Right",
+              "hint": "Hold it to steer right."
+            },
+            "bell": {
+              "name": "Bell",
+              "hint": "Ring the ship's bell."
+            }
+          },
+          "wind": "Wind",
+          "say": {
+            "start": "Push the sails lever up.",
+            "run": "Keep between the posts.",
+            "more": "More sail for more speed.",
+            "trim": "Swing the sails to the green.",
+            "left": "Hold Left to turn left.",
+            "right": "Hold Right to turn right.",
+            "slow": "The landing is near. Take in sail.",
+            "landing": "Come in beside the planks.",
+            "back": "Sails lever down to stop her.",
+            "stopHere": "Stop here, sails lever in the middle.",
+            "past": "You are past it. Back her up.",
+            "aground": "You are touching the bank. Steer off."
           }
         },
         "screw": {

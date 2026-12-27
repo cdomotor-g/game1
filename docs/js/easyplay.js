@@ -73,6 +73,7 @@
       put(`<h2>${esc(W.jobsTitle)}</h2><p>${esc(fill(W.jobsLead, { n: count(), of: all.length }))}</p>` + S.vehicles.map((v) => `<div class="ez-of">${pic(v)}<div><h3>${esc(E.cardOf(v.id).name)}</h3>${v.jobs.map(jobRow).join('')}</div></div>`).join(''), 'jobs', W.jobsTitle);
     }
 
+    let goes = 0;
     /** Set off: a job, or no job from wherever you stand. A run that starts at the other town takes you there first. */
     function go(id, job) {
       const v = E.entry(id), fish = v.jobs[0].way === 'fish', way = job ? job.way : fish ? 'fish' : here() === far() ? 'home' : 'out';
@@ -80,12 +81,17 @@
       close(); card.style.display = 'none';
       if (o.view().aloft && o.view().aloft()) o.view().setAloft(false);
       if (here() !== from) o.visit(from);
-      const r = o.move({ kind: 'easy', do: 'take', vehicle: id, way });
-      if (!r.ok) { o.toast(r.lines.slice(-1)[0], true); return false; }
-      now = { id, job: job || null, way };
-      if (!(way === 'fish' ? o.fish() : o.drive())) { now = null; o.move({ kind: 'easy', do: 'done' }); return false; }
-      if (job) o.toast(`${job.name}. ${job.ask}`);
-      return true;
+      /* the town's own ground first: a boat's water is laid from the edge of it, so she must not put out before it is there */
+      const mine = ++goes, off = () => {
+        if (mine !== goes) return false;
+        const r = o.move({ kind: 'easy', do: 'take', vehicle: id, way });
+        if (!r.ok) { o.toast(r.lines.slice(-1)[0], true); return false; }
+        now = { id, job: job || null, way };
+        if (!(way === 'fish' ? o.fish() : o.drive())) { now = null; o.move({ kind: 'easy', do: 'done' }); return false; }
+        if (job) o.toast(`${job.name}. ${job.ask}`);
+        return true;
+      };
+      return o.view().landed ? o.view().landed(off) : off();
     }
 
     function grow() {
