@@ -202,6 +202,15 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
   /** What a plant shows: `bare`, `leaf`, or `bloom` over its leaf where it is in flower and its model has blossom. */
   const dressOf = (p, parts) => (p.bare ? 'bare' : p.bloom && parts.bloom ? 'bloom' : 'leaf');
   /**
+   * A strip where nothing tall is drawn, so the view from beside a train or a sled is not swept through by a tree
+   * (docs/js/world.js openView): { x, halfM, tallM, crown } along the way, or null for the whole wood again.
+   */
+  let strip = null, strips = 0;
+  function glade(g) { if (JSON.stringify(g || null) === JSON.stringify(strip)) return false; strip = g || null; strips++; return true; }
+  /** Is a plant `h` high at `x` in that strip? A crown reaches `crown` of its height out from the trunk. */
+  const inGlade = (x, h) => !!strip && h >= strip.tallM && Math.abs(x - strip.x) < strip.halfM + h * strip.crown;
+
+  /**
    * Stand up a list of { item, leaf, wood, bloom, scale, bare } that all wear model `id`,
    * whose file `f` is here. Returns a group that sorts its own plants into near, mid
    * and far as the eye moves; `userData.tally()` counts what it draws.
@@ -217,7 +226,7 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
       const it = p.item, h = it.h * p.scale, wide = 0.92 + 0.16 * hash(it.x, it.z, 21);
       q.setFromAxisAngle(up, it.turn || 0);
       m4.compose(new THREE.Vector3(it.x, it.y, it.z), q, size.set(h * wide, h, h * wide));
-      stands[Math.min(count - 1, Math.floor(hash(it.x, it.z, 9) * count))].push({ x: it.x, y: it.y, z: it.z, m: m4.toArray(), leaf: linear(THREE, p.leaf).toArray(), wood: linear(THREE, p.wood).toArray(), bloom: p.bloom ? linear(THREE, p.bloom).toArray() : null, bare: !!p.bare, level: -1, reach: reach(it.h) });
+      stands[Math.min(count - 1, Math.floor(hash(it.x, it.z, 9) * count))].push({ x: it.x, y: it.y, z: it.z, h, m: m4.toArray(), leaf: linear(THREE, p.leaf).toArray(), wood: linear(THREE, p.wood).toArray(), bloom: p.bloom ? linear(THREE, p.bloom).toArray() : null, bare: !!p.bare, level: -1, reach: reach(it.h) });
     }
     const sets = [];
     stands.forEach((plants, v) => {
@@ -242,7 +251,7 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
         }
       }
     });
-    let eye = null, sorted = null;
+    let eye = null, sorted = null, cleared = 0;
     /* a plant on the line between two levels stays as it is until the eye is well past the line */
     const want = (d, was) => { const s = 0.08; const n = far.nearM * (was === 0 ? 1 + s : 1 - s), m = far.midM * (was >= 0 && was <= 1 ? 1 + s : 1 - s); return d < n ? 0 : d < m ? 1 : 2; };
     function sort(ex, ez) {
@@ -250,7 +259,7 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
       for (const s of sets) {
         let n = 0;
         for (const p of s.plants) {
-          if (p.level !== s.lv) continue;
+          if (p.level !== s.lv || inGlade(p.x, p.h)) continue;
           s.at.array.set(p.m, n * 16);
           for (const ink of Object.keys(s.tint)) s.tint[ink].array.set(p[ink], n * 3);
           n++;
@@ -258,7 +267,7 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
         s.at.needsUpdate = true; for (const ink of Object.keys(s.tint)) s.tint[ink].needsUpdate = true;
         for (const m of s.meshes) { m.count = n; m.visible = n > 0; }
       }
-      sorted = [ex, ez];
+      sorted = [ex, ez]; cleared = strips;
     }
     sort(0, 0);
     /* the eye is read as the wood is drawn, and the plants sorted before the next picture, so a picture never shows half a sort */
@@ -267,7 +276,7 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
     probe.frustumCulled = false; probe.name = 'the eye';
     probe.onBeforeRender = (r, s, camera) => { const e = camera.matrixWorld.elements; eye = [e[12], e[14]]; };
     const moved = group.updateMatrixWorld;
-    group.updateMatrixWorld = function (force) { if (eye && Math.hypot(eye[0] - sorted[0], eye[1] - sorted[1]) > (S.resortM || 3)) sort(eye[0], eye[1]); moved.call(this, force); };
+    group.updateMatrixWorld = function (force) { if (cleared !== strips) sort(...(eye || sorted)); else if (eye && Math.hypot(eye[0] - sorted[0], eye[1] - sorted[1]) > (S.resortM || 3)) sort(eye[0], eye[1]); moved.call(this, force); };
     group.add(probe);
     group.userData.sculpted = id; group.userData.at = list.map((p) => [p.item.x, p.item.z]);
     group.userData.tally = () => group.children.filter((m) => m.isInstancedMesh && m.count).map((m) => ({ name: m.name, plants: m.count, triangles: (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 }));
@@ -301,5 +310,5 @@ ${edge ? `  vec3 fFlat = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition
   /** What the pictures of the plants on view may take, what they are counted at, and what is really held. */
   const memory = () => { const seen = new Set(); let held = 0; for (const f of files.values()) for (const v of f.ready || []) for (const lv of Object.values(v)) for (const { map } of Object.values(lv)) if (!seen.has(map)) { seen.add(map); held += (map.image.width * map.image.height * 4 * (two ? (map.format === global.THREE.RedFormat ? 1 : 2) : 4)) / 3 / 1048576; } return { worn: Object.fromEntries(here), counted: choose({}, ''), held }; };
 
-  global.FloraForm = { on, card, modelOf, arrive, choose, settle, memory, load, isReady, stand, till, breathe, sow, wears: (id) => modelOf({ model: id }) };
+  global.FloraForm = { on, card, modelOf, arrive, choose, settle, memory, load, isReady, stand, glade, inGlade, till, breathe, sow, wears: (id) => modelOf({ model: id }) };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -37201,6 +37201,11 @@ window.GAME_DATA = {
         "lift": 0.04,
         "cuts": 6,
         "clearM": 3.2,
+        "glade": {
+          "$note": "From outside a train, the pump cart or the dog sled, no plant tallM or higher is drawn between the way and the camera beside it; a crown reaches `crown` of its height out.",
+          "tallM": 2,
+          "crown": 0.5
+        },
         "gate": {
           "heightM": 3.4,
           "widthM": 5,

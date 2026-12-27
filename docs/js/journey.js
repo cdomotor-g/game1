@@ -136,7 +136,7 @@
         trunk.position.y = h * 0.15;
         const crown = new THREE.Mesh(new THREE.ConeGeometry(h * 0.22, h * 0.78, 7), mat(THREE, P.colour));
         crown.position.y = h * 0.6;
-        m = new THREE.Group(); m.add(trunk); m.add(crown);
+        m = new THREE.Group(); m.add(trunk); m.add(crown); m.userData.tallM = h;
       } else if (P.kind === 'rock') {
         const sz = span(P.sizeM);
         m = new THREE.Mesh(new THREE.DodecahedronGeometry(sz), mat(THREE, P.colour || colours.rock));

@@ -2771,7 +2771,25 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
 
     /* ---- the player: eye height, walking, looking */
     const you = { x: 0, z: R * 0.25, yaw: Math.PI, pitch: -0.05, keys: new Set(), pad: new Set() };
+    /*
+     * From beside a train, a pump cart or a sled, the view runs along next to the way, where trees stand: nothing tall is
+     * drawn between it and what you drive, or it would sweep through them. The strip opens as you go outside and closes as
+     * you come in, both a cut of the camera, so no tree is seen to go. The land itself, and every other view, is as it was.
+     */
+    let openAs = null;
+    function openView() {
+      const d = along && along.drive && !inside && !outing ? along.drive : null, FF = global.FloraForm, G = RA() && RA().glade;
+      if (!FF || !FF.glade || !G) return;
+      let g = null;
+      if (d && d.view === 'outside' && !along.air && !(along.rove && global.Rove.wet(along.rove))) {
+        const V = d.looks(), turn = Math.PI / 180;
+        g = { x: along.rove === 'sled' ? 0 : lineX(), halfM: V.awayM * Math.cos((V.pitchDeg || 0) * turn) * Math.abs(Math.sin((V.yawDeg || 0) * turn)), tallM: G.tallM, crown: G.crown };
+      }
+      const turned = FF.glade(g);
+      if (along && along.pieces && (turned || openAs !== along.pieces)) { along.pieces.traverse((m) => { if (m.userData.tallM) m.visible = !FF.inGlade(m.parent.position.x, m.userData.tallM); }); openAs = along.pieces; }
+    }
     function look3() {
+      openView();
       if (outing) { outing.camera(camera); return; }
       if (along && along.drive && !inside) { along.drive.camera(camera); return; }
       camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : inKeep() ? castleY() : H(you.x, you.z) + mazeLift(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);

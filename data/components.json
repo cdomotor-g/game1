@@ -2373,6 +2373,7 @@
       "skipKey": "z", "secondsPerDay": 12, "nightMs": 700, "slackDays": 3,
       "behindM": 9, "sideM": 3.5, "eyeLiftM": 4.2,
       "piecesBehind": 2, "piecesAhead": 4, "lift": 0.04, "cuts": 6, "clearM": 3.2,
+      "glade": { "$note": "From outside a train, the pump cart or the dog sled, no plant tallM or higher is drawn between the way and the camera beside it; a crown reaches `crown` of its height out.", "tallM": 2, "crown": 0.5 },
       "gate": { "heightM": 3.4, "widthM": 5, "colour": "#6B4E31" },
       "props": {
         "grassland": { "kind": "bush", "perHex": 26, "sizeM": [0.4, 0.9], "colour": "#6F8F45" },
