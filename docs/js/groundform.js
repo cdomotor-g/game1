@@ -272,13 +272,13 @@ void gWeather(inout Gnd g, inout vec3 n, vec3 up, vec2 p, vec3 big, float level,
 `;
   }
   const NORMAL = '  normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);\n';
-  /** Wet ground and puddles give back the sky, more the lower you look along them. */
+  /** Wet ground and puddles give back the sky, more the lower you look along them. Open water is all slopes, so far off it still shows its own colour and the higher, bluer sky. */
   const SHEEN = `
 {
   vec3 gV = normalize(vViewPosition); float gF = pow(1.0 - clamp(dot(gV, normal), 0.0, 1.0), 5.0);
-  vec3 gUp = reflect(-gV, normal); float gHi = clamp((vec4(gUp, 0.0) * viewMatrix).y, 0.0, 1.0);
+  vec3 gUp = reflect(-gV, normal); float gHi = max(clamp((vec4(gUp, 0.0) * viewMatrix).y, 0.0, 1.0), gSeaF * 0.55);
   vec3 gSky = fogColor * (1.0 - 0.42 * min(1.0, uGNow.y)) * mix(vec3(1.0), vec3(0.5, 0.68, 0.95), gHi);
-  float gMirror = gPoolF * (0.06 + 0.94 * gF) + gWetF * (0.02 + 0.14 * gF);
+  float gMirror = gPoolF * (0.06 + 0.94 * min(gF, 1.0 - gSeaF * 0.55)) + gWetF * (0.02 + 0.14 * gF);
   outgoingLight = mix(outgoingLight, gSky, clamp(gMirror, 0.0, 0.92)) + gGlow;
 }
 `;
@@ -297,7 +297,7 @@ void gWeather(inout Gnd g, inout vec3 n, vec3 up, vec2 p, vec3 big, float level,
         .replace('#include <project_vertex>', `#include <project_vertex>\nvGPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vGN = mat3(modelMatrix) * objectNormal; vGDepth = -mvPosition.z;\n${more.vertex || ''}`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>\n${common(k)}\n${vary}`)
-        .replace('void main() {', 'void main() {\n  vec3 gN = vec3(0.0, 1.0, 0.0), gGlow = vec3(0.0); float gWetF = 0.0, gPoolF = 0.0, gShineF = 1.0;')
+        .replace('void main() {', 'void main() {\n  vec3 gN = vec3(0.0, 1.0, 0.0), gGlow = vec3(0.0); float gWetF = 0.0, gPoolF = 0.0, gSeaF = 0.0, gShineF = 1.0;')
         .replace('#include <map_fragment>', body)
         .replace('#include <normal_fragment_maps>', NORMAL)
         .replace('#include <lights_phong_fragment>', `#include <lights_phong_fragment>\n${PHONG}`)
@@ -347,8 +347,8 @@ void gWeather(inout Gnd g, inout vec3 n, vec3 up, vec2 p, vec3 big, float level,
     float murk = 1.0 - exp(-deep * ${f(A.murk)}); vec3 bed = g.c * vec3(0.55, 0.62, 0.58), sea = mix(${vec(hex(A.shallow).map(lin))}, ${vec(hex(A.deep).map(lin))}, smoothstep(1.0, ${f(S.reachM)}, deep) * 0.85 + 0.15 * big.x);
     vec3 cw = mix(bed, sea, murk);
     ${A.foam ? `float line = sin(deep * 2.3 - t * 0.55 + big.y * 7.0 + stray.x), froth = texture2D(uGNoise, p / 2.6 + wind * t * 0.02).b * 0.6 + texture2D(uGNoise, p.yx / 0.9).b * 0.4;
-    float foam = smoothstep(0.52, 0.72, froth + smoothstep(0.7, 1.0, line) * 0.35 * smoothstep(5.0, 0.5, deep) + smoothstep(0.55, 0.0, deep) * 0.4 - 0.12) * smoothstep(5.5, 1.0, deep) * ${f(A.foam)}; cw = mix(cw, vec3(0.78, 0.82, 0.82), foam);` : 'float foam = 0.0;'}
-    g.c = mix(g.c, cw, edge); gN = normalize(mix(gN, nw, edge)); gPoolF = max(gPoolF * (1.0 - edge), edge * (0.85 - foam * 0.6)); gWetF *= 1.0 - edge;
+    float foam = smoothstep(0.52, 0.72, froth + smoothstep(0.7, 1.0, line) * 0.35 * smoothstep(3.0, 0.5, deep) + smoothstep(0.55, 0.0, deep) * 0.4 - 0.12) * smoothstep(3.2, 0.6, deep) * ${f(A.foam)}; cw = mix(cw, vec3(0.78, 0.82, 0.82), foam);` : 'float foam = 0.0;'}
+    g.c = mix(g.c, cw, edge); gN = normalize(mix(gN, nw, edge)); gSeaF = edge; gPoolF = max(gPoolF * (1.0 - edge), edge * (0.85 - foam * 0.6)); gWetF *= 1.0 - edge;
   }` : ''}
   diffuseColor.rgb = max(g.c, vec3(0.0));
 }

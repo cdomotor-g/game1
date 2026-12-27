@@ -107,7 +107,7 @@
       "track": { "colour": "#957F5E", "other": "#86714F", "relief": 1.1, "soak": 0.85, "pools": 1, "shine": 0.8, "parches": 0.3 }
     },
     "shore": { "reachM": 16, "bankM": [0.4, 3.2], "wetM": 2.4, "wetDarken": 0.62, "$note": "Where the water stops: every point knows its distance from it, up to reachM. Up to bankM the ground is sand by the sea or where a place has sand, and mud by fresh water; the last wetM of it is soaked." },
-    "water": { "shallow": "#4F7F7C", "deep": "#1F4350", "murk": 0.42, "foam": 0.75 },
+    "water": { "shallow": "#4C8088", "deep": "#1D4A63", "murk": 0.42, "foam": 0.6 },
     "bits": {
       "$note": "What stands on the ground close to you: tufts of grass, stones, and fallen leaves and twigs, in a square that goes where you look (docs/js/groundform.js bits). `levels` say how far it reaches either way in metres, how many a square metre before a cover thins them, and how many blades a tuft has; a phone gets the least. For each cover: `tufts`, `stones` and `litter` are the shares of those that stand on it, `tall` a tuft's height from and to in metres, `straw` how many of its blades are dead, `stone` how big its stones run. `track` is a road's and a lane's own ground.",
       "levels": {
