@@ -75,23 +75,26 @@ The five inks of [`02-palette.md`](02-palette.md), on tallow paper. No colour ou
 
 | | |
 |---|---|
-| Shape | **Portrait**, the card's shape (3:4). Set the shape in the tool's own setting, not in the words. |
+| Shape | The page of its tile: **square** for one and three cells, **3:2** for two and four (`node tools/tile-envelope.mjs <id>`). Set the shape in the tool's own setting, not in the words. |
+| Pixels | **1K, not 2K.** Krea's 1K is too small for three and four cells: [`prompts.md`](../../.claude/skills/art-pipeline/prompts.md), *Card*, says what to use there. |
 | View | **Front-left three-quarter**: about 35 degrees round from the door gable, eye a little above the eaves. Door gable faces the viewer's left-front, a long side to the right. |
 | Light | From the **upper left**, so the door gable is lit and the long side is in shade. |
-| Size | The building takes **60 to 70 %** of the width, centred; ground in the lower third. |
+| Size | **As large as the hexagon allows.** It fills the safe box `tile-envelope` prints, right up to the edges: about 65 % of the width for one cell, 50 % for two and three, 60 % for four. The bare ground beyond is paid for and cut off. |
 | Ground | A short patch of grass and a path to the door, fading out to **plain paper**. No scenery behind. |
 | Never | Text, a frame or border, a card layout, a signature, ring stains, a 3D render look. |
 
 ## 7. Prompt template (Krea, `krea-3`)
 
-Fill the blanks, keep it to 30 to 80 words, and set the shape to **3:4** in the model's own
-setting. Krea follows what it is told to draw better than what it is told to avoid, so every
+Fill the blanks, keep it to about 80 words, and set the shape (section 6) in the model's own
+setting. **The style is in the words: attach no style picture.** The one picture to attach is the
+building's own approved sheet. Settings and prices are in the art-pipeline skill's
+[`prompts.md`](../../.claude/skills/art-pipeline/prompts.md). Krea follows what it is told to draw better than what it is told to avoid, so every
 line says what **is** there.
 
 ```
 A [BUILDING, e.g. small timber-framed cottage] drawn in fine pen-and-ink with hatching,
 tinted with thin translucent watercolour washes on warm cream paper, seen from the
-front-left three-quarter view. [WALLS, e.g. pale plaster between dark oak beams] on a
+front-left three-quarter view, large on the page. [WALLS, e.g. pale plaster between dark oak beams] on a
 low stone plinth, steep [ROOF, e.g. ochre thatch] roof. A rust-red plank door centred
 on the gable end facing us, [WINDOWS, e.g. two small shuttered windows] on the long
 side, a [CHIMNEY, e.g. stone chimney] on the far gable with a thread of smoke. Soft
@@ -103,8 +106,8 @@ A filled example, the hut:
 
 ```
 A small log hut drawn in fine pen-and-ink with hatching, tinted with thin translucent
-watercolour washes on warm cream paper, seen from the front-left three-quarter view.
-Walls of stacked round grey logs with notched corners, a steep ochre thatch roof with a
+watercolour washes on warm cream paper, seen from the front-left three-quarter view,
+large on the page. Walls of stacked round grey logs with notched corners, a steep ochre thatch roof with a
 thick rounded edge. A plank door centred on the gable end facing us, one small shuttered
 window on the long side, a round smoke hole in the thatch near the far end of the ridge with a thin wisp of smoke.
 Soft light from the upper left, a short trodden path fading into bare paper. Humble,
@@ -127,12 +130,12 @@ piece, any other element) the look sheet comes first and everything else is draw
    hole and which side it is on, the roof and the materials (for something that is not a
    building, its own equivalents: shape, parts, colours, materials).
 2. **Look sheet.** From the spec, draw the front, side and back in one picture (a
-   turnaround sheet), in the card style, with an approved card plate (such as the timber
-   house) as the style reference. One picture keeps the views in step with each other.
+   turnaround sheet), in the card style, which the prompt **describes in words**: no other
+   building's card or sheet is attached (the designer, 27 Dec 2026). One picture keeps the views in step with each other.
    Check every view against the spec and redraw only a view that breaks it. A small slip
    that is left is noted, and **the spec wins**.
 3. **Approval.** The designer approves the sheet and the spec.
-4. **Card.** The card picture is drawn with the approved sheet as its reference.
+4. **Card.** The card picture is drawn with the approved sheet as its one reference.
 5. **Model.** The Blender model matches every side of the approved sheet and spec.
 
 A thing that already has an approved card (the timber house and the hut, 18 Dec 2026)

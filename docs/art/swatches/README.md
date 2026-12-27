@@ -43,6 +43,13 @@ for the monsters, one for the vehicles and two for the farm animals (`tools/blen
 
 All twenty-four are 1024 x 1024 PNG.
 
+## How the next one is made
+
+**Since 27 Dec 2026 a new swatch is drawn from words alone**: no reference picture, except a
+monster's own plate for its own skin. The text to send is in
+`.claude/skills/art-pipeline/prompts.md`, *Swatch*. What follows is how these were made, with
+the timber-house card attached; the offset test and the fix have not changed.
+
 ## How they were made
 
 1. **Drawn.** Each swatch was drawn with Krea 3 in ElevenLabs on 18 Dec 2026, at 1:1 and 1K, with one generation each and one reference picture: the approved timber-house card. Six generations cost about 18 US cents in total (about 3 cents each). Each prompt opens with one line naming the material, followed by the text all six share:

@@ -10,7 +10,7 @@ So this page is written to be followed again, one monster at a time.
 
 1. **Spec and sheet.** `docs/art/sheets/monster-<id>.md` holds the spec; the sheet beside it
    is a front, side and back turnaround drawn from the monster's approved card plate
-   (`docs/book/art/monster-<id>.jpg`). The designer approves the sheet first. **No approved
+   (`docs/book/art/monster-<id>.jpg`), the one picture attached; the style is in the words. The designer approves the sheet first. **No approved
    sheet, no model** (`docs/art/LOOK.md`, *The look sheet is the master*).
    **Every sheet is kept in the repo** as `docs/art/sheets/monster-<id>.png`, committed the
    day it is drawn, whether or not it is approved (the designer, 20 Dec 2026); a redraw

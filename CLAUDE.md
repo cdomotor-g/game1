@@ -992,7 +992,7 @@ species whose model is not there.
 Every species in `data/flora.json` has a card: `data/plantcards.json` (code `PLT-NNN` by its place in that list, its
 USE, its three clues, its story) on the picture `docs/art/renders/plant-<id>.png`. **Add a species and it needs a card, a
 picture and a framing entry**; `validate-data` fails one with none. Pictures are drawn by ElevenLabs from a brief in
-`docs/art/prompts/plants.md` and checked against what tells that plant from its neighbours, which goes in
+`docs/art/prompts/plants.md` (cut to about 80 words, no style picture) and checked against what tells that plant from its neighbours, which goes in
 `data/botany/notes.json`. A medicine or a poison is said as history, never as advice. The rules are Law 18
 (`docs/rules/18-plants.md`): find one, use one, plant one, name one. Their sums are `docs/js/botany.js` alone, their
 screens `docs/js/herbarium.js` (key N), their numbers `plantcards.json play`; a gold leaf for naming may never hold a
@@ -1206,7 +1206,7 @@ its README saying where it came from) is painted with the game's own surfaces an
 the pack's texture files are dropped, never shipped; the page does not do that
 repaint yet, so such a model waits built. **Every building, drawn, modelled or
 prompted, follows `docs/art/LOOK.md`** (door centred on a gable end, never under a low
-eave; chimney on the far gable; windows by size). **The look sheet is the master**: anything new (a building or any other element) starts as a short spec, then one turnaround picture of its front, side and back drawn from it in the card style (an approved card as the style reference), in `docs/art/sheets/`; once the designer approves it, the card picture is drawn with the sheet as its reference and the Blender model matches every side of it (`docs/art/LOOK.md`, *The look sheet is the master*). A thing that already has an approved card uses its card as the sheet's reference. Before making a Blender building, read
+eave; chimney on the far gable; windows by size). **The look sheet is the master**: anything new (a building or any other element) starts as a short spec, then one turnaround picture of its front, side and back drawn from it in the card style (described in words, no style picture attached), in `docs/art/sheets/`; once the designer approves it, the card picture is drawn with the sheet as its reference and the Blender model matches every side of it (`docs/art/LOOK.md`, *The look sheet is the master*). A thing that already has an approved card uses its card as the sheet's reference. **Every picture drawn on ElevenLabs credits follows five rules** (the designer, 27 Dec 2026): style in words, a picture attached only for a fix or its own sheet; building cards at 1K, the building large; three, then the designer's OK, then the rest; prompts of about 80 words; a cap for each job and 15,000 credits kept in reserve (`.claude/skills/art-pipeline/SKILL.md`, section 1). Before making a Blender building, read
 `tools/blender/GUIDE.md`: one building at a time, built to the built model's size
 and door, and the lessons the first one cost. **A sculpted model's walls are its
 hall's size**: `node tools/build-models.mjs` fails one that fills less than 97% of

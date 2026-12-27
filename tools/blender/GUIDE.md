@@ -122,8 +122,8 @@ instead of guessing them. Both live in the repo; read them from there.
     fixes a join.
   - **A new swatch is drawn before the model, not during it.** When a building
     or monster needs a material that no swatch covers, the swatch is made first
-    (Krea 3, 1:1, 1K, the approved card or plate as the one reference, the
-    shared text in the swatches README), run through `swatch_tile.py`, checked
+    (Krea 3, 1:1, 1K, no reference picture, the shared text in
+    `.claude/skills/art-pipeline/prompts.md`, *Swatch*), run through `swatch_tile.py`, checked
     four copies edge to edge, added to the README with its average colour, and
     shown to the designer on a strip. Only then does the Blender work use it.
   - **A swatch-textured model is checked against its sheet for lightness, not

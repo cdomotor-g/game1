@@ -9,6 +9,10 @@ What each picture was checked against, and where that came from, is `data/botany
 drawn and which were drawn again is in `docs/art/batches/plant-cards-1.md` and `plant-cards-2.md`. A new plant gets
 its list of features from a botanical source BEFORE it is drawn, and its picture is compared with the list after.
 
+**These briefs are the source, not the text to send.** On ElevenLabs a plant is drawn from about 80 words with no
+reference picture (`.claude/skills/art-pipeline/prompts.md`, *Card*): the few features that name it, taken from its
+brief below. Draw three, show them, then the rest.
+
 A4 landscape, 3:2 — the card crops a wide band from the middle. How many pixels is not stated here: the marker under
 each heading carries the figure.
 

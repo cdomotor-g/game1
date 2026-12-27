@@ -49,12 +49,39 @@ stop (its sheet approved, say) goes on to the next one without waiting for the o
 
 ## 1. Pictures need ElevenLabs - check first, spend visibly
 
-Sheets, swatches and any new card are drawn with Krea 3 through the **ElevenLabs
-connector**. Before anything is drawn:
+Sheets, swatches and any new card are drawn through the **ElevenLabs connector**, with
+the model `prompts.md` names for each kind.
+
+**Five rules for every picture job** (the designer, 27 Dec 2026: *"Make these the rule"*).
+They hold for every picture drawn on ElevenLabs credits, in this skill or outside it:
+
+1. **Describe the style in words.** Paste the style line in `prompts.md`; attach no style
+   picture. Attach one only for a **fix**, or where the thing must match **its own** sheet,
+   card or plate. One reference makes a picture cost two to four times as much.
+2. **Building cards at 1K, not 2K, with the building drawn larger.** The card is cut to a
+   hexagon and the bare ground round it is paid for and cut off, so the building fills the
+   safe box right up to its edges. `prompts.md`, *Card*, says how large that is for each
+   shape, and which shapes need more pixels than Krea's 1K gives.
+3. **Three, then stop.** In each job, draw no more than three pictures of a kind, show them,
+   and get the designer's OK before drawing the rest.
+4. **Prompts of about 80 words that say what is there**, with the few details that matter.
+   A fix says what to keep and what to change, one change at a time.
+5. **A credit cap for each job, set before the first picture**, and **15,000 credits kept in
+   reserve**. Every channel draws on the one balance. Where a job would take the balance
+   below 15,000, ask the designer first. The cap goes in the batch log; a job that reaches
+   it stops and says so.
+
+**Not tested yet:** no picture has been drawn from the style line alone, so the first three
+pictures of the next job are that test. Compare them with landed plates before going on.
+**The balance was 814 credits on 27 Dec 2026** and refills on 20 January, so until then
+every job is under the reserve and asks first.
+
+Before anything is drawn:
 
 1. Look for its tools (ToolSearch for `creative_generate_image`; the name may start
    `mcp__claude_ai_ElevenLabs__` or `mcp__ElevenLabs__`). Call its account-usage tool
-   if there is one and note the credits left.
+   if there is one and note the credits left, then set the job's cap (rule 5): the
+   estimate for every picture, plus one redraw in eight.
 2. **No connector, or it refuses: stop.** Write in the batch log and in the reply that
    pictures need the ElevenLabs connector on this PC (claude.ai connectors in Claude
    Code, or an ElevenLabs API key set up on the PC by the designer). Never make up a
@@ -66,7 +93,7 @@ connector**. Before anything is drawn:
    on their word.
 4. Write every generation into the log's *Credits* table (what, credits, US cents at
    1,000 credits = about 18 US cents) and give the batch total at every stop.
-5. **Reference pictures already on `main` go by their public address**, with
+5. **Where rule 1 allows a reference, one already on `main` goes by its public address**, with
    `creative_attach_reference_file` (`url`, plus the batch's `flow_id`), e.g.
    `https://raw.githubusercontent.com/cdomotor-g/game1/main/docs/art/renders/<plate>.png`.
    Never `creative_create_asset_upload`: it sends a file from this PC to an outside
@@ -80,20 +107,24 @@ connector**. Before anything is drawn:
 
 **Building or vehicle.** Write the spec (`docs/art/sheets/<id>.md`, laid out like
 `clay-pit.md`: Status line, Spec table, Slips) and draw the sheet with the
-*Building sheet* prompt in `prompts.md`, 21:9 1K. Reference pictures: the item's own
+*Building sheet* prompt in `prompts.md`, 21:9 1K. The one reference is the item's own
 landed card plate where it has one (`docs/art/renders/tile-<id>.png`; LOOK.md: a thing
-that already has an approved card uses its card as the sheet's reference), plus the
-approved bakery sheet (`docs/art/sheets/bakery.png`) for the three-view layout. A
+that already has an approved card uses its card as the sheet's reference). An item with no
+card gets none: the words carry the style and the three-view layout. A
 building's spec takes its hall size, door and tile from its built model
 (`data/buildings.json model`, `node tools/tile-envelope.mjs <id>`), because the model
 will be built to them.
 
 **Creature.** Same, as `docs/art/sheets/monster-<id>.md`, *Creature sheet* prompt,
-16:9 1K, the monster's own plate (`docs/book/art/monster-<id>.jpg`) as the reference.
+16:9 1K, the monster's own plate (`docs/book/art/monster-<id>.jpg`) as the reference; none
+where it has no plate.
 
 **Person.** Same, as `docs/art/sheets/character-<id>.md`, 16:9 1K, laid out like
 `character-corin-vale.md`, their own card plate as the reference. The spec also says which body they
 start from, their height, how each loose piece moves, and what differs from Corin.
+
+**More than three sheets in the batch: draw three, go to STOP A with those, and draw the
+rest once the designer has said yes** (rule 3).
 
 Write the slips you can see into the spec (the spec wins over the picture). Leave the
 Status line as `**Status: waiting for the designer.**` Commit the sheets and specs the
@@ -108,10 +139,11 @@ redraw what they turned down) and note it in the log.
 ## 3. Card - only where none is landed
 
 A building with a landed card keeps it. Where an item has no card, draw it from the
-approved sheet with the *Card* prompt in `prompts.md` (2K; the aspect its brief in
-`docs/art/prompts/` says) and land it with `node tools/ship-art.mjs <plate-id> <file>`
+approved sheet with the *Card* prompt in `prompts.md` (1K, the approved sheet as the only
+reference; the aspect its brief in `docs/art/prompts/` says) and land it with `node tools/ship-art.mjs <plate-id> <file>`
 - never `git add` a plate. Its framing entry goes in `docs/art/framing.json` in the
-same commit. Cards are shown at Stop B with the models.
+same commit. Cards are shown at Stop B with the models; a batch with more than three to draw
+shows the first three and waits for the OK (rule 3).
 
 Never draw a card back. A new deck gives its `back` a word, a motif and an ink, and
 `tools/build-cards.mjs` draws the one standard back (`docs/art/06-components.md`, *Card backs*).
@@ -119,7 +151,7 @@ Never draw a card back. A new deck gives its `back` a word, a motif and an ink, 
 ## 4. Swatches, palette, brief (per item, no stop)
 
 - **Swatches.** Use the 21 in `docs/art/swatches/` wherever one fits. A material none
-  of them covers gets a new swatch (*Swatch* prompt, 1:1 1K, ~5 US cents), fixed with
+  of them covers gets a new swatch (*Swatch* prompt, 1:1 1K, no reference but a monster's own plate), fixed with
   `python tools/blender/swatch_tile.py`, offset-tested (four copies edge to edge, look
   at the corner), added to the README with its average colour. New swatches are shown
   at Stop B.

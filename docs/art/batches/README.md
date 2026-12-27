@@ -16,11 +16,14 @@ Kind: building | creature | person | vehicle. Started <date>.
 
 | Stop | Date | Designer's word |
 | --- | --- | --- |
+| First three (sheets, cards or swatches, where there are more) | | |
 | A - sheets | | |
 | B - models | | |
 | Wired in | | |
 
 ## Credits
+
+Cap for this job: <credits>, set <date>. Balance then: <credits>. Reserve kept: 15,000.
 
 | Picture | Credits | US cents |
 | --- | --- | --- |
