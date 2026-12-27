@@ -35376,8 +35376,8 @@ window.GAME_DATA = {
         }
       },
       "easy": {
-        "live": false,
-        "$note": "Built and switched off (data/easy.json): easy mode, a button beside Play that opens a grown town which runs itself, with every vehicle that can be driven waiting in it. docs/js/easy.js plays it, docs/js/easyplay.js draws its sheets. `live` false until the designer says yes; ?easy=on shows the button for one screen, ?easy=off hides it."
+        "live": true,
+        "$note": "Live since 27 December 2026 on the designer's yes (data/easy.json): easy mode, a button beside Play that opens a grown town which runs itself, with every vehicle that can be driven waiting in it. docs/js/easy.js plays it, docs/js/easyplay.js draws its sheets. ?easy=off hides the button for one screen."
       },
       "castle": {
         "live": true,
@@ -66623,7 +66623,7 @@ window.GAME_DATA = {
     }
   },
   "easy": {
-    "$comment": "Easy mode (docs/js/easy.js plays it, docs/js/easyplay.js draws it; built 27 December 2026 and switched off until the designer says yes: components.json world.easy.live, ?easy=on). A grown town that nobody at the table runs, every vehicle that can be driven waiting in it, and small jobs to do in them. No day passes, nothing costs anything and nothing can go wrong. A job is ticked off for good in this browser; no other game reads it. Nothing multiplies.",
+    "$comment": "Easy mode (docs/js/easy.js plays it, docs/js/easyplay.js draws it; built 27 December 2026 and live the same day on the designer's yes: components.json world.easy.live, ?easy=off hides it). A grown town that nobody at the table runs, every vehicle that can be driven waiting in it, and small jobs to do in them. No day passes, nothing costs anything and nothing can go wrong. A job is ticked off for good in this browser; no other game reads it. Nothing multiplies.",
     "version": "0.1.0",
     "town": {
       "$note": "place: where you live, a city with sea beside it so the boats have water. seed: the ground's small luck (which trees, which wind) is the same every time. rank: the free town's buildings of that rank stand (data/ports.json start.buildingsByRank). stock: what stands in the yard, so there is a horse to ride. also: what the vehicles are loaded at. far: what stands at the other end of the road so every vehicle has somewhere to come in.",

@@ -1,7 +1,7 @@
 /*
  * game1 easy mode - a grown town nobody at the table has to run, with every
- * vehicle that can be driven waiting in it (data/easy.json; switched off until
- * the designer says yes: components.json world.easy.live, ?easy=on).
+ * vehicle that can be driven waiting in it (data/easy.json; live since
+ * 27 December 2026: components.json world.easy.live, ?easy=off hides it).
  *
  * A game set up with `easy` stands the free town's buildings of data/easy.json
  * `town.rank` for seat 0, the dock, harbour and depot the vehicles are loaded at,

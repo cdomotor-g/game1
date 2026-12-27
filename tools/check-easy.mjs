@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Easy mode (PROPOSED and switched off; ?easy=on), checked against data/easy.json,
+ * Easy mode (live since 27 December 2026; ?easy=off hides it), checked against data/easy.json,
  * docs/js/easy.js and the game itself:
  *
  *   - every vehicle that can be driven in the 3D game is in it, and nothing else is,
