@@ -1,6 +1,6 @@
 /*
- * game1 library - picture books you can read (P-123, PROPOSED and switched off:
- * only in a game set with `books: true`, which the 3D page does for ?books=on).
+ * game1 library - picture books you can read (P-123, PROPOSED; in
+ * every new 3D game that has the castle, unless ?books=off: `books: true` on the table).
  * Every word is in data/library.json; the pages are docs/world/books/<art>/NN.webp,
  * drawn without their words, which are set over them here so that they stay
  * sharp, can be put right, and can be read aloud by a screen reader.

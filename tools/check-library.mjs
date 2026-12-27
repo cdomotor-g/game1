@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The library's picture books (P-123, PROPOSED and switched off), checked against
+ * The library's picture books (P-123, PROPOSED; in every new 3D game with the castle), checked against
  * data/library.json, docs/js/library.js, docs/js/keep.js and docs/js/quests.js:
  *
  *   - every page has its picture, every line of words lies on the page, and every
@@ -9,7 +9,7 @@
  *     could be reached without it still can
  *   - a book read to its last page is noted once, costs nothing, and opens the third
  *     way in the quest; the quest is done every way there is, and never needs the book
- *   - with the switch off no new game has any of it, and a table set without the books
+ *   - new games are set with it, ?books=off is not, and a table set without the books
  *     plays exactly as it does with the library's data taken away
  *   - a game kept as seed and moves replays the same
  *
@@ -126,12 +126,12 @@ const holds = (t) => t.seats[0].quests.held.some((h) => h.id === Q21.id), ways =
   check('from home only: the cart waits at your own gate', !way(t, 'fight') && holds(t), last(t));
 }
 
-/* ------------------------------------------------------------ switched off */
+/* ------------------------------------------------------------ without it */
 {
   const run = (o) => { const t = table(o); for (let d = 0; d < 6; d++) tomorrow(t); return JSON.stringify(t); };
   const off = table({ books: undefined }), ids = L.quests.map((q) => q.id);
-  check('new games are not set with it (world.library.live)', S.library.live === false && !LB.on(S.library));
-  shim.location.search = '?books=on'; check('and ?books=on is', LB.on(S.library)); shim.location.search = '';
+  check('new games are set with it (world.library.live)', S.library.live === true && LB.on(S.library));
+  shim.location.search = '?books=off'; check('and ?books=off is not', !LB.on(S.library)); shim.location.search = '';
   check('a table without the books refuses the moves and keeps no trace of them', !read(off) && !way(off, 'sheep') && !('books' in off) && !(off.seats[0].castle || {}).read && !('read' in K.view(off, 0)) && !/read/.test(off.seats[0].town.log.filter((l) => l.kind === 'bad')[0].text));
   check('and never holds the card', ![...off.quests.people, ...off.quests.computer].some((id) => ids.includes(id)));
   check('books need the castle', !('books' in table({ castle: undefined })));

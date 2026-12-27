@@ -394,7 +394,7 @@ window.GAME_DATA = {
         "file": "library.json",
         "collection": "books",
         "idField": "id",
-        "summary": "The library's picture books (P-123, PROPOSED and switched off - no chapter prints it yet): a classic retold in sixteen drawn pages, read in the castle's library, and one quest card that reading helps with and never gates. Nothing multiplies."
+        "summary": "The library's picture books (P-123, PROPOSED, in every new 3D game with the castle - no chapter prints it yet): a classic retold in sixteen drawn pages, read in the castle's library, and one quest card that reading helps with and never gates. Nothing multiplies."
       },
       {
         "key": "labyrinth",
@@ -35275,8 +35275,8 @@ window.GAME_DATA = {
         ]
       },
       "library": {
-        "live": false,
-        "$note": "PROPOSED (P-123): the picture books in the castle's library and the one quest reading helps with. data/library.json is their words, docs/js/library.js the reader. `live` sets every new game that has the castle with them, and is off until the designer says yes; ?books=on is a new game with them, and docs/world/book.html opens a book on its own."
+        "live": true,
+        "$note": "PROPOSED (P-123): the picture books in the castle's library and the one quest reading helps with. data/library.json is their words, docs/js/library.js the reader. `live` sets every new game that has the castle with them (the designer, 27 Dec 2026); a game kept from before plays on without them, ?books=off starts one without them, and docs/world/book.html opens a book on its own."
       },
       "labyrinth": {
         "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). OFF for players until the designer says yes: ?labyrinth=on puts it in one new game on one screen. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
@@ -65536,7 +65536,7 @@ window.GAME_DATA = {
     }
   },
   "library": {
-    "$comment": "The library's picture books, and the one quest that reading helps with (P-123, PROPOSED: off for every game until components.json world.library live; ?books=on is a new game with it). `books`: each page is a picture without its words (docs/world/books/<art>/NN.webp) and the words set over it by docs/js/library.js, in the picture's own pixels (w by h). An item is `text` (lines at x 66 or centred with `mid`; `cap` is a red capital, `x` where its first two lines start, `quote` hangs an opening mark; `uncial` and `red` are the heading) or `say` (lines centred in a scroll, `box` x0 y0 x1 y1). `alt` says what the picture shows, `more` is there for whoever taps it, `lesson` is the line that goes in the field book when the book has been read to its last page. Reading is free, never a quiz and never a gate: `spot` is where the book lies in the castle's library, and the quest can be done without it.",
+    "$comment": "The library's picture books, and the one quest that reading helps with (P-123, PROPOSED: in every new 3D game with the castle, components.json world.library live; ?books=off is a new game without it). `books`: each page is a picture without its words (docs/world/books/<art>/NN.webp) and the words set over it by docs/js/library.js, in the picture's own pixels (w by h). An item is `text` (lines at x 66 or centred with `mid`; `cap` is a red capital, `x` where its first two lines start, `quote` hangs an opening mark; `uncial` and `red` are the heading) or `say` (lines centred in a scroll, `box` x0 y0 x1 y1). `alt` says what the picture shows, `more` is there for whoever taps it, `lesson` is the line that goes in the field book when the book has been read to its last page. Reading is free, never a quiz and never a gate: `spot` is where the book lies in the castle's library, and the quest can be done without it.",
     "version": 1,
     "books": [
       {

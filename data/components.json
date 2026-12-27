@@ -2175,8 +2175,8 @@
       "play": [1, 60, 600, 3600]
     },
     "library": {
-      "live": false,
-      "$note": "PROPOSED (P-123): the picture books in the castle's library and the one quest reading helps with. data/library.json is their words, docs/js/library.js the reader. `live` sets every new game that has the castle with them, and is off until the designer says yes; ?books=on is a new game with them, and docs/world/book.html opens a book on its own."
+      "live": true,
+      "$note": "PROPOSED (P-123): the picture books in the castle's library and the one quest reading helps with. data/library.json is their words, docs/js/library.js the reader. `live` sets every new game that has the castle with them (the designer, 27 Dec 2026); a game kept from before plays on without them, ?books=off starts one without them, and docs/world/book.html opens a book on its own."
     },
     "labyrinth": {
       "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). OFF for players until the designer says yes: ?labyrinth=on puts it in one new game on one screen. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",

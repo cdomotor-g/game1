@@ -1399,6 +1399,6 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **Left for later.** More books, and the Library building (P-42) with a shelf of its own.
 
-**Played.** Not in the game yet: built and switched off since 27 December 2026 (`components.json world.library.live`). `?books=on` starts a game on the 3D page with it, and `docs/world/book.html` opens the book by itself. `tools/check-library.mjs` plays all three ways through the quest, reads the book, and walks to the shelf.
+**Played.** In the game since 27 December 2026, on the designer's word: every new game on the 3D page that has the castle has the book and its quest (`components.json world.library.live`). A game kept from before plays on as it was, `?books=off` starts one without them, and `docs/world/book.html` opens the book by itself. `tools/check-library.mjs` plays all three ways through the quest, reads the book, and walks to the shelf.
 
 **The data.** `data/library.json` holds the book's words, the place it is read, and the card; the sixteen drawn pages are `docs/world/books/cyclops/`, and the reader is `docs/js/library.js`. The card stays out of `quests.json` until this is adopted, so the printed deck does not change.

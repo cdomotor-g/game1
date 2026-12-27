@@ -158,7 +158,7 @@
     if (o.castle) t.castle = true;
     /* A quest card that shuts a monster in a cave (Law 15.1, P-122, docs/js/quests.js) is dealt only at a table set with it: a game kept before it replays as it was. */
     if (o.caveQuests) t.caveQuests = true;
-    /* The library's picture books and the quest reading helps with (data/library.json, P-123, proposed and switched off): they are read in the castle. */
+    /* The library's picture books and the quest reading helps with (data/library.json, P-123, proposed; live on the 3D page): they are read in the castle. */
     if (o.books && o.castle) t.books = true;
     /* The Labyrinth (docs/js/labyrinth.js, P-120, proposed): its gate beside your own place, its maze dealt from the table's seed. */
     if (o.labyrinth) t.labyrinth = true;
