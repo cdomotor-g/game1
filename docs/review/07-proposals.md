@@ -1391,6 +1391,8 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **What it earns.** 40 coin, about the price of the barrel of wine, so the wine is a way out of the job rather than a trade. The fight earns the Cyclops's own bounty as well, as any fight with him does. There is no payment for reading.
 
+**On paper too.** The designer asked for *hard copies of them so we could read to the kids in real life*. *Print this story*, on the first and last page of the reader, opens the book as a file to print: an A5 booklet (four sheets of A4, both sides, folded once) or big pages, one to a sheet, on white paper or on the old parchment. It is free to anybody and is no move in the game. `tools/build-printbook.py` makes all four from the book's own data, so the next book has them too.
+
 **What it leaves alone.** Everything else. A table without the books deals the deck it had, and nobody is asked a question about what they read. That is the rule of [note 18](../design/18-lessons-in-play.md) kept here: never a quiz, never a gate. The computer players do not read, and are never dealt the card.
 
 **The designer's.** The idea is the designer's: *read abridged versions graphic novels of classic texts*, in the castle's library or one of its own, to *feed into quests etc as a research step*. So is starting with *One book first*, and the look: ink on old parchment with *Faint colour*. The book's words, the quest and its pay are first guesses the designer has not played.
@@ -1399,6 +1401,6 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **Left for later.** More books, and the Library building (P-42) with a shelf of its own.
 
-**Played.** In the game since 27 December 2026, on the designer's word: every new game on the 3D page that has the castle has the book and its quest (`components.json world.library.live`). A game kept from before plays on as it was, `?books=off` starts one without them, and `docs/world/book.html` opens the book by itself. `tools/check-library.mjs` plays all three ways through the quest, reads the book, and walks to the shelf.
+**Played.** In the game since 27 December 2026, on the designer's word: every new game on the 3D page that has the castle has the book and its quest (`components.json world.library.live`). A game kept from before plays on as it was, `?books=off` starts one without them, and `docs/world/book.html` opens the book by itself. `tools/check-library.mjs` plays all three ways through the quest, reads the book, walks to the shelf, and checks that the printed copies say what the book says.
 
 **The data.** `data/library.json` holds the book's words, the place it is read, and the card; the sixteen drawn pages are `docs/world/books/cyclops/`, and the reader is `docs/js/library.js`. The card stays out of `quests.json` until this is adopted, so the printed deck does not change.

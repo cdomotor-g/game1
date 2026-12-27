@@ -5,6 +5,8 @@
  *
  *   - every page has its picture, every line of words lies on the page, and every
  *     balloon's words lie in their scroll
+ *   - its printed copies are there, have the right number of sides, and are no older than
+ *     its words and pictures
  *   - the reading stand can be walked to from the drawbridge, and everything that
  *     could be reached without it still can
  *   - a book read to its last page is noted once, costs nothing, and opens the third
@@ -18,6 +20,7 @@
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { printable } from './printbook-words.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shim = { localStorage: { getItem: () => null, setItem: () => {} }, location: { search: '' } };
@@ -50,6 +53,15 @@ for (const b of L.books) {
   check(`${b.name}: the reader sets every line of every page`, svgs.every((s, n) => (s.match(/<text /g) || []).length >= lines[n] && !/undefined|NaN/.test(s)), `${lines.reduce((a, x) => a + x, 0)} lines`);
   check(`${b.name}: a screen reader is told every word, the red capital's too`, b.pages.every((p) => { const said = LB.pageText(b, p).join(' '); return p.items.every((it) => said.includes(`${it.cap || ''}${it.lines.join(' ')}`)); }), LB.pageText(b, b.pages[1])[0].slice(0, 40));
   check(`${b.name}: its card is a card there is`, D.raw.monsters.monsters.some((m) => m.cardCode === b.code), b.code);
+}
+for (const b of L.books) {
+  const f = LB.prints(b), stamp = `words-${printable(b, LB).stamp}`, n = b.pages.length, leaves = { booklet: Math.ceil(n / 4) * 2 + 1, pages: n + 1 };
+  const wrong = Object.entries(f).map(([k, p]) => {
+    const at = join(ROOT, 'docs/world/books', p); if (!existsSync(at)) return `${p} is not there`;
+    const pdf = readFileSync(at, 'latin1'), sides = (pdf.match(/\/Type \/Page\b/g) || []).length;
+    return !pdf.includes(stamp) ? `${p} is older than the book` : sides !== leaves[k.replace('Old', '')] ? `${p} has ${sides} sides` : '';
+  }).filter(Boolean);
+  check(`${b.name}: its four printed copies are there and say what the book says (tools/build-printbook.py)`, !wrong.length, wrong.join(' | ') || Object.values(f).map((p) => `${(statSync(join(ROOT, 'docs/world/books', p)).size / 1048576).toFixed(1)} MB`).join(', '));
 }
 check('the lettering is kept here with its licence', ['fondamento-400.woff2', 'uncial-antiqua-400.woff2', 'OFL.txt'].every((f) => existsSync(join(ROOT, 'docs/world/books/fonts', f))));
 

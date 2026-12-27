@@ -13,6 +13,7 @@
  *   Library.furnish(C)          the castle's data with the books' spots in it (C itself is not touched)
  *   Library.pageSvg(book, n)    the words of page n, as an SVG the size of the picture
  *   Library.lectern(THREE, at)  the stand and the open book, for docs/js/castle.js
+ *   Library.prints(b)           the files of a book's printed copies
  *   const reader = Library.mount(D, { base, finished(id), sound });
  *   reader.open('cyclops'); reader.close(); reader.isOpen();
  *
@@ -67,6 +68,12 @@
     return `<svg viewBox="0 0 ${b.w} ${b.h}" aria-hidden="true" focusable="false">${out.join('')}</svg>`;
   }
 
+  /** A book's printed copies, under docs/world/books/ (tools/build-printbook.py makes them): to fold or a page a sheet, on white or on old paper. */
+  function prints(b) {
+    const at = `${b.art}/print/${b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+    return { booklet: `${at}-booklet.pdf`, pages: `${at}-pages.pdf`, bookletOld: `${at}-booklet-old-paper.pdf`, pagesOld: `${at}-pages-old-paper.pdf` };
+  }
+
   /* ------------------------------------------------------------ the reader */
 
   const css = (base) => [
@@ -88,6 +95,7 @@
     '.lb-bar button:disabled { opacity: .35; cursor: default; } .lb-bar button:focus-visible { outline: 3px solid #f4c95d; outline-offset: 2px; }',
     '.lb-bar .lb-grow { flex: 1; }',
     `.lb-more { position: absolute; left: 6%; right: 6%; bottom: 7%; padding: 12px 16px; background: #f0e2bd; color: ${INK}; border: 1px solid #7a5a34; box-shadow: 0 3px 10px rgba(28,19,11,.45); font: 400 18px/1.4 'Fondamento', Georgia, serif; cursor: auto; } .lb-more b { font-family: 'Uncial Antiqua', Georgia, serif; font-weight: 400; color: ${RED}; display: block; font-size: 21px; margin-bottom: 4px; }`,
+    `.lb-print a { display: block; margin: 8px 0; padding: 9px 12px; color: ${INK}; background: #e6d3a8; border: 1px solid #7a5a34; border-radius: 3px; text-decoration: none; } .lb-print a span { display: block; font-size: 16px; } .lb-print a:focus-visible, .lb-print input:focus-visible { outline: 3px solid #863422; outline-offset: 2px; } .lb-print label { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; } .lb-print input { width: 20px; height: 20px; accent-color: ${RED}; }`,
     '.lb-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: normal; }',
   ].join('\n');
 
@@ -96,39 +104,49 @@
     const style = doc.createElement('style'); style.textContent = css(new URL(base, doc.baseURI).href); doc.head.appendChild(style);
     const dim = doc.createElement('div'); dim.className = 'lb-dim'; doc.body.appendChild(dim);
     const stage = doc.createElement('div'), said = doc.createElement('div'); stage.className = 'lb-stage'; said.className = 'lb-said'; said.setAttribute('aria-live', 'polite'); dim.append(stage, said);
-    let book = null, at = 0, more = false, ended = false, back = null, touch = null;
+    let book = null, at = 0, more = false, print = false, ended = false, back = null, touch = null;
 
     const marks = () => { try { return JSON.parse(global.localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { return {}; } };
     function mark(n) { try { const m = marks(); m[book.id] = n; global.localStorage.setItem(KEEP, JSON.stringify(m)); } catch (e) { /* the place is lost with the tab */ } }
     const src = (n) => `${base}${book.art}/${String(n + 1).padStart(2, '0')}.webp`;
+
+    /** The printed copies: which to open. They open in a tab of their own, where every phone and computer can print or save them. */
+    function printing(b) {
+      const f = prints(b), n = Math.ceil(b.pages.length / 4), to = (k, name, about) => `<a data-print="${k}" href="${esc(base + f[k])}" target="_blank" rel="noopener">${name}<span>${about}</span></a>`;
+      return `<div class="lb-more lb-print"><b>Print this story</b>${to('booklet', 'A booklet to fold', `${n} sheets of A4, printed on both sides`)}${to('pages', 'Big pages', 'One page on each sheet, for any printer')}` +
+        '<label><input type="checkbox"> On old paper (uses a lot more ink)</label>It opens in a new tab. Print it or save it from there: on a phone, tap Share, then Print.</div>';
+    }
 
     function draw(from) {
       const p = book.pages[at], last = at === book.pages.length - 1;
       stage.innerHTML = '<div class="lb-view"><div class="lb-page"></div></div><div class="lb-bar">' +
         `<button data-lb="back"${at ? '' : ' disabled'} title="The page before (left arrow)">Back</button>` +
         (p.more ? `<button data-lb="more" aria-expanded="${more}" title="A little more about this page, for whoever wants it">${more ? 'Less' : 'Go deeper'}</button>` : '') +
+        (at === 0 || last ? `<button data-lb="print" aria-expanded="${print}" title="Print this story, to read away from the screen">Print this story</button>` : '') +
         `<span class="lb-grow"></span>` +
         `<button data-lb="close" title="Close the book (Esc). It keeps your place">Close</button>` +
         (last ? '' : `<button data-lb="next" title="The next page (right arrow)">Next</button>`) + '</div>';
       const el = dim.querySelector('.lb-page');
       el.style.setProperty('--lb-shape', String(book.w / book.h));
       el.innerHTML = `<img src="${esc(src(at))}" alt="${esc(p.alt)}" width="${book.w}" height="${book.h}" draggable="false">${pageSvg(book, at)}` +
-        (more && p.more ? `<div class="lb-more"><b>${esc(p.more.title)}</b>${esc(p.more.text)}</div>` : '');
+        (more && p.more ? `<div class="lb-more"><b>${esc(p.more.title)}</b>${esc(p.more.text)}</div>` : '') + (print ? printing(book) : '');
       said.innerHTML = [...pageText(book, p), ...(more && p.more ? [p.more.title, p.more.text] : [])].map((w) => `<p>${esc(w)}</p>`).join('');
       if (from) { el.style.setProperty('--lb-from', from > 0 ? '24px' : '-24px'); el.classList.add('turn'); }
       el.onclick = (e) => { if (e.target.closest('.lb-more') || (touch && touch.moved)) return; const r = el.getBoundingClientRect(); turn(e.clientX - r.left < r.width * 0.3 ? -1 : 1); };
       dim.querySelectorAll('[data-lb]').forEach((b) => { b.onclick = () => press(b.dataset.lb); });
+      const old = dim.querySelector('.lb-print input'), f = prints(book);
+      if (old) old.onchange = () => dim.querySelectorAll('[data-print]').forEach((a) => { a.href = `${base}${f[a.dataset.print + (old.checked ? 'Old' : '')]}`; });
       if (!last) { const ahead = new Image(); ahead.src = src(at + 1); }
       if (last) ended = true;
     }
     const hold = (what) => { const b = dim.querySelector(`[data-lb="${what}"]:not(:disabled)`) || dim.querySelector('[data-lb="close"]'); if (b) b.focus({ preventScroll: true }); };
     function press(what) {
       if (what === 'close') { close(); return; }
-      if (what === 'more') { more = !more; draw(0); hold(what); } else turn(what === 'back' ? -1 : 1);
+      if (what === 'more') { more = !more; draw(0); hold(what); } else if (what === 'print') { print = !print; draw(0); hold(what); } else turn(what === 'back' ? -1 : 1);
     }
     function turn(by) {
       const n = at + by; if (n < 0 || n >= book.pages.length) return;
-      at = n; more = false; mark(at); draw(by); hold(by > 0 ? 'next' : 'back');
+      at = n; more = print = false; mark(at); draw(by); hold(by > 0 ? 'next' : 'back');
       if (page.sound) page.sound('click');
     }
 
@@ -144,7 +162,7 @@
     function open(id, n) {
       book = bookOf(id); if (!book) return false;
       const kept = n ? n - 1 : marks()[id] || 0;
-      at = Math.max(0, Math.min(book.pages.length - 1, kept)); more = false; ended = false; back = doc.activeElement;
+      at = Math.max(0, Math.min(book.pages.length - 1, kept)); more = print = false; ended = false; back = doc.activeElement;
       dim.setAttribute('role', 'dialog'); dim.setAttribute('aria-modal', 'true'); dim.setAttribute('aria-label', `${book.name}: ${book.sub}`);
       dim.classList.add('on'); draw(0);
       hold('next');
@@ -167,7 +185,7 @@
       if (e.key === 'Escape') close();
       else if (e.key === 'ArrowRight' || e.key === 'PageDown') turn(1);
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') turn(-1);
-      else if (e.key === 'Tab') { const l = [...dim.querySelectorAll('button:not(:disabled)')], i = l.indexOf(doc.activeElement); l[(i + (e.shiftKey ? l.length - 1 : 1) + l.length) % l.length].focus(); }
+      else if (e.key === 'Tab') { const l = [...dim.querySelectorAll('button:not(:disabled), a, input')], i = l.indexOf(doc.activeElement); l[(i + (e.shiftKey ? l.length - 1 : 1) + l.length) % l.length].focus(); }
       else return;
       e.preventDefault();
     }, true);
@@ -193,5 +211,5 @@
     return g;
   }
 
-  global.Library = { on, furnish, bookOf, pageSvg, pageText, mount, lectern };
+  global.Library = { on, furnish, bookOf, pageSvg, pageText, prints, mount, lectern };
 })(typeof window !== 'undefined' ? window : globalThis);
