@@ -882,8 +882,10 @@ season's, leans the light by their height, and does the weather (soaked earth,
 puddles, frost, lying snow), the water's edge and the ruts of a road; `real.bits`
 says how much grass, stone and litter stands up near you. **The Detail setting's
 `real.levels` size all of it**: the lightest is a phone's, half the picture size and
-the least grass, and a phone that keeps up climbs by itself. One still crawling at the
-lightest (`tooSlowMs`) goes back to the painted ground, which `?ground=old` shows too:
+the least grass, and a phone that keeps up climbs by itself. A huge window still slow
+at the lightest is first drawn with fewer pixels (`buildingModel.detail.auto`'s
+`enoughMegapixels`), because the pixels are what it costs; one crawling even then
+(`tooSlowMs`) goes back to the painted ground, which `?ground=old` shows too:
 each cover's `surface` pattern from `docs/js/surfaces.js`, blended by `Ground.splat`,
 with pen hatching on steep slopes. Keep both working; `tools/check-world.mjs` checks
 them. `tools/nobrowser/ground-proof.cjs` photographs the same twenty-one places in any

@@ -705,7 +705,9 @@
     const autoStart = onPhone && dspec.levels[phoneSpec.startAt] ? phoneSpec.startAt : dspec.auto.startAt;
     let fellFrom = Infinity;   // auto never climbs back to a level it had to leave
     setDetailLevel(pick === 'auto' ? autoStart : pick);
-    const applyPixels = () => { renderer.setPixelRatio(Math.min(levelNow().pixelRatio, onPhone ? phoneSpec.maxPixelRatio : Infinity, global.devicePixelRatio || 1)); };
+    let trimmed = false;   // auto, at the lightest level and still slow, draws a huge window with fewer pixels before it gives anything else up
+    const enoughRatio = () => { const r = canvas.getBoundingClientRect(); return Math.sqrt(((dspec.auto.enoughMegapixels || Infinity) * 1e6) / Math.max(1, r.width * r.height)); };
+    const applyPixels = () => { renderer.setPixelRatio(Math.min(levelNow().pixelRatio, onPhone ? phoneSpec.maxPixelRatio : Infinity, global.devicePixelRatio || 1, trimmed ? enoughRatio() : Infinity)); };
     applyPixels();
     surfaceHeard.clear();
     surfaceHeard.add((mat) => scene.traverse((o) => { if (o.isMesh && o.material && o.material.userData && o.material.userData.surface === mat && !surfaceMats.has(o.material)) dress(o.material); }));
@@ -722,12 +724,13 @@
       watch.since = now; watch.frames = 0; watch.ms = 0;
       if (avg > dspec.auto.slowFrameMs && i > 0) { fellFrom = Math.min(fellFrom, i); setDetailLevel(names[i - 1]); applyPixels(); applyShadows(); size(); build(); }
       else if (dspec.auto.fastFrameMs && avg < dspec.auto.fastFrameMs && i + 1 < names.length && i + 1 < fellFrom) { setDetailLevel(names[i + 1]); applyPixels(); applyShadows(); size(); build(); }
+      else if (i === 0 && !trimmed && avg > dspec.auto.slowFrameMs && enoughRatio() < renderer.getPixelRatio()) { trimmed = true; crawls = 0; applyPixels(); size(); }
       else if (i === 0 && !tooSlow) { crawls = avg > ((groundSpec().real || {}).tooSlowMs || Infinity) ? crawls + 1 : 0; if (crawls > 2) { tooSlow = true; build(); } }   // already at the lightest and crawling three looks running (a page still loading is slow once): back to the painted ground
     }
     /** Pick a level ('auto', 'low', 'normal', 'high'): kept in the browser, applied at once. */
     function setDetail(v) {
       if (v !== 'auto' && !dspec.levels[v]) return;
-      pick = v; tooSlow = false; crawls = 0; keepDetailPick(v); watch.since = 0; fellFrom = Infinity;
+      pick = v; tooSlow = false; trimmed = false; crawls = 0; keepDetailPick(v); watch.since = 0; fellFrom = Infinity;
       setDetailLevel(v === 'auto' ? autoStart : v);
       applyPixels(); applyShadows(); size(); build();
     }
@@ -3171,6 +3174,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
 
     function size() {
       const r = canvas.getBoundingClientRect();
+      if (trimmed) applyPixels();
       renderer.setSize(r.width, r.height, false);
       camera.aspect = r.width / Math.max(1, r.height);
       camera.updateProjectionMatrix();

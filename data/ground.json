@@ -94,7 +94,7 @@
       "normal": { "colour": 1024, "relief": 512, "vary": true, "anisotropy": 4 },
       "high": { "colour": 1024, "relief": 1024, "vary": true, "anisotropy": 8 }
     },
-    "tooSlowMs": 50, "cells": 640, "cellsPerStageMetre": 1.07, "far": [70, 125], "season": 0.7, "crowns": "#4C5D30",
+    "tooSlowMs": 80, "cells": 640, "cellsPerStageMetre": 1.07, "far": [70, 125], "season": 0.7, "crowns": "#4C5D30",
     "covers": {
       "marsh": { "colour": "#6A6A40", "other": "#5A6636", "relief": 0.9, "soak": 0.7, "pools": 1, "shine": 1.5, "parches": 0.6 },
       "sand": { "colour": "#D0B78E", "other": "#C3A67A", "relief": 1.2, "soak": 0.8, "pools": 0.2, "shine": 1, "parches": 0 },

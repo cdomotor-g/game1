@@ -139,6 +139,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
     check('a phone starts auto at a real detail level, lower than a computer\'s', ph && dt.levels[ph.startAt] && names.indexOf(ph.startAt) < names.indexOf(dt.auto.startAt), ph && ph.startAt);
     check('a phone never draws sharper than the sharpest level, and auto climbs only when it keeps up with the screen', ph.maxPixelRatio > 0 && ph.maxPixelRatio <= Math.max(...names.map((n) => dt.levels[n].pixelRatio)) && dt.auto.fastFrameMs < dt.auto.slowFrameMs);
     const src = readFileSync(join(ROOT, 'docs/js/world.js'), 'utf8');
+    check('auto trims the pixels of a huge window before it gives up the real ground, and never a phone\'s or a full HD one\'s', dt.auto.enoughMegapixels > 1920 * 1080 / 1e6 && D.raw.ground.real.tooSlowMs > dt.auto.slowFrameMs * 2 && src.indexOf('!trimmed && avg >') > 0 && src.indexOf('!trimmed && avg >') < src.indexOf('crawls + 1'));
     check('the world spots a phone and starts it at its own level', /auto\.phone/.test(src) && /autoStart/.test(src) && /fellFrom/.test(src)); }
   check('every detail level says how fine the sun\'s shadow is', Object.values(D.raw.components.buildingModel.detail.levels).every((l) => Number.isInteger(l.shadowPx)));
   const far = [], GREY = '#B4B4B4';
