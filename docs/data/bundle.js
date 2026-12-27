@@ -415,6 +415,13 @@ window.GAME_DATA = {
         "summary": "A resident's start (P-109, PROPOSED - no chapter prints it yet): a player may start as a resident of an established town the game owns and its council runs, with a purse of their own and nothing to manage, and stand for mayor once their standing reaches the mark."
       },
       {
+        "key": "easy",
+        "file": "easy.json",
+        "collection": "vehicles",
+        "idField": "id",
+        "summary": "Easy mode (PROPOSED and switched off - no chapter prints it): a grown town nobody at the table runs, one of every vehicle that can be driven waiting in it, and two small jobs for each. No day passes, nothing costs anything and nothing is lost. Nothing multiplies."
+      },
+      {
         "key": "graph",
         "file": "graph.json",
         "collection": "nodes",
@@ -35368,6 +35375,10 @@ window.GAME_DATA = {
           "exposure": 1.05
         }
       },
+      "easy": {
+        "live": false,
+        "$note": "Built and switched off (data/easy.json): easy mode, a button beside Play that opens a grown town which runs itself, with every vehicle that can be driven waiting in it. docs/js/easy.js plays it, docs/js/easyplay.js draws its sheets. `live` false until the designer says yes; ?easy=on shows the button for one screen, ?easy=off hides it."
+      },
       "castle": {
         "live": true,
         "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?castle=off starts one without it. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
@@ -66609,6 +66620,446 @@ window.GAME_DATA = {
     "crown": {
       "rule": "Proposed and not yet played: a mayor whose town is joined by road to two more towns they own may claim the seat of the region and is crowned (P-109.2).",
       "status": "proposed"
+    }
+  },
+  "easy": {
+    "$comment": "Easy mode (docs/js/easy.js plays it, docs/js/easyplay.js draws it; built 27 December 2026 and switched off until the designer says yes: components.json world.easy.live, ?easy=on). A grown town that nobody at the table runs, every vehicle that can be driven waiting in it, and small jobs to do in them. No day passes, nothing costs anything and nothing can go wrong. A job is ticked off for good in this browser; no other game reads it. Nothing multiplies.",
+    "version": "0.1.0",
+    "town": {
+      "$note": "place: where you live, a city with sea beside it so the boats have water. seed: the ground's small luck (which trees, which wind) is the same every time. rank: the free town's buildings of that rank stand (data/ports.json start.buildingsByRank). stock: what stands in the yard, so there is a horse to ride. also: what the vehicles are loaded at. far: what stands at the other end of the road so every vehicle has somewhere to come in.",
+      "place": "naples",
+      "route": "naples-pompeii",
+      "seed": 7,
+      "rank": "city",
+      "stock": {
+        "horse": 1
+      },
+      "also": [
+        "dock",
+        "harbour",
+        "rail-depot"
+      ],
+      "far": [
+        "dock",
+        "harbour",
+        "rail-depot"
+      ]
+    },
+    "grows": {
+      "$note": "As jobs are ticked off, the town puts up a building it did not have.",
+      "steps": [
+        {
+          "jobs": 3,
+          "building": "stables"
+        },
+        {
+          "jobs": 8,
+          "building": "theatre"
+        },
+        {
+          "jobs": 14,
+          "building": "lighthouse"
+        },
+        {
+          "jobs": 20,
+          "building": "observatory"
+        }
+      ]
+    },
+    "groups": [
+      "Trains",
+      "Boats",
+      "Submarines",
+      "Airships",
+      "On rails and snow"
+    ],
+    "vehicles": [
+      {
+        "id": "reach-flyer",
+        "group": "Trains",
+        "picture": "easy/reach-flyer.jpg",
+        "jobs": [
+          {
+            "id": "flyer-mail",
+            "way": "out",
+            "name": "The morning mail",
+            "ask": "Take the mail sacks down the line to Pompeii.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "The postmaster has the sacks open before the wheels stop."
+          },
+          {
+            "id": "flyer-express",
+            "way": "home",
+            "name": "The quick way home",
+            "ask": "Bring her home and stop within a few steps of the mark: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "Right on the mark, and not a cup spilled in the dining car."
+          }
+        ]
+      },
+      {
+        "id": "steppe-hauler",
+        "group": "Trains",
+        "picture": "easy/steppe-hauler.jpg",
+        "jobs": [
+          {
+            "id": "hauler-stone",
+            "way": "out",
+            "name": "Stone for the theatre",
+            "ask": "Haul the paving stone to Pompeii. She is heavy, so brake early.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "Twelve trucks of stone, and the masons cheering."
+          },
+          {
+            "id": "hauler-grain",
+            "way": "home",
+            "name": "The long grain train",
+            "ask": "Bring the harvest home and stop well: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "The granary doors are open and the whole street came out to see."
+          }
+        ]
+      },
+      {
+        "id": "old-smoke",
+        "group": "Trains",
+        "picture": "easy/old-smoke.jpg",
+        "jobs": [
+          {
+            "id": "smoke-coal",
+            "way": "out",
+            "name": "Coal for the bakers",
+            "ask": "Take a load of coal to Pompeii's ovens.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "There will be bread by noon."
+          },
+          {
+            "id": "smoke-outing",
+            "way": "home",
+            "name": "The old engine's day out",
+            "ask": "Bring the day trippers home. Ease the brake on: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "Old Smoke has done it again, and everybody is a little sooty."
+          }
+        ]
+      },
+      {
+        "id": "pilgrims-patience",
+        "group": "Airships",
+        "picture": "easy/pilgrims-patience.jpg",
+        "jobs": [
+          {
+            "id": "pilgrim-view",
+            "way": "out",
+            "name": "Over the hills",
+            "ask": "Fly to Pompeii with Vesuvius out of the window.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "You are moored, and nobody has let go of the rail yet."
+          },
+          {
+            "id": "pilgrim-medicine",
+            "way": "home",
+            "name": "Medicine, handle with care",
+            "ask": "Fly the glass bottles home and moor gently: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "Not one bottle cracked."
+          }
+        ]
+      },
+      {
+        "id": "sweep-of-vossgard",
+        "group": "Airships",
+        "picture": "easy/sweep-of-vossgard.jpg",
+        "jobs": [
+          {
+            "id": "sweep-post",
+            "way": "out",
+            "name": "Post against the wind",
+            "ask": "Row the air to Pompeii with the letters.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "The letters are down, and so are the crew, for a rest."
+          },
+          {
+            "id": "sweep-painter",
+            "way": "home",
+            "name": "The painter's view",
+            "ask": "Fly the painter home. No bumping the mast: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "The picture is finished and the paint did not run."
+          }
+        ]
+      },
+      {
+        "id": "drebbels-folly",
+        "group": "Submarines",
+        "picture": "easy/drebbels-folly.jpg",
+        "jobs": [
+          {
+            "id": "folly-dive",
+            "way": "out",
+            "name": "Down for a look",
+            "ask": "Row to Pompeii, and dive on the way.",
+            "goal": {
+              "kind": "dived"
+            },
+            "done": "You went under and came up again, which is the whole idea."
+          },
+          {
+            "id": "folly-amphora",
+            "way": "home",
+            "name": "The jars on the sea bed",
+            "ask": "Dive and look for old wine jars on the way home.",
+            "goal": {
+              "kind": "dived"
+            },
+            "done": "The harbour master wrote it all down and only half believed it."
+          }
+        ]
+      },
+      {
+        "id": "lantern-fish",
+        "group": "Submarines",
+        "picture": "easy/lantern-fish.jpg",
+        "jobs": [
+          {
+            "id": "lantern-lamps",
+            "way": "out",
+            "name": "Lamps in the deep",
+            "ask": "Take her under on the way to Pompeii and see what looks back.",
+            "goal": {
+              "kind": "dived"
+            },
+            "done": "The captain has three new lines in the logbook."
+          },
+          {
+            "id": "lantern-pearls",
+            "way": "home",
+            "name": "The diver's chest",
+            "ask": "Dive on the way home, and come alongside well: two stars or more.",
+            "goal": {
+              "kind": "dived",
+              "stars": 2
+            },
+            "done": "The chest is ashore, still dripping."
+          }
+        ]
+      },
+      {
+        "id": "hob-and-nob",
+        "group": "On rails and snow",
+        "picture": "easy/hob-and-nob.jpg",
+        "jobs": [
+          {
+            "id": "hob-lunch",
+            "way": "out",
+            "name": "Lunch for the track gang",
+            "ask": "Pump the cart to Pompeii before the soup goes cold.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "Still hot. Both brothers say it was their pumping."
+          },
+          {
+            "id": "hob-race",
+            "way": "home",
+            "name": "Home before the goods train",
+            "ask": "Pump home and stop at the planks: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "Home first, and arguing about whose turn it is."
+          }
+        ]
+      },
+      {
+        "id": "nine-and-the-drum",
+        "group": "On rails and snow",
+        "picture": "easy/nine-and-the-drum.jpg",
+        "jobs": [
+          {
+            "id": "drum-parcels",
+            "way": "out",
+            "name": "Parcels by dog",
+            "ask": "Drive the dogs to Pompeii with the parcels.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "Nine wags and a howl. Every parcel is a little chewed."
+          },
+          {
+            "id": "drum-doctor",
+            "way": "home",
+            "name": "The doctor's bag",
+            "ask": "Bring the doctor home and stop close to the gate: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "The doctor stepped down at the door."
+          }
+        ]
+      },
+      {
+        "id": "reed-duchess",
+        "group": "Boats",
+        "picture": "easy/reed-duchess.jpg",
+        "jobs": [
+          {
+            "id": "duchess-band",
+            "way": "out",
+            "name": "The band on deck",
+            "ask": "Steam to Pompeii with the brass band aboard.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "They played you in, more or less in tune."
+          },
+          {
+            "id": "duchess-landing",
+            "way": "home",
+            "name": "Easy on the teacups",
+            "ask": "Bring her home without a knock: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "Every teacup is still in its saucer."
+          }
+        ]
+      },
+      {
+        "id": "concordia",
+        "group": "Boats",
+        "picture": "easy/concordia.jpg",
+        "jobs": [
+          {
+            "id": "concordia-guest",
+            "way": "out",
+            "name": "A guest for Pompeii",
+            "ask": "Row the senator to Pompeii in style.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "The senator waved to everyone, including the gulls."
+          },
+          {
+            "id": "concordia-drum",
+            "way": "home",
+            "name": "Keep the beat",
+            "ask": "Row home and land her neatly: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "All the oars came in together."
+          }
+        ]
+      },
+      {
+        "id": "old-tunny",
+        "group": "Boats",
+        "picture": "easy/old-tunny.jpg",
+        "jobs": [
+          {
+            "id": "tunny-supper",
+            "way": "fish",
+            "name": "Fish for supper",
+            "ask": "Go out in the bay and catch something: one good cast is enough.",
+            "goal": {
+              "kind": "catch",
+              "n": 1
+            },
+            "done": "Supper is sorted."
+          },
+          {
+            "id": "tunny-clean",
+            "way": "fish",
+            "name": "A clean haul",
+            "ask": "Throw right into the middle of a shoal for one clean haul.",
+            "goal": {
+              "kind": "clean",
+              "n": 1
+            },
+            "done": "The net came up so full it needed four hands."
+          }
+        ]
+      }
+    ],
+    "words": {
+      "button": "Easy mode",
+      "buttonHint": "A grown town that runs itself, and every vehicle in it is yours to take. Nothing to build, nothing to pay, nothing to lose",
+      "front": "Easy mode: a grown town that runs itself, with {n} vehicles to drive and {jobs} small jobs to do in them.",
+      "welcomeTitle": "Take any of these",
+      "welcome": "This is {place}. The town looks after itself, and every vehicle in it is free to take.",
+      "pick": "Vehicles",
+      "jobs": "Jobs",
+      "above": "From above",
+      "walk": "On foot",
+      "light": "Time of day",
+      "settings": "Settings",
+      "leave": "Front page",
+      "go": "Take her out",
+      "goFish": "Go fishing",
+      "justDrive": "No job, just go",
+      "home": "Start from {far}",
+      "done": "Done",
+      "notDone": "To do",
+      "jobsTitle": "Jobs",
+      "jobsLead": "{n} of {of} done. Pick one and go.",
+      "arrived": "You are at {to}.",
+      "jobDone": "Job done",
+      "jobMissed": "You got there",
+      "fishDone": "Back ashore",
+      "again": "Try again",
+      "driveHome": "Drive her home",
+      "backHome": "Go back to {home}",
+      "another": "Another vehicle",
+      "look": "Look round {to}",
+      "stopped": "She is back where you found her. Take her out again whenever you like.",
+      "horse": "Ride the horse",
+      "horseOff": "Get down",
+      "stop": "Stop here",
+      "card": "To {to}",
+      "grew": "The town has a new building: {what}.",
+      "allDone": "Every job is done. The whole town knows your name.",
+      "missed": {
+        "stars": "The job wants {n} stars. Have another go.",
+        "dived": "The job is to dive on the way. Have another go.",
+        "divedStars": "The job wants a dive and {n} stars. Have another go.",
+        "catch": "Nothing in the net this time. Have another go.",
+        "clean": "No clean haul this time. Throw at the middle of a shoal."
+      },
+      "fishLine": "{n} brought ashore, and the cook is pleased.",
+      "fishNone": "The nets came up empty, which happens to everyone.",
+      "edge": "This is as far as you can walk. Take a vehicle to go further.",
+      "building": "The people here run it. There is nothing you have to do.",
+      "take": "Take a vehicle from here"
     }
   },
   "graph": {

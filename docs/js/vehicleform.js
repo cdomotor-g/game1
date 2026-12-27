@@ -302,6 +302,7 @@
   /** A model that comes with a way of playing (`with`: a key of components.json world) is worn when that is on: its `live`, or ?<key>=on or off on one screen. */
   function allowed(m) {
     if (!m.with) return true;
+    if (m.with === 'fish' && global.Fishing && global.Fishing.easy) return true; // easy mode takes the boat out (docs/js/easy.js)
     const W = D().components.world[m.with] || {}; let q = null;
     try { q = new URLSearchParams(global.location ? global.location.search : '').get(m.with); } catch (e) { /* no page */ }
     return q === 'on' || (q !== 'off' && !!W.live);

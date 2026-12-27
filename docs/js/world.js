@@ -1973,7 +1973,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         }
         if (rail && station && x.where !== 'far') { pos = { x: railX, z: 0 }; noseZ = x.where === 'stall' ? headOut(0) : x.coming ? headIn(x.d) : headOut(x.d); }
         else if (x.where === 'stall') pos = { x: rail ? railX : stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
-        else if (boat) { pos = water(x.d * reach, hullOf(x.spec) ? longOf(x.spec) : 0, berths.filter((b) => !(b.boat.seat === i && b.boat.mode.id === x.mode.id))); if (!pos) continue; yaw = Math.atan2(Math.cos(pos.a), Math.sin(pos.a)) + (x.coming ? Math.PI : 0); }
+        else if (boat) { pos = water(x.d * reach, hullOf(x.spec) ? longOf(x.spec) : 0, berths.filter((b) => !(b.boat.seat === i && b.boat.mode.id === x.mode.id)));
+          /* no room for her in the water at this place: while you take her yourself the trip places her (docs/js/rove.js), so she is stood all the same */
+          if (!pos && along && along.rove && i === seat) pos = { x: 0, z: -R * 1.1, a: -Math.PI / 2 };
+          if (!pos) continue; yaw = Math.atan2(Math.cos(pos.a), Math.sin(pos.a)) + (x.coming ? Math.PI : 0); }
         else if (rail) pos = { x: railX, z: signAt.z - x.d * reach };
         else { const side = (x.coming ? 1 : -1) * (air ? x.spec.lengthM * 0.45 : w.road.width * K.otherSideM * 0.5); pos = { x: side, z: signAt.z - x.d * reach }; }
         want.set(`${i}`, { i, label, sig: `${label}|${team}|${x.spec.hero || ''}|${rail ? Object.keys(x.load || {}).join() : hold || ''}`, look: x.look, pos, yaw, hold, spec: x.spec, boat: boat || air, craft: boat || air || rail, rail, noseZ, team, load: x.load, back: x.coming, creep: x.where === 'road', air });

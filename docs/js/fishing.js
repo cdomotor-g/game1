@@ -24,7 +24,7 @@
 
   function on(world) {
     const q = /[?&]fish=(on|off)\b/.exec((global.location && global.location.search) || '');
-    return !!(world && world.fish) && (q ? q[1] === 'on' : !!world.fish.live);
+    return !!(world && world.fish) && (!!global.Fishing.easy || (q ? q[1] === 'on' : !!world.fish.live)); // `easy`: a game in easy mode has the boat out whatever the switch says (docs/js/easy.js)
   }
 
   /** Is there room for the hull at a point: water in the middle and all round it. */

@@ -169,9 +169,12 @@
     newWild(t);
     /* A resident's start (P-109, docs/js/residency.js): the seat's town is established and run by its council. A game kept before it sets no resident. */
     list.forEach((s, i) => { if (s.resident && global.Residency) global.Residency.setUp(t, i); });
+    /* Easy mode (docs/js/easy.js): a grown town with every vehicle in it. A game set up without it has none of this. */
+    if (o.easy && global.Easy) { t.easy = true; global.Easy.setUp(t, 0); }
     /* A place nobody claims is a free town (data/ports.json start.buildingsByRank). */
     t.free = {};
     for (const pl of places) if (!t.seats.some((x) => x.place === pl.id)) t.free[pl.id] = freeTown(pl.rank || 'village', !!(pl.ground && pl.ground.waters && pl.ground.waters.length));
+    if (t.easy) global.Easy.far(t, 0);
     /* The quest deck in free play (docs/js/quests.js, Law 15.1), when the table is set with it: a game kept before it replays as it was. Its dice are its own. */
     if (o.quests && t.heroes && !o.campaign && global.Quests) global.Quests.setUp(t, o, (seat, kind, text) => gap(t, seat, kind, text));
     const where = [...new Set(t.seats.map((x) => x.place))];
@@ -760,6 +763,7 @@
       case 'hand-in': ok = global.Digs ? global.Digs.handIn(t, i) : bad(town, t.round, 'No digging at this table.'); break;
       case 'castle': ok = global.Keep ? global.Keep.act(t, i, action) : bad(town, t.round, 'No castle at this table.'); break;
       case 'plant': ok = global.Botany ? global.Botany.act(t, i, action) : bad(town, t.round, 'No plant cards at this table.'); break;
+      case 'easy': ok = global.Easy ? global.Easy.act(t, i, action) : bad(town, t.round, 'No easy mode at this table.'); break;
       case 'mayor': ok = global.Residency ? global.Residency.mayor(t, i) : bad(town, t.round, 'No residents at this table.'); break;
       case 'assembly': ok = C.assemble(t, i, action); break;
       case 'feast': ok = feastCall(t, i); break;

@@ -210,7 +210,8 @@
     let since = new Set(), stepFrom = null, calloutNow = null, started = false, shownAnyway = -1, fullH = 0;
     const mem = {};
 
-    const watching = () => { const g = page.game(); return !!(g && g.watch); };
+    /* a watched game and easy mode have no hints: there is nothing to be told to do */
+    const watching = () => { const g = page.game(); return !!(g && (g.watch || g.easy)); };
     const stepsOn = () => prefs.on && prefs.steps && started && !watching() && prefs.step < steps.length;
     const keep = () => savePrefs(prefs);
 
@@ -366,22 +367,23 @@
     function wayfind(v, s0) {
       if (!WF || !v) return;
       const t = page.table(), me = page.me ? page.me() : 0, s = t && t.seats[me];
-      if (s && s.town && s.town.trader && !s.town.trader.fishing && !prefs.sentTrader) { prefs.sentTrader = true; keep(); }
+      if (s && s.town && s.town.trader && !t.easy && !s.town.trader.fishing && !prefs.sentTrader) { prefs.sentTrader = true; keep(); }
       const home = v.home ? v.home() : true, now = Date.now();
-      const beckon = !prefs.sentTrader && !watching() && home;
+      const easy = !!(t && t.easy); /* easy mode has no trader to send: the edge says only that it is the edge */
+      const beckon = !easy && !prefs.sentTrader && !watching() && home;
       if (v.beckon) v.beckon(beckon);
       /* walking into the edge */
       if (v.atEdge && v.atEdge() && !v.inside() && now - wayLast > WF.edge.againAfterS * 1000) {
         wayLast = now; wayUntil = now + WF.edge.seconds * 1000;
         const road = worldThing({ kind: 'road' });
-        way.textContent = f(!home ? WF.edge.away : road ? WF.edge.text : WF.edge.noRoad);
+        way.textContent = f(easy ? D.raw.easy.words.edge : !home ? WF.edge.away : road ? WF.edge.text : WF.edge.noRoad);
         way.classList.remove('fade'); way.style.display = 'block';
       }
       if (wayUntil && now > wayUntil) { wayUntil = 0; way.classList.add('fade'); wayFade = now + 700; }
       if (!wayUntil && wayFade && now > wayFade) { wayFade = 0; way.style.display = 'none'; way.classList.remove('fade'); }
       /* the arrow: to the signpost while the edge line shows; the one-line hint over it while it beckons, when it is in view and near */
       const stepAtRoad = s0 && s0.target && s0.target.world && s0.target.world.kind === 'road';
-      if (wayUntil) placeMark(markWay, { kind: 'road' });
+      if (wayUntil && !easy) placeMark(markWay, { kind: 'road' });
       else if (beckon && !stepAtRoad) placeMark(markWay, { kind: 'road' }, { label: f(WF.signpost.text), onScreenOnly: true, within: WF.signpost.withinM });
       else markWay.style.display = 'none';
     }

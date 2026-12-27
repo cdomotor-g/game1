@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="boards.css">
 <!-- The Front Door stream's screens: the front door, the morning paper, the score notes, the job sheet (GOOD-TO-GREAT.md group 1, 2, 7, 9). -->
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="easy.css">
 <link rel="stylesheet" href="herbarium.css">
 </head>
 <body>
@@ -48,7 +49,7 @@
   <span class="fd-kicker">A game of towns, trade and the real Earth</span>
   <h1 style="margin:0 0 4px;font-size:24px">Walk your town</h1>
   <p class="fd-tag">Raise a town on one hex of the real world, feed it, trade down the road, and score the most by the last night.</p>
-  <p class="fd-play"><button class="go" id="s-new">Play</button> <button id="s-load" hidden>Carry on</button> <button id="s-cat" title="Every character, item, weapon, armour, tool and talisman, with its picture and what its card prints">The catalogue</button></p>
+  <p class="fd-play"><button class="go" id="s-new">Play</button> <button id="s-load" hidden>Carry on</button> <button id="s-easy" hidden>Easy mode</button> <button id="s-cat" title="Every character, item, weapon, armour, tool and talisman, with its picture and what its card prints">The catalogue</button></p>
   <p class="fd-what key" id="fd-what"></p>
   <div class="fd-music" id="fd-music" aria-hidden="true"><!-- a quiet slot for music (GOOD-TO-GREAT 7.2) --></div>
   <details id="s-more"><summary>More choices</summary>
@@ -102,6 +103,7 @@
 <script src="../js/botany.js"></script>
 <script src="../js/herbarium.js"></script>
 <script src="../js/residency.js"></script>
+<script src="../js/easy.js"></script>
 <script src="../js/hero.js"></script>
 <script src="../js/battle.js"></script>
 <script src="../js/arcana.js"></script>
@@ -174,6 +176,7 @@
 <script src="../js/paper.js"></script>
 <script src="../js/jobsheet.js"></script>
 <script src="../js/transportsheet.js"></script>
+<script src="../js/easyplay.js"></script>
 <script src="../js/goals.js"></script>
 <script src="../boards/geometry.js"></script>
 <script src="../ledger/geometry.js"></script>
@@ -197,7 +200,7 @@
   let game = null, t = null, view = null, dayStart = 0, dayOver = false;
   /* me: the seat this page plays (0 alone; the seat in the link on a server). net: set when joined to a server game. */
   let me = 0, net = null;
-  const save = () => { if (net || (params.has('stand') && !params.has('keep'))) return; /* a look round (?stand=) never writes over the game you keep */ try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) { /* private window: the game lasts as long as the tab */ } };
+  const save = () => { if (net || (game && game.easy) || (params.has('stand') && !params.has('keep'))) return; /* a look round (?stand=) never writes over the game you keep */ try { localStorage.setItem(KEY, JSON.stringify(game)); } catch (e) { /* private window: the game lasts as long as the tab */ } };
   const loadSaved = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
 
   const replay = WorldGame.replay, botsFor = WorldGame.botsFor;
@@ -217,6 +220,10 @@
   /* ---- a campaign (docs/js/storyscreen.js, ADVENTURE.md step 10): each chapter card, what it asks, the party on the campaign's own board; every button a story move through act() */
   /* a story quest (Law 15.1, docs/js/quests.js) is the same screen on the story's own one-seat table, which is yours */
   const storyMine = () => !!(t && !t.campaign && t.quests && t.quests.story && !t.quests.story.given && t.quests.story.seat === me);
+  /* ---- easy mode (docs/js/easyplay.js): its own bar, sheets and cards, and the page's own ways of driving and fishing */
+  const easy = window.EasyPlay && window.Easy ? EasyPlay.create({ D, el: $, esc, placeName, cardPic, table: () => t, view: () => view, move: (a) => easyMove(a),
+    drive: () => { rideAlong(); return !!riding; }, fish: () => { goFishing(); return fishing; }, visit: (p) => view.visit(p === t.seats[me].place ? null : p, t.markets[p] ? null : portFree(p)),
+    light: (p) => sky(p), toast: (x, bad) => toast(x, bad), menu: (on) => menu(on), rideHorse: () => rideToggle() }) : null;
   const storyScreen = StoryScreen.mount(D, { table: () => (storyMine() ? Quests.storyTable(t) : t), me: () => (storyMine() ? 0 : me), act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); battleScene.close(); } });
   /* ---- quests (docs/js/questsheet.js, Law 15.1): what is offered, what you hold; every button a quest move through act() */
   /* the plant cards (docs/js/herbarium.js; P-119): a plant met, and the herbarium */
@@ -248,7 +255,7 @@
   const journal = Journal.mount(D, { placeName, round: () => (t ? t.round : null), busy: () => shown('start') || shown('night') || tut.helpOpen() });
   /* ---- one goal on screen at all times (docs/js/goals.js, words in data/goals.json, 1.2): advice, never a move. It stands aside while the tutorial's coach is up. */
   Goals.mount(D, { table: () => t, game: () => game, me: () => me,
-    hidden: () => !t || !game || game.watch || dayOver || $('start').style.display !== 'none' || (tut.isOn() && tut.step() !== null) || (innerWidth <= 700 && $('panel').style.display === 'block'),
+    hidden: () => !t || !game || t.easy || game.watch || dayOver || $('start').style.display !== 'none' || (tut.isOn() && tut.step() !== null) || (innerWidth <= 700 && $('panel').style.display === 'block'),
     done: (g) => toast(`Goal done: ${g.name}.`) });
   /* ---- the HUD (docs/js/hud.js): the page's own floating cards, each in a corner or a middle, none on another, none on the bar or the pad.
      The goal, your hero, the tutorial and the computer players' words place themselves the same way. */
@@ -387,6 +394,13 @@
     begin($('s-watch').checked ? watcher(g) : g);
   };
   $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
+  /* easy mode (docs/js/easy.js, docs/js/easyplay.js, data/easy.json; components.json world.easy.live, ?easy=on): a button of its own, a game of its own, never kept over yours */
+  if (window.Easy && Easy.on(D.raw.components.world.easy)) {
+    const w = D.raw.easy.words, b = $('s-easy');
+    b.hidden = false; b.textContent = w.button; b.title = w.buttonHint;
+    $('fd-what').insertAdjacentHTML('afterend', `<p class="fd-what key">${esc(w.front.replace('{n}', D.raw.easy.vehicles.length).replace('{jobs}', Easy.jobs().length))}</p>`);
+    b.onclick = () => { begin(Easy.game()); };
+  }
   const params = new URLSearchParams(location.search);
   if (params.has('seed')) {
     const place = params.get('place') || D.raw.places.places[0].id;
@@ -464,15 +478,17 @@
     if (net) t.seats.forEach((x, i) => { x.person = g.seats[i].who === 'person'; });
     $('start').style.display = 'none';
     if (!params.has('seed') || params.has('keep')) { game.round = t.round; save(); }
+    if (window.Fishing) Fishing.easy = !!t.easy;
     view = World.mount($('world'), t, me);
     /* a cathedral's organs play the notes of the piece the music is playing (docs/js/cathedral.js) */
     if (music && view.organClock) view.organClock(() => music.state());
     view.onWild = wildEvent;
     /* the bird's-eye view (2.4): a click from above opens what it lands on, as E does on foot; the bar's button follows */
-    view.onPick = (x) => { if (x && names[x.kind] && x.kind !== 'airfield') show(x); };
+    view.onPick = (x) => { if (x && t.easy) { easy.near(x); return; } if (x && names[x.kind] && x.kind !== 'airfield') show(x); };
     view.onAloft = () => hud();
     view.onRide = () => hud();
     view.onRoom = (r) => (r && r.id === 'castle' || inCastle ? castleRoom(r) : r && r.id === 'labyrinth' ? mazeRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
+    if (t.easy) { dayOver = false; dayStart = Date.now(); sky('day'); if (view.skipDice) view.skipDice(); view.refresh(); easy.start(); return; }
     dawn();
     if (params.get('stand') === 'castle' && params.has('seed')) { lookAtCastle(); return; }
     if (params.get('stand') === 'labyrinth' && params.has('seed')) { lookAtCastle('mazeAt', D.raw.components.world.labyrinth.site.gateM + 9, 4.5, 'There is no labyrinth beside this village.'); return; }
@@ -671,6 +687,7 @@
 
   /* ---- the bar and the stockpile */
   function hud() {
+    if (t.easy) { easy.bar(); return; }
     const s = t.seats[me], tw = s.town, sc = E.score(tw);
     const glass = glassLeft();
     /* The bar is three groups the looks place as they like: the numbers, the place you are looking round, and the buttons. */
@@ -869,6 +886,7 @@
   /* ---- what is in front of you */
   let open = null;
   function show(what) {
+    if (t.easy) { easy.near(what); return; }
     heroCard.close();
     const opening = open !== what; open = what;
     if (opening && what.kind === 'building') meetLessons('building', what.id);
@@ -1213,6 +1231,7 @@
   function use() {
     if (view && dress()) return;
     const here = view && view.inReach();
+    if (t && t.easy) { if (here && here.kind === 'observatory') atTelescope(here.do); else if (here) easy.near(here); return; }
     /* at your own pasture with animals on the rope: pen them (data/husbandry.json) */
     if (here && here.kind === 'building' && here.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length) { act({ kind: 'pen' }); return; }
     if (here && here.kind === 'observatory') { atTelescope(here.do); return; }
@@ -1398,6 +1417,7 @@
     fishing = false; if (cab) { cab.close(); cab = null; } document.body.classList.remove('fishing');
     view.fishStop(); view.refresh(); hud();
     const n = T.castsToday(t, me).crates, fish = D.name('commodity', D.raw.sea.catch.fish);
+    if (t.easy) { const marks = T.castsToday(t, me).marks; easyMove({ kind: 'easy', do: 'done' }); hud(); easy.fished(marks, n); return; }
     if (!quiet) toast(n ? fillIn(FSW().ended, { n: `${n} ${fish}` }) : FSW().endedNone);
   }
   /* the Observatory's telescope (docs/js/observatory.js, docs/js/stargaze.js, components.json world.observatory): the sky over the whole screen until you step back. Looks only, never a move */
@@ -1491,7 +1511,7 @@
     const c = $('ridecard');
     if (!riding) { c.style.display = 'none'; c.dataset.was = ''; return; }
     const to = placeName(riding.to), days = dayWord(Math.max(1, riding.total));
-    const v = `<span>${esc(fillIn(RAW().card, { to, day: Math.min(riding.total, riding.days + 1), days: riding.total }))}</span> ` +
+    const v = t.easy ? `<span>${esc(fillIn(D.raw.easy.words.card, { to }))}</span> <button id="b-skipride">${esc(D.raw.easy.words.stop)}</button>` : `<span>${esc(fillIn(RAW().card, { to, day: Math.min(riding.total, riding.days + 1), days: riding.total }))}</span> ` +
       `<button id="b-skipride" title="${esc(fillIn(RAW().skipTitle, { days }))} (${RAK().skipKey.toUpperCase()})" ${riding.skip ? 'disabled' : ''}>${esc(fillIn(RAW().skip, { to }))}</button>`;
     if (c.dataset.was !== v) { c.dataset.was = v; c.innerHTML = v; $('b-skipride').onclick = rideSkip; }
     c.style.display = 'flex';
@@ -1539,6 +1559,7 @@
   }
   function rideNight() {
     if (!riding || riding.busy) return;
+    if (t.easy) { easyEnd(); return; }
     riding.busy = true;
     sky('night');
     setTimeout(() => {
@@ -1551,10 +1572,24 @@
   }
   /** Skip: the nights left are turned at once, so the same days go by on the clock. */
   function rideSkip() {
+    if (riding && t.easy) { easyEnd(); return; }
     if (!riding || riding.skip) return;
     riding.skip = true; rideCard();
     if (!riding.busy) { const st = view.alongState(); view.alongTo(st.legs, 1, null); rideNight(); }
   }
+  /** Easy mode: she has come in, or you have stopped her. No night turns; the run is marked and the card says what next. */
+  function easyEnd() {
+    const r = riding, dr = view.driving(), run = dr && dr.run, arrived = !!(run && run.arrived), stop = arrived ? run.score() : null;
+    riding = null; dayOver = false;
+    if (cab) { cab.close(); cab = null; document.body.classList.remove('driving'); }
+    view.alongStop(); rideCard();
+    easyMove({ kind: 'easy', do: arrived ? 'arrive' : 'done' });
+    if (arrived) { view.visit(r.to === t.seats[me].place ? null : r.to, t.markets[r.to] ? null : portFree(r.to)); }
+    view.refresh(); hud();
+    const W = dr ? (dr.rove ? RVW(dr.kind) : dr.air ? FLW() : RDW()) : null;
+    easy.ended({ arrived, stars: stop ? stop.stars : 0, dived: !!(run && run.dived) }, stop && W ? W.stops[stop.say] : '');
+  }
+  const easyMove = (a) => { const r = T.act(t, me, a); if (r.ok) { game.moves.push({ a }); if (view) view.refresh(); } return r; };
   function rideEnd() {
     const r = riding; riding = null;
     const dr = view.driving && view.driving(), stop = dr && dr.run.arrived && !r.skip ? dr.run.score() : null;
@@ -1900,6 +1935,7 @@
     if (CardView.isOpen()) return; /* a card or your cards is open: its own keys (docs/js/cardview.js) */
     const k = e.key.toLowerCase();
     if (cab && !e.ctrlKey && !e.metaKey && !e.altKey && cab.key(e, true)) { e.preventDefault(); return; }
+    if (t && t.easy && !(e.target.closest && e.target.closest('button') && k === 'enter')) { if (e.ctrlKey || e.metaKey || e.altKey) return; if (k === 'escape' && menuOpen) menu(false); else if (riding || fishing) { if (riding && k === RAK().skipKey) rideSkip(); } else if (k === 'e' || k === 'enter') { if (!easy.isOpen()) use(); e.preventDefault(); } else if (!easy.key(k) && !easy.isOpen()) view.you.keys.add(k); return; }
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
     if (k === 'escape') { if (questSheet.isOpen()) questSheet.close(); else if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (boards.isOpen()) boards.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
@@ -1949,7 +1985,7 @@
   setInterval(() => {
     if (!view) return;
     const here = view.inReach();
-    const wp = here ? null : wildPrompt() || plantPrompt();
+    const wp = here || t.easy ? null : wildPrompt() || plantPrompt();
     const far = here || wp ? null : view.aimedAt();
     let said = here ? names[here.kind](here) : wp ? `${wp.key}|${wp.text}` : '';
     const plate = here || far ? namePlate(here || far) : null;
@@ -1964,14 +2000,14 @@
       else if (wp) $('prompt').innerHTML = `${wp.key ? `<kbd>${wp.key}</kbd>` : ''}<span>${esc(wp.text)}</span>${wp.em ? `<em>${esc(wp.em)}</em>` : ''}`;
     }
     const seenNow = view.wild && !view.inside() && view.wild.watched(view.camera, 0.25);
-    if (seenNow && noteInBook(seenNow)) { toast(`Field book: you watched a ${seenNow.name.toLowerCase()}. ${seenNow.note}`); Looks.sound('open'); }
+    if (seenNow && !t.easy && noteInBook(seenNow)) { toast(`Field book: you watched a ${seenNow.name.toLowerCase()}. ${seenNow.note}`); Looks.sound('open'); }
     const card = t.seats[me].town.event;
-    if (card && card.id !== lastCardMet) { lastCardMet = card.id; meetLessons('event', card.id); }
+    if (card && !t.easy && card.id !== lastCardMet) { lastCardMet = card.id; meetLessons('event', card.id); }
     botsTick();
     musicTick();
     /* your trader reaching a place is news for the journal the first time (only read: the table moved it) */
     const trader = t.seats[me].town.trader;
-    if (trader && trader.at) journal.reach(trader.at, 'trader');
+    if (trader && trader.at && !t.easy) journal.reach(trader.at, 'trader');
     autoEnd();
     if (game.dayMinutes && t.phase === 'actions' && !dayOver) {
       hud();

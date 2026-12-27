@@ -1,0 +1,58 @@
+/* Easy mode (docs/js/easyplay.js): the sheet of vehicles, the jobs, and the card at the end of a run. The sheet is a .panel,
+   so each look dresses it (looks.css); this file only sets out what is in it. Nothing of a town to look after is on the screen. */
+.easy .stock, .easy #awaybar, .easy #visit, .easy .scorenote, .easy #compass { display: none !important; }
+/* the settings keep what is about the screen, and leave out the day, the dice and the journal */
+.easy .menu .pace, .easy #m-journal, .easy .menu label:has(#b-dice) { display: none !important; }
+.easy:has(.easy-card[style*="block"]) #use, .easy:has(.easy-card[style*="block"]) .pad { visibility: hidden; }
+/* On the Table keeps its tray along the bottom: the card stands on it */
+.easy.look-table .easy-card { bottom: 118px; }
+body .panel.easy-sheet { left: auto; right: 12px; width: min(720px, calc(100vw - 24px)); }
+.easy-open .prompt, .easy-open .pad { display: none !important; }
+.easy .s-easy b { white-space: nowrap; }
+.ez-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 4px 0 10px; }
+body .panel.easy-sheet button.ez-tile { display: block; padding: 0; overflow: hidden; text-align: left; border-radius: 12px; width: 100%; }
+.easy-sheet .ez-tile img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.easy-sheet .ez-tile span { position: relative; display: block; padding: 8px 10px 9px; }
+.easy-sheet .ez-tile b { display: block; font-size: 16px; line-height: 1.2; padding-right: 34px; }
+.easy-sheet .ez-tile em, .easy-sheet .ez-job em { display: block; font-style: normal; font-weight: 400; font-size: 13.5px; opacity: .85; line-height: 1.35; text-transform: none; letter-spacing: 0; }
+.easy-sheet .ez-tile .ez-ticks { position: absolute; right: 10px; top: 13px; padding: 0; display: flex; gap: 4px; }
+.ez-ticks i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .75; box-sizing: border-box; }
+.ez-ticks i.on { background: var(--green, #4d7a3a); border-color: var(--green, #4d7a3a); opacity: 1; }
+.easy-sheet .ez-back { margin: 0 0 6px; }
+.ez-top { display: flex; gap: 14px; align-items: flex-start; margin: 6px 0; }
+.ez-top > img { flex: 1; min-width: 0; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; }
+.ez-top .cv-side { flex: none; float: none; margin: 0; }
+body .panel.easy-sheet button.ez-job { display: flex; align-items: center; gap: 12px; width: 100%; margin: 8px 0; padding: 10px 14px; text-align: left; border-radius: 12px; min-height: 58px; text-transform: none; letter-spacing: 0; }
+.easy-sheet .ez-job > span:first-child { flex: 1; min-width: 0; }
+.easy-sheet .ez-job b { font-size: 16px; }
+.ez-job .ez-go, .ez-job .ez-tickbig { flex: none; font-style: normal; font-size: 18px; }
+.ez-job .ez-tickbig { color: var(--green, #4d7a3a); font-size: 24px; font-weight: 700; }
+.ez-stars { flex: none; white-space: nowrap; font-size: 18px; letter-spacing: 1px; color: var(--ochre, #b07a1e); }
+.ez-stars i { font-style: normal; opacity: .25; }
+.ez-of { display: grid; grid-template-columns: 130px 1fr; gap: 14px; align-items: start; margin: 0 0 14px; }
+.ez-of > img { width: 130px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 6px; margin-top: 14px; }
+.ez-of h3 { margin: 8px 0 0; }
+.easy-card { position: fixed; z-index: 21; display: none; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: min(520px, calc(100vw - 24px)); max-height: 70vh; overflow: auto; padding: 16px 20px 18px; text-align: center;
+  background: #f3ead6; color: #1a1714; border: 1.5px solid #1a1714; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35); font-size: 16px; }
+.easy-card h2 { margin: 0 0 4px; font-size: 24px; }
+.easy-card p { margin: 6px 0; }
+.easy-card .key { opacity: .8; font-size: 14px; }
+.easy-card .ez-stars { font-size: 34px; color: #b07a1e; }
+.easy-card .ez-news { font-weight: 700; color: #3f6a2e; }
+.ez-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.ez-acts button { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1.5px solid #1a1714; background: #fffaf0; color: #1a1714; font: 600 15px/1.2 Georgia, serif; cursor: pointer; }
+.ez-acts button.go { background: #a34a24; border-color: #7a3417; color: #fff; }
+.driving .easy-card, .fishing .easy-card, .driving .easy-sheet, .fishing .easy-sheet { display: none !important; }
+#s-easy { border-width: 2px; }
+#s-easy[hidden] { display: none; }
+@media (max-width: 700px) {
+  /* the two that matter keep their words on a phone */
+  .easy.look-brass .act[data-ez=vehicles] span, .easy.look-brass .act[data-ez=jobs] span { display: inline; font-size: 13px; letter-spacing: .03em; }
+  .easy.look-brass .act[data-ez=vehicles] .ic, .easy.look-brass .act[data-ez=jobs] .ic { display: none; }
+  .easy.look-brass .act { padding: 7px 6px; min-height: 34px; } .easy.look-brass .hud-acts { gap: 3px; }
+  .easy.look-table .easy-card { bottom: 176px; }
+  .ez-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .easy-sheet .ez-tile b { font-size: 14.5px; }
+  .ez-of { grid-template-columns: 1fr; gap: 0; } .ez-of > img { display: none; }
+  .easy-card { padding: 12px 14px 14px; font-size: 15px; bottom: max(12px, env(safe-area-inset-bottom)); }
+}

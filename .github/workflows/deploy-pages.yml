@@ -187,6 +187,11 @@ jobs:
       - name: Check driving the pump cart, sled, steamer and galley
         run: node tools/check-rove.mjs
 
+      # Easy mode: every vehicle that can be driven waits in the grown town, goes
+      # out and home for nothing, and no other game knows it is there.
+      - name: Check easy mode
+        run: node tools/check-easy.mjs
+
       # The boards on screen: the player and items boards' markers stand on the
       # notches the printed boards have, the ledger is pencilled in the way the
       # printed one is filled, and every building's model fits the mini-map.
