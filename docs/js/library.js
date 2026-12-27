@@ -91,7 +91,7 @@
     '.lb-page.turn { animation: lb-turn .22s ease-out; } @keyframes lb-turn { from { opacity: .25; transform: translateX(var(--lb-from)); } to { opacity: 1; transform: none; } }',
     '@media (prefers-reduced-motion: reduce) { .lb-page.turn { animation: none; } }',
     '.lb-bar { flex: none; display: flex; gap: 8px; align-items: center; justify-content: center; width: 100%; max-width: 560px; padding-top: 6px; }',
-    `.lb-bar button { font: 400 19px/1 'Fondamento', Georgia, serif; min-height: 44px; min-width: 44px; padding: 6px 14px; color: ${INK}; background: #e6d3a8; border: 1px solid #7a5a34; border-radius: 3px; cursor: pointer; }`,
+    `.lb-bar button { font: 400 19px/1 'Fondamento', Georgia, serif; min-height: 44px; min-width: 44px; padding: 6px 14px; white-space: nowrap; color: ${INK}; background: #e6d3a8; border: 1px solid #7a5a34; border-radius: 3px; cursor: pointer; }`,
     '.lb-bar button:disabled { opacity: .35; cursor: default; } .lb-bar button:focus-visible { outline: 3px solid #f4c95d; outline-offset: 2px; }',
     '.lb-bar .lb-grow { flex: 1; }',
     `.lb-more { position: absolute; left: 6%; right: 6%; bottom: 7%; padding: 12px 16px; background: #f0e2bd; color: ${INK}; border: 1px solid #7a5a34; box-shadow: 0 3px 10px rgba(28,19,11,.45); font: 400 18px/1.4 'Fondamento', Georgia, serif; cursor: auto; } .lb-more b { font-family: 'Uncial Antiqua', Georgia, serif; font-weight: 400; color: ${RED}; display: block; font-size: 21px; margin-bottom: 4px; }`,
@@ -120,7 +120,7 @@
     function draw(from) {
       const p = book.pages[at], last = at === book.pages.length - 1;
       stage.innerHTML = '<div class="lb-view"><div class="lb-page"></div></div><div class="lb-bar">' +
-        `<button data-lb="back"${at ? '' : ' disabled'} title="The page before (left arrow)">Back</button>` +
+        (at ? '<button data-lb="back" title="The page before (left arrow)">Back</button>' : '') +
         (p.more ? `<button data-lb="more" aria-expanded="${more}" title="A little more about this page, for whoever wants it">${more ? 'Less' : 'Go deeper'}</button>` : '') +
         (at === 0 || last ? `<button data-lb="print" aria-expanded="${print}" title="Print this story, to read away from the screen">Print this story</button>` : '') +
         `<span class="lb-grow"></span>` +
