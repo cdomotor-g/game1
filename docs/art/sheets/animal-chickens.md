@@ -7,7 +7,7 @@ was its reference, for the drawing hand and the layout only. Left to right: fron
 Drawn with the [horse](animal-horse.md), [donkey](animal-donkey.md), [pig](animal-pig.md) and [dog](animal-dog.md).
 
 **Status: approved by the designer, 27 Dec 2026.** Modelled the same day by `tools/blender/monsters/build_hen.py` (6,000 triangles, 0.6 MB, on a small skeleton of its own).
-The model waits in `tools/blender/monsters/staged/animal-hen.glb` for the designer's word before it goes into the game.
+In the game since the same day as `farm-hen`, worn by the town's chickens, which were drawn in code until then.
 
 ## Spec
 

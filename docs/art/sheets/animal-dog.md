@@ -7,7 +7,7 @@ was its reference, for the drawing hand and the layout only. Left to right: fron
 Drawn with the [horse](animal-horse.md), [donkey](animal-donkey.md), [pig](animal-pig.md) and [chickens](animal-chickens.md).
 
 **Status: approved by the designer, 27 Dec 2026.** Modelled the same day by `tools/blender/monsters/build_dog.py` (7,800 triangles each, 0.9 MB).
-The model waits in `tools/blender/monsters/staged/animal-dog.glb`, and red-brown as `staged/animal-dog-red.glb` (`--coat red`) for the designer's word before it goes into the game.
+In the game since the same day as `farm-dog` and, red-brown (`--coat red`), `farm-dog-red`: worn by the town's dogs; sled dogs keep the pack's.
 
 ## Spec
 

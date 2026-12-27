@@ -94,7 +94,7 @@
     if (!T) return null;
     if (T.form) return { id: kind, form: T.form, hero: T.hero || null };
     const st = (D().husbandry.stock || []).find((x) => x.id === T.stock);
-    return st ? { id: kind, form: st.form, hero: st.hero || null } : null;
+    return st ? { id: kind, form: st.form, hero: T.hero || st.hero || null } : null;   // a team may name a body of its own: a sled's dogs are huskies, not the town's dog
   }
   /**
    * One animal of a team, facing +z, its middle at the origin: a holder whose
@@ -118,6 +118,7 @@
         slot.remove(slot.children.find((c) => c.userData.animal)); slot.add(h);
         slot.userData.animal = h.userData.animal;
         collarOn(THREE, slot, kind, kit);
+        if (slot.userData.relay) slot.userData.relay(h.userData.animal);
       };
       /* asked for with the seed as its die, so each horse in a team keeps the same coat every time it is drawn */
       const h = W.wear(THREE, k, { male, roll: ((seed * 0.37 + 0.1) % 1), onArrive: put });
@@ -167,7 +168,18 @@
           const collar = shade(new THREE.Mesh(new THREE.TorusGeometry(nT * 0.62, nT * 0.17, 6, 16), mat(THREE, T.collar)));
           collar.position.z = along; A.neck.add(collar);
           const np = A.neck.position, cy = np.y + Math.sin(A.up) * along, cz = a.position.z + np.z + Math.cos(A.up) * along;
-          for (const sx of [-1, 1]) group.add(rod(THREE, V(THREE, x + sx * nT * 0.7, cy - nT * 0.3, cz), V(THREE, x + sx * nT * 0.85, cy - nT * 0.6, z + 0.05), 0.014, T.collar));
+          const traces = [-1, 1].map((sx) => rod(THREE, V(THREE, x + sx * nT * 0.7, cy - nT * 0.3, cz), V(THREE, x + sx * nT * 0.85, cy - nT * 0.6, z + 0.05), 0.014, T.collar));
+          for (const t of traces) group.add(t);
+          /* a sculpted body is broader than the built one: its traces are laid again, round its own barrel (sculptTrace) */
+          const S = T.sculptTrace, end = z + 0.05;
+          if (S) a.userData.relay = (B) => {
+            for (const t of traces.splice(0)) group.remove(t);
+            for (const sx of [-1, 1]) {
+              const way = S.way.map(([o, u, f]) => V(THREE, x + sx * o * B.Hh, u * B.Hh, a.position.z + f * B.Hh));
+              way.push(V(THREE, way[way.length - 1].x, S.endUp * B.Hh, end));
+              for (let k = 1; k < way.length; k++) { const t = rod(THREE, way[k - 1], way[k], S.thickM, T.collar); group.add(t); traces.push(t); }
+            }
+          };
         }
         if (a.userData.wearNow) { a.userData.wearNow(); delete a.userData.wearNow; }
       }

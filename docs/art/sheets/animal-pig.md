@@ -7,7 +7,7 @@ was its reference, for the drawing hand and the layout only. Left to right: fron
 Drawn with the [horse](animal-horse.md), [donkey](animal-donkey.md), [dog](animal-dog.md) and [chickens](animal-chickens.md).
 
 **Status: approved by the designer, 27 Dec 2026.** Modelled the same day by `tools/blender/monsters/build_pig.py` (7,800 triangles, 0.8 MB).
-The model waits in `tools/blender/monsters/staged/animal-pig.glb` for the designer's word before it goes into the game.
+In the game since the same day as `farm-pig`, worn by the town's pigs; the wild boar keeps the pack's `pig`.
 
 ## Spec
 

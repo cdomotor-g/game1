@@ -7,7 +7,7 @@ was its reference, for the drawing hand and the layout only. Left to right: fron
 Drawn with the [donkey](animal-donkey.md), [pig](animal-pig.md), [dog](animal-dog.md) and [chickens](animal-chickens.md).
 
 **Status: approved by the designer, 27 Dec 2026.** Modelled the same day by `tools/blender/monsters/build_horse.py` (7,800 triangles each, about 1 MB).
-The model waits in `tools/blender/monsters/staged/animal-horse.glb`, and grey-white as `staged/animal-horse-grey.glb` (`--coat grey`) for the designer's word before it goes into the game.
+In the game since the same day as `farm-horse` and, grey-white (`--coat grey`), `farm-horse-grey`: worn by the town's horses, the wagon teams and the horse you ride; feral horses keep the pack's.
 
 ## Spec
 

@@ -1626,10 +1626,17 @@
         "sheep":       { "pack": "quaternius-farm", "source": "Sheep.gltf", "paint": { "White": "coat", "Black": "face" }, "clips": { "run": "Run", "graze": "Idle" } },
         "farm-sheep":  { "ownLook": true, "script": "tools/blender/monsters/build_sheep.py", "clips": { "run": "Run", "graze": "Idle" } },
         "farm-cow":    { "ownLook": true, "script": "tools/blender/monsters/build_cow.py" },
-        "farm-bull":   { "ownLook": true, "script": "tools/blender/monsters/build_bull.py" }
+        "farm-bull":   { "ownLook": true, "script": "tools/blender/monsters/build_bull.py" },
+        "farm-horse":      { "ownLook": true, "script": "tools/blender/monsters/build_horse.py" },
+        "farm-horse-grey": { "ownLook": true, "script": "tools/blender/monsters/build_horse.py" },
+        "farm-donkey":     { "ownLook": true, "script": "tools/blender/monsters/build_donkey.py" },
+        "farm-pig":        { "ownLook": true, "script": "tools/blender/monsters/build_pig.py", "clips": { "run": "Run", "graze": "Idle" } },
+        "farm-dog":        { "ownLook": true, "script": "tools/blender/monsters/build_dog.py", "fit": "height" },
+        "farm-dog-red":    { "ownLook": true, "script": "tools/blender/monsters/build_dog.py", "fit": "height" },
+        "farm-hen":        { "ownLook": true, "script": "tools/blender/monsters/build_hen.py" }
       },
-      "$modelsNote": "Eleven of the first set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral and kept horses, the bull and the cow by feral cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal, the donkey by the town's donkeys, and the husky and the Shiba Inu by the town's dogs (the Shiba in its own colours; it was tried as the jackal and read as a pet, which a town's dog may). The alpaca is kept in assets/ and not copied: the game has no alpaca for it to be. Two come from the Farm Animals pack, exported from the maker's Blender files (which hold Idle, Walk, Run and Death but no eating clip, so grazing plays Idle): the pig, worn by the town's pigs and the wild boar, and the sheep, worn by the mouflon. The town's own sheep, cows, calves and bulls wear farm-sheep, farm-cow and farm-bull, made by us (ownLook); feral cattle keep the pack's bull and cow.",
-      "$ownLookNote": "A body we make ourselves in Blender (the monsters, and the farm's sheep, cow and bull, tools/blender/monsters/) says ownLook: true and names its script. It keeps its own baked atlas and materials (docs/js/wildlife.js dressHero paints nothing on it), its script writes docs/world/models/animals/<id>.glb directly, and node tools/build-animals.mjs only checks it: the file is there, under ownLookMaxMB, and carries every clip in clips plus the model's own clips. A CC0 pack's body is still repainted with the drawn fur.",
+      "$modelsNote": "Eleven of the first set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral horses, the bull and the cow by feral cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal, and the husky and the Shiba Inu by a dog sled's team (the Shiba in its own colours; it was tried as the jackal and read as a pet). The donkey is worn by nobody since the town's donkeys got a body of their own. The alpaca is kept in assets/ and not copied: the game has no alpaca for it to be. Two come from the Farm Animals pack, exported from the maker's Blender files (which hold Idle, Walk, Run and Death but no eating clip, so grazing plays Idle): the pig, worn by the wild boar, and the sheep, worn by the mouflon. Every kind of the town's own livestock wears a farm- body made by us (ownLook): farm-sheep, farm-cow (cows and calves), farm-bull, farm-horse and farm-horse-grey (wagon teams and the horse you ride too), farm-donkey, farm-pig, farm-dog and farm-dog-red, and farm-hen; feral cattle and horses, the wild boar and the mouflon keep the pack's.",
+      "$ownLookNote": "A body we make ourselves in Blender (the monsters, and the farm's own livestock, tools/blender/monsters/) says ownLook: true and names its script. It keeps its own baked atlas and materials (docs/js/wildlife.js dressHero paints nothing on it), its script writes docs/world/models/animals/<id>.glb directly, and node tools/build-animals.mjs only checks it: the file is there, under ownLookMaxMB, and carries every clip in clips plus the model's own clips. A CC0 pack's body is still repainted with the drawn fur.",
       "ownLookMaxMB": 1.5
     },
     "antlers": { "spike": [0.18, 1], "branched": [0.5, 3], "palmate": [0.38, 2] },
@@ -1648,8 +1655,10 @@
     "wagon": { "widthOfLength": 0.48, "bedAboveAxleM": 0.18, "sideM": 0.34, "bows": 4, "tiltRiseOfWidth": 0.62, "shaftM": 2.4, "poleM": 2.6, "towM": 0.9, "benchM": 0.45 },
     "teams": {
       "horse": { "stock": "horse", "gapM": 0.45, "pairM": 0.92, "collar": "#4A3426", "leadM": 0.75,
-                 "sculptCollar": { "bone": "Neck1", "along": 0.14, "radius": 0.14, "band": 0.045 } },
-      "dog":   { "stock": "dog", "count": 10, "gapM": 0.25, "pairM": 0.55, "lineM": 0.9 }
+                 "sculptCollar": { "bone": "Neck1", "along": 0.1, "radius": 0.19, "band": 0.042 },
+                 "sculptTrace": { "way": [[0.2, 0.86, 0.47], [0.255, 0.83, 0.28], [0.258, 0.78, -0.42]], "endUp": 0.66, "thickM": 0.018 },
+                 "$sculptNote": "The harness of a team wearing its sculpted body, every number a share of the animal's height: the collar is a ring on its neck bone, and each trace is laid through `way` ([out from the middle, up, ahead of its middle], from the collar round the barrel to the haunch) and then straight back to the wagon, `endUp` high there. Fitted to farm-horse, a stocky horse, standing, walking and at a gallop; fit it again if the body changes." },
+      "dog":   { "stock": "dog", "hero": ["husky", "shiba"], "count": 10, "gapM": 0.25, "pairM": 0.55, "lineM": 0.9 }
     },
     "sled": { "widthM": 0.7, "runnerCurlM": 0.35, "handleM": 0.95 },
     "train": {

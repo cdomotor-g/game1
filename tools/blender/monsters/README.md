@@ -132,12 +132,15 @@ before anyone had looked at him in the running game. After a rebuild, look at th
 
 **The horse, donkey, pig, dog and hen** (27 Dec 2026, sheets `docs/art/sheets/animal-horse.md`, `-donkey`, `-pig`, `-dog`, `-chickens`) are
 sculpted the same way: `build_horse.py` (`--coat bay|grey`), `build_donkey.py`, `build_pig.py`, `build_dog.py` (`--coat grey|red`) and `build_hen.py`.
-**They are staged, not in the game:** that waits for the designer's word. The first four keep their pack's bones and moves (the pig has `Run`
+**They are in the game** (the designer, 27 Dec 2026) as `farm-horse`, `farm-horse-grey`, `farm-donkey`, `farm-pig`, `farm-dog`, `farm-dog-red` and
+`farm-hen`, named in `data/husbandry.json stock`, and went in before anyone had looked at them in the running game. The first four keep their pack's bones and moves (the pig has `Run`
 and no eating clip); the dog's tail hangs, so it hangs from the first two tail bones. The pack has no hen, so `build_hen.py` makes 15 bones and the
 five moves in code. Pictures and film at the game's sizes: `preview_farm.py` (`-- stills OUTDIR [animal ...]`, `-- family OUTDIR`,
-`-- film OUTDIR PART PARTS`, `-- join OUTDIR FILE.mp4`). Before they go in, look at: the wagon collar and the harness, fitted to the slimmer
-pack horse (the collar hangs on `Neck1`); the sled team, which names `husky` itself (`docs/js/runabouts.js`) and keeps it; the chickens, which have no
-`hero` in `data/husbandry.json` yet. The wild boar and feral horses keep the pack's bodies.
+`-- film OUTDIR PART PARTS`, `-- join OUTDIR FILE.mp4`). After a rebuild, look at the pictures, then copy `staged/animal-X.glb` over
+`docs/world/models/animals/farm-X.glb`. The wagon collar and traces are fitted to this horse (`components.json vehicleModel.teams.horse`, `sculptCollar`
+and `sculptTrace`). The wild boar, feral horses and the sled dogs (`teams.dog.hero`, and `docs/js/runabouts.js`) keep the pack's bodies.
+To take them out, name `["horse", "horse-white"]`, `donkey`, `pig` and `["husky", "shiba"]` there again, drop the chickens' `hero`, put the collar back to
+along 0.14, radius 0.14, band 0.045 without `sculptTrace`, and run `node tools/build-data.mjs`.
 
 ## The Minotaur: a body and a skeleton of his own (in the game since 27 Dec 2026)
 

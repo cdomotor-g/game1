@@ -7,7 +7,7 @@ was its reference, for the drawing hand and the layout only. Left to right: fron
 Drawn with the [horse](animal-horse.md), [pig](animal-pig.md), [dog](animal-dog.md) and [chickens](animal-chickens.md).
 
 **Status: approved by the designer, 27 Dec 2026.** Modelled the same day by `tools/blender/monsters/build_donkey.py` (7,800 triangles, 0.95 MB).
-The model waits in `tools/blender/monsters/staged/animal-donkey.glb` for the designer's word before it goes into the game.
+In the game since the same day as `farm-donkey`, worn by the town's donkeys.
 
 ## Spec
 
