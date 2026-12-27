@@ -46,8 +46,8 @@ No picture credits spent since the two drawings.
 
 ## Where it stands
 
-- With one neighbour, as a new game is offered, the gate finds room at 47 of the 48 starting places. Harbour, by the sea, has no room for it or for the castle.
-- With three neighbours, the most there can be, it finds room at 43. Marseille, Harbour, Tunis, Abu Qir and Nafpaktos have none.
+- With one neighbour, as a new game is offered, the gate finds room at 47 of the 48 starting places. Saltmarsh Harbour has no room for it or for the castle.
+- With three neighbours, the most there can be, it finds room at 43. Marseille, Saltmarsh Harbour, Tunis, Abu Qir and Nafpaktos have none.
 - Easy mode and a game shared through your own server are set without it, as they are without the castle.
 
 ## For whoever puts the Minotaur in
