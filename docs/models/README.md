@@ -91,3 +91,16 @@ The printed model has no texture: a player paints it, or does not.
 ## The middle castle
 
 `castle/` holds the print of the middle castle (P-121), at the town's scale (2.0875 mm to the metre): 103 mm square with its ditch and bank, and 54 mm to the top of its tall tower. It is scenery, so it has no tile. The flags, the portcullis and the drawbridge's chains are left off, being too thin, and the ditch is crossed by solid ground. It is made by `tools/blender/castle_print.py`. The rooms are not in it. Nobody has printed it yet.
+
+## The Labyrinth
+
+`labyrinth/` holds the gate in its hill and the seven room tiles (P-120), all at twice the town's scale (4.175 mm to the metre) so that they go together. The gate is 102 by 71 mm and 34 mm tall. A room is 21 mm square and 12 mm tall. The round chamber is 63 mm square, three rooms by three.
+
+![Printed pieces laid as a maze](labyrinth/labyrinth-sheet.jpg)
+
+- **The rooms are the exception to "an interior never goes into an STL"**: here the rooms are the thing. They have no ceilings, their walls are two metres high instead of three, and every doorway is in the middle of its side, so any side meets any other. The stair stays level.
+- **For the fifteen tiles of the rule**, print 5 turns, 4 three-ways, 3 passages (one plain, one with the fallen wall, one stair), 2 dead ends and the chamber.
+- **Draw them from a bag.** Each has its name under it, so a pile face down would give the maze away. The chamber will not go in a bag: a coin among the last four stands for it.
+- **Left off the gate**: the bronze door leaves (the doorway is a recess with a line down it) and what is thinner than 0.6 mm.
+
+They are made by `tools/blender/labyrinth_print.py`. For bigger rooms, scale every piece by the same amount in the printer's own program. Nobody has printed them yet, and nobody has laid the chamber on a table to see how often it finds no room.

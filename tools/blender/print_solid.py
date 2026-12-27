@@ -108,6 +108,24 @@ OVERRIDES = {
         ],
         "rounds": [{"name": "fire basket", "c": [17, -17], "r": [0.6, 0.85], "h": [21.9, 23.9]}],
     },
+    # the Labyrinth's gate (scenery, labyrinth_print.py; heights from the ground, z from the middle of the plot, which is 4.94 behind the threshold): the
+    # porch is solid behind two columns, under a soffit at 45 degrees, with the doorway a pointed recess, a line between its two leaves, and the double axe standing out over it
+    "labyrinth-gate": {
+        "blocks": [{"x": sorted((s * 3.1, s * 4.1)), "z": [6.69, 7.3], "h": [1.2, 3.3], "cut": True} for s in (-1, 1)],
+        "rounds": [r for s in (-1, 1) for r in (
+            {"name": "column", "c": [s * 1.85, 6.27], "r": [0.24, 0.32], "h": [0.7, 4.7]},
+            {"name": "foot", "c": [s * 1.85, 6.27], "r": [0.36, 0.36], "h": [0.7, 0.95]},
+            {"name": "capital", "c": [s * 1.85, 6.27], "r": [0.32, 0.46], "h": [4.1, 4.35]},
+            {"name": "capital", "c": [s * 1.85, 6.27], "r": [0.46, 0.46], "h": [4.35, 4.7]})],
+        "solids": [
+            {"name": "porch", "along": "z", "z": [4.3, 6.09], "poly": [(-2.5, 0.6), (2.5, 0.6), (2.5, 4.7), (-2.5, 4.7)]},
+            {"name": "soffit", "along": "x", "x": [-2.5, 2.5], "poly": [(6.05, 4.05), (6.64, 4.67), (6.05, 4.67)]},
+        ],
+        "cuts": [{"name": "doorway", "along": "z", "z": [5.0, 6.1], "poly": [(-1.0, 0.72), (1.0, 0.72), (1.0, 2.3), (0, 3.3), (-1.0, 2.3)]},
+                 {"name": "between the leaves", "along": "z", "z": [4.75, 5.1], "poly": [(-0.09, 0.72), (0.09, 0.72), (0.09, 3.1), (0, 3.2), (-0.09, 3.1)]}],
+        "discs": [{"name": "axe", "along": "z", "z": [6.0, 6.45], "poly": [(s * x, 3.93 + y) for x, y in ((0.0, 0.10), (0.42, 0.40), (0.60, 0.20), (0.63, 0.0), (0.60, -0.20), (0.42, -0.40), (0.0, -0.10))]} for s in (-1, 1)]
+                 + [{"name": "haft", "along": "z", "z": [6.0, 6.52], "poly": [(-0.09, 3.42), (0.09, 3.42), (0.09, 4.4), (-0.09, 4.4)]}],
+    },
     # The four below: gx is across the model gz towards the front door.
     # the iron rail is a low wall, the glass room one solid drum with its bars standing on it
     "lighthouse": {

@@ -59,5 +59,8 @@ const names = (f) => { const b = readFileSync(join(ROOT, 'docs/world/models/laby
 const p = names('pieces.glb'), g = names('gate.glb'), want = [...Object.keys(D.pieces).flatMap((k) => [`room_${k}`, `roof_${k}`]), 'torch', 'jars', 'jar', 'hay', 'stones'];
 check('every piece is in the models', want.every((n) => p.includes(n)), want.filter((n) => !p.includes(n)).join(' ') || `${want.length} pieces`);
 check('and the gate has its two doors and two torches', ['model', 'leaf_0', 'leaf_1', 'torch_0', 'torch_1'].every((n) => g.includes(n)));
+const print = ['gate', ...Object.keys(D.pieces).map((k) => `room-${k}`)].map((id) => { const f = join(ROOT, 'docs/models/labyrinth', id); const r = JSON.parse(readFileSync(`${f}.report.json`, 'utf8')); return { id, r, tris: readFileSync(`${f}.stl`).readUInt32LE(80) }; });
+check('every print is one sound piece', print.every(({ r, tris }) => r.ok && r.watertight && r.pieces === 1 && r.triangles === tris && r.overhangShare < 0.001), print.filter(({ r }) => !r.ok).map((x) => x.id).join(' ') || `${print.length} pieces`);
+check('and the printed rooms fit together', Object.entries(D.pieces).every(([k, p]) => { const want = (p.cells || 1) * D.cellM * print[0].r.ownMmPerM, [w, d] = print.find((x) => x.id === `room-${k}`).r.sizeMm; return w === d && want - w > 0.1 && want - w < 0.4; }));
 check('the switch is there', typeof W.live === 'boolean', W.live ? 'ON for players' : 'off for players: ?labyrinth=on to look');
 console.log(failed ? `\n${failed} FAILED` : '\nall good'); process.exit(failed ? 1 : 0);

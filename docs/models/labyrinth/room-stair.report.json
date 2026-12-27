@@ -1,0 +1,29 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 2298.4,
+ "overhangAreaMm2": 0.0,
+ "overhangShare": 0.0,
+ "worstLeanDeg": 0,
+ "overhangSpots": [],
+ "sizeMm": [
+  20.7,
+  20.7,
+  11.68
+ ],
+ "heightMm": 11.68,
+ "minZ": -0.001,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.025,
+ "triangles": 15998,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.01053,
+ "nonManifoldAtMesh": 0,
+ "file": "docs/models/labyrinth/room-stair.stl",
+ "bytes": 799984,
+ "ok": true,
+ "scaleMmPerM": 4.175
+}

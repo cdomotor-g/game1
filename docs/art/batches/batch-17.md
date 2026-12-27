@@ -19,8 +19,9 @@ The look is in [the gate's sheet](../sheets/labyrinth-gate.md) and [the maze's s
 | Stop | Date | Designer's word |
 | --- | --- | --- |
 | A - the two drawings, and a maze shuffled every game | 26 Dec 2026 | Approved |
-| B - gate, pieces, a maze to walk, switched off | 27 Dec 2026 | |
-| Card picture and print | | |
+| B - gate, pieces, a maze to walk, switched off | 27 Dec 2026 | *Finish it like this* |
+| Print files | 27 Dec 2026 | Shown |
+| Card picture | | Not asked for: it spends picture credits |
 | Live | | |
 
 No picture credits spent since the two drawings.
@@ -33,6 +34,7 @@ No picture credits spent since the two drawings.
 | Seven rooms, their ceilings, torch, jars, straw, stones | `docs/world/models/labyrinth/pieces.glb`, 20,074 triangles (`tools/blender/build_labyrinth.py`) |
 | Sixteen painted bulls | `docs/world/models/labyrinth/bulls.png` (`tools/blender/labyrinth_bulls.py`) |
 | The deal, the walking, the thread, the light | `docs/js/labyrinth.js`; the deck in `data/labyrinth.json` |
+| Print | `docs/models/labyrinth/`: the gate and seven room tiles, [preview](../../models/labyrinth/labyrinth-sheet.jpg) (`tools/blender/labyrinth_print.py`) |
 | Checks | `tools/check-labyrinth.mjs`; `tools/nobrowser/labyrinth-proof.cjs` walks it in the game and `labyrinth-look.cjs` photographs it |
 | Rule | P-120, proposed; its numbers from `tools/sim-labyrinth.mjs` |
 

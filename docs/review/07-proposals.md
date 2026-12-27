@@ -1345,9 +1345,9 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **Not adopted.** Theseus failing for good: he pays in health, hours and thread.
 
-**Left for later.** The Minotaur in his chamber (he lives in a cave until then, P-122), what a length of thread costs, and the tiles to print.
+**Left for later.** The Minotaur in his chamber (he lives in a cave until then, P-122), what a length of thread costs, and how often the round chamber, three rooms wide, finds no room on the table.
 
-**Played.** The gate and the maze are built and can be walked in the 3D game, switched off (`components.json world.labyrinth.live`; `?labyrinth=on`). `tools/check-labyrinth.mjs` checks the deal and the walking. The tile rule is not in the game.
+**Played.** The gate and the maze are built and can be walked in the 3D game, switched off (`components.json world.labyrinth.live`; `?labyrinth=on`). `tools/check-labyrinth.mjs` checks the deal and the walking. The tile rule is not in the game. The tiles and the gate can be printed (`docs/models/labyrinth/`); nobody has yet.
 
 **The data.** `data/labyrinth.json`.
 

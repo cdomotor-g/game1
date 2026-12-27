@@ -1,0 +1,94 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 26215.6,
+ "overhangAreaMm2": 0.09,
+ "overhangShare": 1e-05,
+ "worstLeanDeg": 78.6,
+ "overhangSpots": [
+  [
+   [
+    -28,
+    -12,
+    10
+   ],
+   0.02
+  ],
+  [
+   [
+    -12,
+    -28,
+    10
+   ],
+   0.02
+  ],
+  [
+   [
+    26,
+    -10,
+    10
+   ],
+   0.02
+  ],
+  [
+   [
+    -10,
+    26,
+    10
+   ],
+   0.02
+  ],
+  [
+   [
+    16,
+    18,
+    2
+   ],
+   0.0
+  ],
+  [
+   [
+    -22,
+    -20,
+    10
+   ],
+   0.0
+  ],
+  [
+   [
+    -20,
+    -22,
+    10
+   ],
+   0.0
+  ],
+  [
+   [
+    20,
+    -14,
+    10
+   ],
+   0.0
+  ]
+ ],
+ "sizeMm": [
+  62.5,
+  62.5,
+  11.68
+ ],
+ "heightMm": 11.68,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 40000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.00166,
+ "nonManifoldAtMesh": 0,
+ "file": "docs/models/labyrinth/room-chamber.stl",
+ "bytes": 2000084,
+ "ok": true,
+ "scaleMmPerM": 4.175
+}

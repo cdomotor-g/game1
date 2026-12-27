@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 90158.2,
+ "overhangAreaMm2": 4.6,
+ "overhangShare": 0.00037,
+ "worstLeanDeg": 88.2,
+ "overhangSpots": [
+  [
+   [
+    -2,
+    -24,
+    14
+   ],
+   1.04
+  ],
+  [
+   [
+    0,
+    -24,
+    14
+   ],
+   0.98
+  ],
+  [
+   [
+    -2,
+    -28,
+    16
+   ],
+   0.75
+  ],
+  [
+   [
+    0,
+    -28,
+    16
+   ],
+   0.46
+  ],
+  [
+   [
+    0,
+    -26,
+    16
+   ],
+   0.26
+  ],
+  [
+   [
+    -2,
+    -26,
+    16
+   ],
+   0.24
+  ],
+  [
+   [
+    22,
+    -30,
+    24
+   ],
+   0.22
+  ],
+  [
+   [
+    12,
+    20,
+    18
+   ],
+   0.19
+  ]
+ ],
+ "sizeMm": [
+  102.15,
+  70.95,
+  34.17
+ ],
+ "heightMm": 34.17,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 69350,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.15,
+ "thinResidueMm3": 3.085,
+ "thinResidueShare": 5e-05,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 68448.6,
+ "prunedMm3": 0.0,
+ "seconds": 309.9,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.059,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/labyrinth/gate.stl",
+ "bytes": 3467584,
+ "ok": true
+}
