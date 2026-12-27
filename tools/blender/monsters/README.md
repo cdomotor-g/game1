@@ -130,6 +130,15 @@ Pictures: `preview_animals.py -- stills OUTDIR bull`; film beside the cow: `film
 before anyone had looked at him in the running game. After a rebuild, look at the pictures, then copy `staged/animal-bull.glb` over
 `docs/world/models/animals/farm-bull.glb`. To take him out, name `bull` there again and run `node tools/build-data.mjs`.
 
+**The horse, donkey, pig, dog and hen** (27 Dec 2026, sheets `docs/art/sheets/animal-horse.md`, `-donkey`, `-pig`, `-dog`, `-chickens`) are
+sculpted the same way: `build_horse.py` (`--coat bay|grey`), `build_donkey.py`, `build_pig.py`, `build_dog.py` (`--coat grey|red`) and `build_hen.py`.
+**They are staged, not in the game:** that waits for the designer's word. The first four keep their pack's bones and moves (the pig has `Run`
+and no eating clip); the dog's tail hangs, so it hangs from the first two tail bones. The pack has no hen, so `build_hen.py` makes 15 bones and the
+five moves in code. Pictures and film at the game's sizes: `preview_farm.py` (`-- stills OUTDIR [animal ...]`, `-- family OUTDIR`,
+`-- film OUTDIR PART PARTS`, `-- join OUTDIR FILE.mp4`). Before they go in, look at: the wagon collar and the harness, fitted to the slimmer
+pack horse (the collar hangs on `Neck1`); the sled team, which names `husky` itself (`docs/js/runabouts.js`) and keeps it; the chickens, which have no
+`hero` in `data/husbandry.json` yet. The wild boar and feral horses keep the pack's bodies.
+
 ## The Minotaur: a body and a skeleton of his own (in the game since 27 Dec 2026)
 
 Sheet and spec: `docs/art/sheets/monster-minotaur.md`. `build_minotaur.py` grows him with `sculpt.py` (his head is the bull's, a tenth broader, set on a

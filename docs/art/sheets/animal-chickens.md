@@ -6,7 +6,8 @@ Drawn 27 Dec 2026 with Krea 3 (ElevenLabs), one drawing. The approved [cow](anim
 was its reference, for the drawing hand and the layout only. Left to right: front, right side, back.
 Drawn with the [horse](animal-horse.md), [donkey](animal-donkey.md), [pig](animal-pig.md) and [dog](animal-dog.md).
 
-**Status: waiting for the designer's approval.** Not modelled, and not in the game.
+**Status: approved by the designer, 27 Dec 2026.** Modelled the same day by `tools/blender/monsters/build_hen.py` (6,000 triangles, 0.6 MB, on a small skeleton of its own).
+The model waits in `tools/blender/monsters/staged/animal-hen.glb` for the designer's word before it goes into the game.
 
 ## Spec
 

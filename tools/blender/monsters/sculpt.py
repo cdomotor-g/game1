@@ -261,7 +261,7 @@ def shrink(a, k):
 def tri(a, p, n, size, sharp=6.0, turn=None):
     """Swatch `a` laid from the side, the front and above, one copy to `size` units, hair running down (and back on the top)."""
     w = np.abs(n) ** sharp
-    w = w / w.sum(1, keepdims=True)
+    w = w / np.maximum(w.sum(1, keepdims=True), 1e-9)
     x, y, z = (p / size).T
     if turn is not None:                                           # lean the hair on the flanks
         y = y + turn * z
@@ -628,7 +628,7 @@ def build(name, F, arm, src, out, *, target, keep, group, scale, paint, fix=None
     def picture(px, which):
         R, C, P, N, U, V = texels(uv, f, co, vn, px)
         nh = D.grad(P, F.h * 0.8)
-        nh = np.where(((nh * N).sum(1) < 0.1)[:, None], N, nh)
+        nh = np.where((~((nh * N).sum(1) >= 0.1))[:, None], N, nh)
         mask = np.zeros((px, px), bool)
         mask[R, C] = True
         if which == "colour":
@@ -745,3 +745,76 @@ def rgb(h):
 
 def lay(col, new, w):
     return col * (1 - w[:, None]) + new * w[:, None]
+
+
+# ------------------------------------------------------------------ helpers the horse, donkey, pig, dog and hen share
+def along(co, pts):
+    """How far along the line through pts each point lies (0 at the first, 1 at the second ...) and how far off the line it is."""
+    pts = np.array(pts, float)
+    best, at = np.full(len(co), 1e9), np.zeros(len(co))
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        t = np.clip((co - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+        d = np.linalg.norm(co - a - t[:, None] * (b - a), axis=1)
+        w = d < best
+        best[w], at[w] = d[w], i + t[w]
+    return at, best
+
+
+def chain(W, co, names, w, bones, pts):
+    """Give the points under w (0 to 1) to a row of bones, each fullest at its own place in pts and shared evenly between."""
+    at, _ = along(co, pts)
+    T = np.zeros_like(W)
+    for k, n in enumerate(bones):
+        T[:, names.index(n)] += np.clip(1 - np.abs(at - k), 0, 1)
+    T /= np.maximum(T.sum(1, keepdims=True), 1e-9)
+    return W * (1 - w[:, None]) + T * w[:, None]
+
+
+def grid(F, near=0.3):
+    """The points of F close to its surface, and where they sit in F.d."""
+    d = F.d.reshape(-1)
+    i = np.where(np.abs(d) < near)[0]
+    n = F.d.shape
+    a, b, c = np.unravel_index(i, n)
+    ax = F.points()
+    return np.stack([ax[0][a], ax[1][b], ax[2][c]], 1), i
+
+
+def melt(F, G, k):
+    """Melt the shapes of G (same grid) into F."""
+    F.d = smin(F.d, G.d, k).astype(np.float32)
+
+
+def tone(t, deep, mid, lit):
+    """A colour from deep (0) through mid (0.5) to lit (1)."""
+    t = np.clip(t, 0, 1)[:, None]
+    return np.where(t < 0.5, deep + (mid - deep) * t * 2, mid + (lit - mid) * (t * 2 - 1))
+
+
+def hairs(p, size, long, seed, down=(0, 0, 1)):
+    """Fine strands that run along `down`: noise stretched that way."""
+    d = np.array(down, float) / np.linalg.norm(down)
+    a = p @ d
+    q = p - a[:, None] * d + (a / long)[:, None] * d
+    return noise(q, size, seed, 3)
+
+
+class Placed:
+    """Another animal's sculpting steps, set down smaller and somewhere else in F: a point p of theirs lands at at + size * (p - of)."""
+    def __init__(self, F, size, of, at):
+        self.F, self.size, self.of, self.at, self.h = F, size, np.array(of, float), np.array(at, float), F.h / size
+
+    def out(self, p):
+        return self.at + self.size * (np.array(p, float) - self.of)
+
+    def back(self, p):
+        return self.of + (np.array(p, float) - self.at) / self.size
+
+    def loft(self, path, sect, k=0.1, **kw):
+        self.F.loft([self.out(p) for p in path], [np.array(s, float) * self.size if not np.isscalar(s) else s * self.size for s in sect], k * self.size, **kw)
+
+    def ball(self, c, r, k=0.1, **kw):
+        self.F.ball(self.out(c), np.array(r, float) * self.size if not np.isscalar(r) else r * self.size, k * self.size, **kw)
+
+    def sample(self, p):
+        return self.F.sample(self.out(p)) / self.size
