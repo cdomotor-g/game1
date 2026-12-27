@@ -488,21 +488,22 @@ void gWeather(inout Gnd g, inout vec3 n, vec3 up, vec2 p, vec3 big, float level,
    * Grass, stones and litter round the eye. Nothing here is worked out on the processor once it is made: each instance owns a spot
    * in a square that repeats, the vertex shader takes the repeat that is nearest where you look, reads the land's height and cover
    * there, and stands it up or leaves it out. `o`: { heights (the land mesh's own), segs }. Returns a group with around(eye, stage,
-   * H, ways, skip), called each frame, that redraws the footprints when you have gone some way or something has been built.
+   * H, ways, stamp, on), called each frame, that redraws the footprints when you have gone some way or something has been built;
+   * `on` false keeps them to the place's own land, where a boat or an airship goes over country that is not a road's.
    */
   function bits(THREE, k, o) {
     const B = k.real.bits, L = B.levels[k.level], g = new THREE.Group(), n = k.ids.length, names = k.names.length, side = L.reachM * 2, info = k.ids.map((id) => B.covers[id]);
     const land = new THREE.DataTexture(o.heights, o.segs + 1, o.segs + 1, THREE.RedFormat, THREE.FloatType); land.unpackAlignment = 1; land.needsUpdate = true;
     const cv = global.document.createElement('canvas'); cv.width = cv.height = MASK; const pen = cv.getContext('2d'); pen.fillStyle = '#000'; pen.fillRect(0, 0, MASK, MASK);
     const mask = new THREE.CanvasTexture(cv); mask.flipY = false; mask.generateMipmaps = false; mask.minFilter = mask.magFilter = THREE.LinearFilter;
-    const mid = { value: new THREE.Vector2(1e6, 1e6) }, face = { value: new THREE.Vector2(0, 0) };
-    const uniforms = { uGLand: { value: land }, uGMask: { value: mask }, uGMid: mid, uGFace: face, uGHalf: { value: k.half } };
+    const mid = { value: new THREE.Vector2(1e6, 1e6) }, face = { value: new THREE.Vector2(0, 0) }, past = { value: 1 };
+    const uniforms = { uGLand: { value: land }, uGMask: { value: mask }, uGMid: mid, uGFace: face, uGHalf: { value: k.half }, uGPast: past };
     k.at.splats.forEach((t, i) => { uniforms[`uGS${i}`] = { value: t }; });
     if (k.at.shore) uniforms.uGShore = { value: k.at.shore };
     const list = (type, get) => `${type}[${n}](${info.map(get).join(', ')})`, track = k.ids.indexOf('track'), bank = k.bank ? k.ids.indexOf(k.bank) : -1;
     const head = (key, extra) => `
 attribute vec3 aBit; attribute vec2 aOut; attribute vec4 aSpot; varying vec3 vGPos; varying vec3 vGN; varying float vGDepth; varying vec3 vBit; varying vec3 vPaint;
-uniform sampler2D uGLand; uniform sampler2D uGMask; uniform sampler2D uGNoise; uniform vec2 uGMid; uniform vec2 uGFace; uniform float uGHalf; uniform vec4 uGNow; uniform vec4 uWx; uniform vec3 uGCol[${n}]; uniform vec3 uGAlt[${n}];
+uniform sampler2D uGLand; uniform sampler2D uGMask; uniform sampler2D uGNoise; uniform vec2 uGMid; uniform vec2 uGFace; uniform float uGHalf; uniform float uGPast; uniform vec4 uGNow; uniform vec4 uWx; uniform vec3 uGCol[${n}]; uniform vec3 uGAlt[${n}];
 ${k.at.splats.map((_, i) => `uniform sampler2D uGS${i};`).join(' ')} ${k.at.shore ? 'uniform sampler2D uGShore;' : ''}
 const float bShare[${n}] = ${list('float', (c) => f(c[key]))}; const vec2 bTall[${n}] = ${list('vec2', (c) => `vec2(${f(c.tall[0])}, ${f(c.tall[1])})`)}; const float bStraw[${n}] = ${list('float', (c) => f(c.straw))}; const float bStone[${n}] = ${list('float', (c) => f(c.stone))};
 /* the land's height as its mesh has it, triangle for triangle */
@@ -523,7 +524,7 @@ ${extra || ''}`;
   float shore = ${k.at.shore ? `(textureLod(uGShore, (at + stray * 0.35 + uGHalf) / (2.0 * uGHalf), 0.0).r * 2.0 - 1.0) * ${f(k.real.shore.reachM)}` : '99.0'};
   vec3 big = vec3(textureLod(uGNoise, at / 173.0, 0.0).r, textureLod(uGNoise, at.yx / 61.0 + 0.37, 0.0).g, textureLod(uGNoise, at / 29.0 + 0.11, 0.0).g);
   ${bank >= 0 ? `{ float b = 1.0 - smoothstep(${f(k.real.shore.bankM[0])}, ${f(k.real.shore.bankM[1])}, shore + (big.y - 0.5) * 3.0); for (int i = 0; i < ${n}; i++) w[i] *= 1.0 - b; w[${bank}] += b; }` : ''}
-  on *= smoothstep(0.25, 0.7, shore);
+  on *= smoothstep(0.25, 0.7, shore); on *= max(uGPast, step(max(abs(at.x), abs(at.y)), uGHalf - 0.3));
   vec2 mu = (at - uGMid) / ${f(WINDOW)} + 0.5; vec2 built = mu.x > 0.0 && mu.x < 1.0 && mu.y > 0.0 && mu.y < 1.0 ? textureLod(uGMask, mu, 0.0).rg : vec2(0.0);
   on *= 1.0 - smoothstep(0.1, 0.4, built.r);
   if (built.g > 0.25 + dice.w * 0.5) { for (int i = 0; i < ${n}; i++) w[i] = 0.0; w[${track}] = 1.0; }
@@ -591,7 +592,8 @@ ${extra || ''}`;
       return [...found].filter((i) => i < n);
     };
     let drawn = '', polys = [], looked = -1e9;
-    g.userData.around = (now0, eye, dir, stage, H, ways, stamp) => {
+    g.userData.around = (now0, eye, dir, stage, H, ways, stamp, on) => {
+      past.value = on === false ? 0 : 1;
       const flat = Math.hypot(dir.x, dir.z) || 1; face.value.set((dir.x / flat) * L.reachM * 0.66 * Math.min(1, flat * 1.3), (dir.z / flat) * L.reachM * 0.66 * Math.min(1, flat * 1.3));
       const mx = eye.x + face.value.x, mz = eye.z + face.value.y;
       if (Math.hypot(mx - last[0], mz - last[1]) > 2) { last[0] = mx; last[1] = mz; const here = hereabouts(mx, mz); thin.forEach((q) => q(here)); }

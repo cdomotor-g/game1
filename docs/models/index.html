@@ -82,6 +82,10 @@
   /* the ships and the river barge: made in tools/blender/ships/ */
   const BOATS = [
     { id: 'gullwing', name: 'Gullwing', note: '70 mm long, 45 mm tall' },
+    { id: 'saltreach-pride', name: 'Saltreach Pride', note: '88 mm long, 56 mm tall' },
+    { id: 'ember-coast-trader', name: 'Ember Coast Trader', note: '58 mm long, 39 mm tall' },
+    { id: 'red-lantern', name: 'The Red Lantern', note: '84 mm long, 52 mm tall' },
+    { id: 'carrion-queen', name: 'The Carrion Queen', note: '94 mm long, 61 mm tall, fine rigging' },
     { id: 'river-barge', name: 'River barge', note: '48 mm long' },
   ];
   const files = rows.map((r) => `buildings/${r.id}.stl`).concat(RAIL.map((r) => `railway/${r.id}.stl`), AIR.map((r) => `airfield/${r.id}.stl`), BOATS.map((r) => `ships/${r.id}.stl`));

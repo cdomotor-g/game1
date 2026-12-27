@@ -13,6 +13,7 @@ The Carrion Queen VEH-15), and the river barge, which has no card. Started 26 De
 | A - sheets | 26 Dec 2026 | *Barge and Gullwing*: those two first, models and prints. The other four wait. |
 | B - models and prints | 26 Dec 2026 | *These are great. Wire in as they are if not already and continue with next lot*: Gullwing and the barge go live as they are; the other four are built next. |
 | C - Gullwing and the barge in the running game | 26 Dec 2026 | Live, on the word at stop B. |
+| D - the other four in the running game, to sail | 27 Dec 2026 | *Four ships*: all four go live, with steering, and join easy mode. |
 
 ## Sizes
 
@@ -31,8 +32,8 @@ drawn ship is 11 m and the barge 7 m (`components.json townLife.traffic.looks`).
 ## In the game
 
 A ship card wears its own model, the moment its file and its entry in `components.json vehicleModel.heroes.models` are
-there (`docs/js/vehicleform.js wearBoat`); a town is dealt one of the ship cards when it buys a ship. Until all five
-are in, a ship with no model of its own wears Gullwing. Every barge is the river barge. The hold shows full from a
+there (`docs/js/vehicleform.js wearBoat`); a town is dealt one of the ship cards when it buys a ship. All five are in
+(27 Dec 2026); a ship with no model of its own would wear Gullwing. Every barge is the river barge. The hold shows full from a
 quarter of what she carries, half from anything less, and bare when empty. At rest a boat lies along the water in a berth of her own.
 
 ## Models
@@ -72,8 +73,8 @@ show their flat sides close up. The prints leave out ropes, the oar's trail and 
 
 ## The other four ships (26 Dec 2026)
 
-Built from their sheets, **not in the game yet**: `docs/world` and `data/` do not have them until the designer says yes
-to the pictures. Builders `tools/blender/ships/build_<id>.py` on a shared `hull.py`; models in `staged/`, sheets in `previews/<id>-contact-sheet.jpg`.
+Built from their sheets, and **in the game since 27 Dec 2026**, on the designer's word *Four ships*, to sail by hand
+(`components.json world.rove.kinds.sail`). Builders `tools/blender/ships/build_<id>.py` on a shared `hull.py`; models in `staged/`, sheets in `previews/<id>-contact-sheet.jpg`.
 
 | Ship | Long, tall (m) | Triangles near, far | File |
 | --- | --- | --- | --- |
@@ -82,13 +83,14 @@ to the pictures. Builders `tools/blender/ships/build_<id>.py` on a shared `hull.
 | The Red Lantern | 19.7, 11.7 | 12,755 | 1.36 MB |
 | The Carrion Queen | 22.0, 13.8 | 13,828, 942 | 1.36 MB |
 
-- **Saltreach Pride has two sets of sails**, `sails-rolled` (moored, as drawn) and `sails-set` (away). The page shows one of them.
+- **Saltreach Pride has two sets of sails**, `sails-rolled` (moored, as drawn) and `sails-set` (away). The page shows one of them, and swings the set ones with her yards.
 - **The Carrion Queen's rags are cut as shape**, not as a see-through picture, so nothing has to be sorted on a phone.
 - Three files are over the 1.25 MB the first two kept to; the rigging is the weight.
 - **Prints:** one watertight piece each, nothing starting in mid-air. An open-planked hull printed as bare ribs until `hold()` in
-  `ship_print.py` filled it; yards and bows stand on thin webs. The STLs go to `docs/models/ships/` when the ships go live.
+  `ship_print.py` filled it; yards and bows stand on thin webs. The STLs are in `docs/models/ships/`. The Carrion Queen's is fragile: many fine bits of her rigging were too thin to keep. Nobody has printed any yet.
 - Tried in a private copy of the game at Istanbul, Venice and the harbour with `ships-proof.cjs`: moored, away, near and far, dusk and night.
 - **Still off:** the Red Lantern's hull is browner than drawn, and the Carrion Queen's red bottom hides below the water.
+  Not corrected when she went live.
   A berth does not look out for fishing rocks or a building site at the water's edge.
 
 ## Credits

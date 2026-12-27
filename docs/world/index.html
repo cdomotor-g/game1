@@ -1370,9 +1370,11 @@
   const canFly = () => !!(window.Fly && Fly.on() && window.Helm);
   const byAir = (tp) => Traffic.lookOf(D, tp.mode).spec.shape === 'airship';
   const FLW = () => D.raw.tutorial.wayfinding.fly;
-  /* and the pump cart, the dog sled, the paddle steamer, the galley and the submarines (docs/js/rove.js, docs/js/roveboard.js, components.json world.rove) */
+  /* and the pump cart, the dog sled, the paddle steamer, the galley, the sailing ships and the submarines (docs/js/rove.js, docs/js/roveboard.js, components.json world.rove) */
   const byRove = (tp) => (window.Rove && Rove.on() && window.RoveBoard ? Rove.kindOf(Traffic.specOf(D, Traffic.lookOf(D, tp.mode), t.seats[me].town)) : null);
   const RVW = (kind) => D.raw.tutorial.wayfinding.rove.kinds[kind];
+  /** What she is called, for the words that name her: "the Red Lantern". */
+  const shipName = (tp) => { const S = Traffic.specOf(D, Traffic.lookOf(D, tp.mode), t.seats[me].town), v = D.raw.vehicles.vehicles.find((x) => x.id === S.hero); return v ? `the ${v.name.replace(/^The /, '')}` : 'the ship'; };
   /* going out in your town's fishing boat yourself (docs/js/fishing.js, docs/js/tackle.js, components.json world.fish; P-118) */
   const canFish = () => handsOn().hands && !!window.Tackle;
   const FSW = () => D.raw.tutorial.wayfinding.fish;
@@ -1506,7 +1508,7 @@
     if (rideAlongWhy()) return '';
     const tp = Journey.trip(D, t, me), home = tp.to === t.seats[me].place;
     const W = byRove(tp) ? RVW(byRove(tp)) : byRail(tp) ? RDW() : byAir(tp) ? FLW() : null;
-    if (W) return `<p><button class="go" data-ridealong="1" title="${esc(W.hint)}">${esc(fillIn(home ? W.buttonHome : W.button, { to: placeName(tp.to) }))}</button></p><p class="key">${esc(W.hint)}</p>`;
+    if (W) return `<p><button class="go" data-ridealong="1" title="${esc(W.hint)}">${esc(fillIn(home ? W.buttonHome : W.button, { to: placeName(tp.to), ship: shipName(tp) }))}</button></p><p class="key">${esc(W.hint)}</p>`;
     return `<p><button class="go" data-ridealong="1" title="${esc(RAW().hint)}">${esc(fillIn(home ? RAW().buttonHome : RAW().button, { to: placeName(tp.to) }))}</button></p><p class="key">${esc(RAW().hint)}</p>`;
   }
   function rideCard() {
@@ -1535,7 +1537,7 @@
     hide();
     dayOver = true;
     duskSnap = Paper.snap(E, t, me);
-    riding = { from: t.seats[me].town.log.length, fromT: t.log.length, to: tp.to, total: tp.legsLeft, days: 0, first: true, busy: false, skip: false };
+    riding = { from: t.seats[me].town.log.length, fromT: t.log.length, to: tp.to, ship: shipName(tp), total: tp.legsLeft, days: 0, first: true, busy: false, skip: false };
     const dr = view.driving && view.driving();
     if (dr) { view.onDriveDue(rideNight); document.body.classList.add('driving'); cab = dr.rove ? RoveBoard.create({ drive: dr, words: D.raw.tutorial.wayfinding.rove, to: placeName(riding.to) }) : dr.air ? Helm.create({ fly: dr, spec: D.raw.components.world.fly, words: FLW(), to: placeName(riding.to) }) : Cab.create({ drive: dr, spec: D.raw.components.world.drive, words: RDW(), home: riding.to === t.seats[me].place, to: placeName(riding.to) }); }
     rideCard(); hud();
@@ -1606,7 +1608,7 @@
     const days = dayWord(r.days);
     const W = dr ? (dr.rove ? RVW(dr.kind) : dr.air ? FLW() : RDW()) : RAW();
     const how = stop ? ` ${'★'.repeat(stop.stars)}${'☆'.repeat(3 - stop.stars)} ${W.stops[stop.say]}` : '';
-    nightSheet(reached ? fillIn(r.to === home ? W.arrivedHome : W.arrived, { to: placeName(r.to), days }) + how : RAW().held, r.from, r.fromT);
+    nightSheet(reached ? fillIn(r.to === home ? W.arrivedHome : W.arrived, { to: placeName(r.to), days, ship: r.ship }) + how : RAW().held, r.from, r.fromT);
   }
 
   /*

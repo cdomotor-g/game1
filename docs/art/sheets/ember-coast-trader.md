@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), second drawing (in the first, the bow and stern were the same picture and the bow had a rudder), from its own card plate (`docs/art/renders/vehicle-veh-06.png`), with the approved sheet of The Pilgrim's Patience as the layout. Left to right: bow, side (bow to the left), stern.
 
-**Status: waiting for the designer.**
+**Status: approved by the designer; built, and in the game since 27 Dec 2026.**
 
 ## Spec
 

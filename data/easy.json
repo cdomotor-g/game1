@@ -358,6 +358,118 @@
       ]
     },
     {
+      "id": "saltreach-pride",
+      "group": "Boats",
+      "picture": "easy/saltreach-pride.jpg",
+      "jobs": [
+        {
+          "id": "pride-cargo",
+          "way": "out",
+          "name": "Cloth for Pompeii",
+          "ask": "Sail the great trader to Pompeii with a hold full of cloth.",
+          "goal": {
+            "kind": "arrive"
+          },
+          "done": "Pompeii will be well dressed for years."
+        },
+        {
+          "id": "pride-landing",
+          "way": "home",
+          "name": "Mind the masts",
+          "ask": "Bring her home without a knock: two stars or more.",
+          "goal": {
+            "kind": "stars",
+            "n": 2
+          },
+          "done": "She has lost her masts twice. Not today."
+        }
+      ]
+    },
+    {
+      "id": "ember-coast-trader",
+      "group": "Boats",
+      "picture": "easy/ember-coast-trader.jpg",
+      "jobs": [
+        {
+          "id": "ember-washing",
+          "way": "out",
+          "name": "Good drying weather",
+          "ask": "Sail to Pompeii while the washing dries on its line.",
+          "goal": {
+            "kind": "arrive"
+          },
+          "done": "Dry as toast, and only one sock lost."
+        },
+        {
+          "id": "ember-goat",
+          "way": "home",
+          "name": "Don't wake the goat",
+          "ask": "Bring her home gently: two stars or more.",
+          "goal": {
+            "kind": "stars",
+            "n": 2
+          },
+          "done": "The goat slept through all of it."
+        }
+      ]
+    },
+    {
+      "id": "red-lantern",
+      "group": "Boats",
+      "picture": "easy/red-lantern.jpg",
+      "jobs": [
+        {
+          "id": "lantern-sails",
+          "way": "out",
+          "name": "Five red sails",
+          "ask": "Sail to Pompeii with all five sails up.",
+          "goal": {
+            "kind": "arrive"
+          },
+          "done": "Half of Pompeii came down to look."
+        },
+        {
+          "id": "lantern-steady",
+          "way": "home",
+          "name": "Keep the lantern still",
+          "ask": "Bring her home without a knock: two stars or more.",
+          "goal": {
+            "kind": "stars",
+            "n": 2
+          },
+          "done": "The big lantern hardly swung."
+        }
+      ]
+    },
+    {
+      "id": "carrion-queen",
+      "group": "Boats",
+      "picture": "easy/carrion-queen.jpg",
+      "jobs": [
+        {
+          "id": "queen-visit",
+          "way": "out",
+          "name": "An unusual visit",
+          "ask": "Sail the black ship to Pompeii. Wave, and look friendly.",
+          "goal": {
+            "kind": "arrive"
+          },
+          "done": "They were very polite about it."
+        },
+        {
+          "id": "queen-manners",
+          "way": "home",
+          "name": "Best manners",
+          "ask": "Land her nicely at home: two stars or more.",
+          "goal": {
+            "kind": "stars",
+            "n": 2
+          },
+          "done": "Nobody has ever parked her so neatly."
+        }
+      ]
+    },
+    {
       "id": "old-tunny",
       "group": "Boats",
       "picture": "easy/old-tunny.jpg",

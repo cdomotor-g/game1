@@ -45,7 +45,7 @@ The print and the screen are no longer kept apart for a Blender building: its sc
 
 ## The ships and boats
 
-`ships/` holds the prints of Gullwing and the river barge, at the airships' scale (4.175 mm to the metre). Each floats in a slab of water, sails are slabs braced to their masts, and ropes and ladders are left off. They are made by `tools/blender/ships/ship_print.py` and copied from its `print/` folder; `node tools/check-vehicles.mjs` fails a copy that has gone stale. Nobody has printed them yet.
+`ships/` holds the prints of Gullwing, the Saltreach Pride, the Ember Coast Trader, the Red Lantern, the Carrion Queen (thin rigging: print her with care) and the river barge, at the airships' scale (4.175 mm to the metre). Each floats in a slab of water, sails are slabs braced to their masts, and ropes and ladders are left off. They are made by `tools/blender/ships/ship_print.py` and copied from its `print/` folder; `node tools/check-vehicles.mjs` fails a copy that has gone stale. Nobody has printed them yet.
 
 `boats/` holds the print of the fishing boat, Old Tunny, at the same scale: 29 mm long, afloat in her slab of water, open as she is on the water, with thin webs under her sail; the rod, oars and ropes are left off. It is made by `tools/blender/boats/boat_print.py`.
 

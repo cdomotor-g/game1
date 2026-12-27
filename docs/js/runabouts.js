@@ -1,14 +1,14 @@
 /**
- * What makes four of the town's ways of carrying move: the pump cart's bar and the two people on it, the paddle
- * steamer's wheels, the galley's banks of oars and the dog sled's ten galloping dogs in their harness.
+ * What makes some of the town's ways of carrying move: the pump cart's bar and the two people on it, the paddle
+ * steamer's wheels, the galley's banks of oars, a ship's sails and the dog sled's ten galloping dogs in their harness.
  *
- * docs/js/vehicleform.js builds and wears every vehicle and calls in here for the parts that are only these four's.
+ * docs/js/vehicleform.js builds and wears every vehicle and calls in here for the parts that are only theirs.
  * Every number is on the vehicle's own entry in data/components.json (vehicleModel.heroes.models: `pump`, `paddles`,
- * `banks`, `team`), and each sculpted file says where its pieces are (tools/blender/vehicles-3/README.md).
+ * `banks`, `sails`, `team`), and each sculpted file says where its pieces are (tools/blender/vehicles-3/README.md).
  *
  *   Runabouts.pumpCart(THREE, spec, kit, o)   a cart on the rails and two people at the bar (the look `pump-cart`)
  *   Runabouts.sled(THREE, out, h, o)          the sculpted sled and its team, worn over the built one
- *   Runabouts.boat(THREE, v, m, h)            paddles or oars made ready on a sculpted hull; v.works moves them
+ *   Runabouts.boat(THREE, v, m, h)            paddles, oars or sails made ready on a sculpted hull; v.works moves them
  *   Runabouts.hold(THREE, person, grips, o)   a person's hands put on two points, with a bow and a bend of the knees
  *   Runabouts.stand(THREE, vehicle, body)     the driver on the sled's runners, hands on the bar
  */
@@ -142,6 +142,7 @@
   function boat(THREE, v, m, h) {
     const P = h.spec.paddles, B = h.spec.banks, at = (n) => m.getObjectByName(n);
     if (h.spec.dives) { submarine(THREE, v, m, h); return; }
+    if (h.spec.sails) { sails(THREE, v, m, h); return; }
     if (!P && !B) return;
     const rud = [].concat(h.spec.rudders || []).map(at).filter(Boolean), base = rud.map((r) => r.rotation.y);
     const side = (k, s) => (v.helm && v.helm[k] !== undefined ? v.helm[k] : s), steer = () => rud.forEach((r, i) => { r.rotation.y = base[i] + ((v.helm && v.helm.rudder) || 0); });
@@ -155,6 +156,41 @@
       };
       v.works(0, 0);
     }
+  }
+
+  /**
+   * A ship under sail (heroes `sails`). `turn`: the pieces that swing to the wind and how many degrees each goes at the most;
+   * `set` the sails let down and `rolled` the same ones rolled up, one shown at a time, or `fold` how small a battened sail
+   * folds; `wheel` and `tiller` go with the rudder; `swing` hangs and sways. `v.helm`: { sail } how much is set, { trim } where
+   * you have swung them, { fit } how well they draw, { rudder }. Nobody at the helm: rolled at her mooring, set when she sails.
+   */
+  function sails(THREE, v, m, h) {
+    const S = h.spec.sails, at = (n) => (n ? m.getObjectByName(n) : null), yards = Object.entries(S.turn).map(([id, deg]) => ({ o: at(id), deg: deg * DEG })).filter((y) => y.o);
+    for (const y of yards) { y.o.rotation.order = 'YXZ'; y.base = y.o.rotation.y; y.at = y.o.position; }
+    const set = at(S.set), rolled = at(S.rolled), rud = [].concat(h.spec.rudders || []).map(at).filter(Boolean), wheel = at(S.wheel), tiller = at(S.tiller), hung = [].concat(S.swing || []).map(at).filter(Boolean), cloth = [];
+    /* the set sails are one piece: each is hung from its own yard, so it swings with it and lets down from it */
+    if (set) { for (const y of yards) { const g = new THREE.Group(); g.name = 'cloth'; y.o.add(g); cloth.push(g); y.cloth = g; } set.updateMatrix(); const list = []; set.traverse((x) => { if (x.isMesh) list.push(x); }); for (const x of list) share(THREE, x, yards); set.visible = false; }
+    let up = S.set ? 0 : 1, trim = 0, time = 0; const sw = { x: 0, vx: 0, z: 0, vz: 0 };
+    v.works = (dt, s) => {
+      const H = v.helm || {}, driven = H.sail !== undefined, want = driven ? clamp(Math.abs(H.sail) * 1.5, 0, 1) : S.set ? (Math.abs(s) > 0.05 ? 1 : 0) : 1; time += dt;
+      up += clamp(want - up, -dt / 1.6, dt / 1.6); trim += ((H.trim || 0) - trim) * Math.min(1, dt / 0.5);
+      const flap = driven ? (1 - H.fit) * up * 0.05 * Math.sin(time * 10) : 0; for (const y of yards) y.o.rotation.y = y.base + (trim * (S.set ? up : 1) + flap) * y.deg;
+      if (set) { const shown = up > 0.12; for (const g of cloth) { g.visible = shown; g.scale.y = Math.max(0.12, up); } if (rolled) rolled.visible = !shown; }
+      else if (S.fold) for (const y of yards) y.o.scale.y = mix(S.fold, 1, up);
+      for (const r of rud) r.rotation.y = H.rudder || 0; if (tiller) tiller.rotation.y = H.rudder || 0; if (wheel) wheel.rotation.z = (H.rudder || 0) * 6;
+      if (hung.length) for (const [a, w] of [['x', -v.hull.rotation.x], ['z', -v.hull.rotation.z]]) { const k = `v${a}`; sw[k] += ((w - sw[a]) * 9 - sw[k] * 0.8) * dt; sw[a] += sw[k] * dt; for (const q of hung) q.rotation[a] = clamp(sw[a], -0.4, 0.4); }
+    };
+    v.works(0, 0);
+  }
+  const cuts = new Map();      // a sail mesh's triangles, shared out once by the yard each hangs from
+  function share(THREE, mesh, yards) {
+    let parts = cuts.get(mesh.geometry); const G = mesh.geometry;
+    if (!parts) {
+      const p = G.attributes.position, ix = G.index, n = ix ? ix.count : p.count, lists = yards.map(() => []), id = (i) => (ix ? ix.getX(i) : i);
+      for (let i = 0; i < n; i += 3) { const a = id(i), b = id(i + 1), c = id(i + 2), z = (p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3; let best = 0; yards.forEach((y, k) => { if (Math.abs(y.at.z - z) < Math.abs(yards[best].at.z - z)) best = k; }); lists[best].push(a, b, c); }
+      parts = lists.map((l) => { const g = new THREE.BufferGeometry(); for (const [k, q] of Object.entries(G.attributes)) g.setAttribute(k, q); g.setIndex(l); g.computeBoundingSphere(); return g; }); cuts.set(G, parts);
+    }
+    yards.forEach((y, i) => { const q = new THREE.Mesh(parts[i], mesh.material); q.position.copy(y.at).negate(); q.castShadow = q.receiveShadow = true; y.cloth.add(q); });
   }
 
   /**

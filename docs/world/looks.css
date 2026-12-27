@@ -775,10 +775,10 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
   .helm-rope { bottom: calc(var(--low) + 76px); }
 }
 
-/* the pump cart, dog sled, paddle steamer, galley and submarines (docs/js/roveboard.js): the cab's plates, with a lever for each side, or
+/* the pump cart, dog sled, paddle steamer, galley, sailing ships and submarines (docs/js/roveboard.js): the cab's plates, with a lever for each side, or
    big buttons under the thumbs */
 .rove .cab-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rove .cab-buttons button { min-height: 50px; } .rove .cab-buttons button b { font-size: 14px; }
-.rove-left, .rove-engine { left: var(--edge); } .rove-right, .rove-deep { right: var(--edge); }
+.rove-left, .rove-engine, .rove-cloth { left: var(--edge); } .rove-right, .rove-deep, .rove-trim { right: var(--edge); }
 .rove-side .fill { bottom: 50%; height: calc(max(0, var(--at, .5) - .5) * 100%); } .rove-side.back .fill { bottom: auto; top: 50%; height: calc((.5 - var(--at, .5)) * 100%); background: var(--cab-stop); }
 .rove-side .notch { position: absolute; left: -7px; right: -7px; bottom: 50%; height: 3px; margin-bottom: -1.5px; border-radius: 2px; background: var(--cab-edge); }
 .rove-side b { text-align: center; }
@@ -800,6 +800,10 @@ kbd { font: 600 10px/1 'Oswald', sans-serif; padding: 2px 4px; border-radius: 3p
 .rove-gauge.depth > i { position: relative; } .rove-gauge.depth > i > i { background: linear-gradient(90deg, #8fd0d8, #1f6676); } .rove-gauge.depth u { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(115deg, #b99a5e 0 4px, #94784a 4px 8px); border-left: 2px solid #e9d9b0; }
 .rove-screw .rove-gauge, .rove-sculls .rove-gauge { flex-direction: row; align-items: center; gap: 8px; } .rove-screw .rove-gauge > b, .rove-sculls .rove-gauge > b { flex: none; width: 44px; } .rove-screw .rove-gauge > i, .rove-sculls .rove-gauge > i { flex: 1; }
 .rove-wheel .rove-hold { min-height: 58px; } .rove-screw .cab-mid > .cab-buttons:last-child { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rove-sculls .cab-buttons button { min-height: 62px; }
+/* a sailing ship: the wind marks a green band on the lever that swings the sails */
+.rove-trim .fill, .rove-trim.back .fill { display: none; } .rove-trim .slot .best { position: absolute; left: -5px; right: -5px; bottom: calc((var(--best, .5) - var(--band, .2) / 2) * 100%); height: calc(var(--band, .2) * 100%); border-radius: 9px; background: #4fa35a; opacity: .75; }
+.rove-trim.drawing .slot .best { opacity: 1; box-shadow: 0 0 0 2px #dff3dc; } .rove-trim.now b { color: #3f8f4c; }
+.rove-sail .rove-gauge { flex-direction: row; align-items: center; gap: 8px; } .rove-sail .rove-gauge > b { flex: none; width: 44px; } .rove-sail .rove-gauge > i { flex: 1; } .rove-sail .cab-mid > .cab-buttons:last-child { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* with the hatch shut you look out through a round brass port */
 .rove-port { position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .45s; --r: min(47vw, 46vh); --y: 46%;
   background: radial-gradient(circle at 50% var(--y), transparent calc(var(--r) - 1px), #3a2a12 var(--r), #e9c477 calc(var(--r) + 5px), #a9782f calc(var(--r) + 16px), #6e4a1b calc(var(--r) + 30px), #c99a4b calc(var(--r) + 34px), #4a3213 calc(var(--r) + 40px), #1b1712 calc(var(--r) + 48px), #0f0d0b 100%); }

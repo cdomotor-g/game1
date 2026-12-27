@@ -758,7 +758,7 @@
     const hull = new THREE.Group(); hull.name = 'afloat';
     for (const c of [...out.children]) hull.add(c);
     out.add(hull);
-    out.userData.vehicle = { kind: 'boat', wheels: [], team: [], lead: null, props: [], smoke: null, glows: [], lamps: [], hull, length: h.spec.lengthM, noseZ: h.spec.lengthM / 2, time: (spec.lengthM || 1) * 1.7 };
+    out.userData.vehicle = { kind: 'boat', hero: h.id, wheels: [], team: [], lead: null, props: [], smoke: null, glows: [], lamps: [], hull, length: h.spec.lengthM, noseZ: h.spec.lengthM / 2, time: (spec.lengthM || 1) * 1.7 };
     loadVehicle(THREE, h, (root) => {
       if (out.userData.sculpted) return;
       const v = out.userData.vehicle, m = root.clone(true), far = m.getObjectByName(`${h.id}-far`), L = h.spec.loads, hold = opts && opts.hold;
