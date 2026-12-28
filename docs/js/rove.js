@@ -1,6 +1,6 @@
 /**
  * Driving what is neither a train nor an airship: the pump cart on its rails, the dog sled on the road, and the paddle
- * steamer, the galley, the four sailing ships and the two submarines down their own water. Looks and feel only, as docs/js/drive.js and docs/js/fly.js are: the
+ * steamer, the galley, the sailing ships and the two submarines down their own water. Looks and feel only, as docs/js/drive.js and docs/js/fly.js are: the
  * trip is the order you gave, every day's line you pass is the same night the table turns when you wait, and a trip takes
  * the same days however you drive. Every number is components.json world.rove; the words are tutorial.json wayfinding.rove;
  * the controls are docs/js/roveboard.js.
@@ -29,8 +29,10 @@
   function kindOf(look) {
     if (!look) return null; if (look.shape === 'pump-cart') return 'pump';
     const m = global.GameData.raw.components.vehicleModel.heroes.models[look.hero]; if (!m) return null;
-    return look.shape === 'sled' ? 'sled' : m.paddles ? 'paddles' : m.banks ? 'oars' : m.sculls ? 'sculls' : m.screw ? 'screw' : m.sails ? 'sail' : null;
+    return look.shape === 'sled' ? 'sled' : m.paddles ? 'paddles' : m.banks ? 'oars' : m.sculls ? 'sculls' : m.screw ? 'screw' : m.sails && ready(look.hero) ? 'sail' : null;
   }
+  /** A ship whose `ships` entry says `live` false is built but not yet handed over: she sails herself, as she did, unless the page is asked for with ?rove=on. */
+  const ready = (hero) => { const X = SPEC().kinds.sail.ships[hero]; return !X || X.live !== false || asked === 'on'; };
   const WET = ['paddles', 'oars', 'sculls', 'screw', 'sail'], wet = (kind) => WET.includes(kind), dives = (spec, kind) => !!spec.kinds[kind].dive;
   /** One kind can drive several vessels: what `ships` says of the one worn goes over the kind's own numbers, and over each of its views. */
   function kitOf(spec, kind, hero) {
@@ -402,12 +404,18 @@
       global.VehicleForm.animate(o.vehicle, dt, r.v);
     }
     const inside = () => d.view !== 'outside' && !!v.model;
+    /** A boom that swings over the helm (`duck`): you stand on the side the sail is not, and duck under it as it comes across. How far to the left you are, and how far down. */
+    function across(dt) {
+      const Q = K.duck, t = r.c.trim; if (d.side === undefined) d.side = d.sideTo = 1; if (Math.abs(t) > Q.overAt) d.sideTo = Math.sign(t); d.side += clamp(d.sideTo - d.side, (-dt * 2) / Q.stepS, (dt * 2) / Q.stepS);
+      return [d.side * Q.sideM, -Q.downM * ease(1 - Math.abs(d.side))];
+    }
     /** You at your place, seen from outside; the pump cart's two are its own. */
     function man(dt) {
       if (rail) { if (v.men && v.men[1]) v.men[1].visible = !inside(); return; }
-      const q = node(K.seat), A = K.seatAt; if (!q || !o.driver) return;
+      const q = node(K.seat), A = K.seatAt, step = K.duck ? across(dt) : null; if (!q || !o.driver) return;
       if (!d.driver) { d.driver = o.driver; d.driver.position.copy(q.position); if (A) d.driver.position.add(tmp.set(...A)); d.driverY = d.driver.position.y; d.driver.rotation.set(0, 0, 0); q.parent.add(d.driver); }
       if (deep) d.driver.position.y = d.driverY - 1.5 * ease(clamp(r.s.lid * 1.5, 0, 1));      // down the hatch before it shuts
+      if (step) { const [x, y] = step; d.driver.position.x = q.position.x + K.seatAt[0] + x; d.driver.rotation.x = -y / K.duck.downM * K.duck.bowDeg * DEG; }
       d.driver.visible = !inside() && !(deep && r.s.lid > 0.7); const b = d.driver.userData.body; if (!d.driver.visible || !b) return;
       if (o.kind === 'sled') global.Runabouts.loose(b); global.TownLife.animate(b, { walking: false }, dt); if (o.kind === 'sled') global.Runabouts.stand(THREE, o.vehicle, b);
     }
@@ -442,6 +450,7 @@
     function seat() {
       const V = d.looks(), q = inside() ? node(d.glass() ? K.dive.glass : K.seat) : null; o.fig.updateMatrixWorld(true);
       if (q && d.glass()) return q.parent.localToWorld(tmp.copy(q.position).add(new V3(...K.dive.glassAt)));
+      if (q && K.duck) { const [x, y] = across(0); return q.parent.localToWorld(tmp.copy(q.position).add(new V3(K.seatAt[0] + x, K.seatAt[1] + V.eyeM + y, K.seatAt[2] - (V.backM || 0)))); }
       if (q && K.seatAt) return q.parent.localToWorld(tmp.copy(q.position).add(new V3(K.seatAt[0] - (V.rightM || 0), K.seatAt[1] + V.eyeM - 1.3 * ease(r.s.lid || 0), K.seatAt[2] - (V.backM || 0))));
       if (q) return q.parent.localToWorld(tmp.copy(q.position).add(new V3(V.rightM ? -V.rightM : 0, V.eyeM, -(V.backM || 0))));
       return o.fig.localToWorld(tmp.set(0, V.upM || 0, V.midM === undefined ? 0 : V.midM));

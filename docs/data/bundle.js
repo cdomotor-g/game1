@@ -32558,6 +32558,18 @@ window.GAME_DATA = {
               "full": "cargo",
               "half": "cargo"
             },
+            "rudders": [
+              "rudder"
+            ],
+            "sails": {
+              "turn": {
+                "sail-fore": 26,
+                "sail-main": 20,
+                "jib-1": 9,
+                "jib-2": 9,
+                "staysail": 12
+              }
+            },
             "lamps": {
               "lantern-1": {
                 "colour": "#FFC873",
@@ -36952,9 +36964,51 @@ window.GAME_DATA = {
                 "wind": {
                   "slack": 0.85
                 }
+              },
+              "gullwing": {
+                "live": false,
+                "beamM": 3.4,
+                "halfLongM": 7.2,
+                "topMps": 5.6,
+                "turnDegPerS": 17,
+                "wheelS": 1.1,
+                "gatherS": 2.8,
+                "runOnS": 4,
+                "wind": {
+                  "slack": 0.5
+                },
+                "seatAt": [
+                  0.45,
+                  0,
+                  0
+                ],
+                "duck": {
+                  "sideM": 0.95,
+                  "downM": 0.85,
+                  "bowDeg": 58,
+                  "stepS": 1.1,
+                  "overAt": 0.1
+                },
+                "views": {
+                  "seat": {
+                    "eyeM": 1.75,
+                    "rightM": 0,
+                    "backM": 0.5,
+                    "tall": {
+                      "rightM": 0
+                    }
+                  },
+                  "outside": {
+                    "awayM": 21,
+                    "upM": 3.2,
+                    "tall": {
+                      "awayM": 30
+                    }
+                  }
+                }
               }
             },
-            "$note": "One lever for how much sail, one that swings the sails round to the wind, and a wheel. `ships`: what each of the four changes, by the model it wears; `boiler` gives her smoke and a beat, and she loses less when her sails are badly set."
+            "$note": "One lever for how much sail, one that swings the sails round to the wind, and a wheel. `ships`: what each one changes, by the model it wears, and one with `live` false is not yet the player's to steer (`?rove=on` tries her); `duck` is a boom that swings over the helm: you step across to the side the sail is not, and stoop as it comes over; `boiler` gives her smoke and a beat, and she loses less when her sails are badly set."
           },
           "paddles": {
             "beamM": 6.5,

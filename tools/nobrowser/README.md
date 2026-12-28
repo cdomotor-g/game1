@@ -21,7 +21,7 @@ It needs a display: run everything under `xvfb-run -a` (without it the page gets
 xvfb-run -a node tools/nobrowser/hero-proof.cjs corin-vale /tmp/corin    # a hero, 20 pictures, about two minutes
 xvfb-run -a node tools/nobrowser/forms-proof.cjs athena /tmp/forms    # a hero with two forms: the change by day and night, in another player's view, kept on reload, and off by default
 xvfb-run -a node tools/nobrowser/ground-proof.cjs /tmp/ground [views]    # the ground in the same 21 places: rain, snow, dusk, night, a phone (Q=ground=old the painted one, TIME=1 what each costs)
-xvfb-run -a node tools/nobrowser/sail-proof.cjs /tmp/queen carrion-queen easy hand home   # sail one of the four ships, in easy mode, by the page's keys, home (leave the words off for a game of your own, the crew, out; `tall` is a phone's shape)
+xvfb-run -a node tools/nobrowser/sail-proof.cjs /tmp/queen carrion-queen easy hand home   # sail one of the five ships (gullwing only out of easy mode), in easy mode, by the page's keys, home (leave the words off for a game of your own, the crew, out; `tall` is a phone's shape)
 xvfb-run -a node tools/nobrowser/berth-proof.cjs istanbul,naples all 6 /tmp/berths   # every ship at her berth beside a building site: it fails if anything meets her hull (up to 5 places a run; it takes memory)
 xvfb-run -a node tools/nobrowser/botany-proof.cjs /tmp/plants [film]     # the plant cards (P-119): find, name, use and plant, through the page's own keys
 ```

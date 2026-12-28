@@ -1124,7 +1124,7 @@ drives every railway; `docs/world/cab.html` shows the controls at a phone's size
 designer: *All four, to drive*, 26 Dec 2026, and of the submarines *Both, to drive*, and of the ships *Four ships*, 27 Dec 2026; `?rove=off` is without it). One file of sums and views, `docs/js/rove.js`,
 with seven ways of driving (`kinds`: pump, sled, paddles, oars, sculls, screw, sail), told from the look (its shape, or its hero's `paddles`, `banks` or `sails`); what is
 seen working (dogs, oars, wheels, water, smoke) is `docs/js/runabouts.js`, the controls `docs/js/roveboard.js`.
-Four ships share `kinds.sail`; what one of them does differently is under its `ships`, never in the code. `tools/nobrowser/sail-proof.cjs` sails one in the running game.
+Five ships share `kinds.sail`, Gullwing with `live` false until the designer says (`?rove=on` tries her); what one of them does differently is under its `ships`, never in the code. `tools/nobrowser/sail-proof.cjs` sails one in the running game.
 The two that dive have `docs/js/undersea.js` for what is under the water (bed, weed, fish, light, things lost there). Again
 the table never hears of it: the nights are the nights it always took. `node tools/check-rove.mjs` drives every route.
 

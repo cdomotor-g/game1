@@ -15,14 +15,17 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), read = (f) => 
 const C = JSON.parse(read('data/components.json')), W = C.world, spec = W.rove, places = JSON.parse(read('data/places.json')), words = JSON.parse(read('data/tutorial.json')).wayfinding.rove;
 const g = { GameData: { raw: { components: C } }, location: { search: '' } }; g.window = g;
 for (const f of ['docs/js/journey.js', 'docs/js/rove.js']) new Function('window', 'globalThis', 'document', read(f))(g, g, undefined);
+/* the same with ?rove=on, which also tries a ship that is built but not handed over yet (`live` false): her pieces are checked with the rest */
+const g2 = { GameData: g.GameData, location: { search: '?rove=on' }, Journey: g.Journey }; g2.window = g2; new Function('window', 'globalThis', 'document', read('docs/js/rove.js'))(g2, g2, undefined); const Tried = g2.Rove;
 const { Rove, Journey } = g, HEX = Math.sqrt(3) * W.hexRadius, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 let failed = 0, passed = 0; const check = (name, ok, extra = '') => { if (ok) passed++; else { failed++; if (failed < 25) console.log(`FAIL ${name}${extra ? ` - ${extra}` : ''}`); } };
 
 check('driving them is switched on by the data, and the address can refuse it', Rove.on() === !!spec.live && (g.location.search = '?rove=off', true)); g.location.search = '';
-const looks = C.townLife.traffic.looks, kinds = {}; for (const [id, l] of Object.entries(looks)) if (typeof l === 'object') { const k = Rove.kindOf(l); if (k) (kinds[k] = kinds[k] || []).push(id); }
+const looks = C.townLife.traffic.looks, kinds = {}; for (const [id, l] of Object.entries(looks)) if (typeof l === 'object') { const k = Tried.kindOf(l); if (k) (kinds[k] = kinds[k] || []).push(id); }
 /* a card can wear a model of its own that is driven another way (Traffic.specOf) */
-const models = C.vehicleModel.heroes.models, modes = JSON.parse(read('data/transport.json')).modes, cards = {}; for (const card of JSON.parse(read('data/vehicles.json')).vehicles) { const m = modes.find((x) => x.id === card.mode), l = m && looks[m.look]; if (!l || !models[card.id] || !['hull', 'submarine'].includes(l.shape)) continue; const k = Rove.kindOf({ ...l, hero: card.id }); if (k && !(kinds[k] || []).some((id) => looks[id] && looks[id].hero === card.id)) { cards[card.id] = k; (kinds[k] = kinds[k] || []).push(card.id); } }
+const models = C.vehicleModel.heroes.models, modes = JSON.parse(read('data/transport.json')).modes, cards = {}; for (const card of JSON.parse(read('data/vehicles.json')).vehicles) { const m = modes.find((x) => x.id === card.mode), l = m && looks[m.look]; if (!l || !models[card.id] || !['hull', 'submarine'].includes(l.shape)) continue; const k = Tried.kindOf({ ...l, hero: card.id }); if (k && !(kinds[k] || []).some((id) => looks[id] && looks[id].hero === card.id)) { cards[card.id] = k; (kinds[k] = kinds[k] || []).push(card.id); } }
 for (const k of Object.keys(spec.kinds)) check(`${k}: some look in the game is driven this way`, !!kinds[k]);
+for (const [id, X] of Object.entries(spec.kinds.sail.ships)) check(`${id}: ${X.live === false ? 'waits for the word, and ?rove=on tries her' : 'is the player\'s to sail'}`, Rove.kindOf({ shape: 'hull', hero: id }) === (X.live === false ? null : 'sail') && Tried.kindOf({ shape: 'hull', hero: id }) === 'sail');
 check('nothing on wheels or wings is taken for one of these', !Rove.kindOf(looks.wagon) && !Rove.kindOf(looks.train));
 
 /* a plain player does what the panel says; a careless one goes flat out and stops too late */

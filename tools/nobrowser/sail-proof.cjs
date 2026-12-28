@@ -1,22 +1,22 @@
 #!/usr/bin/env node
 /*
- * Sailing one of the four ships in the running 3D game with no browser (page.cjs), through the page's own button: out from
+ * Sailing one of the ships in the running 3D game with no browser (page.cjs), through the page's own button: out from
  * the landing, from the helm and from outside, and in beside the planks at the other end.
  *
  *   xvfb-run -a node tools/nobrowser/sail-proof.cjs <folder> [card] [easy] [home] [hand] [film] [seed] [p:place] [r:route] [tall]
  *
- * `card` saltreach-pride, ember-coast-trader, red-lantern or carrion-queen; `easy` takes her from easy mode's own card
+ * `card` saltreach-pride, ember-coast-trader, red-lantern, carrion-queen or gullwing (tried with ?rove=on while she is switched off); `easy` takes her from easy mode's own card
  * instead of an ordinary game; `home` sails her back; `hand` sails her on the page's own keys with nobody helping, or the
  * crew do; `film` keeps every frame as frames/00001.png for ffmpeg; without it a picture every five seconds.
  * It fails when she never wears her model, jumps, never comes in or the page throws. Look at every picture.
  */
 const { open } = require('./page.cjs'), fs = require('fs'), path = require('path');
 const out = process.argv[2] || path.join(__dirname, '../../docs/world/proofs/sail'), args = process.argv.slice(3), has = (x) => args.includes(x);
-const card = args.find((a) => /-/.test(a) && !/:/.test(a)) || 'saltreach-pride', easy = has('easy'), home = has('home'), hand = has('hand'), film = has('film'), tall = has('tall'), pick = (k) => { const a = args.find((x) => x.startsWith(`${k}:`)); return a && a.slice(2); }, seed = args.find((a) => /^\d+$/.test(a)) || '6', FPS = 24;
+const CARDS = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/components.json'), 'utf8')).world.rove.kinds.sail.ships), card = args.find((a) => CARDS.includes(a)) || 'saltreach-pride', easy = has('easy'), home = has('home'), hand = has('hand'), film = has('film'), tall = has('tall'), pick = (k) => { const a = args.find((x) => x.startsWith(`${k}:`)); return a && a.slice(2); }, seed = args.find((a) => /^\d+$/.test(a)) || '6', FPS = 24;
 fs.mkdirSync(path.join(out, 'frames'), { recursive: true });
 let bad = 0; const check = (n, ok, x) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${n}${x ? ` - ${x}` : ''}`); if (!ok) bad++; };
 (async () => {
-  const p = await open(easy ? '?easy=on' : `?seed=${seed}&far=1&place=${pick('p') || 'harbour'}`, { w: tall ? 430 : 1280, h: tall ? 860 : 720, touch: tall, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
+  const p = await open(easy ? '?easy=on&rove=on' : `?rove=on&seed=${seed}&far=1&place=${pick('p') || 'harbour'}`, { w: tall ? 430 : 1280, h: tall ? 860 : 720, touch: tall, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
   const W = p.W, cur = () => W.World.current, $ = (q) => W.document.querySelector(q);
   if (easy) { await p.pump(3, 100); const b = [...W.document.querySelectorAll('button')].find((x) => /easy mode/i.test(x.textContent)); check('easy mode is on the front page', !!b); b.click(); }
   for (let k = 0; k < 80 && !cur(); k++) await p.pump(1, 100);

@@ -3,42 +3,50 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 20759.1,
- "overhangAreaMm2": 21.67,
- "overhangShare": 0.00154,
- "worstLeanDeg": 87.9,
+ "volumeMm3": 22246.6,
+ "overhangAreaMm2": 6.12,
+ "overhangShare": 0.00045,
+ "worstLeanDeg": 84.6,
  "overhangSpots": [
-  [
-   [
-    6,
-    24,
-    14
-   ],
-   0.4
-  ],
   [
    [
     -6,
     -36,
     6
    ],
-   0.38
+   0.57
   ],
   [
    [
-    0,
-    14,
-    36
+    4,
+    26,
+    12
    ],
-   0.37
+   0.29
   ],
   [
    [
+    4,
     0,
-    22,
     8
    ],
-   0.35
+   0.28
+  ],
+  [
+   [
+    4,
+    -2,
+    12
+   ],
+   0.28
+  ],
+  [
+   [
+    -4,
+    -34,
+    12
+   ],
+   0.26
   ],
   [
    [
@@ -46,55 +54,47 @@
     -30,
     10
    ],
-   0.35
+   0.26
   ],
   [
    [
-    0,
-    4,
-    46
+    -2,
+    -8,
+    8
    ],
-   0.33
+   0.25
   ],
   [
    [
-    0,
-    8,
-    48
+    -6,
+    -18,
+    12
    ],
-   0.33
-  ],
-  [
-   [
-    -4,
-    -26,
-    20
-   ],
-   0.32
+   0.24
   ]
  ],
  "sizeMm": [
   22.0,
   93.9,
-  60.73
+  61.09
  ],
- "heightMm": 60.73,
- "minZ": -0.0,
+ "heightMm": 61.09,
+ "minZ": -0.001,
  "offTilePoints": 0,
- "maxOverTopMm": 0.0,
- "triangles": 99848,
+ "maxOverTopMm": 0.001,
+ "triangles": 100000,
  "ownMmPerM": 4.175,
  "voxelMm": 0.1,
- "thinResidueShare": 0.00235,
+ "thinResidueShare": 0.00217,
  "nonManifoldAtMesh": 0,
  "file": "tools/blender/ships/print/carrion-queen.stl",
- "bytes": 4992484,
+ "bytes": 5000084,
  "ok": true,
  "scaleMmPerM": 4.175,
  "label": "THE CARRION QUEEN cut under the base, 2.4 mm tall",
- "looseDropped": 25395,
+ "looseDropped": 0,
  "startsInAirVoxels": 0,
- "solidMm3": 21021.3,
+ "solidMm3": 22491.0,
  "leftOut": [
   "carrion-queen-far",
   "wheel"

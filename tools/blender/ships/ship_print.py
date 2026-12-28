@@ -11,6 +11,8 @@ import sys
 
 import bpy  # noqa: F401
 import numpy as np
+from scipy import ndimage as ND
+from scipy.sparse import coo_matrix, csgraph
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "airships"))
@@ -65,12 +67,12 @@ KINDS = {                                      # metres of the ship itself: x ac
         braces=[dict(at=(0, y), turn=t, half=.13, z=(.5, 11.5), posts=[(-1.5, -1.25, .5), (-.2, .2, .5), (1.25 + .3 * (i == 2), 1.5 + .3 * (i == 2), .5)])
                 for i, (y, t) in enumerate(((-6.25, 9), (-3.12, -11), (.35, 8), (4.62, -11), (8.02, 13)))]),
     "carrion-queen": dict(
-        label=["THE CARRION QUEEN"], v=.10, tris=100000, half=(2.55, -12.7, 9.6), drop=("carrion-queen-far", "wheel"),
-        rig=[dict(pieces=("yards-" + n,), y=(-12, 12), at=(0, y), turn=33, thick=.12) for n, y in (("fore", -6.36), ("main", -1.27), ("mizzen", 4.97))],
+        label=["THE CARRION QUEEN"], v=.10, tris=100000, half=(2.55, -12.7, 9.6), drop=("carrion-queen-far", "wheel"), ropes=False,
+        rig=[dict(pieces=("yards-" + n,), y=(-12, 12), at=(0, y), turn=33, thick=.18) for n, y in (("fore", -6.36), ("main", -1.27), ("mizzen", 4.97))],
         hold=dict(rail=[(-9.4, 2.38), (-7.5, 2.10), (-5, 1.84), (-2, 1.68), (0, 1.64), (3, 1.70), (6, 1.98), (9.0, 2.42)], deck=0.66, y=(-9.5, 9.3)),
-        masts=[((0, -6.30, .3), (0, -6.42, 12.75), .27), ((0, -1.30, .3), (0, -1.24, 13.72), .29), ((0, 4.90, .3), (0, 5.05, 12.75), .27)],
+        masts=[((0, -6.30, .3), (0, -6.42, 12.75), .33), ((0, -1.30, .3), (0, -1.24, 13.72), .34), ((0, 4.90, .3), (0, 5.05, 12.75), .33)],
         webs=[dict(half=.20, z=(0, 4.2), posts=[(-11.5, -11.1, 0), (-9.7, -9.0, 0)])],
-        braces=[dict(at=(0, y), turn=33, half=.10, z=(1.0, 13.6), posts=[(-2.7, -2.4, 1.0), (-1.45, -1.2, 1.0), (-.2, .2, 1.0), (1.2, 1.45, 1.0), (2.4, 2.7, 1.0)]) for y in (-6.36, -1.27, 4.97)]),
+        braces=[dict(at=(0, y), turn=33, half=.17, close=.16, z=(1.0, 13.6), posts=[(-2.7, -2.4, 1.0), (-1.45, -1.2, 1.0), (-.2, .2, 1.0), (1.2, 1.45, 1.0), (2.4, 2.7, 1.0)]) for y in (-6.36, -1.27, 4.97)]),
 }
 AP.KINDS.update(KINDS)
 AP.PS.SLOPE_EVERY = 3                          # a wide hull leans out just above the water: the wedge under it steeper than a hall's eaves need
@@ -120,10 +122,32 @@ def load(kind, sk):
     return floated(np.vstack(out)), np.vstack(tri)
 
 
+def unroped(V, T):
+    """The triangles without the rope: every loose piece longer than half a metre whose triangles all have a side under five centimetres is a rope, and at this scale would print as a hair."""
+    _, at = np.unique(np.round(V, 4), axis=0, return_inverse=True)
+    W = at.reshape(-1)[T]
+    n = int(W.max()) + 1
+    e = np.vstack([W[:, :2], W[:, 1:]])
+    _, lab = csgraph.connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)
+    own = lab[W[:, 0]]
+    P = V[T]
+    side = np.sqrt(((P - np.roll(P, 1, axis=1)) ** 2).sum(2)).min(1)
+    k = int(lab.max()) + 1
+    fat, lo, hi = np.zeros(k), np.full((k, 3), 1e9), np.full((k, 3), -1e9)
+    np.maximum.at(fat, own, side)
+    np.minimum.at(lo, own, P.min(1))
+    np.maximum.at(hi, own, P.max(1))
+    rope = (fat < .05) & (np.linalg.norm(hi - lo, axis=1) > .5)
+    print("PRINT ropes left out: %d" % int((rope & (fat > 0)).sum()), flush=True)
+    return V, T[~rope[own]]
+
+
 def rigged(kind, sk):
     """The model afloat, every sail and spar braced round (`rig` above), pressed flat about its own line and made a slab, the masts thickened."""
     turned = sorted({p for r in sk["rig"] for p in r["pieces"]})
     parts = [real_load(kind, dict(sk, drop=tuple(sk["drop"]) + tuple(turned)))]
+    if sk.get("ropes") is False:
+        parts = [unroped(*parts[0])]
     names = [o.name for o in bpy.data.objects if o.type == "MESH"]
     for r in sk["rig"]:
         th, sq = r.get("thick", .10), r.get("squash", .35)
@@ -161,6 +185,18 @@ def brace(g, w):
     for s0, s1, zs in w["posts"]:
         line = np.minimum(line, zs + AP.UP * np.maximum(0, np.maximum(s0 - along, along - s1)))
     i, j = np.where(off <= w["half"])
+    if "close" in w:                                                               # a sail torn to ribbons: its small holes and slits closed, so no rag is left hanging by a thread
+        r = max(1, int(round(w["close"] * K / g.v)))
+        s = np.round(along[i, j] * K / g.v).astype(int)
+        s -= s.min() - r - 1
+        up = np.where((Z >= w["z"][0]) & (Z <= w["z"][1]))[0]
+        flat = np.zeros((s.max() + r + 2, len(up) + 2 * r + 2), bool)
+        for q in range(len(up)):
+            np.logical_or.at(flat[:, q + r + 1], s, g.S[i, j, up[q]])
+        a, b = np.mgrid[-r:r + 1, -r:r + 1]
+        flat = ND.binary_fill_holes(ND.binary_closing(flat, structure=a * a + b * b <= r * r + 1))
+        for q in range(len(up)):
+            g.S[i, j, up[q]] |= flat[s, q + r + 1]
     col = g.S[i, j]
     over = np.logical_or.accumulate(col[:, ::-1], axis=1)[:, ::-1]
     g.S[i, j] = col | (over & (Z[None] >= line[i, j][:, None]) & (Z >= w["z"][0]) & (Z <= w["z"][1]))

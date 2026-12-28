@@ -87,10 +87,13 @@ Built from their sheets, and **in the game since 27 Dec 2026**, on the designer'
 - **The Carrion Queen's rags are cut as shape**, not as a see-through picture, so nothing has to be sorted on a phone.
 - Three files are over the 1.25 MB the first two kept to; the rigging is the weight.
 - **Prints:** one watertight piece each, nothing starting in mid-air. An open-planked hull printed as bare ribs until `hold()` in
-  `ship_print.py` filled it; yards and bows stand on thin webs. The STLs are in `docs/models/ships/`. The Carrion Queen's is fragile: many fine bits of her rigging were too thin to keep. Nobody has printed any yet.
+  `ship_print.py` filled it; yards and bows stand on thin webs. The STLs are in `docs/models/ships/`. The Carrion Queen's was fragile until 29 Dec 2026:
+  now all her rope is left out (`ropes=False`), her masts, sails and webs are about half a millimetre thicker, and the small holes in her rags are closed (`close`). No loose bits are dropped any more (25,395 before). Nobody has printed any yet.
 - Tried in a private copy of the game at Istanbul, Venice and the harbour with `ships-proof.cjs`: moored, away, near and far, dusk and night.
-- **Still off:** the Red Lantern's hull is browner than drawn, and the Carrion Queen's red bottom hides below the water.
-  Not corrected when she went live.
+- **Red Lantern's colours (29 Dec 2026):** her hull is the honey-gold and her sails the red of the approved sheet; before, the game's light turned both brown.
+- **Still off:** the Carrion Queen's red bottom hides below the water.
+- **Gullwing's steering (29 Dec 2026):** built on `kinds.sail`, **switched off** (`ships.gullwing.live` false) and left out of easy mode until the designer says; `?rove=on` tries her.
+  Her main boom swings over the helm, so the helmsman stands on the side the sail is not and ducks as it comes across (`duck`).
 - **Berths (29 Dec 2026):** a boat lies clear of buildings, building sites, and dug ground, loose stone and landings standing in the shallows, in every town;
   `tools/nobrowser/berth-proof.cjs` measures it.
 
