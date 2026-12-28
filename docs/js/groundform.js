@@ -615,5 +615,30 @@ ${extra || ''}`;
     return g;
   }
 
-  global.GroundForm = { on, kit, country, ground, way, strip, bits, tick, noise };
+  /* ---------------------------------------------------------------- ground a model brings with it */
+
+  /**
+   * The banks and slopes built into a model (the castle's ditch, the hill over the maze) as meshes of their own, on the
+   * model's own corners, so they can wear the land they stand on instead of a flat painted green. `tile` is the ground's
+   * square in the model's picture, [u0, v0, u1, v1]. Hands back a function: given the land's material it puts it on them,
+   * given nothing it puts the model's own back.
+   */
+  function earth(THREE, root, tile) {
+    const found = [], [u0, v0, u1, v1] = tile;
+    root.traverse((o) => { if (o.isMesh && o.name === 'model' && o.geometry.index && o.geometry.attributes.uv) found.push(o); });
+    const own = found.map((o) => {
+      const g = o.geometry, uv = g.attributes.uv, all = g.index, land = [], rest = [];
+      for (let i = 0; i < all.count; i += 3) {
+        const a = all.getX(i), b = all.getX(i + 1), c = all.getX(i + 2), u = (uv.getX(a) + uv.getX(b) + uv.getX(c)) / 3, v = (uv.getY(a) + uv.getY(b) + uv.getY(c)) / 3;
+        (u > u0 && u < u1 && v > v0 && v < v1 ? land : rest).push(a, b, c);
+      }
+      if (!land.length) return null;
+      const geo = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'uv', 'color']) if (g.attributes[k]) geo.setAttribute(k, g.attributes[k]);
+      geo.setIndex(land); g.setIndex(rest);
+      const mesh = new THREE.Mesh(geo, o.material); mesh.name = 'model-earth'; o.add(mesh); return { mesh, was: o.material };
+    }).filter(Boolean);
+    return (m) => { for (const x of own) x.mesh.material = m || x.was; };
+  }
+
+  global.GroundForm = { on, kit, country, ground, way, strip, bits, tick, noise, earth };
 })(typeof window !== 'undefined' ? window : globalThis);

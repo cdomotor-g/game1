@@ -125,6 +125,39 @@
     return parchmentTex;
   }
 
+  /**
+   * On ground that looks like ground a sheet has no cut edge: it frays into the land round it (components.json
+   * world.unknown.fray), except where the next hex of the road is blank too. How far in from an edge that frays each
+   * corner of the sheet lies is worked out here; the shader tears the rim with the ground's own slow noise.
+   */
+  function rim(THREE, g, radius, c, joined) {
+    const p = g.attributes.position, d = new Float32Array(p.count), across = (radius * Math.sqrt(3)) / 2;
+    for (let i = 0; i < p.count; i++) {
+      let near = 1e3;
+      for (let k = 0; k < 6; k++) {
+        const a = ((k + 0.5) * Math.PI) / 3, nz = Math.sin(a);
+        if ((nz < -0.99 && joined.out) || (nz > 0.99 && joined.back)) continue;
+        near = Math.min(near, across - (p.getX(i) - c.x) * Math.cos(a) - (p.getZ(i) - c.z) * nz);
+      }
+      d[i] = near;
+    }
+    g.setAttribute('aRim', new THREE.BufferAttribute(d, 1));
+  }
+  function frayed(THREE, m, noise, F) {
+    m.transparent = true; m.alphaTest = 0.02;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTorn = { value: noise };
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRim; varying vec3 vRim;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRim = vec3(position.x, aRim, position.z);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uTorn; varying vec3 vRim;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+  { float t = texture2D(uTorn, vRim.xz / 61.0).g * 0.6 + texture2D(uTorn, vRim.zx / 17.0).b * 0.4;
+    diffuseColor.a *= smoothstep(0.0, ${Number(F.softM).toFixed(2)}, vRim.y - smoothstep(0.25, 0.75, t) * ${Number(F.reachM).toFixed(2)}); }`);
+    };
+    m.customProgramCacheKey = () => `parchment|${F.softM}|${F.reachM}`;
+    return m;
+  }
+
   /** A hexagon's outline drawn over the ground (`dash` > 0 draws it as a dotted line). */
   function outline(THREE, pts, colour, opacity, dash) {
     const g = new THREE.BufferGeometry();
@@ -216,7 +249,8 @@
    *   known hex has to be painted in its terrain's wash), spec (components.json
    *   world.unknown), colours { tallow, soot, rock(code), cloth, terrain(code) },
    *   monster(lair, at) -> { group, pick } (the page's cut-out of the monster's
-   *   plate), tag(text, at) -> { group, pick } (a name board on a stake).
+   *   plate), tag(text, at) -> { group, pick } (a name board on a stake), torn (the ground's slow noise, when the land
+   *   is drawn as ground and a blank sheet frays into it; null keeps its edge cut).
    * Returns { group, pick }.
    */
   function stand(o) {
@@ -228,7 +262,10 @@
       const c = centreOf(x.step);
       if (!x.known) {
         /* blank parchment, the grid showing, the road dotted across it */
-        const sheet = new THREE.Mesh(hexSheet(THREE, radius, c, heightAt, spec.lift, cuts), new THREE.MeshLambertMaterial({ map: parchment(THREE, colours.tallow, colours.soot) }));
+        const blank = (step) => list.some((q) => q.step === step && !q.known);
+        const cut = hexSheet(THREE, radius, c, heightAt, spec.lift, cuts), page = new THREE.MeshLambertMaterial({ map: parchment(THREE, colours.tallow, colours.soot) });
+        if (o.torn && spec.fray) { rim(THREE, cut, radius, c, { out: blank(x.step + 1), back: blank(x.step - 1) }); frayed(THREE, page, o.torn, spec.fray); }
+        const sheet = new THREE.Mesh(cut, page);
         sheet.receiveShadow = true;
         sheet.userData = { kind: 'unknown', step: x.step, hex: x.hex };
         group.add(sheet);

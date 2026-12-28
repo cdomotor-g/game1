@@ -35567,6 +35567,12 @@ window.GAME_DATA = {
           "gateM": 4.6,
           "pathWidthM": 3
         },
+        "earth": [
+          0.875,
+          0.5,
+          1,
+          0.625
+        ],
         "gate": {
           "openDeg": 76,
           "halfM": 5.2,
@@ -35669,6 +35675,12 @@ window.GAME_DATA = {
           "ditchHalfM": 24.3,
           "pathWidthM": 3.4
         },
+        "earth": [
+          0.375,
+          0.5,
+          0.5,
+          0.625
+        ],
         "walk": 0.6,
         "reach": {
           "m": 2.2,
@@ -37736,13 +37748,17 @@ window.GAME_DATA = {
         }
       },
       "unknown": {
-        "$note": "The road out of a place as one seat knows it (docs/js/unknownground.js, ADVENTURE.md step 4). A hex of the road your hero has not walked is blank parchment laid `lift` metres over the ground, cut `cuts` times a side so it follows the hills, its edge at gridOpacity and the road dotted across it in dashes `roadDash` long; a walked hex shows the ground with its edge at knownGridOpacity. What a roll left stands `across` metres east (+) or west (-) of the road and `along` metres up it from the middle of its hex: a lair as its monster's plate, `height` tall at `aspect`; a cave mouth as a mound `radius` across and `height` high with an arch `mouth` wide; a trace as a cairn of stones `stone` across with a stake `stake` tall. `tagAt` is how high the name board stands. Your hero stands on the hex they are on, `heroAcross` east of the road.",
+        "$note": "The road out of a place as one seat knows it (docs/js/unknownground.js, ADVENTURE.md step 4). A hex of the road your hero has not walked is blank parchment laid `lift` metres over the ground, cut `cuts` times a side so it follows the hills, its edge at gridOpacity and frayed into the land where the land is drawn as ground (`fray`: torn up to `reachM` in, soft over `softM`), and the road dotted across it in dashes `roadDash` long; a walked hex shows the ground with its edge at knownGridOpacity. What a roll left stands `across` metres east (+) or west (-) of the road and `along` metres up it from the middle of its hex: a lair as its monster's plate, `height` tall at `aspect`; a cave mouth as a mound `radius` across and `height` high with an arch `mouth` wide; a trace as a cairn of stones `stone` across with a stake `stake` tall. `tagAt` is how high the name board stands. Your hero stands on the hex they are on, `heroAcross` east of the road.",
         "lift": 0.3,
         "cuts": 10,
         "gridOpacity": 0.55,
         "knownGridOpacity": 0.3,
         "roadDash": 2.2,
         "roadOpacity": 0.6,
+        "fray": {
+          "reachM": 9,
+          "softM": 2.5
+        },
         "heroAcross": 3,
         "lair": {
           "across": 9,

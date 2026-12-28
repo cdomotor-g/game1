@@ -976,6 +976,8 @@
       groundMeshes.set(key, mesh);
       return mesh;
     }
+    /** What the land here is drawn in, for the banks and slopes a building brings with it; null where it is a painting. */
+    const landLook = () => { const m = ground && groundMesh(); return m && m.name === 'ground-land' ? m.material : null; };
     /**
      * The ground's material with every cover's close-up surface laid over the
      * painting (data/ground.json detail): the splat says how much of each cover
@@ -1598,7 +1600,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function standCastle() {
       if (!castleAt) { if (castle) { castle.group.visible = false; castleGone(); } return; }
       if (!castle) castle = global.Castle.create(THREE, { ...(t.books && global.Library ? { C: global.Library.furnish(D.raw.castle), furniture: D.raw.library.spots.map((s) => ({ name: `put_${s.id}`, rooms: [s.room], make: (X) => global.Library.lectern(X, s, D.raw.castle.rooms.find((r) => r.id === s.room).floor) })) } : { C: D.raw.castle }), spec: w.castle, base: 'models/castle/', renderer, TownLife: global.TownLife, people: me().peopleId, weathered, phone: onPhone, onOutside: () => build() });
-      castle.place(castleAt); castle.group.visible = true;
+      castle.place(castleAt); castle.group.visible = true; castle.wear(landLook());
       stage.add(castle.group); picks.push(...castle.picks);
       castle.sync(global.Keep ? global.Keep.view(t, seat) : null);
       wayFrom(castleOut(0, 0, w.castle.site.gateM - 0.4), w.castle.site.pathWidthM);
@@ -1679,7 +1681,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function standMaze() {
       if (!mazeAt) { if (maze) maze.group.visible = false; return; }
       if (!maze) maze = global.Labyrinth.create(THREE, { D: D.raw.labyrinth, spec: w.labyrinth, base: 'models/labyrinth/', renderer, seed: t.seed, weathered, phone: onPhone, onOutside: () => build() });
-      maze.place(mazeAt); maze.group.visible = true;
+      maze.place(mazeAt); maze.group.visible = true; maze.wear(landLook());
       stage.add(maze.group); picks.push(...maze.picks);
       wayFrom(mazeOut(0, 0, w.labyrinth.site.gateM), w.labyrinth.site.pathWidthM);
     }
@@ -2573,7 +2575,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         return { group: c.group, pick: [] };
       };
       const made = UG.stand({
-        THREE, list: roadKnown, centreOf: roadCentre, radius: R, heightAt: H, flat: !ground, spec,
+        THREE, list: roadKnown, centreOf: roadCentre, radius: R, heightAt: H, flat: !ground, spec, torn: landLook() ? global.GroundForm.noise(THREE) : null,
         colours: {
           tallow: ((pal.paper || {}).tallow || {}).hex || w.sky.day, soot: ((pal.ink || {}).soot || {}).hex || w.sky.night,
           cloth: ((pal.inks || {}).oxide || {}).hex || w.sky.dusk, terrain: (code) => terrainColour(code), rock: () => new THREE.Color(terrainColour('mountain')).multiplyScalar(1.05).getHex(),

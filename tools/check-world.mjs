@@ -160,6 +160,10 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check('every kind of ground says how it looks, how high it stands and what grows on it', ids.every((id) => R.covers[id] && R.bits.covers[id] && box.GroundSurfaces[id] && box.GroundSurfaces[id].metres > 0), ids.filter((id) => !(R.covers[id] && R.bits.covers[id] && box.GroundSurfaces[id])).join(', '));
   check('every detail level sizes the realistic ground and what stands on it, the lightest least', levels.every((l) => R.levels[l] && R.bits.levels[l]) && R.levels[levels[0]].colour <= R.levels[levels[levels.length - 1]].colour && R.bits.levels[levels[0]].reachM < R.bits.levels[levels[levels.length - 1]].reachM);
   const heavy = levels.map((l) => [l, ids.reduce((sum, id) => sum + [`${id}-colour-${R.levels[l].colour}.webp`, `${id}-height-${R.levels[l].colour}.webp`].reduce((t, f) => t + (shelf.includes(f) ? readFileSync(join(dir, f)).length : 0), 0), 0)]);
+  /* the banks a model brings with it wear the land: the square named in components.json is still the one its builder paints `ground` in */
+  const W = D.raw.components.world, tile = (f) => { const [a, b, c, d] = readFileSync(join(ROOT, 'tools/blender', f), 'utf8').match(/"ground": \((\d+), (\d+), (\d+), (\d+)\)/).slice(1).map((v) => v / 512); return [a, 1 - d, c, 1 - b].join(); };
+  check('the castle\'s banks and the hill over the maze know which part of their picture is ground', W.castle.earth.join() === tile('build_castle.py') && W.labyrinth.earth.join() === tile('labyrinth_kit.py'), `${tile('build_castle.py')} | ${tile('labyrinth_kit.py')}`);
+  check('a blank sheet of the road frays into the land well inside its own middle', W.unknown.fray.reachM > 0 && W.unknown.fray.softM > 0 && W.unknown.fray.reachM + W.unknown.fray.softM < (W.hexRadius || 30) / 2, JSON.stringify(W.unknown.fray));
   check('all nine surfaces together weigh under 1.2 MB on a phone', heavy[0][1] < 1.2e6, `${(heavy[0][1] / 1e6).toFixed(2)} MB`);
 }
 { // the ground's surfaces, and the road's track: each draws, and far off is still the wash it is laid over

@@ -265,6 +265,7 @@
 
     /* ---- the gate, out of doors */
     function dressOut(root) {
+      if (global.GroundForm && S.earth) { st.wear = global.GroundForm.earth(THREE, root, S.earth); st.wear(st.land); }
       for (const [i, s] of [[0, -1], [1, 1]]) { const leaf = root.getObjectByName(`leaf_${i}`); if (leaf) leaf.rotation.y = s * S.gate.openDeg * D2R; }
       root.updateMatrixWorld(true);
       root.traverse((o) => { if (/^torch_/.test(o.name)) { const f = fire(group, ...o.position.toArray(), 0.62); f.out = true; f.g.scale.set(3.4, 3.4, 1); } if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData = { ...o.userData, kind: 'labyrinth', do: 'far' }; picks.push(o); if (o.material) { o.material.envMapIntensity = 0; if (opts.weathered) opts.weathered(o.material); } } });
@@ -326,6 +327,8 @@
       scene, holder, group, picks, maze, walker: W, spec: { organ: false }, lift, solid, reach, guest, fromChamber, near, walk, stand, update, outdoors, render, show, matrix: mat, line,
       get ready() { return st.ready; }, get outside() { return st.outside; }, get failed() { return st.failed; }, get at() { return st.at; }, get room() { return { inner: maze.cells[st.room].kind === 'chamber' ? [12, 12] : [D.roomM * 2, D.cellM], h: D.wallM }; }, get thread() { return threadLong(); },
       onReady(cb) { if (st.ready) cb(); else if (!st.failed) st.wait.push(cb); },
+      /** Its own banks and slopes in the land's material, or, given nothing, as they were made (docs/js/groundform.js earth). */
+      wear(m) { st.land = m || null; if (st.wear) st.wear(st.land); },
       place(s) { mat.makeRotationY(s.yaw).setPosition(s.x, s.level + S.site.overPadM, s.z); group.matrix.copy(mat); holder.matrix.copy(mat); group.updateMatrixWorld(true); holder.updateMatrixWorld(true); },
       quit() { st.at = null; line.length = 0; drawThread(); },
       /** Lift the ceilings off and light it evenly, to be looked at from above. */

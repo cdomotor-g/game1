@@ -119,6 +119,7 @@
 
     /* ---- out of doors */
     function dressOut(root) {
+      if (global.GroundForm && S.earth) { st.wear = global.GroundForm.earth(THREE, root, S.earth); st.wear(st.land); }
       root.updateMatrixWorld(true);
       root.traverse((o) => { if (o.name) O[o.name] = o; if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData = { ...o.userData, kind: 'castle', do: 'far' }; picks.push(o); if (o.material) { o.material.envMapIntensity = 0; if (opts.weathered) opts.weathered(o.material); } } });
       group.add(root);
@@ -317,6 +318,8 @@
       get ready() { return st.ready; }, get outside() { return st.outside; }, get failed() { return st.failed; }, get at() { return st.at; },
       onReady(cb) { if (st.ready) cb(); else if (!st.failed) st.wait.push(cb); },
       /** Stand it on its place: `level` is the height of the pad. */
+      /** Its own banks and slopes in the land's material, or, given nothing, as they were made (docs/js/groundform.js earth). */
+      wear(m) { st.land = m || null; if (st.wear) st.wear(st.land); },
       place(s) { mat.makeRotationY(s.yaw).setPosition(s.x, s.level + S.site.overPadM, s.z); group.matrix.copy(mat); holder.matrix.copy(mat); group.updateMatrixWorld(true); holder.updateMatrixWorld(true); },
       matrix: mat, near, get view() { return st.view; },
       quit() { st.at = null; st.show = null; },

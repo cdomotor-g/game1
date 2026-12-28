@@ -890,7 +890,11 @@ each cover's `surface` pattern from `docs/js/surfaces.js`, blended by `Ground.sp
 with pen hatching on steep slopes. Keep both working; `tools/check-world.mjs` checks
 them. `tools/nobrowser/ground-proof.cjs` photographs the same twenty-one places in any
 weather, on a desk or a phone (`TIME=1` says what each costs to draw) - look at it
-before shipping a change here.
+before shipping a change here. Nothing may lie on that ground as a flat, straight-edged
+sheet: a model that brings its own banks (the castle's ditch, the hill over the maze)
+names the ground's square of its picture (`components.json` `earth`) and
+`GroundForm.earth` puts the land's own material on it, and a blank sheet of unwalked
+road frays into the land at its rim (`world.unknown.fray`).
 
 The ways people wear between a town's buildings are drawn the same way:
 `components.json world.paths` says how wide and how worn, `TownLife.paths`

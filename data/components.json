@@ -2216,6 +2216,7 @@
       "live": true,
       "minotaur": { "live": false, "$note": "The Minotaur at home in the round chamber (P-125, PROPOSED; words and gates in data/labyrinth.json minotaur; docs/js/hero.js, docs/js/quests.js). Built 28 Dec 2026 and switched off: `live` true sets every new game on the 3D page that has the maze with him. ?minotaur=on tries it in one new game now, and ?minotaur=off starts one without him. A game kept from before plays on as it was." },
       "site": { "padHalfM": 14, "blendM": 9, "wetMost": 0.2, "orderM": 0.5, "overPadM": 0.7, "clearM": 17, "gateM": 4.6, "pathWidthM": 3 },
+      "earth": [0.875, 0.5, 1, 0.625],
       "gate": { "openDeg": 76, "halfM": 5.2, "faceM": 1.7, "backM": -6.4, "porchM": 2.45, "columnM": 1.8, "stepsM": 3.4, "stepHalfM": 2.8, "hill": [9.5, 6.6, 8.3, 5.2] },
       "walk": 0.62,
       "paint": { "rust": "#8c4a36", "slate": "#5e6e7a", "at": 0.86, "chamber": [118, 152, 180, 208, 242] },
@@ -2239,6 +2240,7 @@
       "live": true,
       "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?castle=off starts one without it. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
       "site": { "padHalfM": 27, "blendM": 9, "wetMost": 0.2, "orderM": 0.5, "overPadM": 0.62, "clearM": 30, "gateM": 31.4, "ditchHalfM": 24.3, "pathWidthM": 3.4 },
+      "earth": [0.375, 0.5, 0.5, 0.625],
       "walk": 0.6,
       "reach": { "m": 2.2, "deg": 28 },
       "gone": { "bookcase": "bookcase", "tun": "tun", "tun_back": "tun" },
@@ -2450,8 +2452,8 @@
       "board": { "party": 0.95, "ring": 14, "courseWidth": 16 }
     },
     "unknown": {
-      "$note": "The road out of a place as one seat knows it (docs/js/unknownground.js, ADVENTURE.md step 4). A hex of the road your hero has not walked is blank parchment laid `lift` metres over the ground, cut `cuts` times a side so it follows the hills, its edge at gridOpacity and the road dotted across it in dashes `roadDash` long; a walked hex shows the ground with its edge at knownGridOpacity. What a roll left stands `across` metres east (+) or west (-) of the road and `along` metres up it from the middle of its hex: a lair as its monster's plate, `height` tall at `aspect`; a cave mouth as a mound `radius` across and `height` high with an arch `mouth` wide; a trace as a cairn of stones `stone` across with a stake `stake` tall. `tagAt` is how high the name board stands. Your hero stands on the hex they are on, `heroAcross` east of the road.",
-      "lift": 0.3, "cuts": 10, "gridOpacity": 0.55, "knownGridOpacity": 0.3, "roadDash": 2.2, "roadOpacity": 0.6, "heroAcross": 3,
+      "$note": "The road out of a place as one seat knows it (docs/js/unknownground.js, ADVENTURE.md step 4). A hex of the road your hero has not walked is blank parchment laid `lift` metres over the ground, cut `cuts` times a side so it follows the hills, its edge at gridOpacity and frayed into the land where the land is drawn as ground (`fray`: torn up to `reachM` in, soft over `softM`), and the road dotted across it in dashes `roadDash` long; a walked hex shows the ground with its edge at knownGridOpacity. What a roll left stands `across` metres east (+) or west (-) of the road and `along` metres up it from the middle of its hex: a lair as its monster's plate, `height` tall at `aspect`; a cave mouth as a mound `radius` across and `height` high with an arch `mouth` wide; a trace as a cairn of stones `stone` across with a stake `stake` tall. `tagAt` is how high the name board stands. Your hero stands on the hex they are on, `heroAcross` east of the road.",
+      "lift": 0.3, "cuts": 10, "gridOpacity": 0.55, "knownGridOpacity": 0.3, "roadDash": 2.2, "roadOpacity": 0.6, "fray": { "reachM": 9, "softM": 2.5 }, "heroAcross": 3,
       "lair": { "across": 9, "height": 5.2, "aspect": 0.8 },
       "cave": { "across": -12, "along": 4, "radius": 5.5, "height": 3.6, "mouth": 1.9, "tagAt": 5.2 },
       "trace": { "across": 7, "along": -9, "stone": 0.55, "stake": 2.2, "tagAt": 3.2 }
