@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 2387.0,
+ "overhangAreaMm2": 2.33,
+ "overhangShare": 0.00158,
+ "worstLeanDeg": 89.8,
+ "overhangSpots": [
+  [
+   [
+    0,
+    -2,
+    30
+   ],
+   0.28
+  ],
+  [
+   [
+    -2,
+    -2,
+    30
+   ],
+   0.26
+  ],
+  [
+   [
+    2,
+    0,
+    32
+   ],
+   0.12
+  ],
+  [
+   [
+    -4,
+    -2,
+    32
+   ],
+   0.12
+  ],
+  [
+   [
+    0,
+    0,
+    30
+   ],
+   0.12
+  ],
+  [
+   [
+    -4,
+    0,
+    32
+   ],
+   0.11
+  ],
+  [
+   [
+    2,
+    -2,
+    32
+   ],
+   0.11
+  ],
+  [
+   [
+    -2,
+    0,
+    30
+   ],
+   0.11
+  ]
+ ],
+ "sizeMm": [
+  16.23,
+  18.74,
+  36.59
+ ],
+ "heightMm": 36.59,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 41704,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 17.589,
+ "thinResidueShare": 0.01008,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 1744.2,
+ "prunedMm3": 0.012,
+ "seconds": 14.8,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/watchtower.stl",
+ "bytes": 2085284,
+ "ok": true
+}

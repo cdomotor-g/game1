@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3741.5,
+ "overhangAreaMm2": 0.99,
+ "overhangShare": 0.00058,
+ "worstLeanDeg": 81.7,
+ "overhangSpots": [
+  [
+   [
+    -4,
+    -2,
+    10
+   ],
+   0.15
+  ],
+  [
+   [
+    6,
+    -2,
+    10
+   ],
+   0.13
+  ],
+  [
+   [
+    6,
+    -14,
+    10
+   ],
+   0.11
+  ],
+  [
+   [
+    2,
+    -2,
+    8
+   ],
+   0.1
+  ],
+  [
+   [
+    -4,
+    -14,
+    10
+   ],
+   0.08
+  ],
+  [
+   [
+    6,
+    -2,
+    12
+   ],
+   0.06
+  ],
+  [
+   [
+    -4,
+    -16,
+    12
+   ],
+   0.05
+  ],
+  [
+   [
+    -4,
+    -2,
+    12
+   ],
+   0.05
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  32.19,
+  19.6
+ ],
+ "heightMm": 19.6,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 41072,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 14.376,
+ "thinResidueShare": 0.00793,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 1813.8,
+ "prunedMm3": 0.0,
+ "seconds": 8.8,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/sawmill.stl",
+ "bytes": 2053684,
+ "ok": true
+}

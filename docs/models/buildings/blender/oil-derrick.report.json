@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3482.4,
+ "overhangAreaMm2": 3.72,
+ "overhangShare": 0.00174,
+ "worstLeanDeg": 90.0,
+ "overhangSpots": [
+  [
+   [
+    -4,
+    -10,
+    6
+   ],
+   0.61
+  ],
+  [
+   [
+    -4,
+    -8,
+    6
+   ],
+   0.45
+  ],
+  [
+   [
+    -4,
+    -6,
+    6
+   ],
+   0.38
+  ],
+  [
+   [
+    -4,
+    6,
+    4
+   ],
+   0.24
+  ],
+  [
+   [
+    -4,
+    -4,
+    4
+   ],
+   0.19
+  ],
+  [
+   [
+    4,
+    6,
+    4
+   ],
+   0.19
+  ],
+  [
+   [
+    4,
+    -4,
+    4
+   ],
+   0.18
+  ],
+  [
+   [
+    6,
+    4,
+    18
+   ],
+   0.11
+  ]
+ ],
+ "sizeMm": [
+  39.53,
+  32.19,
+  26.3
+ ],
+ "heightMm": 26.3,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 44892,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 30.397,
+ "thinResidueShare": 0.03263,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 931.7,
+ "prunedMm3": 0.01,
+ "seconds": 43.5,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/oil-derrick.stl",
+ "bytes": 2244684,
+ "ok": true
+}

@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3526.7,
+ "overhangAreaMm2": 2.5,
+ "overhangShare": 0.00139,
+ "worstLeanDeg": 84.0,
+ "overhangSpots": [
+  [
+   [
+    0,
+    -2,
+    6
+   ],
+   0.73
+  ],
+  [
+   [
+    -2,
+    -2,
+    6
+   ],
+   0.7
+  ],
+  [
+   [
+    -8,
+    8,
+    12
+   ],
+   0.18
+  ],
+  [
+   [
+    6,
+    -2,
+    12
+   ],
+   0.17
+  ],
+  [
+   [
+    -8,
+    -2,
+    12
+   ],
+   0.16
+  ],
+  [
+   [
+    6,
+    8,
+    12
+   ],
+   0.15
+  ],
+  [
+   [
+    -8,
+    2,
+    18
+   ],
+   0.04
+  ],
+  [
+   [
+    2,
+    0,
+    10
+   ],
+   0.01
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  32.19,
+  20.3
+ ],
+ "heightMm": 20.3,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 44482,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 21.505,
+ "thinResidueShare": 0.01341,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 1603.3,
+ "prunedMm3": 0.002,
+ "seconds": 23.9,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/barracks.stl",
+ "bytes": 2224184,
+ "ok": true
+}
