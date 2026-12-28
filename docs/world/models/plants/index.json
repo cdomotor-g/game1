@@ -387,6 +387,29 @@
    0.64
   ]
  },
+ "hawthorn": {
+  "form": "shrub",
+  "variants": 3,
+  "triangles": {
+   "near": {
+    "wood": 1330,
+    "leaf": 1040,
+    "bloom": 312,
+    "twig": 350
+   },
+   "mid": {
+    "wood": 267,
+    "leaf": 260,
+    "bloom": 78,
+    "twig": 110
+   }
+  },
+  "kB": 1625,
+  "pictureMB": [
+   3.21,
+   0.9
+  ]
+ },
  "heliconia": {
   "form": "palm",
   "variants": 3,
@@ -432,17 +455,17 @@
   "variants": 3,
   "triangles": {
    "near": {
-    "wood": 894,
+    "wood": 1225,
     "leaf": 880,
     "twig": 203
    },
    "mid": {
-    "wood": 232,
+    "wood": 475,
     "leaf": 240,
     "twig": 110
    }
   },
-  "kB": 1123,
+  "kB": 1175,
   "pictureMB": [
    2.26,
    0.64

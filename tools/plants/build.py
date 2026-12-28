@@ -42,9 +42,11 @@ def tree(R, rand):
     if 'dark' in R: d_, w_ = R['dark']; tint = lambda p, _r: np.ones(3) * (w_ + (1 - w_) * np.clip((_r - d_ * .6) / (d_ * .4), 0, 1))  # a birch's thin wood is dark
     if 'swell' in R: q = np.array(R['swell']); n_ = len(np.arange(0, np.linalg.norm(np.diff(trunks[0], axis=0), axis=1).sum() + R.get('step', .028) * .5, R.get('step', .028))); r[:n_] = np.maximum(r[:n_], np.interp(pos[:n_, 1], q[:, 0], q[:, 1]))  # a bottle is as fat as it is told
     dome = R['trunk'] * 1.2 * k if 'swell' in R else None
+    if 'fins' in R: tint = lambda p, _r: np.ones(3) * (.46 + .54 * np.clip(p[1] / (R['fins'][1] * k), 0, 1) ** .9)  # the trunk stands in the shade of its own buttresses
     side = lambda big, few: (lambda a: max(3 if few else 4, min(R.get('sides', 0) - (few and R['sides'] < 9) if a > R['trunk'] * R.get('sides_at', 1.05) and 'sides' in R else big, int(round(a / R['trunk'] * big + 2.2)))))
     ph = rand.uniform(0, 6)
     out = dict(near=dict(wood=G.wood(pos, par, r, R.get('fine', .006), side(9, 0), .006, R['flare'], R.get('bark_v', 4.6), tint, roots=R.get('roots', 5), phase=ph, dome=dome, foot=R.get('foot', .12))), mid=dict(wood=G.wood(pos, par, r, R.get('mid_fine', min(.012, R['trunk'] * .62)), side(5, 1), .014, R['flare'] * (.6 if R['flare'] < 1 else 1), R.get('bark_v', 4.6), tint, roots=R.get('roots', 5), phase=ph, dome=dome, foot=R.get('foot', .12))))
+    for lv in out if 'fins' in R else (): n_, tall_, reach_ = R['fins']; G.fins(out[lv]['wood'], np.random.default_rng(int(ph * 1e6)), n_, tall_ * k, reach_ * k, R['trunk'] * k, lv == 'near', R.get('bark_v', 4.6))
     i, along = G.tips(pos, par, r, kids, R.get('thin', .0075)); P = pos[i]; C = np.array([c for c, _ in lumps]); Q = np.array([q for _, q in lumps])
     own = (np.linalg.norm((P[:, None] - C) / Q, axis=2)).argmin(1); rel = np.linalg.norm((P - C[own]) / Q[own], axis=1); ok = (rel > .35) & (rel < 1.7) & (P[:, 1] > R.get('clear', 0)); P, along, own, thick = P[ok], along[ok], own[ok], r[i][ok]
     F = R['leaf']; crown = (R['crown'][0] * 1., R['crown'][1])

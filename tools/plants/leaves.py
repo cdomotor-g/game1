@@ -15,6 +15,9 @@ def shape(kind):
         w = .30 * np.sin(np.pi * np.clip(t * .93 + .05, 0, 1)) ** .7 * (.55 + .55 * t)
         w = w * (1 - .42 * (.5 + .5 * np.cos(t * 2 * np.pi * 4.2 + .6)))
         return np.c_[t, np.maximum(w, .012)]
+    if kind == 'haw':  # a hawthorn's: a wedge on a stalk, then two or three deep blunt lobes a side, nearly as wide as long
+        w = np.interp(t, [0, .16, .30, .42, .50, .63, .71, .84, .90, .97, 1], [.012, .016, .15, .45, .20, .41, .19, .29, .15, .10, .0])
+        return np.c_[t, w + .003]
     if kind == 'sickle':
         return np.c_[t, .075 * np.sin(np.pi * t ** .75) + .004]
     if kind == 'leaflet':
@@ -323,6 +326,24 @@ def oleander_spray(rand, px):
     for k, (p, a, L) in enumerate(jobs): L = min(L, .98 * min([abs(((0 if d < 0 else 1) - c) / d) if abs(d) > .05 else 9 for c, d in zip(p, (np.cos(a), np.sin(a)))])); s.leaf('lance', p, a, L, 150 + 104 * (k / len(jobs)) ** .8, rand.uniform(-.55, .55), wide=1.12)
     for h in heads:
         for _ in range(9): flower(b, np.clip(h + rand.normal(size=2) * np.array([.055, .042]), .05, .95), rand.uniform(.050, .066), rand.uniform(215, 255), rand)
+    return s.done(), b.done()
+
+
+def hawthorn_spray(rand, px):
+    """A crooked thorny twig packed with small lobed leaves in bunches, and flat bunches of round white flowers standing over them. Gives (leaf, blossom)."""
+    s, b = Sheet(px), Sheet(px); jobs = []; main = [np.array([.5, 1.]), np.array([.5 + rand.uniform(-.06, .06), .66]), np.array([.5 + rand.uniform(-.08, .08), .26])]; s.line(main, .012, 115); ends = [(main[1], main[2])]
+    on = lambda t: main[0] + (main[1] - main[0]) * t * 2 if t < .5 else main[1] + (main[2] - main[1]) * (t - .5) * 2
+    for k, t in enumerate((.10, .20, .32, .44, .55, .66, .78, .88)): a = -np.pi / 2 + (-1 if k % 2 else 1) * rand.uniform(.75, 1.25); p = on(t); q = p + np.array([np.cos(a), np.sin(a)]) * rand.uniform(.27, .40) * (1.08 - .45 * t); s.line([p, q], .007, 115); ends.append((p, q))
+    for p, q in ends:
+        ax = np.arctan2(*(q - p)[::-1])
+        for t in (.35, .68, 1.):
+            c = p + (q - p) * t; jobs += [(c + rand.normal(size=2) * .016, ax + rand.uniform(-1.7, 1.7), rand.uniform(.115, .165)) for _ in range(5)]
+            if t < 1: th = ax + rand.choice([-1, 1]) * 1.3; s.line([c, c + np.array([np.cos(th), np.sin(th)]) * .055], .004, 140)
+    rand.shuffle(jobs)
+    for k, (p, a, L) in enumerate(jobs): s.leaf('haw', np.clip(p, .13, .92), a, L, 148 + 107 * (k / len(jobs)) ** .8, rand.uniform(-.4, .4), wide=1.0)
+    for _, q in ends[:6]:
+        q = np.clip(q, .14, .86)
+        for _ in range(11): flower(b, np.clip(q + rand.normal(size=2) * np.array([.052, .038]), .04, .96), rand.uniform(.030, .040), rand.uniform(222, 255), rand)
     return s.done(), b.done()
 
 

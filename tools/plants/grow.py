@@ -203,6 +203,25 @@ def wood(pos, par, r, min_r, sides, tol=.004, flare=0., bark_v=1., tint=None, en
     return out
 
 
+def fins(m, rand, n, tall, reach, r0, near, bark_v=1., thick=.0046):
+    """Buttresses that stand apart: `n` thin upright plates round the foot of a trunk `r0` thick, each running up it to about `tall`
+    and out over the ground to about `reach` in a hollow curve, no two alike, some forking as they come to earth. Added to the wood `m`."""
+    a0 = rand.uniform(0, 2 * np.pi); jobs = []
+    for k in range(n):
+        a = a0 + (k + rand.uniform(-.20, .20)) * 2 * np.pi / n; big = [1., .66, .86, .52][k % 4] * rand.uniform(.92, 1.08); jobs.append((a, r0 * .45, reach * (.45 + .55 * big), tall * big, rand.normal() * .16, 1.))
+        if rand.random() < .4: _, x0, x1, h, b, _ = jobs[-1]; jobs.append((a + rand.choice([-1, 1]) * .13, x0 + (x1 - x0) * .30, x1 * rand.uniform(.80, .95), h * .36, b + rand.choice([-1, 1]) * .38, .8))
+    for a, x0, x1, h, bend, w in jobs:
+        S = np.linspace(0, 1, 7 if near else 5) ** 1.25; X = x0 + (x1 - x0) * S; A = a + bend * S ** 2; H = h * (1 - S) ** 2.5 + .014 * (1 - S ** 3) - .012 * S ** 3
+        C = np.c_[np.cos(A) * X, 0 * X, np.sin(A) * X]; D = unit(np.gradient(C, axis=0)); L = np.c_[-D[:, 2], 0 * X, D[:, 0]]; G = np.gradient(H, X); R = unit(np.c_[-D[:, 0] * G, np.ones(len(X)), -D[:, 2] * G])
+        W = thick * w * (1 + 1.6 * (1 - S) ** 5) * (1 - .55 * S ** 3); rows = ((-1.8, 0.), (-.85, .90), (0, 1.), (.85, .90), (1.8, 0.)); q = len(rows); P, N, U, K = [], [], [], []
+        for i in range(len(X)):
+            for e, y in rows:
+                yy = -.03 if y == 0 else max(H[i] * y, -.02); P.append(C[i] + L[i] * W[i] * e * (1 if y == 0 else .30 + .70 * min(1, S[i] * 2.2)) + [0, yy, 0]); N.append(unit(L[i] * np.sign(e) * (1 if abs(e) > .9 else .8) + R[i] * (1. if e == 0 else .45 if y > .8 else .12))); U.append([X[i] / (2 * np.pi * r0) * 1.6 + .2 * a, yy * bark_v])
+                deep = (1 - S[i]) ** .8 * max(0, 1 - max(yy, 0) / tall) ** 1.5; K.append(np.ones(3) * (1.30 - .20 * S[i] if y == 1 else (1.02 - .34 * deep if y else .90 - .62 * deep) * (1 if near else .80)))  # pale along the ridge, deep shade where two plates meet
+        f = [t for i in range(len(X) - 1) for j in range(q - 1) for t in ([i * q + j, i * q + j + 1, (i + 1) * q + j], [i * q + j + 1, (i + 1) * q + j + 1, (i + 1) * q + j])]; P, N, f = np.array(P), np.array(N), np.array(f)
+        out = (np.cross(P[f[:, 1]] - P[f[:, 0]], P[f[:, 2]] - P[f[:, 0]]) * N[f].sum(1)).sum(1) < 0; f[out] = f[out][:, ::-1]; m.add(P, N, U, K, f)
+
+
 def tips(pos, par, r, kids, max_r):
     """Where leaves can sit: every thin node, and the way its twig points."""
     i = np.where((r <= max_r) & (par >= 0))[0]

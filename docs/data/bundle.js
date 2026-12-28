@@ -38162,6 +38162,22 @@ window.GAME_DATA = {
               ],
               "crop": true
             },
+            "hawthorn": {
+              "mb": [
+                3.21,
+                0.9
+              ],
+              "leaf": {
+                "toward": "ochre",
+                "by": 0.12,
+                "tone": 0.08
+              },
+              "wood": {
+                "toward": "slate",
+                "by": 0.1,
+                "tone": 0.08
+              }
+            },
             "english-oak": {
               "mb": [
                 2.26,
@@ -48213,7 +48229,7 @@ window.GAME_DATA = {
           "meadow"
         ],
         "form": "shrub",
-        "model": "oleander",
+        "model": "hawthorn",
         "heightM": 5,
         "leaf": {
           "toward": "verdigris",

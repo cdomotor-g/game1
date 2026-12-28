@@ -123,6 +123,15 @@ def vase(rand):
     return L, T
 
 
+def thorn(rand):
+    """A hawthorn: a short crooked trunk or two, boughs that fork low and spread, and one close round head of leaf, wider than it is tall, down to knee height."""
+    a0 = rand.uniform(0, 6.28); fork = V(rand.normal() * .02, .12, rand.normal() * .02); T = [line(rand, [(0, -.03, 0), fork * V(.3, .5, .3), fork], .008)]; L = []; n = 7
+    for k in range(n): a = a0 + k * 6.28 / (n - 1) + rand.normal() * .2; d = V(np.cos(a), 0, np.sin(a)); out = rand.uniform(.26, .36) if k < n - 1 else .04; up = rand.uniform(.50, .68) if k < n - 1 else .84; s = fork * V(1, rand.uniform(.75, 1), 1); e = V(0, up, 0) + d * out; q = lambda f, g: s + (e - s) * V(f, g, f); T.append(line(rand, [s, q(.40, .30), q(.72, .62), e], .05, 14))
+    a = a0; wide = lambda t: .47 * np.sin(np.pi * np.clip(.24 + .72 * t, 0, 1)) ** .62
+    for k in range(48): t = (k + .5) / 48; a += 2.4 + rand.normal() * .2; y = .22 + .67 * t; r = wide(t) * (rand.uniform(.80, 1.04) if k % 4 else rand.uniform(.25, .5)); w = rand.uniform(.095, .135); L.append((V(np.cos(a) * r, y, np.sin(a) * r), V(w, w * .80, w)))
+    return L, T
+
+
 def beech(rand):
     """An egg on a bare trunk, widest a third of the way up it: steep leaders inside, and level shelves of leaf outside with shade between."""
     a0 = rand.uniform(0, 6.28); fork = V(rand.normal() * .012, .33, rand.normal() * .012); T = [line(rand, [(0, 0, 0), fork * V(.5, .5, .5), fork], .006), np.r_[[fork * V(1, .97, 1)], line(rand, [fork, fork * V(1, 0, 1) + V(0, .64, 0), V(0, .93, 0)], .02, 12)[1:]]]; L = []
@@ -261,6 +270,8 @@ PLANTS = {
                      leaf=dict(near=330, size=(.27, .39), out=.12, up=.22, spin=1.4, along=1.3), mid=dict(cards=95, size=1.45), crown=(V(0, .30, 0), V(.62, .74, .62))),
     'oleander': dict(form='shrub', shape=vase, sheet='oleander_spray', bark='smooth', trunk=.0115, flare=0, goals=480, kill=.06, wander=.35, droop=-.1, step=.045, fine=.0034, bloom=.24, over=.11,
                      leaf=dict(near=330, size=(.19, .27), out=.60, up=.62, spin=1.1), mid=dict(cards=95, size=1.6), twig=dict(near=130, size=(.15, .24)), crown=(V(0, .56, 0), V(.56, .48, .56))),
+    'hawthorn': dict(form='shrub', shape=thorn, sheet='hawthorn_spray', bark='cracked', trunk=.030, flare=.35, goals=900, kill=.050, wander=.55, droop=-.02, step=.030, clear=.10, fine=.0033, mid_fine=.0070, bloom=.30, over=.09,
+                     leaf=dict(near=520, size=(.155, .220), out=.75, up=.35, spin=1.2), mid=dict(cards=130, size=1.7), twig=dict(near=230, size=(.17, .26)), crown=(V(0, .52, 0), V(.56, .48, .56))),
     'english-oak': dict(form='spreading', shape=oak, sheet='oak_spray', bark='ridged', trunk=.046, flare=.55, goals=900, kill=.045, wander=.55, droop=-.05,
                         clear=.42, fine=.0032, leaf=dict(near=520, size=(.135, .185), out=.55, up=.25, spin=1.2), mid=dict(cards=130, size=1.75), twig=dict(near=170, size=(.13, .20)), crown=(V(0, .5, 0), V(.62, .5, .62))),
     'scots-pine': dict(form='pine', seed='scots-pine-next', shape=airy(pine, .84), sheet='needle_spray', bark='plates', trunk=.024, flare=.3, goals=620, kill=.035, wander=.35, droop=.0, stub=.0075, warm=(.5, (1.38, .98, .66)),
@@ -295,7 +306,7 @@ PLANTS = {
                          leaf=dict(near=430, size=(.105, .165), out=.46, up=-.46, spin=1.0, along=.25, drape=.1), mid=dict(cards=130, size=1.6), twig=dict(near=230, size=(.10, .16), hang=1), crown=(V(0, .55, 0), V(.42, .48, .42))),
     'tamarisk': dict(form='weeping', shape=wisps, sheet='wisp_spray', bark='cracked', trunk=.026, flare=.2, goals=820, kill=.036, wander=.45, droop=.05, step=.028, fine=.0036, mid_fine=.0062, clear=.16, bark_v=4, bloom=.34,
                      leaf=dict(near=380, size=(.125, .190), out=.50, up=-.24, spin=1.1, along=.5, drape=.3), mid=dict(cards=115, size=1.55), twig=dict(near=170, size=(.11, .17)), crown=(V(0, .52, 0), V(.46, .48, .46))),
-    'kapok': dict(form='emergent', shape=tiers, sheet='hand_spray', bark='thorns', trunk=.036, sides=36, sides_at=.9, flare=4.2, foot=.24, roots=6, hold=.3, goals=820, kill=.030, wander=.40, droop=-.02, step=.024, fine=.0034, mid_fine=.0060, clear=.58, bark_v=6,
+    'kapok': dict(form='emergent', shape=tiers, sheet='hand_spray', bark='thorns', trunk=.036, sides=14, sides_at=.9, flare=.3, fins=(7, .35, .29), hold=.3, goals=820, kill=.030, wander=.40, droop=-.02, step=.024, fine=.0034, mid_fine=.0060, clear=.58, bark_v=6,
                   leaf=dict(near=440, size=(.075, .110), out=.70, up=.25, spin=1., lay=.12), mid=dict(cards=120, size=1.7), twig=dict(near=200, size=(.06, .10)), crown=(V(0, .76, 0), V(.38, .24, .38))),
     'kauri': dict(form='emergent', shape=column, sheet='oval_spray', bark='scales', trunk=.036, flare=.25, goals=700, kill=.032, wander=.42, droop=-.05, step=.024, fine=.0034, mid_fine=.0060, clear=.55, bark_v=5,
                   leaf=dict(near=400, size=(.070, .105), out=.65, up=.35, spin=1.1), mid=dict(cards=110, size=1.7), crown=(V(0, .76, 0), V(.32, .23, .32))),

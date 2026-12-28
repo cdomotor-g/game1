@@ -79,7 +79,8 @@ Heights and widths are fractions of the plant's height, so 1 is the top.
 | `form: 'palm'` | a stem and a head of fronds: `tall`, `reach`, `wide`, `fronds` near and further off |
 | `hold` | the sharpest a shoot may turn off its bough (.3), for thick pale boughs that show every kink |
 | `drape`, `level` in `leaf` | sprays that hang from their twigs (willow); sprays laid flat (umbrella thorn) |
-| `flare` over 1 | the foot stands out as planks (kapok) |
+| `fins` | buttress roots: how many thin plates stand round the foot, how high up the trunk, how far out (kapok) |
+| `flare` over 1 | the foot itself swells into planks; it reads as a skirt, so use `fins` for a buttressed tree |
 | `arms`, `bloom` on a palm | a trunk that forks into armed heads (giant groundsel); flowers low among the fronds (heliconia) |
 | `bloomLight` (in `components.json`, on the model) | how bright its flowers are drawn; a true yellow needs 2 or 3 and a pull toward verdigris, or it reads orange |
 | `form: 'cactus'` | a ribbed column with arms; no leaf cards |
