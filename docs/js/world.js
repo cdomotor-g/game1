@@ -470,6 +470,24 @@
       if (keep.length < idx.length) o.geometry.setIndex(keep);
     });
   }
+  /**
+   * Windows and lamps lit from inside after dark (a hero's `lit`, data/components.json): the cells of the model's atlas strip that are glass
+   * or lamp, each in a colour of its own, laid as an emissive map over the one material. `row` and `x0`, `cell` are in atlas pixels of `size`.
+   */
+  const lits = [];
+  function litOf(root, L) {
+    const c = document.createElement('canvas'), k = 256 / L.size; c.width = c.height = 256;
+    const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256);
+    for (const [n, colour] of Object.entries(L.cells)) { x.fillStyle = colour; x.fillRect((L.x0 + n * L.cell) * k, L.row[0] * k, L.cell * k, (L.row[1] - L.row[0]) * k); }
+    const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    const done = new Set();
+    root.traverse((o) => {
+      const m = o.isMesh && o.material;
+      if (!m || !m.map || done.has(m)) return;
+      done.add(m); tex.encoding = m.map.encoding; if (m.map.colorSpace !== undefined) tex.colorSpace = m.map.colorSpace;
+      m.emissiveMap = tex; m.emissive.set('#ffffff'); m.emissiveIntensity = 0; m.needsUpdate = true; lits.push(m);
+    });
+  }
   function loadBuildingHero(h, cb) {
     let slot = buildingHeroes.get(h.mid);
     if (!slot) {
@@ -485,6 +503,7 @@
             if (m.alphaTest > 0) { m.transparent = false; m.depthWrite = true; m.side = THREE.DoubleSide; }
           }
         });
+        if (h.spec.lit) litOf(gltf.scene, h.spec.lit);
         /* a model's flat ground patch is only for its preview picture: past its walls the world's own ground shows, so a patch cannot spill onto a neighbour */
         if (h.spec.walls) trimGround(gltf.scene, h.spec.walls, GROUND_MARGIN);
         /* a model made with a blank sign of its own: the world hangs the real one (docs/js/shingles.js) */
@@ -3363,6 +3382,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (castle && castleAt) { castle.outdoors(dt, 1 - dome.light); if (Math.hypot(castleAt.x - you.x, castleAt.z - you.z) < R * 1.2) castle.near(); }
       if (maze && mazeAt) { maze.outdoors(dt, 1 - dome.light); if (Math.hypot(mazeAt.x - you.x, mazeAt.z - you.z) < R * 0.9) maze.near(); }
       if (moving.length) moveParts(clock, 1 - dome.light, scene);
+      for (const m of lits) m.emissiveIntensity = Math.min(1, Math.max(0, (0.65 - dome.light) * 2.5));
       if (outing) outing.update(dt, 1 - dome.light, camera.position);
       if (along && along.drive) along.drive.update(dt, 1 - dome.light, camera.position);
       if (global.Steam && global.Steam.daylight) global.Steam.daylight.value = Math.max(0.12, dome.light);

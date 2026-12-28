@@ -420,7 +420,7 @@
   }
  ],
  "heroes": {
-  "university-stone": {"ownLook": true, "script": "tools/blender/build_university.py", "fit": [-7.6, 7.6, -8.6, 7.1], "onto": [-3.71, 3.71, -4.06, 3.6], "turn": 180, "moves": {"vane": {"swayDeg": 25, "swayS": 9}}},
-  "library-stone": {"ownLook": true, "script": "tools/blender/build_library.py", "fit": [-9.6, 9.6, -8.6, 7.1], "onto": [-5.46, 5.06, -4.29, 4.31], "turn": 180}
+  "university-stone": {"ownLook": true, "script": "tools/blender/build_university.py", "fit": [-7.6, 7.6, -8.6, 7.1], "onto": [-3.71, 3.71, -4.06, 3.6], "turn": 180, "lit": {"size": 1024, "row": [944, 1024], "x0": 512, "cell": 64, "cells": {"2": "#c9822e", "4": "#ffd58a"}}, "moves": {"vane": {"swayDeg": 25, "swayS": 9}}},
+  "library-stone": {"ownLook": true, "script": "tools/blender/build_library.py", "fit": [-9.6, 9.6, -8.6, 7.1], "onto": [-5.46, 5.06, -4.29, 4.31], "turn": 180, "lit": {"size": 1024, "row": [944, 1024], "x0": 512, "cell": 64, "cells": {"2": "#c9822e", "4": "#ffd58a"}}}
  }
 }
