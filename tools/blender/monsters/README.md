@@ -6,6 +6,8 @@ the Barrow Troll and the Ash Drake are batch 2 (`../briefs/monster-2-forge-wight
 designer chose this route on 20 Dec 2026 and said: if it goes well, every monster gets one.
 So this page is written to be followed again, one monster at a time.
 
+**What a creature wears or carries shows its age** (`../WEATHERING.md`); its skin and fur follow its sheet.
+
 ## The order, every time
 
 1. **Spec and sheet.** `docs/art/sheets/monster-<id>.md` holds the spec; the sheet beside it

@@ -20,6 +20,7 @@ first, run `node tools/build-models.mjs`, and fill the table from the new room.
 1. `CLAUDE.md`, the parts on buildings ("A building is a solid…").
 2. `tools/blender/GUIDE.md`, all of it.
 3. `docs/art/LOOK.md`, and each building's approved look sheet and spec in `docs/art/sheets/`.
+4. `tools/blender/WEATHERING.md`. Write each building's age here, one line each: `<building>: established. <why>`.
 
 ## The rules
 

@@ -6,6 +6,8 @@ says up front. The aim is **right in one or two rounds**. Every person follows t
 
 A building is `../GUIDE.md`, a creature `../monsters/README.md`, a vehicle `../vehicles/README.md`.
 
+**Clothes and gear show their age** unless the spec says they are new (`../WEATHERING.md`); skin and faces follow the sheet.
+
 ## The short version
 
 1. The approved look sheet and its spec (`docs/art/sheets/character-<id>.md`) are the master. No approved sheet, no model.

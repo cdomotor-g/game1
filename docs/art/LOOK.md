@@ -55,7 +55,8 @@ Smoke always leaves from the top of the stack (`smoke_point` in a Blender model)
 | Shingle, tile, slate | **35 to 40 degrees** | 0.3 to 0.4 m |
 | Hip roof (manor, hall) | 35 to 40 degrees | Door under a gabled porch |
 
-An old ridge may sag a little. Nothing is brand new and nothing is ruined: worn, mended, in use.
+An old ridge may sag a little. Unless its spec says just built or ruined, everything is worn, mended and in use:
+the spec gives its age, and [`WEATHERING.md`](../../tools/blender/WEATHERING.md) says how each age looks.
 
 ## 5. Materials and colours
 

@@ -8,6 +8,8 @@ A vehicle is a building that moves. Everything in `../GUIDE.md` holds (the look,
 the swatches, the palette, the previews) **except "one mesh"**: a vehicle is a few named
 pieces, because the game turns some of them.
 
+**Choose its age before you paint it**: a vehicle in daily use looks used, never factory new (`../WEATHERING.md`).
+
 ## The order, every time
 
 1. **Spec and sheet.** `docs/art/sheets/<id>.md` and `.png`: front, side and back, drawn
