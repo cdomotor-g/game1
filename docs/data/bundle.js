@@ -390,6 +390,13 @@ window.GAME_DATA = {
         "summary": "The middle castle (P-121, PROPOSED - no chapter prints it yet, but every new 3D game has it): its rooms and where you may stand in them, the things in it you can use, its three finds and its five quest cards. Where the ring and the cup are hidden is fixed by the seed. Nothing multiplies."
       },
       {
+        "key": "college",
+        "file": "college.json",
+        "collection": "lessons",
+        "idField": "id",
+        "summary": "The University and the Library (switched off - no chapter prints them): two buildings to walk into, their rooms and what stands in them, eight lessons (six experiments you work, a letter you ink and the story of the Library of Alexandria) with the source of each, and the two building records that go into buildings.json when they go live. Nothing multiplies."
+      },
+      {
         "key": "library",
         "file": "library.json",
         "collection": "books",
@@ -35673,6 +35680,10 @@ window.GAME_DATA = {
         "live": true,
         "$note": "Live since 27 December 2026 on the designer's yes (data/easy.json): easy mode, a button beside Play that opens a grown town which runs itself, with every vehicle that can be driven waiting in it. docs/js/easy.js plays it, docs/js/easyplay.js draws its sheets. ?easy=off hides the button for one screen."
       },
+      "college": {
+        "live": false,
+        "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws them and works what is in them, data/college.json is every word, place and figure. Built 29 Dec 2026 and switched off: ?college=on puts the two buildings on that page only, and ?seed=7&college=on&stand=university,library shows them side by side. Going live moves the two records from data/college.json into data/buildings.json and their models into buildingModel.heroes, and prints two cards and two tiles. Looks and lessons only: no experiment moves a resource."
+      },
       "castle": {
         "live": true,
         "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?castle=off starts one without it. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
@@ -66422,6 +66433,1703 @@ window.GAME_DATA = {
       "tunIn": "The front of the barrel stands open, and a passage goes back into the dark behind it.",
       "dark": "You sit against the warm side of the basket and watch the light go off the hills. It takes an hour.",
       "torch": "You take a brand from the fire. It will burn until the day is out."
+    }
+  },
+  "college": {
+    "$comment": "The University and the Library (docs/art/sheets/university.md, library.md; design note 18), built and SWITCHED OFF: components.json world.college.live. While it is off no deck, tile, law or book has them: their two building records and their models' places wait here in `buildings` and `heroes`, and docs/js/college.js adds them to the page's own copy of the data when the switch is on. Going live moves them to buildings.json and components.json. One frame a house in metres: x east, y up, z towards the front door, as the models are made (tools/blender/build_university.py, build_library.py, build_college_interior.py). Rooms are walked by the castle's walker (docs/js/castle.js).",
+    "version": "0.1.0",
+    "step": [
+      0.62,
+      0.72
+    ],
+    "walk": 0.75,
+    "reach": {
+      "m": 2.4,
+      "deg": 24
+    },
+    "light": {
+      "flicker": [
+        0.8,
+        0.12,
+        0.05,
+        0.03
+      ],
+      "hemi": {
+        "sky": "#fff1dc",
+        "ground": "#8a6a4a"
+      },
+      "pool": {
+        "desk": 6,
+        "phone": 4
+      },
+      "fire": {
+        "colour": "#ffb066",
+        "intensity": 1.3,
+        "distanceM": 9,
+        "decay": 1.6
+      },
+      "hearthTimes": 1.8,
+      "window": {
+        "colour": "#fff0d2",
+        "intensity": 0.9,
+        "distanceM": 10
+      },
+      "env": {
+        "top": "#8f8574",
+        "bottom": "#3a2a1c",
+        "house": 0.35,
+        "metal": 1
+      },
+      "glass": {
+        "day": 1,
+        "night": 0.12
+      },
+      "night": "#0b0d14",
+      "sky": "#bcd3e6",
+      "exposure": 1.05,
+      "court": {
+        "sun": "#ffe6bd",
+        "sunAt": 2.6,
+        "skyAt": 0.75,
+        "skyNight": 0.12,
+        "moon": "#9fb4d8"
+      },
+      "darkShut": 0.35,
+      "windows": {
+        "$note": "Where daylight comes in from, as soft lamps: [room, x, y, z].",
+        "list": [
+          [
+            "air",
+            -5.2,
+            2.6,
+            5.6
+          ],
+          [
+            "air",
+            -6.8,
+            2.6,
+            2.4
+          ],
+          [
+            "dark",
+            3.7,
+            2.4,
+            -1.6
+          ],
+          [
+            "hall",
+            -3.6,
+            4.2,
+            -7.6
+          ],
+          [
+            "hall",
+            3.6,
+            4.2,
+            -7.6
+          ],
+          [
+            "hall",
+            0,
+            4.6,
+            -3.4
+          ],
+          [
+            "read",
+            0,
+            6.4,
+            3.4
+          ],
+          [
+            "read",
+            0,
+            6.4,
+            -3.4
+          ],
+          [
+            "read",
+            3.4,
+            6.4,
+            0
+          ],
+          [
+            "read",
+            -3.4,
+            6.4,
+            0
+          ],
+          [
+            "read",
+            0,
+            2.6,
+            0
+          ],
+          [
+            "copy",
+            -8.6,
+            2.2,
+            0
+          ],
+          [
+            "copy",
+            -7,
+            2.2,
+            2
+          ],
+          [
+            "maps",
+            7,
+            2.6,
+            2
+          ],
+          [
+            "maps",
+            7,
+            2.4,
+            -1.4
+          ],
+          [
+            "story",
+            -1.8,
+            2.2,
+            -6.6
+          ],
+          [
+            "porch",
+            0,
+            2.6,
+            5.9
+          ]
+        ]
+      }
+    },
+    "$houses": "rooms: `fill` how light the room is before its lamps. zones, blocks, doors, ladders: where you can stand, as data/castle.json says it (`ring` is an eight-sided ring [x, z, inner, outer], measured to the flat of its sides). spots: what E does there.",
+    "houses": {
+      "university": {
+        "name": "The University",
+        "hero": "university-stone",
+        "model": "university-rooms",
+        "outside": "university-stone",
+        "enterAt": [
+          0,
+          1.7
+        ],
+        "doorZ": 7,
+        "start": "court",
+        "shows": "court",
+        "exit": {
+          "room": "court",
+          "rect": [
+            -0.75,
+            0.75,
+            2.45,
+            9
+          ]
+        },
+        "rooms": [
+          {
+            "id": "court",
+            "name": "The courtyard",
+            "out": true,
+            "size": [
+              6,
+              6
+            ],
+            "h": 9
+          },
+          {
+            "id": "air",
+            "name": "The air room",
+            "sees": [
+              "air"
+            ],
+            "size": [
+              4,
+              8.6
+            ],
+            "h": 5,
+            "fill": 0.62
+          },
+          {
+            "id": "dark",
+            "name": "The dark room",
+            "sees": [
+              "dark"
+            ],
+            "size": [
+              4,
+              8.6
+            ],
+            "h": 5,
+            "fill": 0.2
+          },
+          {
+            "id": "hall",
+            "name": "The great hall",
+            "sees": [
+              "hall"
+            ],
+            "size": [
+              14.6,
+              5.6
+            ],
+            "h": 8,
+            "fill": 0.6
+          }
+        ],
+        "zones": [
+          {
+            "id": "court",
+            "room": "court",
+            "rect": [
+              -2.72,
+              2.72,
+              -2.25,
+              2.75
+            ],
+            "y": 0.06
+          },
+          {
+            "id": "air",
+            "room": "air",
+            "rect": [
+              -7.05,
+              -3.45,
+              -2.15,
+              6.05
+            ],
+            "y": 0
+          },
+          {
+            "id": "dark",
+            "room": "dark",
+            "rect": [
+              3.45,
+              7.05,
+              -2.15,
+              6.05
+            ],
+            "y": 0
+          },
+          {
+            "id": "hall",
+            "room": "hall",
+            "rect": [
+              -7.05,
+              7.05,
+              -8.05,
+              -2.95
+            ],
+            "y": 0
+          }
+        ],
+        "blocks": [
+          {
+            "room": "court",
+            "y": 0.06,
+            "rects": [
+              [
+                -0.42,
+                0.42,
+                -0.12,
+                0.72
+              ],
+              [
+                1.9,
+                3,
+                0.98,
+                2.8
+              ],
+              [
+                -3,
+                -2.15,
+                0.65,
+                2.55
+              ],
+              [
+                -2.8,
+                -2.1,
+                -2.6,
+                -1.8
+              ],
+              [
+                2.1,
+                2.8,
+                -2.6,
+                -1.8
+              ]
+            ]
+          },
+          {
+            "room": "air",
+            "y": 0,
+            "rects": [
+              [
+                -6.62,
+                -4.08,
+                0.1,
+                1.4
+              ],
+              [
+                -6.65,
+                -5.3,
+                2.9,
+                4.1
+              ],
+              [
+                -4.28,
+                -3.82,
+                2.37,
+                2.83
+              ],
+              [
+                -5.23,
+                -4.77,
+                4.47,
+                4.93
+              ],
+              [
+                -6.93,
+                -6.47,
+                -0.33,
+                0.13
+              ],
+              [
+                -4.6,
+                -3.2,
+                5.4,
+                6.3
+              ],
+              [
+                -7.3,
+                -6.75,
+                5.05,
+                6.3
+              ]
+            ]
+          },
+          {
+            "room": "dark",
+            "y": 0,
+            "rects": [
+              [
+                5.1,
+                6.6,
+                1.1,
+                2.9
+              ],
+              [
+                3.75,
+                4.9,
+                1.25,
+                3.65
+              ],
+              [
+                5.9,
+                7.3,
+                5.05,
+                6.1
+              ],
+              [
+                6.47,
+                6.93,
+                2.97,
+                3.43
+              ],
+              [
+                4.77,
+                5.23,
+                0.37,
+                0.83
+              ],
+              [
+                6.75,
+                7.3,
+                -2.4,
+                -0.95
+              ]
+            ]
+          },
+          {
+            "room": "hall",
+            "y": 0,
+            "rects": [
+              [
+                -0.6,
+                2,
+                -5.9,
+                -4.6
+              ],
+              [
+                -5.7,
+                -3.3,
+                -8.3,
+                -7.35
+              ],
+              [
+                -2.85,
+                -1.95,
+                -6.55,
+                -4.05
+              ],
+              [
+                2.25,
+                3.15,
+                -6.55,
+                -4.05
+              ],
+              [
+                -7.15,
+                -6.25,
+                -6.85,
+                -4.05
+              ],
+              [
+                4.75,
+                6.05,
+                -6.65,
+                -4.55
+              ],
+              [
+                6,
+                6.6,
+                -6,
+                -5.2
+              ],
+              [
+                -7.3,
+                -6.7,
+                -8.3,
+                -6.85
+              ],
+              [
+                -7.3,
+                -6.7,
+                -4.1,
+                -2.8
+              ],
+              [
+                6.7,
+                7.3,
+                -8.3,
+                -6.85
+              ],
+              [
+                6.7,
+                7.3,
+                -4.1,
+                -2.8
+              ],
+              [
+                6.45,
+                6.95,
+                -4.45,
+                -3.95
+              ],
+              [
+                4,
+                4.55,
+                -7.15,
+                -6.6
+              ]
+            ]
+          }
+        ],
+        "doors": [
+          {
+            "id": "hall",
+            "name": "The great hall",
+            "out": [
+              -0.6,
+              0.6,
+              -2.6,
+              -2
+            ],
+            "outAt": [
+              0,
+              0.06,
+              -1.65
+            ],
+            "inside": [
+              -0.6,
+              0.6,
+              -3.2,
+              -2.9
+            ],
+            "inAt": [
+              0,
+              0,
+              -3.75
+            ]
+          },
+          {
+            "id": "air",
+            "name": "The air room",
+            "out": [
+              -2.9,
+              -2.5,
+              -1.7,
+              -0.8
+            ],
+            "outAt": [
+              -2.1,
+              0.06,
+              -1.25
+            ],
+            "inside": [
+              -3.7,
+              -3.4,
+              -1.65,
+              -0.85
+            ],
+            "inAt": [
+              -4.1,
+              0,
+              -1.25
+            ]
+          },
+          {
+            "id": "dark",
+            "name": "The dark room",
+            "out": [
+              2.5,
+              2.9,
+              -1.7,
+              -0.8
+            ],
+            "outAt": [
+              2.1,
+              0.06,
+              -1.25
+            ],
+            "inside": [
+              3.4,
+              3.7,
+              -1.65,
+              -0.85
+            ],
+            "inAt": [
+              4.1,
+              0,
+              -1.25
+            ]
+          }
+        ],
+        "ladders": [],
+        "people": [
+          {
+            "id": "scholar",
+            "room": "hall",
+            "at": [
+              4.28,
+              0,
+              -6.88
+            ],
+            "yaw": 0,
+            "role": "leader",
+            "seed": 24
+          }
+        ],
+        "spots": [
+          {
+            "id": "door-hall",
+            "room": "court",
+            "at": [
+              0,
+              1.3,
+              -2.5
+            ],
+            "do": "door",
+            "name": "Go into the great hall",
+            "to": "hall",
+            "m": 2.6
+          },
+          {
+            "id": "door-air",
+            "room": "court",
+            "at": [
+              -3,
+              1.2,
+              -1.25
+            ],
+            "do": "door",
+            "name": "Go into the air room",
+            "to": "air",
+            "m": 2.6
+          },
+          {
+            "id": "door-dark",
+            "room": "court",
+            "at": [
+              3,
+              1.2,
+              -1.25
+            ],
+            "do": "door",
+            "name": "Go into the dark room",
+            "to": "dark",
+            "m": 2.6
+          },
+          {
+            "id": "noon",
+            "room": "court",
+            "at": [
+              0,
+              0.6,
+              0.3
+            ],
+            "do": "words",
+            "name": "Look at the noon stone",
+            "words": "The rod's shadow goes round the ring with the sun, and is shortest at noon. Masons cut the marks an hour apart.",
+            "m": 2.6
+          },
+          {
+            "id": "strip",
+            "room": "court",
+            "at": [
+              2.47,
+              1.05,
+              1.9
+            ],
+            "do": "strip",
+            "name": "Measure the Earth with two sticks",
+            "m": 2.6,
+            "deg": 30
+          },
+          {
+            "id": "pump",
+            "room": "air",
+            "at": [
+              -6.05,
+              1.25,
+              3.5
+            ],
+            "do": "pump",
+            "name": "Work the air pump",
+            "m": 2.9,
+            "deg": 30
+          },
+          {
+            "id": "tubes",
+            "room": "air",
+            "at": [
+              -5.4,
+              1.35,
+              0.95
+            ],
+            "do": "tubes",
+            "name": "Tip the tube of mercury",
+            "m": 2.7,
+            "deg": 32
+          },
+          {
+            "id": "prism",
+            "room": "dark",
+            "at": [
+              5.75,
+              1.2,
+              2
+            ],
+            "do": "prism",
+            "name": "Split the light",
+            "m": 2.8,
+            "deg": 32
+          },
+          {
+            "id": "flasks",
+            "room": "hall",
+            "at": [
+              0.68,
+              1.15,
+              -5.25
+            ],
+            "do": "flasks",
+            "name": "Try the two flasks",
+            "m": 2.9,
+            "deg": 30
+          },
+          {
+            "id": "beans",
+            "room": "hall",
+            "at": [
+              -4.5,
+              1.45,
+              -7.75
+            ],
+            "do": "beans",
+            "name": "Pour the beans",
+            "m": 3.4,
+            "deg": 34
+          },
+          {
+            "id": "scholar",
+            "room": "hall",
+            "at": [
+              4.28,
+              1.4,
+              -6.88
+            ],
+            "do": "talk",
+            "name": "Talk to the scholar",
+            "m": 2.8,
+            "deg": 22
+          }
+        ]
+      },
+      "library": {
+        "name": "The Library",
+        "hero": "library-stone",
+        "model": "library-rooms",
+        "outside": null,
+        "enterAt": [
+          0,
+          5.9
+        ],
+        "doorZ": 7,
+        "start": "porch",
+        "shows": "read",
+        "exit": {
+          "room": "porch",
+          "rect": [
+            -0.9,
+            0.9,
+            6.4,
+            9
+          ]
+        },
+        "rooms": [
+          {
+            "id": "porch",
+            "name": "The porch",
+            "sees": [
+              "porch",
+              "read",
+              "copy",
+              "maps",
+              "story"
+            ],
+            "size": [
+              3.4,
+              1.9
+            ],
+            "h": 4,
+            "fill": 0.5
+          },
+          {
+            "id": "read",
+            "name": "The reading room",
+            "sees": [
+              "porch",
+              "read",
+              "copy",
+              "maps",
+              "story"
+            ],
+            "size": [
+              9.5,
+              9.5
+            ],
+            "h": 11,
+            "fill": 0.6
+          },
+          {
+            "id": "copy",
+            "name": "The copy room",
+            "sees": [
+              "porch",
+              "read",
+              "copy",
+              "maps",
+              "story"
+            ],
+            "size": [
+              4.2,
+              4.8
+            ],
+            "h": 4.5,
+            "fill": 0.62
+          },
+          {
+            "id": "maps",
+            "name": "The map room",
+            "sees": [
+              "porch",
+              "read",
+              "copy",
+              "maps",
+              "story"
+            ],
+            "size": [
+              4.2,
+              4.8
+            ],
+            "h": 4.5,
+            "fill": 0.5
+          },
+          {
+            "id": "story",
+            "name": "The story corner",
+            "sees": [
+              "porch",
+              "read",
+              "copy",
+              "maps",
+              "story"
+            ],
+            "size": [
+              4.6,
+              3.4
+            ],
+            "h": 4.5,
+            "fill": 0.5
+          }
+        ],
+        "zones": [
+          {
+            "id": "read",
+            "room": "read",
+            "ring": [
+              0,
+              0,
+              0,
+              4.2
+            ],
+            "y": 0
+          },
+          {
+            "id": "gallery",
+            "room": "read",
+            "ring": [
+              0,
+              0,
+              3.92,
+              4.34
+            ],
+            "y": 4.3
+          },
+          {
+            "id": "way-n",
+            "room": "read",
+            "rect": [
+              -0.6,
+              0.6,
+              -5,
+              -4
+            ],
+            "y": 0
+          },
+          {
+            "id": "way-s",
+            "room": "read",
+            "rect": [
+              -0.6,
+              0.6,
+              4,
+              5
+            ],
+            "y": 0
+          },
+          {
+            "id": "way-w",
+            "room": "read",
+            "rect": [
+              -5,
+              -4,
+              -0.6,
+              0.6
+            ],
+            "y": 0
+          },
+          {
+            "id": "way-e",
+            "room": "read",
+            "rect": [
+              4,
+              5,
+              -0.6,
+              0.6
+            ],
+            "y": 0
+          },
+          {
+            "id": "porch",
+            "room": "porch",
+            "rect": [
+              -1.45,
+              1.45,
+              4.99,
+              6.75
+            ],
+            "y": 0
+          },
+          {
+            "id": "copy",
+            "room": "copy",
+            "rect": [
+              -8.95,
+              -4.99,
+              -2.18,
+              2.18
+            ],
+            "y": 0
+          },
+          {
+            "id": "maps",
+            "room": "maps",
+            "rect": [
+              4.99,
+              8.9,
+              -2.18,
+              2.18
+            ],
+            "y": 0
+          },
+          {
+            "id": "story",
+            "room": "story",
+            "rect": [
+              -2.08,
+              2.08,
+              -7.72,
+              -4.99
+            ],
+            "y": 0
+          }
+        ],
+        "blocks": [
+          {
+            "room": "read",
+            "y": 0,
+            "rects": [
+              [
+                -1.3,
+                1.3,
+                -0.9,
+                0.9
+              ],
+              [
+                -0.9,
+                0.9,
+                -1.3,
+                1.3
+              ],
+              [
+                -0.35,
+                0.35,
+                1.2,
+                1.8
+              ],
+              [
+                -0.35,
+                0.35,
+                -1.8,
+                -1.2
+              ],
+              [
+                1.2,
+                1.8,
+                -0.35,
+                0.35
+              ],
+              [
+                -1.8,
+                -1.2,
+                -0.35,
+                0.35
+              ],
+              [
+                1.62,
+                2.75,
+                -2.75,
+                -1.62
+              ]
+            ]
+          },
+          {
+            "room": "porch",
+            "y": 0,
+            "rects": [
+              [
+                -1.72,
+                -1.08,
+                5.1,
+                6.7
+              ],
+              [
+                1.08,
+                1.72,
+                5.1,
+                6.7
+              ]
+            ]
+          },
+          {
+            "room": "copy",
+            "y": 0,
+            "rects": [
+              [
+                -9,
+                -7.95,
+                1.05,
+                2.35
+              ],
+              [
+                -9,
+                -7.95,
+                -1.75,
+                -0.45
+              ],
+              [
+                -7.1,
+                -6,
+                -1.95,
+                -0.65
+              ],
+              [
+                -7.35,
+                -5.35,
+                0.75,
+                1.95
+              ],
+              [
+                -7.9,
+                -7.4,
+                -1.65,
+                -1.1
+              ]
+            ]
+          },
+          {
+            "room": "maps",
+            "y": 0,
+            "rects": [
+              [
+                5.1,
+                9.1,
+                -2.5,
+                -1.8
+              ],
+              [
+                6.3,
+                8.3,
+                -0.6,
+                0.8
+              ],
+              [
+                8.2,
+                9.1,
+                0.45,
+                1.4
+              ],
+              [
+                5.05,
+                5.85,
+                1.55,
+                2.3
+              ],
+              [
+                5.92,
+                6.38,
+                0.85,
+                1.13
+              ],
+              [
+                8.32,
+                8.68,
+                -0.83,
+                -0.6
+              ]
+            ]
+          },
+          {
+            "room": "story",
+            "y": 0,
+            "rects": [
+              [
+                -1.38,
+                -0.72,
+                -6.52,
+                -5.98
+              ],
+              [
+                0.88,
+                2.1,
+                -7.25,
+                -6.25
+              ],
+              [
+                -2.2,
+                -1.15,
+                -5.35,
+                -4.7
+              ],
+              [
+                1.15,
+                2.2,
+                -5.35,
+                -4.7
+              ],
+              [
+                0.28,
+                0.62,
+                -7.22,
+                -6.88
+              ]
+            ]
+          }
+        ],
+        "doors": [],
+        "ladders": [
+          {
+            "id": "up",
+            "room": "read",
+            "name": "Climb to the gallery",
+            "at": [
+              1.95,
+              1.2,
+              -1.95
+            ],
+            "to": [
+              2.9,
+              4.3,
+              -2.9
+            ],
+            "yaw": -45,
+            "y": 0
+          },
+          {
+            "id": "down",
+            "room": "read",
+            "name": "Climb down",
+            "at": [
+              2.6,
+              4.5,
+              -2.6
+            ],
+            "to": [
+              1.38,
+              0,
+              -1.38
+            ],
+            "yaw": -45,
+            "y": 4.3
+          }
+        ],
+        "people": [
+          {
+            "id": "copyist",
+            "room": "copy",
+            "at": [
+              -7.66,
+              0,
+              -1.38
+            ],
+            "yaw": -90,
+            "role": "worker",
+            "seed": 41
+          }
+        ],
+        "spots": [
+          {
+            "id": "globe",
+            "room": "read",
+            "at": [
+              0,
+              1.1,
+              0
+            ],
+            "do": "words",
+            "name": "Turn the globe",
+            "words": "It is sticky from small hands, and somebody has drawn a very good whale where no whale was.",
+            "m": 2.4
+          },
+          {
+            "id": "shelves",
+            "room": "read",
+            "y": 0,
+            "at": [
+              -2.95,
+              1.4,
+              -2.95
+            ],
+            "do": "words",
+            "name": "Read along the shelves",
+            "words": "Bees. Bridges. How to be brave. Bread. They are in the order of the alphabet, which surprises people who came in for bread and go home brave.",
+            "m": 2.4
+          },
+          {
+            "id": "view",
+            "room": "read",
+            "y": 4.3,
+            "at": [
+              0,
+              6,
+              0
+            ],
+            "do": "words",
+            "name": "Look down from the gallery",
+            "words": "From up here the whole room is one round of books, and whoever is at the table looks as if they were winning at something.",
+            "m": 5,
+            "deg": 16
+          },
+          {
+            "id": "letter",
+            "room": "copy",
+            "at": [
+              -6.2,
+              0.85,
+              1.35
+            ],
+            "do": "letter",
+            "name": "Ink a letter",
+            "m": 2.4,
+            "deg": 30
+          },
+          {
+            "id": "copyist",
+            "room": "copy",
+            "at": [
+              -7.66,
+              1.4,
+              -1.38
+            ],
+            "do": "talk",
+            "name": "Talk to the copyist",
+            "m": 2.6,
+            "deg": 22
+          },
+          {
+            "id": "map",
+            "room": "maps",
+            "at": [
+              9.1,
+              1.9,
+              0
+            ],
+            "do": "map",
+            "name": "Look at the great map",
+            "m": 4.2,
+            "deg": 24
+          },
+          {
+            "id": "scroll",
+            "room": "maps",
+            "at": [
+              6.75,
+              0.95,
+              0.1
+            ],
+            "do": "scroll",
+            "name": "Unroll the scroll",
+            "m": 2.2,
+            "deg": 26
+          },
+          {
+            "id": "pharos",
+            "room": "maps",
+            "at": [
+              5.45,
+              1,
+              1.95
+            ],
+            "do": "words",
+            "name": "Look at the little lighthouse",
+            "words": "The lighthouse at Alexandria, made small. The real one stood in the harbour for well over a thousand years, and ships steered by its fire.",
+            "m": 2.2
+          },
+          {
+            "id": "cyclops",
+            "room": "story",
+            "at": [
+              -1.05,
+              1.05,
+              -6.25
+            ],
+            "do": "read",
+            "book": "cyclops",
+            "name": "Read the story of Nobody and the Cyclops",
+            "m": 2.4,
+            "deg": 30
+          },
+          {
+            "id": "shelf",
+            "room": "story",
+            "at": [
+              -1.62,
+              0.5,
+              -4.95
+            ],
+            "do": "words",
+            "name": "Look along the low shelf",
+            "words": "One book so far, at the height of a small reader. There is room left for the rest.",
+            "m": 1.9
+          },
+          {
+            "id": "cat",
+            "room": "story",
+            "at": [
+              0.45,
+              0.25,
+              -7.05
+            ],
+            "do": "words",
+            "name": "Say hello to the cat",
+            "words": "The library's cat opens one eye. It has read you, and is not taking you out.",
+            "m": 2
+          }
+        ]
+      }
+    },
+    "$lessons": "see: a child's sentence. term: Name it. deeper: Go deeper. Each was read against its source on 28 Dec 2026.",
+    "lessons": [
+      {
+        "id": "pump",
+        "name": "The jar with no air",
+        "see": "Pump the air out and the tied-up bladder swells, though nobody blew into it, and the little bell goes quiet though it is still swinging.",
+        "term": "Air pressure: air is squashed by all the air above it and pushes back on everything. Take away the push outside and the air inside the bladder spreads out. Sound needs something to travel through, and here that is air.",
+        "deeper": "Robert Boyle wrote up his air pump trials in 1660, and called the push the spring of the air. His assistant Robert Hooke built the pump for him, after the one Otto von Guericke had made first. In Boyle's jar the bell could be seen, and could no longer be heard.",
+        "credit": "Robert Boyle and Robert Hooke, Oxford, 1660, after Otto von Guericke",
+        "source": "Boyle, R. (1660), New Experiments Physico-Mechanicall, Touching the Spring of the Air, Oxford; University of Oklahoma Libraries, Galileo's World; Institute and Museum of the History of Science, Florence, Bells in the void",
+        "legend": false
+      },
+      {
+        "id": "tubes",
+        "name": "As high as the air can hold",
+        "see": "Lean the tube as far as you like: the silver metal runs further along it, and always stops at the same height.",
+        "term": "A barometer: the air presses on the mercury in the dish, and holds up a column in the tube just heavy enough to balance it, about 76 centimetres. Above it there is next to nothing at all.",
+        "deeper": "Evangelista Torricelli described the tube in a letter to Michelangelo Ricci in June 1644. His column stood at one and a quarter Florentine cubits, about 70 centimetres by the museum's reckoning. Many people then held that an empty space could not exist, and argued about the top of the tube for years. Lean this one past about forty degrees and the gap is gone.",
+        "credit": "Evangelista Torricelli, Florence, 1644",
+        "source": "Museo Galileo, Florence, In depth: the Torricellian experiment, https://catalogue.museogalileo.it/indepth/TorricellianExperiment.html",
+        "legend": false
+      },
+      {
+        "id": "prism",
+        "name": "What white is made of",
+        "see": "One white beam goes in and a band of colours comes out. Slide the round glass in the way and the colours run back into white.",
+        "term": "Refraction and the spectrum: glass bends light, and bends blue a little more than red, so the colours that were mixed in white part company. A lens brings them together again.",
+        "deeper": "Isaac Newton wrote that he got his prism at the beginning of 1666, darkened his room and made a small hole in the window shutter. People had seen the colours before and thought the glass put them in. Newton brought them together again and got light he called entirely and perfectly white. The band here is drawn much taller than a real one, so that you can see it.",
+        "credit": "Isaac Newton, 1666, told in a letter printed in 1672",
+        "source": "Newton, I. (1672), letter in Philosophical Transactions 80: 3075-3087; The Newton Project, University of Oxford, NATP00006",
+        "legend": false
+      },
+      {
+        "id": "flasks",
+        "name": "The broth that did not spoil",
+        "see": "Both flasks were boiled. The one with its neck snapped goes cloudy; the one with the long bent neck stays clear, though its end is open too.",
+        "term": "Microbes: living things too small to see, riding on dust. Air can get along the bent neck, and the dust that settles in the bend cannot.",
+        "deeper": "People had long believed that small life simply began by itself in broth. Louis Pasteur's bent necks let the air in and kept the dust out, and won him a prize from the Paris Academy of Sciences in 1862. In a lecture in 1864 he said it in four words of Latin: omne vivum ex vivo, life only comes from life.",
+        "credit": "Louis Pasteur, Paris, 1862 and 1864",
+        "source": "OpenStax, Microbiology, 3.1 Spontaneous Generation, https://openstax.org/books/microbiology/pages/3-1-spontaneous-generation",
+        "legend": false
+      },
+      {
+        "id": "beans",
+        "name": "Chance makes a hump",
+        "see": "Nobody can say where one bean will land. Pour three hundred and you can say very well what the heap will look like.",
+        "term": "A normal distribution, or bell curve: there is only one way to go left at every pin, and there are many ways to go left about half the time, so the middle fills up.",
+        "deeper": "Francis Galton had a board like this made in 1873 and showed it at the Royal Institution in London in February 1874. Your dice do the same: there is one way to throw a two and six ways to throw a seven, so seven is the commonest. Galton also used his gift for numbers to claim that some families of people were better than others. The pins do not say that, and he was wrong.",
+        "credit": "Francis Galton, London, 1873 and 1874; the board made by Tisley and Spiller",
+        "source": "University College London, Science Collections, object 60000062; Stigler, S. M. (1986), The History of Statistics, Harvard University Press",
+        "legend": false
+      },
+      {
+        "id": "strip",
+        "name": "Two sticks and a very big ball",
+        "see": "On flat ground both sticks have the same shadow all day. Bend the ground, and when one stick has no shadow at noon the other still has one.",
+        "term": "Circumference: the way round a circle. If the two shadows differ by a fiftieth of a circle, the way round is fifty times the way from one stick to the other.",
+        "deeper": "Eratosthenes, who kept the library at Alexandria, knew that at noon on the longest day the sun stood straight over Syene, far to the south. At Alexandria it was about 7.2 degrees off, a fiftieth of a circle, which made the Earth 250,000 stades round. Nobody is sure how long his stade was, so nobody can say just how close he came. This strip is bent far more than 7.2 degrees, so that you can see it.",
+        "credit": "Eratosthenes of Cyrene, Alexandria, about 240 BCE",
+        "source": "MacTutor History of Mathematics, University of St Andrews, Eratosthenes of Cyrene",
+        "legend": false
+      },
+      {
+        "id": "letter",
+        "name": "One page, by hand",
+        "see": "Three strokes make a letter, a few letters make a word, and a book is a great many words.",
+        "term": "A manuscript: a book written by hand, one copy at a time. A copy costs days and parchment, and when it is done the first book is still there.",
+        "deeper": "The small letters you are reading come from a clear, round hand that monks at Corbie, in what is now France, were trying out more than 1,200 years ago. Six hundred years later scholars found the old books, took the writing for something older still, and copied it; the first printers copied them.",
+        "credit": "The scribes of Corbie Abbey, late 8th century",
+        "source": "Europeana, How Corbie Abbey's medieval manuscripts connect to today's fonts",
+        "legend": false
+      },
+      {
+        "id": "scroll",
+        "name": "The library that did not burn in a night",
+        "see": "They say the great library at Alexandria went up in one terrible fire. It did not. It was let go, a little at a time, for hundreds of years.",
+        "term": "Neglect: a library dies when nobody pays for the roof, copies the worn books or keeps the keepers. That makes a poorer story than a fire, and it happens far more often.",
+        "deeper": "Julius Caesar set fire to ships in the harbour in 48 BCE and the fire reached the shore. Some books burned, and ancient writers did not agree how many or whose. Later wars wrecked the quarter where the library stood. The tale that a caliph burned the books to heat the baths was first written down about six hundred years after it was meant to have happened. One story from its good days: ships in the harbour had to hand over their books to be copied, and the library kept the originals and gave back the copies.",
+        "credit": "Told honestly from several ancient writers who disagree",
+        "source": "World History Encyclopedia, What happened to the Great Library at Alexandria?, https://www.worldhistory.org/article/207/",
+        "legend": true,
+        "legendNote": "The single great fire and the caliph's bath-houses are stories. The slow end is what the evidence supports."
+      }
+    ],
+    "words": {
+      "welcome": {
+        "university": "The gate stands open on a small court. Six rooms' worth of questions, and everything here is meant to be touched.",
+        "library": "It is warm in here, and quiet in the way that makes you walk on your toes."
+      },
+      "close": "Step back",
+      "term": "Name it",
+      "deeper": "Go deeper",
+      "see": "What you see",
+      "pump": {
+        "crank": "Turn the crank",
+        "tap": "Open the tap",
+        "left": "Air left in the jar: {n} in 100",
+        "start": "The bell is ringing. The bladder is tied shut, and limp."
+      },
+      "tubes": {
+        "slide": "Lean the tube",
+        "line": "Leaning {deg} degrees. {cm} cm of mercury along the tube, {up} cm straight up.",
+        "full": "Leaning {deg} degrees. The tube is full to the end, and the end is only {up} cm up: lower than the air can push.",
+        "sign": "Mercury is a poison. In here you may tip it; anywhere else, leave it to people with gloves and a very good reason."
+      },
+      "prism": {
+        "open": "Open the hole",
+        "turn": "Turn the prism into the beam",
+        "lens": "Slide the round glass in",
+        "again": "Take the glass away",
+        "shut": "Close the hole",
+        "shutNow": "The shutters are closed. The middle one has a small hole with a brass cover.",
+        "spot": "One thin beam, and one white spot where it lands.",
+        "band": "Red at the bottom, violet at the top, and everything between.",
+        "white": "The colours run together, and the spot is white again.",
+        "night": "There is no sun to let in. Come back by day."
+      },
+      "flasks": {
+        "snap": "Snap this one's neck",
+        "week": "Let a week go by",
+        "again": "Boil two new ones",
+        "start": "Two flasks of broth, boiled an hour ago. Both necks are open at the end.",
+        "snapped": "One neck is off at the shoulder. The broth looks just the same, for now.",
+        "after": "The broken one has gone cloudy, and has begun to smell. The other is as clear as the day it was boiled.",
+        "none": "A week, and both are clear. It would look like this in a year."
+      },
+      "beans": {
+        "one": "Drop one",
+        "fifty": "Pour fifty",
+        "many": "Pour three hundred",
+        "rows": "Rows of pins",
+        "empty": "Empty it",
+        "start": "Every bean meets a pin, goes left or right, and meets another.",
+        "one1": "It landed {n} from the left. It will not tell you why.",
+        "sum": "{n} beans down. The fullest slot is {k} from the left, of {of}, with {m} in it."
+      },
+      "strip": {
+        "slide": "The longest day",
+        "flat": "Lay it flat",
+        "bend": "Bend the ground",
+        "words": "{when}. {say}",
+        "same": "The two shadows are the same length.",
+        "none": "No shadow under either stick.",
+        "one": "The near stick has no shadow at all. The far one has.",
+        "two": "The shadows are not the same length.",
+        "morning": "Morning",
+        "noon": "Noon",
+        "evening": "Evening"
+      },
+      "letter": {
+        "stroke": "Next stroke",
+        "hang": "Hang it up to dry",
+        "again": "Take a new page",
+        "start": "A clean page, with the letter pricked out faintly. The quill is cut and the ink is wet.",
+        "s1": "Down the left, leaning.",
+        "s2": "Down the right, heavier. The ink pools at the foot, as it should.",
+        "s3": "And the bar. That is an A.",
+        "hung": "It hangs with the others. The book it came from is still on the desk."
+      },
+      "scholar": [
+        "Most of what is in here was first done by somebody who had been told not to bother.",
+        "If it comes out wrong, write that down too. It is the only way anyone finds out.",
+        "Six rooms? No, four. Six questions. People do mix them up."
+      ],
+      "copyist": [
+        "Two pages before dinner, if nobody talks to me.",
+        "I have copied a joke this week that I still do not understand, and I spelled it perfectly.",
+        "Mind the ink. Mind the other ink."
+      ],
+      "map": {
+        "say": "The whole Earth, as the game is played on it. The sea is deeper than the mountains are high, and the map-maker has been careful to show it.",
+        "open": "Open the Atlas"
+      }
+    },
+    "$buildings": "First guesses for the costs, from the sheets. summary: what it does in the rules, which is nothing yet (P-42 and P-43 are proposals).",
+    "buildings": [
+      {
+        "id": "university",
+        "name": "University",
+        "shortName": "University",
+        "category": "civic",
+        "tier": 3,
+        "summary": "Walk in and try six experiments that changed what people knew.",
+        "story": "Four rooms round a small court, a tower with a clock on every face, and a great many people being wrong on purpose until they are right.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 10
+          },
+          {
+            "commodity": "lumber",
+            "qty": 4
+          },
+          {
+            "commodity": "glass",
+            "qty": 3
+          },
+          {
+            "commodity": "copper",
+            "qty": 2
+          },
+          {
+            "commodity": "parchment",
+            "qty": 2
+          }
+        ],
+        "buildPoints": 24,
+        "minRounds": 2,
+        "yard": "walls",
+        "workerSlots": 1,
+        "sign": {
+          "mark": "telescope",
+          "wash": "slate",
+          "scale": 0.64,
+          "at": [
+            1.6,
+            1.9
+          ]
+        },
+        "hero": "university-stone",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                9.6,
+                10.2
+              ],
+              "turn": 0,
+              "front": "gable",
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 1,
+              "windows": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "library",
+        "name": "Library",
+        "shortName": "Library",
+        "category": "civic",
+        "tier": 3,
+        "summary": "Walk in, read by the fire, ink a letter and look at the great map.",
+        "story": "One round room of books under a green dome. The door is never locked, and the cat is not for lending.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 8
+          },
+          {
+            "commodity": "lumber",
+            "qty": 4
+          },
+          {
+            "commodity": "glass",
+            "qty": 3
+          },
+          {
+            "commodity": "copper",
+            "qty": 3
+          },
+          {
+            "commodity": "parchment",
+            "qty": 3
+          }
+        ],
+        "buildPoints": 22,
+        "minRounds": 2,
+        "yard": "walls",
+        "workerSlots": 1,
+        "sign": {
+          "mark": "telescope",
+          "wash": "slate",
+          "scale": 0.64,
+          "at": [
+            1.6,
+            1.9
+          ]
+        },
+        "hero": "library-stone",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                0
+              ],
+              "size": [
+                9.6,
+                10.2
+              ],
+              "turn": 0,
+              "front": "gable",
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 1,
+              "windows": 2
+            }
+          ]
+        }
+      }
+    ],
+    "heroes": {
+      "university-stone": {
+        "ownLook": true,
+        "script": "tools/blender/build_university.py",
+        "fit": [
+          -7.6,
+          7.6,
+          -8.6,
+          7.1
+        ],
+        "onto": [
+          -4.8,
+          4.8,
+          -5.1,
+          5.1
+        ],
+        "turn": 0,
+        "moves": {
+          "vane": {
+            "swayDeg": 25,
+            "swayS": 9
+          }
+        }
+      },
+      "library-stone": {
+        "ownLook": true,
+        "script": "tools/blender/build_library.py",
+        "fit": [
+          -9.6,
+          9.6,
+          -8.6,
+          7.1
+        ],
+        "onto": [
+          -5.4,
+          5.4,
+          -5.1,
+          5.1
+        ],
+        "turn": 0
+      }
     }
   },
   "library": {

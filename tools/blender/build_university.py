@@ -22,6 +22,7 @@ MID = (T0 + T1) / 2
 def tower(B):
     for a, b, look in (((-2, T1), (2, T1), "s"), ((-2, T0), (2, T0), "n"), ((-2, T0), (-2, T1), "w"), ((2, T0), (2, T1), "e")):
         wall(B, "stone", a, b, 0, TH, look, ref=REF)
+    BC.door(B, 0, 0, T0 - .03, "n", 1.5, 2.5, rim=.24)                       # the passage's inner door: the way out of the court
     for look, z in (("s", T1), ("n", T0)):
         Q.course(B, "stone", -2.14, 2.14, 0, .55, z - .14, z + .14, bevel=.06, ref=REF, each=1.45)
     for x in (-2, 2):

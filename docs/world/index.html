@@ -163,6 +163,7 @@
 <script src="../js/cathedral.js"></script>
 <script src="../js/observatory.js"></script>
 <script src="../js/castle.js"></script>
+<script src="../js/college.js"></script>
 <script src="../js/library.js"></script>
 <script src="../js/labyrinth.js"></script>
 <script src="../js/shingles.js"></script>
@@ -189,6 +190,7 @@
 (function () {
   'use strict';
   const D = GameData, E = Engine, T = Table, R = D.rules;
+  if (window.College && College.on(D.raw.components.world.college)) College.join(D);   // the University and the Library, on this page only until they are live
   const $ = (id) => document.getElementById(id);
   /* the printed card of a thing, small, that opens big (docs/js/cardview.js; CLAUDE.md "Every thing with a card shows its card") */
   CardView.use(D);
@@ -490,7 +492,7 @@
     view.onPick = (x) => { if (x && t.easy) { easy.near(x); return; } if (x && names[x.kind] && x.kind !== 'airfield') show(x); };
     view.onAloft = () => hud();
     view.onRide = () => hud();
-    view.onRoom = (r) => (r && r.id === 'castle' || inCastle ? castleRoom(r) : r && r.id === 'labyrinth' ? mazeRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
+    view.onRoom = (r) => (r && r.hall ? toast(r.hall) : r && r.id === 'castle' || inCastle ? castleRoom(r) : r && r.id === 'labyrinth' ? mazeRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
     if (t.easy) { dayOver = false; dayStart = Date.now(); sky('day'); if (view.skipDice) view.skipDice(); view.refresh(); easy.start(); return; }
     dawn();
     if (params.get('stand') === 'castle' && params.has('seed')) { lookAtCastle(); return; }
@@ -1241,6 +1243,7 @@
   function use() {
     if (view && dress()) return;
     const here = view && view.inReach();
+    if (here && here.kind === 'college') { atCollege(here); return; }
     if (t && t.easy) { if (here && here.kind === 'observatory') atTelescope(here.do); else if (here) easy.near(here); return; }
     /* at your own pasture with animals on the rope: pen them (data/husbandry.json) */
     if (here && here.kind === 'building' && here.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length) { act({ kind: 'pen' }); return; }
@@ -1441,6 +1444,8 @@
     hide(); view.you.keys.clear(); view.hold(true); Looks.sound('open');
     gaze = room.gaze({ show: what === 'book' ? 'log' : null, done: () => { gaze = null; view.hold(false); } });
   }
+  /* the University and the Library (docs/js/college.js, data/college.json; switched off, ?college=on shows them): what is in reach is worked where you stand, on a card at the foot of the screen */
+  function atCollege(here) { const room = view.hall(); if (!room || !room.act) return; hide(); room.act(here, { read: (book) => { view.you.keys.clear(); reader.open(book); }, atlas: () => atlasSheet.open(), sound: (s) => Looks.sound(s) }); }
   /* ---- the castle beside the village (docs/js/castle.js draws it, docs/js/keep.js plays it, data/castle.json is its words; P-121, switched off) */
   let inCastle = false;
   const keepNow = () => Keep.view(t, me);
@@ -1996,7 +2001,7 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { observatory: (x) => x.name, maze: () => 'the Minotaur', castle: (x) => (x.do === 'far' ? 'The castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
+  const names = { observatory: (x) => x.name, college: (x) => x.name, maze: () => 'the Minotaur', castle: (x) => (x.do === 'far' ? 'The castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   /* a building or a site you point at, as the pop-up says it: its trade's picture, its name, whose it is and how far its building has got.
      A building is named from further off than you can use it (docs/js/shingles.js; components.json world.shingle.aimM). */
   function namePlate(x) {

@@ -90,7 +90,7 @@ def drip(p, n, s):
     return a * max(0.0, 1 + q.z / (L * (.45 + .55 * h))) ** .55
 
 
-DW = 0.16
+DW = 0.26
 
 
 def drips(x, y, z, look, w, L, at=None):
@@ -113,7 +113,7 @@ def wet(B):
                     if abs(qs[0].y) < .06 and min(q.x for q in qs) < w / 2 and max(q.x for q in qs) > -w / 2 and min(q.z for q in qs) < 0 and max(q.z for q in qs) > -L:
                         live.append(f)
         m = max(2, round(w / DW))
-        cuts = [((-w / 2 + w * i / m, 0, 0), (1, 0, 0)) for i in range(m + 1)] + [((0, 0, zz), (0, 0, 1)) for zz in (0, -.3 * L, -.62 * L, -L)]
+        cuts = [((-w / 2 + w * i / m, 0, 0), (1, 0, 0)) for i in range(m + 1)] + [((0, 0, zz), (0, 0, 1)) for zz in (0, -.42 * L, -L)]
         cuts.sort(key=lambda c: 0 if c[0] in ((-w / 2, 0, 0), (w / 2, 0, 0), (0, 0, 0), (0, 0, -L)) else 1)
         for co, no in cuts:                                         # the four edges first, then only what lies inside them
             live = [f for f in live if f.is_valid]
@@ -196,15 +196,15 @@ def window(B, x, y, z, look, w, h, kind="pointed", lights=2, bars=4, rim=0.24, l
         s = h - rise
         pts = Q.arch_head(B, "stone", w, s, kind, rise=rise)
         B.assign([B.quad([B.bm.verts.new((a, -0.03, b)) for a, b in [(w / 2, 0)] + pts + [(-w / 2, 0)]], (0, -1, 0))], "sw0" if louvre else "sw2")
-        n = max(2, round(s / 0.42))
+        n = max(2, round(s / 0.56))
         for sx in (-1, 1):
             for i in range(n):
                 ww = rim + (0.09 if i % 2 else 0)
                 B.box("stone", (sx * (w / 2 + ww / 2 - .01), 0.0, s * (i + .5) / n), (ww, 0.26, s / n - .012), ref=2.0)
-        ribbon(B, pts, rim, 0.0, 0.26, out=rim / 2 - .01)
+        ribbon(B, pts if w > 1.4 else pts[::2], rim, 0.0, 0.26, out=rim / 2 - .01)
         B.box("stone", (0, -0.05, -0.09), (w + 2 * rim + .22, .38, 0.18), bevel=0.02, ref=2.0)
         if louvre:
-            m = round((h - .1) / 0.26)
+            m = round((h - .1) / 0.32)
             for i in range(m):
                 zz = 0.10 + (h - 0.25) * i / m
                 half = w / 2 if zz < s else max(0.05, max((a for a, b in pts if b >= zz), default=0.05))
@@ -219,7 +219,7 @@ def window(B, x, y, z, look, w, h, kind="pointed", lights=2, bars=4, rim=0.24, l
             for k in range(lights):
                 c = -w / 2 + lw * (k + .5)
                 hd = Q.arch_head(B, "stone", lw, s - lw * .15, kind, rise=lw * .7)
-                ribbon(B, [(c + a, b) for a, b in hd[::2]], 0.07, -0.065, 0.08)
+                ribbon(B, [(c + a, b) for a, b in hd[::3]], 0.07, -0.065, 0.08)
         for k in range(1, bars):
             B.box("sw1", (0, -0.05, s * k / bars), (w, 0.03, 0.03))
 
@@ -307,7 +307,7 @@ def buttress(B, x, z, look, h, d=0.6, w=0.6, y=0.0):
     M = Q.at(x, y, z, look)
     with trimmed(B, M), K.placed(B, M):
         for y0, y1, dd in ((0, h * .52, d), (h * .52, h * .88, d * .62)):
-            n = max(1, round((y1 - y0) / .5))
+            n = max(1, round((y1 - y0) / .75))
             for i in range(n):
                 B.box("stone", (0, -dd / 2 + .02, y0 + (y1 - y0) * (i + .5) / n), (w - (0 if i % 2 else .03), dd, (y1 - y0) / n - .01), ref=2.4)
         for y0, y1, dd, back in ((h * .52, h * .52 + .30, d + .04, d * .62 - .04), (h * .88, h, d * .62 + .04, 0)):
@@ -318,7 +318,7 @@ def buttress(B, x, z, look, h, d=0.6, w=0.6, y=0.0):
 
 def corner(B, x, z, sx, sz, y0, y1, a=0.42, b=0.26, t=0.05):
     """Long-and-short corner stones on a building's corner; (sx, sz) is the way the corner points."""
-    n = max(2, round((y1 - y0) / .42))
+    n = max(2, round((y1 - y0) / .58))
     for i in range(n):
         p, q = (a, b) if i % 2 else (b, a)
         ya, yb = y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n - .012
@@ -431,17 +431,53 @@ def vane_pole(B, x, y, z, h):
     C.sphere(B, "brass", P(x, y + .28, z), (.17, .17, .17), seg=12, rings=8)
 
 
-def main(name, build, wear=1.0, atlas_scale=4):
+LEAN = [0.0]                              # boxes thinner than this get square edges (the outsides: a bevel of a hand's breadth is never seen from the street)
+_box = bh.Builder.box
+
+
+def _lean_box(self, tile, centre, size, rotm=None, bevel=0.0, *a, **k):
+    return _box(self, tile, centre, size, rotm, 0.0 if min(size) < LEAN[0] else bevel, *a, **k)
+
+
+bh.Builder.box = _lean_box
+
+
+def cull(B, joint=0.03, deep=0.3):
+    """Take out the faces nobody can see: the ends where two stones of a course meet, and whatever stands inside a wall."""
+    from mathutils.bvhtree import BVHTree
+    bm = B.bm
+    bm.faces.ensure_lookup_table()
+    bm.normal_update()
+    tree, gone = BVHTree.FromBMesh(bm), []
+    for f in bm.faces:
+        n, c = f.normal, f.calc_center_median()
+        hid = f[B.kind] != bh.KIND.get("sw2", -1) and f.calc_area() < 1.0
+        vs = [v.co for v in f.verts] if hid else []
+        for p in [c] + [v.lerp(c, .04) for v in vs] + [((a + b) / 2).lerp(c, k) for a, b in zip(vs, vs[1:] + vs[:1]) for k in (.04, .5)]:
+            at, m, i, d = tree.ray_cast(p + n * 2e-4, n, deep)
+            if at is None or i == f.index or (d > joint and bm.faces[i].normal.dot(n) < .05):
+                hid = False
+                break
+        if hid:
+            gone.append(f)
+    bmesh.ops.delete(bm, geom=gone, context="FACES")
+    return len(gone)
+
+
+def main(name, build, wear=1.0, atlas_scale=2, lean=0.30):
+    LEAN[0] = lean
     argv = C.argv()
     out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else os.path.join(STAGED, name + ".glb")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     C.layout(TILES, SWATCHES, scale=atlas_scale)
     bh.INSET = 6 if atlas_scale == 4 else 3
+    bh.JPEG_Q = 54
     arr = C.atlas(textures(wear))
     B, parts, marks = build()
+    print("HIDDEN_FACES", cull(B))
     tris = K.export(B, parts, out, arr, lambda b: C.weather(b, extra, ground=0.3), markers=marks)
-    Q.pack(out)
+    Q.pack(out, squeeze=("model",))
     print(name.upper() + "_TRIANGLES", tris)
     print(name.upper() + "_BYTES", os.path.getsize(out))
     print(name.upper() + "_OUT", out)

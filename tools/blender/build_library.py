@@ -45,14 +45,14 @@ def reading_room(B):
     for k in range(8):                                                       # long-and-short stones up each corner, and a stone ball on it
         a = ROT + math.pi / 4 * k
         for y0, y1 in ((.58, 4.42), (4.66, TOP - .3)):
-            n = round((y1 - y0) / .42)
+            n = round((y1 - y0) / .5)
             for i in range(n):
                 w = .74 if i % 2 else .52
                 B.box("stone", ((R8 - .12) * math.cos(a), (R8 - .12) * math.sin(a), y0 + (y1 - y0) * (i + .5) / n), (.36, w, (y1 - y0) / n - .012), rotm=Matrix.Rotation(a, 3, "Z"), ref=2.4)
         c = Vector(((R8 + .06) * math.cos(a), (R8 + .06) * math.sin(a), 0))
         B.box("stone", c + Vector((0, 0, TOP + .42)), (.44, .44, .54), rotm=Matrix.Rotation(a, 3, "Z"), bevel=.03, ref=2.4)
         B.box("stone", c + Vector((0, 0, TOP + .73)), (.54, .54, .10), rotm=Matrix.Rotation(a, 3, "Z"), bevel=.02, ref=2.4)
-        C.sphere(B, "dress", c + Vector((0, 0, TOP + .97)), (.22, .22, .22), seg=12, rings=8, ref=2.0)
+        C.sphere(B, "dress", c + Vector((0, 0, TOP + .97)), (.22, .22, .22), seg=8, rings=6, ref=2.0)
     for k in range(8):                                                       # a low wall between them
         with K.placed(B, face(k, TOP + .16, -.05)):
             for i in range(4):
@@ -70,7 +70,7 @@ def dome(B):
     y0, H = TOP + .30, 4.15
     prof = [(r + .10, y0 - .1), (r + .10, y0 + .30), (r, y0 + .36)]
     eight(B, "copper", prof)
-    arc = [(r * math.cos(t), y0 + .36 + H * math.sin(t)) for t in (math.radians(74 * i / 9) for i in range(10))]
+    arc = [(r * math.cos(t), y0 + .36 + H * math.sin(t)) for t in (math.radians(74 * i / 7) for i in range(8))]
     eight(B, "copper", arc, dv=1.2)
     for k in range(8):
         for j, wd in ((0, .15), (1 / 3, .055), (2 / 3, .055)):               # a heavy rib on each corner, two standing seams on each side

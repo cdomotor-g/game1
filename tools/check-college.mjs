@@ -1,0 +1,47 @@
+/**
+ * Is the University and the Library sound to walk, and do their sums come out? (docs/js/college.js, data/college.json)
+ *
+ *   node tools/check-college.mjs
+ *
+ * Off for players until components.json world.college.live says otherwise; every room, door, ladder and spot reached on foot
+ * from the gate, by the walker the page itself uses; every model a file under 2 MB; the six experiments' sums; every lesson told and credited.
+ */
+import { createRequire } from 'node:module';
+import { readFileSync, statSync } from 'node:fs';
+const need = createRequire(import.meta.url), at = (p) => new URL(`../${p}`, import.meta.url), json = (p) => JSON.parse(readFileSync(at(p), 'utf8'));
+globalThis.window = globalThis; need('../docs/js/castle.js'); const College = need('../docs/js/college.js') && globalThis.College;
+const C = json('data/college.json'), K = json('data/components.json'), B = json('data/buildings.json').buildings, R = json('data/commodities.json').commodities;
+let bad = 0; const no = (t) => { bad++; console.log(`  not right: ${t}`); }, ok = (t) => console.log(`  ok: ${t}`), want = (v, t) => (v ? ok(t) : no(t));
+
+globalThis.location = { search: '' };
+const sw = K.world.college; want(College.on(sw) === !!sw.live, sw.live ? 'live for players' : 'switched off for players');
+globalThis.location = { search: '?college=on' }; want(College.on({ live: false }), '?college=on shows it on one page');
+if (!sw.live) want(!B.some((b) => C.buildings.some((q) => q.id === b.id)), 'neither record is in buildings.json yet');
+const goods = new Set(R.map((r) => r.id)); for (const b of C.buildings) for (const c of b.cost || []) if (!goods.has(c.commodity)) no(`${b.id} costs ${c.commodity}, which is no commodity`);
+
+for (const [id, H] of Object.entries(C.houses)) {
+  const W = globalThis.Castle.walker({ rooms: H.rooms, step: C.step, zones: H.zones, blocks: H.blocks, doors: H.doors }), start = H.rooms.find((r) => r.id === H.start), q0 = W.stand(H.enterAt[0], H.enterAt[1], 0, !!start.out);
+  if (!q0) { no(`${id}: nowhere to stand at the gate`); continue; }
+  const G = 0.15, key = (s) => `${s.room}|${Math.round(s.x / G)}|${Math.round(s.z / G)}|${Math.round(s.y)}`, seen = new Map(), go = [{ x: H.enterAt[0], z: H.enterAt[1], y: q0.y, out: !!start.out, room: H.start }]; seen.set(key(go[0]), go[0]);
+  const add = (s) => { const k = key(s); if (!seen.has(k)) { seen.set(k, s); go.push(s); } }; let left = false;
+  while (go.length && seen.size < 60000) {
+    const a = go.pop();
+    for (const [dx, dz] of [[G, 0], [-G, 0], [0, G], [0, -G]]) { const x = a.x + dx, z = a.z + dz, s = W.step({ ...a }, x, z, null); if (s.room === H.exit.room && x >= H.exit.rect[0] && x <= H.exit.rect[1] && z >= H.exit.rect[2] && z <= H.exit.rect[3]) { left = true; continue; } add({ x: s.x, y: s.y, z: s.z, out: !!s.out, room: s.room }); }
+    for (const l of H.ladders) if (a.room === l.room && Math.abs(a.y - l.y) < 1 && Math.hypot(a.x - l.at[0], a.z - l.at[2]) < 1.6) { const q = W.stand(l.to[0], l.to[2], l.to[1], false, null); if (!q) no(`${id}: ladder ${l.id} ends in the air`); else add({ x: l.to[0], z: l.to[2], y: q.y, out: false, room: q.room || a.room }); }
+  }
+  const all = [...seen.values()]; want(left, `${id}: you can walk out again`);
+  for (const r of H.rooms) want(all.some((s) => s.room === r.id), `${id}: ${r.name} (${all.filter((s) => s.room === r.id).length} places to stand)`);
+  for (const l of H.ladders) want(all.some((s) => Math.abs(s.x - l.to[0]) < 0.3 && Math.abs(s.z - l.to[2]) < 0.3 && Math.abs(s.y - l.to[1]) < 0.3), `${id}: ladder ${l.id}`);
+  for (const x of H.spots) { const near = Math.min(...all.filter((s) => s.room === x.room && (x.y === undefined || Math.abs(s.y - x.y) < 1)).map((s) => Math.hypot(s.x - x.at[0], s.z - x.at[2]))); if (!(near < (x.m || C.reach.m) - 0.15)) no(`${id}: ${x.id} is ${near.toFixed(2)} m from the nearest place to stand, and reaches ${x.m || C.reach.m}`); }
+  ok(`${id}: ${H.spots.length} things to use, each looked for from where you can stand`);
+  for (const f of [`docs/world/models/college/${H.model}.glb`, `docs/world/models/buildings/${H.hero}.glb`]) { const n = statSync(at(f)).size; want(n < (f.includes('/buildings/') ? 1e6 : 2e6), `${f} ${(n / 1e6).toFixed(2)} MB`); }
+  for (const x of H.spots) if (x.do === 'words' ? !x.words : x.do === 'talk' ? !C.words[x.id] : false) no(`${id}: ${x.id} says nothing`);
+}
+const { bladder, mercury, bean, shadows, dice } = College.sums, near = (a, b, t) => Math.abs(a - b) <= t;
+want(bladder(1) === 1 && near(bladder(0.5), 1.26, 0.01) && bladder(0.01) <= 2.1, 'the bladder: twice the room at half the push');
+want(near(mercury(0).up, 0.76, 1e-9) && near(mercury(30).up, 0.76, 1e-9) && mercury(30).along > 0.87 && !mercury(40).full && mercury(41).full && mercury(50).up < 0.65, 'the mercury: one height however it leans, full past 40 degrees');
+{ const rnd = dice(1), n = 20000, s = new Array(11).fill(0); for (let i = 0; i < n; i++) s[bean(10, rnd).slot]++; const p = [1, 10, 45, 120, 210, 252, 210, 120, 45, 10, 1].map((x) => (x / 1024) * n); const chi = s.reduce((a, x, i) => a + (x - p[i]) ** 2 / p[i], 0); want(chi < 23.2, `the beans: 20,000 fall as the sum says (chi-squared ${chi.toFixed(1)}, under 23.2)`); }
+{ const f = shadows(20, 0, 0.12), n = shadows(0, 7.2, 1); want(f[0] === f[1] && n[0] === 0 && near(n[1], 0.126, 0.001) && near(360 / 7.2, 50, 1e-9), 'the two sticks: alike on flat ground; none and an eighth of a stick when the ground bends 7.2 degrees'); }
+for (const l of C.lessons) if (!l.see || !l.term || !l.deeper || !l.credit) no(`lesson ${l.id} is not all told`); ok(`${C.lessons.length} lessons, each with what you see, its name, the reason and its source`);
+if (/[\u2013\u2014]/.test(JSON.stringify([C.words, C.lessons, C.houses]))) no('a dash in the words a player reads');
+console.log(bad ? `\n${bad} not right` : '\nAll sound'); process.exit(bad ? 1 : 0);

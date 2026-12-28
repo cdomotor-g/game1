@@ -31,7 +31,8 @@
   function walker(C) {
     const outOf = new Map(C.rooms.map((r) => [r.id, !!r.out])), [UP, DOWN] = C.step;
     const zones = C.zones.map((z) => ({ ...z, out: outOf.get(z.room) }));
-    const holds = (z, x, y) => (z.circle ? Math.hypot(x - z.circle[0], y - z.circle[1]) <= z.circle[2] : x >= z.rect[0] && x <= z.rect[1] && y >= z.rect[2] && y <= z.rect[3]);
+    const flat = (x, y) => { x = Math.abs(x); y = Math.abs(y); return Math.max(x, y, (x + y) * Math.SQRT1_2); };   // how far out of an eight-sided room, measured to the flat of its sides
+    const holds = (z, x, y) => (z.ring ? ((d) => d >= z.ring[2] && d <= z.ring[3])(flat(x - z.ring[0], y - z.ring[1])) : z.circle ? Math.hypot(x - z.circle[0], y - z.circle[1]) <= z.circle[2] : x >= z.rect[0] && x <= z.rect[1] && y >= z.rect[2] && y <= z.rect[3]);
     const heightOf = (z, x, zz) => {
       if (!z.slope) return z.y;
       const [axis, a, ya, b, yb] = z.slope, k = clamp(((axis === 'x' ? x : zz) - a) / (b - a), 0, 1);

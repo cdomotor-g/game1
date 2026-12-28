@@ -2782,7 +2782,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /* A building whose sculpted model has an `inside` (the cathedral, the Observatory) is entered into that full-size hall instead,
        drawn in a scene of its own (docs/js/cathedral.js, docs/js/observatory.js). Loaded once a model, when its door is first near. */
     const grands = new Map();   // model id -> Cathedral or Observatory instance
-    const makerOf = (S) => (S.kind === 'observatory' ? (global.Observatory && global.Observatory.on(w.observatory) ? global.Observatory : null) : global.Cathedral || null);
+    const makerOf = (S) => (S.kind === 'observatory' ? (global.Observatory && global.Observatory.on(w.observatory) ? global.Observatory : null) : S.kind === 'college' ? (global.College && global.College.on(w.college) ? global.College : null) : global.Cathedral || null);
     /** The town whose sky it is: the place on view, by name and by where it really is on the Earth (none for a made-up place). */
     const skyPlace = () => ({ name: placeName(at), ...(earthOf(at) || {}) });
     /** Real north on the ground, as compass() has it; straight up the page where there is no real ground. */
@@ -2798,6 +2798,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         grands.set(h.mid, maker.create(THREE, { spec: h.spec.inside, base: h.base, renderer, TownLife: global.TownLife, people: me().peopleId, phone: onPhone, raw: D.raw, place: skyPlace }));
       }
       const c = grands.get(h.mid);
+      if (c.onRoom && !c.told) { c.told = true; c.onRoom((name) => { if (handle.onRoom) handle.onRoom({ hall: name }); }); }
       return c.failed ? null : c;
     }
     /** Into the hall: its west door on the built door, you just inside it, facing the far end. */
@@ -2840,6 +2841,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!inside) return;
       if (inside.keep) { castleLeave(); return; }
       if (inside.maze) { mazeLeave(); return; }
+      if (inside.grand && inside.grand.inst.close) inside.grand.inst.close();
       const r = inside.I.room, d = door || r.doors[0], K = kitOf().interior;
       const p = new V3(d.x, 0, r.d / 2 + K.enter.standM).applyMatrix4(inside.toWorld);
       const away = new V3(d.x, 0, r.d * 2).applyMatrix4(inside.toWorld);
@@ -2871,7 +2873,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const s = G.inst.walk({ x: a.x, z: a.z }, { x: b.x, z: b.z });
         if (s.exit) { leave(); return; }
         const w2 = new V3(s.x, 0, s.z).applyMatrix4(G.toWorld);
-        you.x = w2.x; you.z = w2.z;
+        you.x = w2.x; you.z = w2.z; if (s.y !== undefined) inside.floorY = G.floorY + s.y;
         return;
       }
       const r = inside.I.room, K = kitOf().interior, m = 0.3;
@@ -3378,6 +3380,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         else if (gc.ready) { if (inside.room) scene.remove(inside.room); inside.room = null; inside.picks = []; inside.grand = enterGrand(inside.g, gc); inside.floorY = inside.grand.floorY; }
       }
       if (inside && inside.grand) {
+        const mv = inside.grand.inst.moved && inside.grand.inst.moved();   // a door or a ladder of the hall's own (docs/js/college.js)
+        if (mv) { const G = inside.grand, q = new V3(mv.x, 0, mv.z).applyMatrix4(G.toWorld), f = new V3(Math.sin(mv.yaw), 0, Math.cos(mv.yaw)).transformDirection(G.toWorld); you.x = q.x; you.z = q.z; you.yaw = Math.atan2(f.x, f.z); you.pitch = 0; inside.floorY = G.floorY + mv.y; }
         inside.grand.inst.update(dt, { sunDir: dome.sunDir, light: dome.light * dome.lightScale, overcast: dome.overcast, camera, clock: organClockFn, north: northOf() });
         inside.grand.inst.render(renderer, camera);
       } else renderer.render(scene, camera);
