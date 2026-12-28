@@ -5,9 +5,10 @@
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with Odysseus's sheet as the style and layout
 reference. First drawing. Left to right: front, left side, back.
 
-**Status: approved by the designer, 26 Dec 2026.** Modelled 29 Dec 2026 ("Just Theseus first") and staged
-(`tools/blender/characters/staged/theseus.glb`). **Not in the game**: that waits for the designer's yes. He belongs to the
-Labyrinth's story and has no card yet, so he is not in `data/characters.json`.
+**Status: approved by the designer, 26 Dec 2026.** Modelled 29 Dec 2026 ("Just Theseus first") and in
+the game the same day ("Put him in the game"), as CHR-23 in `data/characters.json`: a hero to choose in free play. That is
+before his story: his card's picture is not drawn, his numbers and traits are a first draft, and the ball of thread stays off
+him until Ariadne's card can hand it over.
 
 ## Spec
 

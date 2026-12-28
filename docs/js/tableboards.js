@@ -406,7 +406,7 @@
       const style = `left:${pc(slot.x + inset, vb[0])};top:${pc(slot.y + inset, vb[1])};width:${pc(slot.w - 2 * inset, vb[0])};height:${pc(slot.h - 2 * inset, vb[1])}`;
       const inner = file
         ? `<object type="image/svg+xml" data="${esc(file)}" aria-label="${esc(label)}" tabindex="-1"></object>`
-        : `<div class="tb-face" style="${fallbackStyle || ''}"></div>`;
+        : `<div class="tb-face" style="${fallbackStyle !== null ? fallbackStyle || '' : 'display:grid;place-content:center;text-align:center;padding:6%;font:600 1em/1.3 Georgia,serif;color:#E7DDC8;background:#2a2622'}">${fallbackStyle !== null ? '' : `${esc(label)}<br><small>card not drawn yet</small>`}</div>`;
       return `<div class="tb-card" style="${style}" title="${esc(label)}">${inner}</div>`;
     }
 
@@ -415,8 +415,8 @@
       if (!g) return '<p>The player board has not been built into this copy of the game.</p>';
       const s = t().seats[me()], h = s.hero;
       const C = H() && h ? H().charOf(h.id) : null;
-      const file = C && C.cardCode ? `../cards/web/${C.cardCode}.svg` : null;
-      const card = h && g.figure ? cardIn(g.figure, g.viewBox, file, `background-image:url(../book/art/${h.plate}-s.jpg)`, `${h.name}, ${h.calling}`) : '';
+      const drawn = !!(h && H().drawn(h)), file = C && C.cardCode && drawn ? `../cards/web/${C.cardCode}.svg` : null;
+      const card = h && g.figure ? cardIn(g.figure, g.viewBox, file, drawn ? `background-image:url(../book/art/${h.plate}-s.jpg)` : null, `${h.name}, ${h.calling}`) : '';
       const note = h
         ? `<p class="key">Your hero's card stands in the recess and every marker is in the notch of the number it stands on, as on the printed board. When a number changes in play, its marker slides to the new notch. The score climbs the six digit columns, ones on the right.</p>`
         : `<p class="key">This table plays without heroes, so only the score columns are walked.</p>`;

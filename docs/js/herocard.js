@@ -24,10 +24,10 @@
   const STYLE = `
   #herocard.stock { right: auto; bottom: auto; left: 12px; top: 178px; width: auto; padding: 5px; cursor: pointer; display: none; transform: none; line-height: 0; }
   #herocard.stock::before, #herocard.stock::after { content: none; display: none; }
-  #herocard .hc-face { position: relative; display: block; width: 52px; height: 52px; border-radius: 50%; background: #2a2622 center/cover no-repeat; box-shadow: 0 0 0 2px currentColor; }
+  #herocard .hc-face { position: relative; display: grid; place-items: center; font: 600 24px/1 Georgia, serif; color: #E7DDC8; width: 52px; height: 52px; border-radius: 50%; background: #2a2622 center/cover no-repeat; box-shadow: 0 0 0 2px currentColor; }
   #herocard .hc-flag { position: absolute; right: -4px; top: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #c0472c; color: #fff; font: 700 12px/18px sans-serif; text-align: center; box-shadow: 0 0 0 2px var(--paper, #f3ead6); }
   #herocard:focus-visible { outline: 2px solid var(--ochre, #c4882b); outline-offset: 2px; }
-  #herosheet .hc-face { flex: none; width: 58px; height: 58px; border-radius: 50%; background: #2a2622 center/cover no-repeat; box-shadow: 0 0 0 2px currentColor; }
+  #herosheet .hc-face { flex: none; display: grid; place-items: center; font: 600 40px/1 Georgia, serif; color: #E7DDC8; width: 58px; height: 58px; border-radius: 50%; background: #2a2622 center/cover no-repeat; box-shadow: 0 0 0 2px currentColor; }
   #herosheet .hc-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px 6px; margin-top: 8px; }
   .hc-chip { display: flex; align-items: baseline; gap: 3px; font-size: 12px; white-space: nowrap; }
   .hc-chip i { font: 600 11px/1 'Oswald', sans-serif; font-style: normal; letter-spacing: .06em; opacity: .75; }
@@ -78,11 +78,15 @@
     /** The portrait: the plate's JPEG copy, cropped round the face the way the card window crops it. */
     function face(h) {
       const p = ((D.raw.art && D.raw.art.renders) || {})[h.plate];
+      if (!H.drawn(h)) return '';
       if (!p || !F) return `background-image:url(../book/art/${h.plate}-s.jpg)`;
       const box = F.crop({ width: p.width, height: p.height }, p.subject || F.WHOLE_PLATE, 1, D.raw.art.pad || 0, p.focal, p.focalTarget || D.raw.art.focalTarget);
       const pos = (o, w) => (w >= 1 ? 50 : (o / (1 - w)) * 100);
       return `background-image:url(../book/art/${h.plate}-s.jpg);background-size:${100 / box.w}% ${100 / box.h}%;background-position:${pos(box.x, box.w).toFixed(1)}% ${pos(box.y, box.h).toFixed(1)}%`;
     }
+
+    /** A portrait not drawn yet: the first letter of the name, where the face would be. */
+    const letter = (h) => (H.drawn(h) ? '' : esc(h.name.slice(0, 1)));
 
     function chip(x, long) {
       const climbing = x.key === 'F' || x.key === 'T';
@@ -100,7 +104,7 @@
       /* the badge is the face; what the sheet wants of you is a mark on its corner, said in full on the hover text */
       const wants = [h.battle ? `in a battle with the ${h.battle.name}` : '', h.owed.length ? 'a rise is owed' : '', h.fallen ? 'down' : ''].filter(Boolean);
       const words = `${h.name}, ${h.calling} · ${where}${h.drunk ? ' · drunk' : ''}${wants.length ? `. ${wants.join('; ').replace(/^./, (c) => c.toUpperCase())}: open the sheet` : ''}. Press for their sheet (Y)`;
-      const html = `<div class="hc-face" style="${face(h)}">${wants.length ? `<span class="hc-flag" aria-hidden="true">!</span>` : ''}</div>`;
+      const html = `<div class="hc-face" style="${face(h)}">${letter(h)}${wants.length ? `<span class="hc-flag" aria-hidden="true">!</span>` : ''}</div>`;
       if (html !== last) { card.innerHTML = html; last = html; }
       if (card.title !== words) { card.title = words; card.setAttribute('aria-label', words); }
       if (isOpen) draw();
@@ -141,7 +145,7 @@
       const carry = H.burdenLeft(h);
       const kept = tb.seats[i].town.kept || [];
       let html = `<button class="close" id="hc-close" title="Close (Esc)" aria-label="Close">${global.Looks ? global.Looks.icon('close') : '×'}</button><div class="pbody">` +
-        `<div class="hc-top"><div class="hc-face" style="${face(h)}"></div><div style="flex:1"><h2 style="margin:0">${esc(h.name)}</h2><div>${esc(h.calling)}, ${esc((D.peoples.find((p) => p.id === h.people) || {}).name || h.people)} · <span class="key">${esc(h.cardCode)}</span></div><div class="key">${esc(H.whereText(tb, i))}${h.fallen ? ' · down: lies where they were carried until healed to half their health (Law 14.3.1)' : ''}</div></div>${global.CardView ? global.CardView.thumb(D, 'card', h.cardCode, { size: 64 }) : ''}</div>` +
+        `<div class="hc-top"><div class="hc-face" style="${face(h)}"${H.drawn(h) ? '' : ' title="Their portrait is not drawn yet"'}>${letter(h)}</div><div style="flex:1"><h2 style="margin:0">${esc(h.name)}</h2><div>${esc(h.calling)}, ${esc((D.peoples.find((p) => p.id === h.people) || {}).name || h.people)} · <span class="key">${esc(h.cardCode)}</span></div><div class="key">${esc(H.whereText(tb, i))}${h.fallen ? ' · down: lies where they were carried until healed to half their health (Law 14.3.1)' : ''}</div></div>${global.CardView ? global.CardView.thumb(D, 'card', h.cardCode, { size: 64 }) : ''}</div>` +
         `<h3>The tracks</h3><div class="hc-strip">${H.strip(h).map((x) => chip(x, true)).join('')}</div>` +
         `<p class="key">Hunger climbs ${R.upkeep.hunger.risePerRound} a round off your own town unless a meal is eaten; thirst climbs where there is no water. At ${R.upkeep.hunger.limit} either one costs health every round (Law 8.6.1.5, 8.6.1.8).</p>` +
         `<h3>Traits</h3><ul>${h.traits.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="key">The traits are printed on the card; the online game does not apply them yet (R-110).</p>` +

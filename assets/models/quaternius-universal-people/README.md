@@ -46,5 +46,8 @@ copied here from `tools/blender/characters/staged/`. They are worn only while `p
 **`telemachus.glb` is ours as well**, on `ranger-man`'s body, skeleton and clips, by `tools/blender/characters/build_telemachus.py`
 (approved 27 Dec 2026), copied here from `tools/blender/characters/staged/`.
 
+**`theseus.glb` is ours as well**, on `ranger-man`'s body, skeleton and clips, by `tools/blender/characters/build_theseus.py`
+(approved 29 Dec 2026), copied here from `tools/blender/characters/staged/`.
+
 The packs' earlier stand-ins, six chunky RPG characters, stay in
 `../quaternius-rpg-characters/`, kept and unused.

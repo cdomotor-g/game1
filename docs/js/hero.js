@@ -47,6 +47,8 @@
   const sym = () => R.currency.symbol;
   const kgText = (kg) => `${Math.round(kg * 10) / 10} kg`;
   const plate = (c) => (c && c.cardCode ? `character-${c.cardCode.toLowerCase()}` : null);
+  /** Whether a hero's portrait is drawn yet: one that is not shows the first letter of their name where the face would be. */
+  const drawn = (h) => { const a = D.raw.art && D.raw.art.renders; return !!(h && h.plate && (!a || a[h.plate])); };
   const onFoot = () => D.raw.travel.modes.list.find((m) => m.id === 'on-foot');
   const terrainByCode = (code) => (D.raw.terrain.terrains || []).find((x) => x.code === code) || null;
   const placeOf = (id) => D.raw.places.places.find((p) => p.id === id) || null;
@@ -58,13 +60,15 @@
   /**
    * Deal every seat its hero (Law 3.2.3.1). A seat may name its `character`
    * (picking); the rest are dealt from what is left of the deck with the
-   * table's own dice, so a seed deals the same heroes every time. A seat may
+   * table's own dice, so a seed deals the same heroes every time: off as many
+   * cards as the deck had when the game was set (`heroDeck`, characters.json
+   * $heroDeckNote), so a card added since changes no game already kept. A seat may
    * bring its `record` (Law 3.2.5A.1, a hero who has played before).
    */
   function deal(t, list, gap) {
     const named = new Set(list.map((s) => s.character).filter(Boolean));
     for (const id of named) if (!charOf(id)) throw new Error(`no such character: ${id}`);
-    const deck = chars().map((c) => c.id).filter((id) => !named.has(id));
+    const deck = chars().slice(0, t.heroDeck || D.raw.characters.heroDeckBefore).map((c) => c.id).filter((id) => !named.has(id));
     t.seats.forEach((s, i) => {
       let id = list[i] && list[i].character;
       if (!id) id = deck.splice(Math.floor(t.rng() * deck.length), 1)[0];
@@ -1161,7 +1165,7 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { gateAt, mazeHome, mazeView, deal, newHero, setForm, act, legPlan, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem, groundHere,
+  global.Heroes = { gateAt, mazeHome, mazeView, deal, newHero, setForm, drawn, act, legPlan, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem, groundHere,
     /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
     unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText,
     /* what docs/js/battle.js fights with: wear, a lair left on the road, running away */

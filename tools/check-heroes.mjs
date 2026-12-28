@@ -49,6 +49,13 @@ const ch = (id) => D.raw.characters.characters.find((c) => c.id === id);
   check('burden counts the kit (Law 14.2.1.2)', Math.abs(H.burdenLeft(h) - (c.start.burden - H.itemOf('travelling-cloak').massKg - H.itemOf(charm).massKg)) < 1e-9);
   const d1 = T.newTable({ seed: 5, heroes: true, seats: seats() }), d2 = T.newTable({ seed: 5, heroes: true, seats: seats() });
   check('dealt heroes are the seed\'s, and two seats never share one', d1.seats[0].hero.id === d2.seats[0].hero.id && d1.seats[0].hero.id !== d1.seats[1].hero.id);
+  /* a card added to the end of the deck changes no game already kept (characters.json $heroDeckNote) */
+  const CH = D.raw.characters, all = CH.characters.map((c) => c.id), late = all.slice(CH.heroDeckBefore);
+  const dealt = (o) => [...Array(400).keys()].map((k) => G.replay({ seed: k + 1, name: 'You', people: 'human', place: 'vale', bots: [], heroes: true, moves: [], ...o }).seats[0].hero.id);
+  const before = dealt({}), whole = CH.characters; CH.characters = whole.slice(0, CH.heroDeckBefore);
+  const then = dealt({}); CH.characters = whole;
+  check('a game kept from before a hero was added deals the hero it always dealt, and one set now may deal the new one', late.length > 0 && before.join() === then.join() && dealt({ heroDeck: all.length }).some((id) => late.includes(id)));
+  check('a hero whose portrait is not drawn yet is known by it, and can still be picked', late.every((id) => { const x = fresh(id).seats[0].hero; return x.id === id && H.drawn(x) === !!D.raw.art.renders[x.plate]; }) && H.drawn(t.seats[0].hero));
   const rec = T.newTable({ seed: 5, heroes: true, seats: [{ ...seats('corin-vale')[0], record: { level: 5, deeds: 2, rises: ['health'] } }, seats()[1]] });
   check('a record sheet sets the level and adds its rises (Law 3.2.5A.1)', rec.seats[0].hero.level === 5 && rec.seats[0].hero.box.health === c.health + 1 && rec.seats[0].hero.health === c.health + 1);
 }

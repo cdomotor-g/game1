@@ -31,7 +31,7 @@
   #battlescene .bs-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   #battlescene .bs-side { border-radius: 6px; padding: 8px 10px; border: 2px solid var(--bs-ink); }
   #battlescene .bs-side h3 { margin: 0 0 4px; font-size: 15px; color: var(--bs-ink); }
-  #battlescene .bs-face { float: right; width: 44px; height: 44px; border-radius: 50%; background: #2a2622 center/cover no-repeat; margin-left: 6px; }
+  #battlescene .bs-face { float: right; display: grid; place-items: center; font: 600 20px/1 Georgia, serif; color: #E7DDC8; width: 44px; height: 44px; border-radius: 50%; background: #2a2622 center/cover no-repeat; margin-left: 6px; }
   #battlescene .bs-track { display: flex; gap: 2px; margin: 2px 0 6px; flex-wrap: wrap; }
   #battlescene .bs-track i { width: 10px; height: 14px; border-radius: 2px; border: 1px solid var(--bs-ink); }
   #battlescene .bs-track i.on { background: var(--bs-ink); }
@@ -120,8 +120,8 @@
     }
 
     function heroSide(h) {
-      const face = h.plate ? art(h.plate, true) : '';
-      return `<div class="bs-side" style="--bs-ink:${ink.blue}"><div class="bs-face" style="${face}"></div><h3 title="Your side rolls the blue dice">Blue · ${esc(h.name)}</h3>` +
+      const plates = D.raw.art && D.raw.art.renders, drawn = !plates || !!plates[h.plate], face = h.plate && drawn ? art(h.plate, true) : '';
+      return `<div class="bs-side" style="--bs-ink:${ink.blue}"><div class="bs-face" style="${face}">${drawn ? '' : esc(h.name.slice(0, 1))}</div><h3 title="Your side rolls the blue dice">Blue · ${esc(h.name)}</h3>` +
         track(Math.max(0, h.health), h.box.health) +
         `<div class="bs-nums">${num('H', 'Health: walk this many rungs off when wounded; at 0 your hero falls', h.health, `<small>/${h.box.health}</small>`)}${num('S', 'Strength: the base of your side of the roll', h.strength)}${num('P', 'Pace: your running pace must be greater than its P to run', h.box.pace)}</div></div>`;
     }

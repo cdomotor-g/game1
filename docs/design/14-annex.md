@@ -1165,6 +1165,7 @@ purse counts against it like everything else. I is Wisdom, which a task card tes
 | CHR-20 | Calypso | immortal | Nymph of Ogygia | 12 | 2 | 6 | 4 | 3 | 5 | 4 | 20 | The cave on Ogygia: a character resting there mends 2 health a round - and may not leave the island while she wishes it, unless a god says otherwise. Raft-wright: she gives axe, adze and augur, and a character builds a raft - run as a barge, hull 4 - in one round. |
 | CHR-21 | Athena | immortal | Goddess, as Mentor | 14 | 4 | 12 | 6 | 6 | 8 | 6 | 10 | Mentor: one character in her hex adds 1 to every roll. Disguise: once per round she may make one character a beggar, a shepherd or a stranger - nobody can name them until she chooses. |
 | CHR-22 | Antinous | human | Chief of the suitors | 11 | 4 | 12 | 3 | 4 | — | 1 | 80 | The hall behind him: in Ithaca's hall he rolls a third red die and keeps the best two. There are a hundred and eight of them. Throws a stool: in the first exchange of any battle he is in, the other side counts no armour. |
+| CHR-23 | Theseus | human | Prince of Athens | 11 | 4 | 12 | 4 | 5 | — | 3 | 50 | The bandit road: +1 on his blue total against bandits. He walked to Athens the long way, and cleared it as he went. Puts his own name in: once per game, he takes a wound meant for a companion in his hex. |
 
 There is no D box. What a character brings to a battle besides strength is the gear in
 their kit slots, and that is a thing they can change.
