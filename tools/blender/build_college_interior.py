@@ -261,11 +261,16 @@ def court(B, G, marks, parts):
     """What stands in the court, whose walls are the outside model's own: the noon mark with its brass pole, the table with the curved strip, a bench, a bush."""
     n = 40
     y = .085
+    u0, v0, u1, v1 = bh.tile_uv_rect("stone")
     for r0, r1, tile in ((0, 1.34, "stone"), (1.34, 1.42, "gold"), (1.42, 1.62, "stone")):
         for i in range(n):
             a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
             ps = [(r1 * math.cos(a), y, .3 + r1 * math.sin(a)), (r1 * math.cos(b), y, .3 + r1 * math.sin(b)), (r0 * math.cos(b), y, .3 + r0 * math.sin(b)), (r0 * math.cos(a), y, .3 + r0 * math.sin(a))]
-            quad(B, tile, ps if r0 else ps[:3], (0, 1, 0), ref=2.0)
+            f = quad(B, tile, ps if r0 else ps[:3], (0, 1, 0), ref=2.0)
+            if tile == "stone":                                              # one paving laid right across the ring, never a fan of slivers
+                for l in f.loops:
+                    x, z = l.vert.co.x, l.vert.co.y + .3
+                    l[B.uv].uv = (u0 + (.5 + x / 3.4) * (u1 - u0), v0 + (.5 + z / 3.4) * (v1 - v0))
     K.round_wall(B, "stone", (0, -.3), [(1.64, 0), (1.62, y)], n=n, smooth=False)
     for i in range(13):                                                      # the hours, on the side away from the noon sun
         a = math.radians(180 + 15 * i)

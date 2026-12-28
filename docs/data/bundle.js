@@ -66680,8 +66680,8 @@ window.GAME_DATA = {
         "model": "university-rooms",
         "outside": "university-stone",
         "enterAt": [
-          0,
-          1.7
+          0.75,
+          1.95
         ],
         "doorZ": 7,
         "start": "court",
@@ -67671,10 +67671,11 @@ window.GAME_DATA = {
             "room": "read",
             "name": "Climb down",
             "at": [
-              2.6,
-              4.5,
-              -2.6
+              2.15,
+              5.3,
+              -2.15
             ],
+            "deg": 34,
             "to": [
               1.38,
               0,
@@ -67708,7 +67709,7 @@ window.GAME_DATA = {
               0
             ],
             "do": "words",
-            "name": "Turn the globe",
+            "name": "Look at the globe",
             "words": "It is sticky from small hands, and somebody has drawn a very good whale where no whale was.",
             "m": 2.4
           },
@@ -67739,7 +67740,7 @@ window.GAME_DATA = {
             "name": "Look down from the gallery",
             "words": "From up here the whole room is one round of books, and whoever is at the table looks as if they were winning at something.",
             "m": 5,
-            "deg": 16
+            "deg": 24
           },
           {
             "id": "letter",
@@ -67789,7 +67790,7 @@ window.GAME_DATA = {
               0.1
             ],
             "do": "scroll",
-            "name": "Unroll the scroll",
+            "name": "Read the scroll",
             "m": 2.2,
             "deg": 26
           },

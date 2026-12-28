@@ -48,7 +48,7 @@
    "hero": "university-stone",
    "model": "university-rooms",
    "outside": "university-stone",
-   "enterAt": [0, 1.7],
+   "enterAt": [0.75, 1.95],
    "doorZ": 7,
    "start": "court",
    "shows": "court",
@@ -151,7 +151,7 @@
    "doors": [],
    "ladders": [
     {"id": "up", "room": "read", "name": "Climb to the gallery", "at": [1.95, 1.2, -1.95], "to": [2.9, 4.3, -2.9], "yaw": -45, "y": 0},
-    {"id": "down", "room": "read", "name": "Climb down", "at": [2.6, 4.5, -2.6], "to": [1.38, 0, -1.38], "yaw": -45, "y": 4.3}
+    {"id": "down", "room": "read", "name": "Climb down", "at": [2.15, 5.3, -2.15], "deg": 34, "to": [1.38, 0, -1.38], "yaw": -45, "y": 4.3}
    ],
    "people": [{"id": "copyist", "room": "copy", "at": [-7.66, 0, -1.38], "yaw": -90, "role": "worker", "seed": 41}],
    "spots": [
@@ -160,7 +160,7 @@
      "room": "read",
      "at": [0, 1.1, 0],
      "do": "words",
-     "name": "Turn the globe",
+     "name": "Look at the globe",
      "words": "It is sticky from small hands, and somebody has drawn a very good whale where no whale was.",
      "m": 2.4
     },
@@ -183,12 +183,12 @@
      "name": "Look down from the gallery",
      "words": "From up here the whole room is one round of books, and whoever is at the table looks as if they were winning at something.",
      "m": 5,
-     "deg": 16
+     "deg": 24
     },
     {"id": "letter", "room": "copy", "at": [-6.2, 0.85, 1.35], "do": "letter", "name": "Ink a letter", "m": 2.4, "deg": 30},
     {"id": "copyist", "room": "copy", "at": [-7.66, 1.4, -1.38], "do": "talk", "name": "Talk to the copyist", "m": 2.6, "deg": 22},
     {"id": "map", "room": "maps", "at": [9.1, 1.9, 0], "do": "map", "name": "Look at the great map", "m": 4.2, "deg": 24},
-    {"id": "scroll", "room": "maps", "at": [6.75, 0.95, 0.1], "do": "scroll", "name": "Unroll the scroll", "m": 2.2, "deg": 26},
+    {"id": "scroll", "room": "maps", "at": [6.75, 0.95, 0.1], "do": "scroll", "name": "Read the scroll", "m": 2.2, "deg": 26},
     {
      "id": "pharos",
      "room": "maps",

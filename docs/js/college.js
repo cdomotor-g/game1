@@ -211,13 +211,15 @@
         const stick = () => mesh(cyl(0.006, tall, 8), dark, 0, 0, 0, g), A = stick(), B = stick(), shade = () => { const m = mesh(new THREE.PlaneGeometry(0.014, 1, 1, 10), new THREE.MeshBasicMaterial({ color: 0x17110b, transparent: true, opacity: 0.78, side: THREE.DoubleSide }), 0, 0, 0, g); m.frustumCulled = false; return m; }, sA = shade(), sB = shade();
         const lamp = sprite(glow, 2.47, 2, 1.62, 0.36); g.add(lamp); const ball = mesh(new THREE.SphereGeometry(0.035, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe9a8 }), 0, 0, 0, g);
         const ray = [rod([0, 0, 0], [0, 1, 0], 0.0022, lit('#ffd98a', 0.5), g), rod([0, 0, 0], [0, 1, 0], 0.0022, lit('#ffd98a', 0.5), g)];
+        const post = mesh(cyl(0.014, 1, 10), std('#c99a4a', { metalness: 0.6, roughness: 0.4, envMapIntensity: 0.9 }), 2.47, 1, zA, g);   // the strip is held up here, and lifts as it bends
         const BEND = 40, s = { k: 0, want: 0, time: 0, bend: 0 };   // time -1 morning to 1 evening; bend: degrees between the sticks just now
         /** The strip at z: its height, and how far it leans there. Stick A stands where it is level. */
-        const ground = (z) => { const a = ((z - zA) / (zB - zA)) * BEND * D2R * s.k, R = s.k > 0.01 ? (zB - zA) / (BEND * D2R * s.k) : 0; return s.k > 0.01 ? { z: zA + R * Math.sin(a), y: 1.03 + 0.1 * s.k - R * (1 - Math.cos(a)), a } : { z, y: 1.03, a: 0 }; };
-        const noon = mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x17110b, transparent: true, opacity: 0.5, depthWrite: false }), 0, 0.092, 0.3, g); noon.rotation.order = 'YXZ';
+        const ground = (z) => { const a = ((z - zA) / (zB - zA)) * BEND * D2R * s.k, R = s.k > 0.01 ? (zB - zA) / (BEND * D2R * s.k) : 0; return s.k > 0.01 ? { z: zA + R * Math.sin(a), y: 1.03 + 0.36 * s.k - R * (1 - Math.cos(a)), a } : { z, y: 1.03, a: 0 }; };
+        const noon = mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x17110b, transparent: true, opacity: 0.85, depthWrite: false }), 0, 0.092, 0.3, g); noon.rotation.order = 'YXZ';
         return { s, tick(dt, me, ctx) {
           s.k += (s.want - s.k) * Math.min(1, dt * 3); s.bend = BEND * s.k; const p = geo.attributes.position;
           for (let i = 0; i <= N0; i++) { const q = ground(lerp(1.36, 2.44, i / N0)); p.setXYZ(i * 2, 2.47 - wide / 2, q.y, q.z); p.setXYZ(i * 2 + 1, 2.47 + wide / 2, q.y, q.z); } p.needsUpdate = true; geo.computeVertexNormals();
+          const top = ground(zA).y; post.scale.y = top - 0.94; post.position.y = (top + 0.94) / 2;
           const tilt = s.time * 38, up = new V3(0, Math.cos(tilt * D2R), Math.sin(-tilt * D2R));
           [[A, sA, zA], [B, sB, zB]].forEach(([o, m, z0], i) => {
             const q = ground(z0), n = new V3(0, Math.cos(q.a), Math.sin(q.a)), foot = new V3(2.47, q.y, q.z); o.position.copy(foot).addScaledVector(n, tall / 2); o.quaternion.setFromUnitVectors(new V3(0, 1, 0), n);
@@ -228,7 +230,7 @@
           ball.position.set(2.47, 1.2, 1.9).addScaledVector(up, 0.82); lamp.position.copy(ball.position);
           /* the noon stone: the real sun of the hour, the rod 1.53 m over the stone, its shadow no longer than the ring */
           const d = ctx && ctx.sunDir ? ctx.sunDir.clone().transformDirection(inv) : null; noon.visible = !!d && d.y > 0.05 && st.day > 0.3;
-          if (noon.visible) { const flat = Math.hypot(d.x, d.z), long = Math.min(1.33, 1.5 * flat / d.y), yaw = Math.atan2(-d.x, -d.z); noon.scale.set(0.05, Math.max(0.02, long), 1); noon.rotation.set(-Math.PI / 2, 0, 0); noon.rotation.y = yaw + Math.PI; noon.position.set(Math.sin(yaw) * long / 2, 0.093, 0.3 + Math.cos(yaw) * long / 2); }
+          if (noon.visible) { const flat = Math.hypot(d.x, d.z), long = Math.min(1.33, 1.5 * flat / d.y), yaw = Math.atan2(-d.x, -d.z); noon.scale.set(0.07, Math.max(0.02, long), 1); noon.rotation.set(-Math.PI / 2, 0, 0); noon.rotation.y = yaw + Math.PI; noon.position.set(Math.sin(yaw) * long / 2, 0.093, 0.3 + Math.cos(yaw) * long / 2); }
         } };
       })();
     } else {
@@ -349,6 +351,7 @@
       if (!st.ready) return null; if (!st.at) st.at = start(); inv.copy(holder.matrix).invert();
       const c = camera.position.clone().applyMatrix4(inv), look = camera.getWorldDirection(new V3()).transformDirection(inv); let best = null;
       const tryIt = (x, ladder) => {
+        if (st.card && st.card.x === x) return;   // its card is open: no label over the thing you are looking at
         if (x.room !== st.at.room || (x.y !== undefined && Math.abs(x.y - st.at.y) > 1)) return;
         const d = new V3(...x.at).sub(c), far = Math.hypot(d.x, d.z), off = d.normalize().angleTo(look) / D2R, m = x.m || C.reach.m, deg = x.deg || C.reach.deg, wide = far < 1.4 ? deg * 1.7 : deg;
         if (far < m && off < wide && (!best || off / wide + far / m < best.off)) best = { off: off / wide + far / m, x, ladder };
