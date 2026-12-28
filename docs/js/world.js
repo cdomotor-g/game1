@@ -1281,22 +1281,51 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /**
      * Where a boat floats: the nearest open water to a point - water all round the hull, not a puddle on the beach -
      * then `out` metres further off the land, stopping short of the far shore. Null when no water in reach holds one.
+     * She lies clear of what the towns have stood at the water's edge (standing), unless there is no such water: then she lies where she would have.
      */
-    function afloat(c, lo, hi, out, lengthM, others) {
+    function afloat(c, lo, hi, out, lengthM, others, beamM) {
       /* a sculpted ship asks for room to her own length first, and lies closer in where the water is too narrow for that */
       const least = D.raw.components.townLife.traffic.hullRoomM, room = Math.max(least, (lengthM || 0) / 2);
-      if (room > least) { const at = afloatIn(room, c, lo, hi, out, lengthM, others, false, true); if (at) return at;
+      const keep = standing(), span = lengthM || least * 2, clearOf = (things) => (q) => { const by = things.filter((o) => Math.hypot(o.x - q.x, o.z - q.z) < span * 0.7 + (o.r || 4)); return !by.length || !fouls(q, lies(q, lengthM, beamM, by).y, span, beamM, by); };
+      /* clear of everything; or, with no such water, of all but the ways worn over the shallows; or, last, anywhere she floats */
+      const tries = [clearOf(keep), clearOf(keep.filter((q) => !q.way)), null], first = (m, flat, any) => { for (const free of any ? tries : tries.slice(0, 2)) { const at = afloatIn(m, c, lo, hi, out, lengthM, others, false, flat, free); if (at) return at; } return null; };
+      if (room > least) { const at = first(room, true); if (at) return at;
         /* a narrow river, a pond or a steep shore: at rest she takes the berth with the most of her in level water */
         if (!out) {
           const all = afloatIn(least, c, lo, hi, 0, lengthM, others, true), step = Math.max(1, all.length / 40); let best = null;
-          for (let k = 0; k < all.length; k += step) { const q = all[Math.floor(k)], dry = lies(q, lengthM).cost; if (!best || dry < best.dry - 0.5) best = { q, dry }; }
+          for (let k = 0; k < all.length; k += step) { const q = all[Math.floor(k)], dry = lies(q, lengthM, beamM, keep).cost; if (!best || dry < best.dry - 0.5) best = { q, dry }; }
           if (best) return best.q;
         }
-        const near = afloatIn(room, c, lo, hi, out, lengthM, others); if (near) return near;
+        const near = first(room, false, true); if (near) return near;
       }
-      return afloatIn(least, c, lo, hi, out, lengthM, others);
+      return first(least, false, true);
     }
-    function afloatIn(room, c, lo, hi, out, lengthM, others, every, flat) {
+    /**
+     * What stands in this place that a boat must not lie on: every building, building site, field and mark of the land's jobs (the landing, dug ground,
+     * loose stone) of every town on view, its woods, the stall, the signpost, the castle and the Labyrinth, and the roads and lanes (`way`). [{ x, z, r, way }]
+     */
+    function standing() {
+      const list = [];
+      for (const [i, sp] of spots) {
+        for (const q of sp.taken) list.push(q.corner > q.r ? { ...q, r: q.corner } : q);
+        if (FLR) for (const g of grovesOf(t.seats[i].town, sp.c)) list.push({ x: g.x, z: g.z, r: FK().grove.spread * 0.6 + 1.2 });
+      }
+      list.push({ ...stallAt, r: 4 }, { ...signAt, r: 2 });
+      if (castleAt) list.push({ x: castleAt.x, z: castleAt.z, r: w.castle.site.padHalfM });
+      if (mazeAt) list.push({ x: mazeAt.x, z: mazeAt.z, r: w.labyrinth.site.padHalfM });
+      for (const { lines, wide } of waysLaid) for (const pts of lines) { let last = null; for (const q of pts) if (!last || Math.hypot(q.x - last.x, q.z - last.z) > 2) { list.push({ x: q.x, z: q.z, r: wide / 2, way: true }); last = q; } }
+      return list;
+    }
+    /** How many of those a hull `L` long and `beam` wide would lie on at `p`, facing `y`: each measured from the line of her keel. */
+    function fouls(p, y, L, beam, things) {
+      const s = Math.sin(y), c = Math.cos(y), half = L / 2, wide = (beam || L * 0.3) / 2; let n = 0;
+      for (const q of things) {
+        const dx = q.x - p.x, dz = q.z - p.z, room = (q.r || 4) + wide; if (Math.abs(dx) > half + room || Math.abs(dz) > half + room) continue;
+        const d = Math.max(-half, Math.min(half, dx * s + dz * c)); if (Math.hypot(dx - s * d, dz - c * d) < room) n += q.way ? 0.1 : 1;
+      }
+      return n;
+    }
+    function afloatIn(room, c, lo, hi, out, lengthM, others, every, flat, free) {
       const found = [];
       /* clear of every other boat's berth, by half the two of them and a little */
       const clear = (x, z) => !(others || []).some((b) => Math.hypot(b.x - x, b.z - z) < ((lengthM || 0) + b.lengthM) / 2 + 1.5);
@@ -1309,7 +1338,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         for (let k = 0; k < 36; k++) {
           const a = roadAngle + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 18), ux = Math.cos(a), uz = Math.sin(a);
           let x = c.x + ux * r * R, z = c.z + uz * r * R;
-          if (!wet(x, z) || !clear(x, z)) continue;
+          if (!wet(x, z) || !clear(x, z) || (free && !free({ x, z, a, wet: sea }))) continue;
           for (let d = 1; d <= out && wet(x + ux, z + uz); d++) { x += ux; z += uz; }
           if (!every) return { x, z, a, wet: sea };
           found.push({ x, z, a, wet: sea });
@@ -1328,13 +1357,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (L) for (const d of [-0.4, 0, 0.4]) for (const b of [-0.4, 0.4]) top = Math.max(top, H(x + s * d * L + c * b * beam, z + c * d * L - s * b * beam));
       return Math.max(H(x, z), low, top - UNLEVEL / 2);
     }
-    /** The way a boat lies at rest at `p`: along the water, its whole length of it wet, and side on to the town where there is a choice. */
-    function lies(p, lengthM) {
+    /** The way a boat lies at rest at `p`: along the water, its whole length of it wet and clear of `things`, and side on to the town where there is a choice. */
+    function lies(p, lengthM, beamM, things) {
       const L = (lengthM || 8) / 2, side = Math.atan2(-Math.sin(p.a), Math.cos(p.a)), h = H(p.x, p.z); let best = null;
       for (let k = 0; k < 24; k++) {
         const y = side + (k * Math.PI) / 12, s = Math.sin(y), c = Math.cos(y); let dry = 0;
         for (let d = -L - 1; d <= L + 1; d += 1) for (const w1 of [-2, 0, 2]) { const px = p.x + s * d + c * w1, pz = p.z + c * d - s * w1; if (!p.wet(px, pz)) dry++; else if (lengthM && Math.abs(H(px, pz) - h) > UNLEVEL) dry += 0.5; }
-        const cost = dry + Math.abs(Math.sin(y - side)) * 0.5;
+        const cost = dry + Math.abs(Math.sin(y - side)) * 0.5 + (things ? fouls(p, y, L * 2, beamM, things) * 6 : 0);
         if (!best || cost < best.cost - 1e-6) best = { y, cost };
       }
       return best;
@@ -1373,7 +1402,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const at = spotsOf[n];
         if (!mine.building[b.id]) mine.building[b.id] = at;
         if (b.id === 'town-hall') mine.hall = at;
-        mine.taken.push({ ...at, r: widthOf(look({ kind: 'building', id: b.id, label: '' })) / 2 + 2 });
+        { const wide = widthOf(look({ kind: 'building', id: b.id, label: '' })); mine.taken.push({ ...at, r: wide / 2 + 2, corner: wide * 0.66 + 1 }); }   // `corner`: how far a boat keeps off, by the corners of a big one (standing)
         const first = mine.building[b.id] === at, key = first ? `${i}:${b.id}` : null;
         heard.buildings.push({ id: b.id, x: at.x, z: at.z, key, worked: !!(SL && SL.jobBuildings(D).has(b.id)) });
         const cut = place({ kind: 'building', id: b.id, label: owner + D.name('building', b.id) }, at, { kind: 'building', id: b.id, uid: b.uid });
@@ -2002,18 +2031,18 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         for (const where of f ? ['mast', ...(own && f.hangar ? ['hangar'] : [])] : []) if (!taken.has(`${f.seat}:${where}`)) { taken.add(`${f.seat}:${where}`); return { seat: f.seat, where }; }
         return null;
       };
-      const water = (out, lengthM, others) => afloat(spots.has(seat) ? spots.get(seat).c : centreOf(null), 0.4, w.walkRadii + 0.6, out, lengthM, others);
+      const water = (out, lengthM, others, beamM) => afloat(spots.has(seat) ? spots.get(seat).c : centreOf(null), 0.4, w.walkRadii + 0.6, out, lengthM, others, beamM);
       const longOf = (spec) => { const h = hullOf(spec); return h ? h.lengthM : spec.lengthM; }, beamOf = (spec) => { const h = hullOf(spec); return (h && h.beamM) || longOf(spec) * 0.3; };
       /* a berth for every ship and barge the towns here own, kept while she is away, so no two lie in one place and none is shuffled when another sails */
-      const berths = [];
+      const berths = [], keep = standing();
       for (const x of TRF.moored(D, t, at, true)) {
         const sp = spots.get(x.seat), L = longOf(x.spec); if (!sp) continue;
-        let p = afloat(sp.c, 0.4, w.walkRadii, 0, hullOf(x.spec) ? L : 0, berths), yaw = p && lies(p, L).y;
+        let p = afloat(sp.c, 0.4, w.walkRadii, 0, hullOf(x.spec) ? L : 0, berths, beamOf(x.spec)), yaw = p && lies(p, L, beamOf(x.spec), keep).y;
         if (!p) {
-          /* no open water left for her: she ties up alongside one that has a berth, on the side with the deeper room */
-          for (const b of berths) for (const k of [1, -1]) {
+          /* no open water left for her: she ties up alongside one that has a berth, on the side with the deeper room, clear of what stands there if she can */
+          for (const any of [false, true]) for (const b of berths) for (const k of [1, -1]) {
             const d = (beamOf(b.boat.spec) + beamOf(x.spec)) / 2 + 0.6, q = { x: b.x + Math.cos(b.yaw) * d * k, z: b.z - Math.sin(b.yaw) * d * k };
-            if (!p && b.wet(q.x, q.z) && !berths.some((o) => o !== b && Math.hypot(o.x - q.x, o.z - q.z) < d - 0.5)) { p = { ...b, ...q }; yaw = b.yaw; }
+            if (!p && b.wet(q.x, q.z) && (any || !fouls(q, b.yaw, L, beamOf(x.spec), keep)) && !berths.some((o) => o !== b && Math.hypot(o.x - q.x, o.z - q.z) < d - 0.5)) { p = { ...b, ...q }; yaw = b.yaw; }
           }
         }
         if (p) berths.push({ ...p, yaw, lengthM: L, boat: x });
@@ -2035,7 +2064,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         }
         if (rail && station && x.where !== 'far') { pos = { x: railX, z: 0 }; noseZ = x.where === 'stall' ? headOut(0) : x.coming ? headIn(x.d) : headOut(x.d); }
         else if (x.where === 'stall') pos = { x: rail ? railX : stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
-        else if (boat) { pos = water(x.d * reach, hullOf(x.spec) ? longOf(x.spec) : 0, berths.filter((b) => !(b.boat.seat === i && b.boat.mode.id === x.mode.id)));
+        else if (boat) { pos = water(x.d * reach, hullOf(x.spec) ? longOf(x.spec) : 0, berths.filter((b) => !(b.boat.seat === i && b.boat.mode.id === x.mode.id)), beamOf(x.spec));
           /* no room for her in the water at this place: while you take her yourself the trip places her (docs/js/rove.js), so she is stood all the same */
           if (!pos && along && along.rove && i === seat) pos = { x: 0, z: -R * 1.1, a: -Math.PI / 2 };
           if (!pos) continue; yaw = Math.atan2(Math.cos(pos.a), Math.sin(pos.a)) + (x.coming ? Math.PI : 0); }
@@ -2095,6 +2124,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         f.back = x.back; f.creep = !!x.creep;
         f.to = new THREE.Vector3(x.pos.x, 0, x.pos.z);
         if (x.boat && !x.air) f.hull = hullOf(x.spec);
+        /* a boat at rest whose berth has changed (a site marked out, another ship bought) lies in the new one, and as that one lies: she is not seen to walk there, nor left pointing the way she went */
+        if (x.still && x.boat && !x.air && x.yaw !== undefined) { f.group.position.set(x.pos.x, f.group.position.y, x.pos.z); f.group.rotation.set(0, x.yaw, 0); }
         if (x.air) { f.berth = x.berth || null; f.hover = !x.creep; if (!f.fly) flyStep(f, 0); else if (f.group.position.x !== f.fly.x) flyStep(f, 0.001); }
       }
       /* a railway beside the road, for as long as a train is on it in view (docs/js/vehicleform.js track) */
@@ -2405,7 +2436,9 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     function fishBerth() {
       if (!ground || !global.Fishing) return null;
       const near = spots.has(seat) ? spots.get(seat).c : centreOf(null);
-      return global.Fishing.berth((x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z), ground.half, near, w.fish);
+      /* off the landing, the building sites and the rest that stand in the shallows, where there is water enough without them */
+      const keep = standing().filter((q) => !q.way), wet = (x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z), off = (x, z) => wet(x, z) && !keep.some((q) => Math.hypot(q.x - x, q.z - z) < (q.r || 4));
+      return global.Fishing.berth(off, ground.half, near, w.fish) || global.Fishing.berth(wet, ground.half, near, w.fish);
     }
     function fishStart(o) {
       if (outing) return null;

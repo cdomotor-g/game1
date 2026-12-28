@@ -91,7 +91,8 @@ Built from their sheets, and **in the game since 27 Dec 2026**, on the designer'
 - Tried in a private copy of the game at Istanbul, Venice and the harbour with `ships-proof.cjs`: moored, away, near and far, dusk and night.
 - **Still off:** the Red Lantern's hull is browner than drawn, and the Carrion Queen's red bottom hides below the water.
   Not corrected when she went live.
-  A berth does not look out for fishing rocks or a building site at the water's edge.
+- **Berths (29 Dec 2026):** a boat lies clear of buildings, building sites, and dug ground, loose stone and landings standing in the shallows, in every town;
+  `tools/nobrowser/berth-proof.cjs` measures it.
 
 ## Credits
 
