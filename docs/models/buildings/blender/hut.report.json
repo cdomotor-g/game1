@@ -5,7 +5,7 @@
  "pieces": 1,
  "volumeMm3": 1742.0,
  "overhangAreaMm2": 0.88,
- "overhangShare": 0.00082,
+ "overhangShare": 0.00109,
  "worstLeanDeg": 65.5,
  "overhangSpots": [
   [
@@ -74,15 +74,15 @@
   ]
  ],
  "sizeMm": [
-  17.5,
-  19.9,
+  16.23,
+  18.74,
   14.58
  ],
  "heightMm": 14.58,
  "minZ": 0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.0,
- "triangles": 39886,
+ "triangles": 40312,
  "ownMmPerM": 2.0875,
  "voxelMm": 0.1,
  "thinResidueMm3": 0.753,
@@ -92,8 +92,12 @@
  "midAirAt": [],
  "bodyMm3": 1093.1,
  "prunedMm3": 0.0,
- "seconds": 18.3,
- "file": "docs/models/buildings/blender/hut.stl",
- "bytes": 1994384,
+ "seconds": 17.2,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/hut.stl",
+ "bytes": 2015684,
  "ok": true
 }

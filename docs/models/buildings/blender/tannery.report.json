@@ -3,9 +3,9 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 3068.9,
- "overhangAreaMm2": 1.19,
- "overhangShare": 0.00052,
+ "volumeMm3": 3068.7,
+ "overhangAreaMm2": 1.2,
+ "overhangShare": 0.00087,
  "worstLeanDeg": 85.5,
  "overhangSpots": [
   [
@@ -66,23 +66,23 @@
   ],
   [
    [
+    6,
     -2,
-    -2,
-    2
+    6
    ],
-   0.03
+   0.02
   ]
  ],
  "sizeMm": [
-  33.0,
-  33.3,
+  31.76,
+  32.19,
   13.1
  ],
  "heightMm": 13.1,
  "minZ": 0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.0,
- "triangles": 42826,
+ "triangles": 43096,
  "ownMmPerM": 2.0875,
  "voxelMm": 0.1,
  "thinResidueMm3": 0.788,
@@ -92,8 +92,12 @@
  "midAirAt": [],
  "bodyMm3": 1143.9,
  "prunedMm3": 0.0,
- "seconds": 74.3,
- "file": "docs/models/buildings/blender/tannery.stl",
- "bytes": 2141384,
+ "seconds": 92.4,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/tannery.stl",
+ "bytes": 2154884,
  "ok": true
 }

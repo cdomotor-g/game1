@@ -3,9 +3,9 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 1419.4,
+ "volumeMm3": 1419.3,
  "overhangAreaMm2": 1.93,
- "overhangShare": 0.00184,
+ "overhangShare": 0.00249,
  "worstLeanDeg": 89.9,
  "overhangSpots": [
   [
@@ -14,7 +14,7 @@
     0,
     6
    ],
-   0.7
+   0.67
   ],
   [
    [
@@ -22,7 +22,7 @@
     0,
     6
    ],
-   0.44
+   0.47
   ],
   [
    [
@@ -74,15 +74,15 @@
   ]
  ],
  "sizeMm": [
-  17.5,
-  19.9,
+  16.23,
+  18.74,
   12.0
  ],
  "heightMm": 12.0,
  "minZ": 0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.0,
- "triangles": 41180,
+ "triangles": 42076,
  "ownMmPerM": 2.0875,
  "voxelMm": 0.1,
  "thinResidueMm3": 0.375,
@@ -92,8 +92,12 @@
  "midAirAt": [],
  "bodyMm3": 779.1,
  "prunedMm3": 0.0,
- "seconds": 43.4,
- "file": "docs/models/buildings/blender/carpenter.stl",
- "bytes": 2059084,
+ "seconds": 71.3,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/carpenter.stl",
+ "bytes": 2103884,
  "ok": true
 }

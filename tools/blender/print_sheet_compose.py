@@ -1,6 +1,6 @@
 """Join the four panels print_sheet.py rendered into one contact sheet with titles and the numbers.
 
-    python -I tools/blender/print_sheet_compose.py PANEL_PREFIX REPORT.json OUT.png "Building name"
+    python -I tools/blender/print_sheet_compose.py PANEL_PREFIX REPORT.json OUT.png "Building name" ["last line, in place of the usual one"]
 Needs Pillow (the system Python has it).
 """
 import json
@@ -46,6 +46,8 @@ if first:
     lines = [f"{sz[0]:.0f} x {sz[1]:.0f} mm, {sz[2]:.0f} mm tall  |  {r['triangles']:,} triangles, {r['bytes']/1e6:.1f} MB  |  one solid piece: {'yes' if r['watertight'] and r['pieces']==1 else 'NO'}",
              f"Nothing in mid-air: {'yes' if r['midAirLayers']==0 else 'NO'}  |  leaning out past 45 degrees: {r['overhangAreaMm2']} mm2, in slivers  |  no supports needed",
              "One colour as it prints. Waiting for approval, with the model."]
+if len(sys.argv) > 5:
+    lines[-1] = sys.argv[5]
 for i, t in enumerate(lines):
     d.text((24, head + h * rows + 14 + i * 32), t, fill=(30, 26, 22), font=font(21))
 sheet.save(out, quality=88, optimize=True) if out.endswith(".jpg") else sheet.save(out, optimize=True)
