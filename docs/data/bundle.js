@@ -31460,7 +31460,7 @@ window.GAME_DATA = {
       "dieDownS": 2.5,
       "fallenHoldS": 20,
       "rideBone": "Torso",
-      "$extrasNote": "An extra is laid in the figure's own frame and rides the body's `rideBone` as it moves, or the bone it names itself as `bone` (a body without that bone keeps it in the figure's frame). Fractions are of the form's length (along: from the middle, + toward the head; side and size) and of its height (up, from the ground); a pair is a range each piece is dealt a place in by the figure's own die. glow: an additive spark that flickers flickerHz, brighter in a fight. smoke: a puff that rises riseM over lifeS and fades; with `from`, each is born at one of the sculpted body's own empty nodes whose name starts so (the `smoke_point` a Blender script leaves) and rises from there in the figure's frame as the body moves on, else where its fractions say; with `flanks`, the puffs go a side each in turn, sideOfLength out, leaning away. plates: flat-shaded stones squashed by squash, a ridge down the spine. tusks: a pair of tapering horns from the jaw, lengthOfLength long and rootOfLength thick at the root, curving [out, ahead, up, back] as fractions of their length.",
+      "$extrasNote": "An extra is laid in the figure's own frame and rides the body's `rideBone` as it moves, or the bone it names itself as `bone` (a body without that bone keeps it in the figure's frame). Fractions are of the form's length (along: from the middle, + toward the head; side and size) and of its height (up, from the ground); a pair is a range each piece is dealt a place in by the figure's own die. glow: an additive spark that flickers flickerHz, brighter in a fight. smoke: a puff that rises riseM over lifeS and fades; with `from`, each is born at one of the sculpted body's own empty nodes whose name starts so (the `smoke_point` a Blender script leaves) and rises from there in the figure's frame as the body moves on, else where its fractions say; with `flanks`, the puffs go a side each in turn, sideOfLength out, leaning away; with `wisp`, small puffs run together into a thin thread that winds `curls` times on its way up, curlM wide, leaning backM toward the tail and turning slowly (turnHz), two threads standing `apart` of a turn from each other, each young puff drawn after its point at pullPerS so the thread never breaks from a fast head; a `colour` that is a list is dealt out puff by puff. plates: flat-shaded stones squashed by squash, a ridge down the spine. tusks: a pair of tapering horns from the jaw, lengthOfLength long and rootOfLength thick at the root, curving [out, ahead, up, back] as fractions of their length.",
       "extras": {
         "embers": {
           "kind": "glow",
@@ -31513,6 +31513,30 @@ window.GAME_DATA = {
           "riseM": 0.6,
           "lifeS": 2.2,
           "opacity": 0.26
+        },
+        "nostrilSmoke": {
+          "kind": "smoke",
+          "from": "smoke_point",
+          "colour": [
+            "#57524D",
+            "#E6E1DA"
+          ],
+          "count": 72,
+          "sizeOfLength": 0.012,
+          "along": 0.5,
+          "upOfHeight": 0.3,
+          "sideOfLength": 0.01,
+          "riseM": 0.62,
+          "lifeS": 3.4,
+          "opacity": 0.68,
+          "wisp": {
+            "curls": 2.8,
+            "curlM": 0.04,
+            "backM": 0.55,
+            "turnHz": 0.12,
+            "apart": 0.15,
+            "pullPerS": 45
+          }
         },
         "stones": {
           "kind": "plates",

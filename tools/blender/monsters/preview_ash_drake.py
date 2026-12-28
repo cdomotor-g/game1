@@ -2,7 +2,8 @@
 
     <python with bpy> preview_ash_drake.py -- stills OUTDIR PART PARTS [--glb FILE] [--only a,b]     every still in STILLS (run PARTS of these at once)
     <python with bpy> preview_ash_drake.py -- film OUTDIR PART PARTS [--glb FILE]                     the film's frames, two views each
-    <python with pillow> preview_ash_drake.py -- sheet OUTDIR                                         beside.jpg, head.jpg, moves.jpg and the contact sheet
+    <python with bpy and pillow> preview_ash_drake.py -- smoke-stills|smoke-film INDIR OUTDIR PART PARTS  the same pictures with his smoke, moved by the game's own code (needs node)
+    <python with pillow> preview_ash_drake.py -- sheet OUTDIR                                         beside.jpg, head.jpg, moves.jpg, smoke.jpg (with smoke) and the contact sheet
     <python with pillow> preview_ash_drake.py -- join OUTDIR                                          captions on the film's frames: cap/f0000.png on, for ffmpeg at 24 a second
 """
 import math
@@ -25,6 +26,7 @@ STILLS = {
     "head-side": ("Idle", 0, (-1, -.10, .10), (0, -1.32, .14), 3.2, 160, (900, 640)),
     "head-front": ("Idle", 0, (-.06, -1, .62), (0, -1.36, .13), 3.2, 160, (900, 640)),
     "head-corner": ("Idle", 0, (-.85, -.85, .38), (0, -1.32, .14), 3.2, 160, (900, 640)),
+    "smoke": ("Idle", 0, (-1, -.30, .16), (0, -1.08, .40), 4.4, 130, (1200, 900)),
     "scales": ("Idle", 0, (-1, -.15, .55), (-.12, -.45, .26), 3.2, 160, (900, 640)),
     "scales-left": ("Idle", 0, (1, -.15, .55), (.12, -.45, .26), 3.2, 160, (900, 640)),
     "slither-1": ("Slither", 0, (-1, -.35, .75), (0, -.12, .12), 9.2, 95, (900, 520)),
@@ -37,6 +39,7 @@ STILLS = {
     "hit": ("Hit", 3, (-1, -.45, .22), (0, -.45, .30), 8.0, 95, (900, 520)),
     "death": ("Death", 36, (-1, -.45, .45), (0, 0, .15), 9.0, 95, (900, 520)),
 }
+VIEWS = (("a", (-1, -.30, .24), (0, -.12, .26), 8.6), ("b", (-.45, -1, .55), (.10, -.10, .16), 8.2))
 FILM = [("Resting", "Idle", 1), ("Slithering", "Slither", 3), ("Rearing to strike", "Attack", 2), ("Taking a hit", "Hit", 2), ("Dying", "Death", 1)]
 
 
@@ -49,6 +52,12 @@ def scene(w, h, samples, threads):
         if m.name == "ground":
             m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.36, .33, .27, 1)
     return sc, cam
+
+
+def looks_at(arm):
+    """Where the picture of his mouth looks: just ahead of his head bone."""
+    p = arm.matrix_world @ arm.pose.bones["Head"].head
+    return p.x, p.y - .2, p.z
 
 
 def stills(out, part, parts, glb, only=None):
@@ -64,9 +73,7 @@ def stills(out, part, parts, glb, only=None):
         clip, f, d, at, far, lens, (w, h) = STILLS[k]
         pose(arm, acts, clip, f)
         if at is None:
-            p = arm.matrix_world @ arm.pose.bones["Head"].head
-            q = arm.matrix_world @ arm.pose.bones["smoke_point"].head if "smoke_point" in arm.pose.bones else p
-            at = (p.x, p.y - .2, p.z) if q == p else tuple((p + q) / 2)
+            at = looks_at(arm)
         bpy.data.objects["s"].rotation_euler[2] = math.radians(35) + math.atan2(d[0], -d[1])       # the sun over the shoulder in every picture
         sc.render.resolution_x, sc.render.resolution_y = w, h
         cam.data.lens = lens
@@ -115,9 +122,78 @@ def film(out, part, parts, glb):
         if q % parts != part or os.path.exists(os.path.join(out, "b%04d.png" % j)):
             continue
         pose(arm, acts, n, i)
-        for v, d, at, far in (("a", (-1, -.30, .24), (0, -.12, .26), 8.6), ("b", (-.45, -1, .55), (.10, -.10, .16), 8.2)):
+        for v, d, at, far in VIEWS:
             aim(cam, d, at, far)
             shoot(sc, os.path.join(out, "%s%04d.png" % (v, j)))
+
+
+def smoke(kind, src, out, part, parts, glb):
+    """Lay his smoke on the pictures already drawn. The game's own code says where each puff is (smoke_ash_drake.mjs) and how it is drawn (monsterform.js
+    `puff`: a soft round spot facing you); here each is laid on flat, and left out where he stands in front of it. The light and the ground stay Blender's."""
+    import json
+    import subprocess
+    import bpy
+    import numpy as np
+    from mathutils import Vector
+    from PIL import Image
+    from preview_animals import aim, bring
+    from preview_minotaur import pose
+    import ash_drake_moves as V
+    K, back, jobs, steps = V.clips(), first(frames()), [], []
+    if kind == "film":
+        for j, (_, n, i) in enumerate(frames()):
+            jobs += [("%s%04d" % (v, j), "%s%04d" % (v, back[j]), n, i, j, d, at, far, 85, (640, 480)) for v, d, at, far in VIEWS]
+            steps.append((n, i))
+    else:
+        for k, (n, i, d, at, far, lens, size) in sorted(STILLS.items(), key=lambda q: q[1][0] == "Death"):
+            loop = K[n].n - 1
+            steps += [(n, (i - q) % loop) for q in range(96, 0, -1)] if K[n].loop else [("Idle", 0)] * 96 + [(n, q) for q in range(i)]
+            steps.append((n, i))
+            jobs.append((k, k, n, i, len(steps) - 1, d, at, far, lens, size))
+    a, b = os.path.join(out, "steps%d.json" % part), os.path.join(out, "puffs%d.json" % part)
+    json.dump([(n, i / FPS) for n, i in steps], open(a, "w"))
+    subprocess.run(["node", os.path.join(HERE, "smoke_ash_drake.mjs"), a, b], check=True)
+    puffs = json.load(open(b))
+    inks = np.array([[int(c[q:q + 2], 16) for q in (1, 3, 5)] for c in puffs["colours"]], float)
+    sc, cam = scene(64, 64, 1, 1)
+    arm, acts = bring(glb, 1.0)
+    G = 7
+    for name, plain, n, i, j, d, at, far, lens, (w, h) in jobs[part::parts]:
+        pose(arm, acts, n, i)
+        aim(cam, d, at or looks_at(arm), far)
+        cam.data.lens = lens
+        bpy.context.view_layer.update()
+        deps, eye, M = bpy.context.evaluated_depsgraph_get(), cam.matrix_world.translation.copy(), cam.matrix_world.inverted()
+        right, up = cam.matrix_world.col[0].xyz, cam.matrix_world.col[1].xyz
+        px = lens / cam.data.sensor_width * w                                   # pixels for one metre at one metre away
+        im = np.asarray(Image.open(os.path.join(src, plain + ".png")).convert("RGB"), float).copy()
+        spots = []
+        for x, y, z, size, op, hue in puffs["frames"][j]:
+            p = Vector((x, -z, y))
+            q = M @ p
+            spots.append((-q.z, w / 2 + px * q.x / -q.z, h / 2 - px * q.y / -q.z, size / 2, p, op, inks[hue]))
+        for deep, cx, cy, rad, p, op, ink in sorted(spots, key=lambda q: -q[0]):
+            if op < .004:
+                continue
+            seen = np.ones((G, G))
+            for v in range(G):
+                for u in range(G):
+                    t = p + right * (rad * (2 * u / (G - 1) - 1)) + up * (rad * (1 - 2 * v / (G - 1)))
+                    way = t - eye
+                    seen[v, u] = not sc.ray_cast(deps, eye, way.normalized(), distance=way.length - .004)[0]
+            r = px * rad / deep
+            x0, x1, y0, y1 = max(0, int(cx - r)), min(w, int(cx + r) + 2), max(0, int(cy - r)), min(h, int(cy + r) + 2)
+            if x0 >= x1 or y0 >= y1:
+                continue
+            X, Y = np.meshgrid((np.arange(x0, x1) + .5 - cx) / r, (np.arange(y0, y1) + .5 - cy) / r)
+            q = np.hypot(X, Y)
+            al = np.interp(q, (0, .5, 1), (1, .5, 0)) * op
+            fu, fv = np.clip((X + 1) / 2 * (G - 1), 0, G - 1.001), np.clip((Y + 1) / 2 * (G - 1), 0, G - 1.001)
+            iu, iv = fu.astype(int), fv.astype(int)
+            fu, fv = fu - iu, fv - iv
+            al *= (seen[iv, iu] * (1 - fu) + seen[iv, iu + 1] * fu) * (1 - fv) + (seen[iv + 1, iu] * (1 - fu) + seen[iv + 1, iu + 1] * fu) * fv
+            im[y0:y1, x0:x1] += (ink - im[y0:y1, x0:x1]) * al[..., None]
+        Image.fromarray(np.clip(im + .5, 0, 255).astype(np.uint8)).save(os.path.join(out, name + ".png"))
 
 
 def _open(out, k, size=None):
@@ -137,7 +213,7 @@ def sheet(out):
         a = s0.crop(box)
         a = a.resize((w, round(w * a.height / a.width)), Image.LANCZOS)
         o.paste(a, (x, 56 + (350 - a.height) // 2))
-        b = _open(out, k).crop(((115, 140, 655, 630), (120, 60, 880, 420), (20, 90, 840, 440))[i])
+        b = _open(out, k).crop(((115, 140, 655, 630), (120, 20, 880, 420), (20, 90, 840, 440))[i])
         b = b.resize((w, round(w * b.height / b.width)), Image.LANCZOS)
         o.paste(b, (x, 456 + (400 - b.height) // 2))
         label(o, (x + 14, 420), "Model: " + cap, 24)
@@ -152,6 +228,14 @@ def sheet(out):
         h.paste(_open(out, k), at)
         label(h, (at[0] + 16, at[1] + 12), "Model" + (", mouth open" if k == "mouth" else ""), 30, fill="white", stroke_width=2, stroke_fill=(40, 34, 26))
     h.save(os.path.join(out, "head.jpg"), quality=92)
+    if os.path.exists(os.path.join(out, "smoke.png")):
+        k = Image.new("RGB", (1500, 1080))
+        k.paste(_open(out, "smoke", (1440, 1080)).crop((440, 0, 1440, 1080)), (500, 0))
+        a = s0.crop((770, 255, 945, 633))
+        k.paste(a.resize((500, 1080), Image.LANCZOS), (0, 0))
+        label(k, (14, 12), "Approved drawing", 30)
+        label(k, (514, 12), "Model", 30, fill="white", stroke_width=2, stroke_fill=(40, 34, 26))
+        k.save(os.path.join(out, "smoke.jpg"), quality=92)
     m = Image.new("RGB", (1800, 1560))
     for i, (k, cap) in enumerate((("slither-1", "Slithering"), ("slither-3", "Slithering"), ("attack-1", "Rearing"), ("attack-2", "Striking"), ("hit", "Taking a hit"), ("death", "Dead"))):
         at = (900 * (i % 2), 520 * (i // 2))
@@ -176,6 +260,7 @@ def join(out):
     f = frames()
     for j, at in enumerate(first(f)):
         cap = f[j][0]
+        at = j if os.path.exists(os.path.join(out, "b%04d.png" % j)) else at    # with smoke, every frame is its own
         im = Image.new("RGB", (1280, 480))
         for k, v in enumerate("ab"):
             box = ((74, 60, 594, 450), (80, 75, 560, 435))[k]                                       # closer on him
@@ -196,5 +281,9 @@ if __name__ == "__main__":
         only = a[i + 1].split(",")
         del a[i:i + 2]
     os.makedirs(a[1], exist_ok=True)
+    if a[0].startswith("smoke-"):
+        os.makedirs(a[2], exist_ok=True)
+        smoke(a[0][6:], a[1], a[2], int(a[3]), int(a[4]), glb)
+        sys.exit(0)
     n = [int(x) for x in a[2:4]] or [0, 1]
     {"stills": lambda: stills(a[1], *n, glb, only), "film": lambda: film(a[1], *n, glb), "sheet": lambda: sheet(a[1]), "join": lambda: join(a[1])}[a[0]]()

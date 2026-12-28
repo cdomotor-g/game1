@@ -72,14 +72,15 @@
           s.position.set(side * e.sideOfLength * L, span(e.upOfHeight) * Hh, span(e.along) * L);
           g.add(s); list.push({ kind: 'glow', o: s, size, phase: rnd() * Math.PI * 2, hz: e.flickerHz * (0.7 + 0.6 * rnd()) });
         } else if (e.kind === 'smoke') {
-          const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff(THREE, e.colour, false), color: e.colour, depthWrite: false, transparent: true, opacity: 0 }));
+          const hue = Array.isArray(e.colour) ? e.colour[i % e.colour.length] : e.colour;
+          const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff(THREE, hue, false), color: hue, depthWrite: false, transparent: true, opacity: 0 }));
           /* off the flanks: a wisp each side in turn, leaning out; else a spread along the back */
           const x = e.flanks ? side * e.sideOfLength * L : (rnd() - 0.5) * e.sideOfLength * 2 * L;
           const at = { x, y: span(e.upOfHeight) * Hh, z: span(e.along) * L };
           s.position.set(at.x, at.y, at.z);
           /* smoke that rises from the model's own smoke points stands in the figure's frame, not on a bone, and is born where its point is now */
           const home = e.from ? on(FREE) : g;
-          home.add(s); list.push({ kind: 'smoke', o: s, at, from: e.from || null, n: i, age: (i / e.count) * e.lifeS, life: e.lifeS, rise: e.riseM, size: e.sizeOfLength * L, opacity: e.opacity, drift: e.flanks ? side * (0.1 + 0.2 * rnd()) : (rnd() - 0.5) * 0.4 });
+          home.add(s); list.push({ kind: 'smoke', o: s, at, from: e.from || null, n: i, age: (i / e.count) * e.lifeS, life: e.lifeS, rise: e.riseM, size: e.sizeOfLength * L, opacity: e.opacity, drift: e.wisp ? 0 : e.flanks ? side * (0.1 + 0.2 * rnd()) : (rnd() - 0.5) * 0.4, wisp: e.wisp || null });
         } else if (e.kind === 'plates') {
           const geo = new THREE.DodecahedronGeometry(1, 0);
           const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: new THREE.Color(e.colour).lerp(new THREE.Color(e.edge), rnd() * 0.5), flatShading: true }));
@@ -207,6 +208,24 @@
 
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
+  /**
+   * One puff of a thin wisp: puffs close enough to run together into a thread, which winds wider as it climbs, leans back
+   * over the body and is thickest where it leaves. A young puff is still drawn along by the nostril it left, an old one
+   * hangs where it is, so the thread bends after a fast head and never breaks from it.
+   */
+  function wind(fig, e, q, pts, now, dt, st) {
+    const w = e.wisp, o = e.o;
+    if (pts && pts.length) {
+      const v = pts[e.n % pts.length].getWorldPosition(new fig.THREE.Vector3()); fig.group.worldToLocal(v);
+      const k = 1 - Math.exp(-dt * w.pullPerS * Math.pow(1 - q, 2));
+      e.at.x += (v.x - e.at.x) * k; e.at.y += (v.y - e.at.y) * k; e.at.z += (v.z - e.at.z) * k;
+    }
+    const a = (w.curls * q - now * w.turnHz + (e.n % 2 ? w.apart : 0)) * Math.PI * 2 + 0.7 * Math.sin(q * 11 + now * 0.5), r = w.curlM * Math.min(1, q * 2);
+    o.position.set(e.at.x + Math.cos(a) * r, e.at.y + e.rise * q, e.at.z + Math.sin(a) * r - w.backM * q);
+    o.scale.setScalar(e.size * (1 + 1.5 * q));
+    o.material.opacity = e.opacity * Math.min(1, q * 30) * (1 - q) * (st.is === 'fallen' ? fig.fade : 1);
+  }
+
   function step(fig, dt, ctx, st) {
     const k = kit(), g = fig.group;
     /* face whoever it is fighting, or you when you come near; else the road */
@@ -258,6 +277,7 @@
           e.o.position.set(e.at.x + e.drift * q, e.at.y + e.rise * q, e.at.z - 0.2 * q);
           e.o.scale.setScalar(e.size * (0.6 + 1.6 * q));
           e.o.material.opacity = e.opacity * Math.sin(q * Math.PI) * (st.is === 'fallen' ? fig.fade : 1);
+          if (e.wisp) wind(fig, e, q, pts, now, dt, st);
         }
       }
     }

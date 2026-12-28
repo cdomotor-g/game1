@@ -739,7 +739,7 @@ def pictures(F, P, T, uv, isl, vn, bare, px):
 
 # ------------------------------------------------------------------ the finished file
 def write_glb(path, co, nn, uv, f, W, pics, moves, smoke):
-    """pics: {colour, normal, glow} as (bytes, mime). smoke: where the smoke leaves his nostrils."""
+    """pics: {colour, normal, glow} as (bytes, mime). smoke: where the smoke leaves each nostril, by side."""
     G = np.array(((1, 0, 0), (0, 0, 1), (0, -1, 0.0)))                          # Blender's axes to glTF's
     buf, views, acc = bytearray(), [], []
 
@@ -765,9 +765,10 @@ def write_glb(path, co, nn, uv, f, W, pics, moves, smoke):
     for i, n in enumerate(V.NAMES):
         p = V.PAR[i]
         d = {"name": n, "translation": np.round(J[i] - (J[p] if p >= 0 else 0), 6).tolist()}
-        kids = [k for k, q in enumerate(V.PAR) if q == i] + ([len(V.NAMES)] if n == "Head" else [])
+        kids = [k for k, q in enumerate(V.PAR) if q == i] + ([len(V.NAMES) + k for k in range(len(smoke))] if n == "Head" else [])
         nodes.append(d | ({"children": kids} if kids else {}))
-    nodes.append({"name": "smoke_point", "translation": np.round(np.array(smoke) @ G.T - J[V.IX["Head"]], 6).tolist()})
+    for side, at in smoke.items():
+        nodes.append({"name": "smoke_point_" + side, "translation": np.round(np.array(at) @ G.T - J[V.IX["Head"]], 6).tolist()})
     ib = np.tile(np.eye(4, dtype=np.float32), (len(J), 1, 1))
     ib[:, 3, :3] = -J                                                           # columns first
     skin = {"name": "ash_drake", "joints": list(range(len(J))), "skeleton": 0, "inverseBindMatrices": add(ib.reshape(-1, 16), "MAT4")}
@@ -868,7 +869,7 @@ def main():
             Image.fromarray((np.clip(x, 0, 1) * 255).astype(np.uint8)).save(os.path.join(a.work, "ash-drake-%s.png" % name))
         np.savez(os.path.join(a.work, "ash-drake.npz"), co=P, f=T, W=W, isl=isl, s=bare[:, 1] - Y0, kind=[i[2] for i in info])
     write_glb(a.out, c, n, u, ff, w, {"colour": encode(colour, quality=80), "normal": encode(normal, quality=82), "glow": encode(small, quality=86)}, V.clips(),
-              (0, Y0 + .030, .128))
+              {"L": (.033, Y0 + .030, .116), "R": (-.033, Y0 + .030, .116)})
     say("wrote", os.path.basename(a.out), os.path.getsize(a.out) // 1024, "KB;", len(c), "points in the file")
 
 

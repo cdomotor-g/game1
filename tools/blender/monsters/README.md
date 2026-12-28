@@ -181,13 +181,21 @@ It writes `staged/ash-drake.glb` in under a minute: 5,610 triangles, 635 KB, one
 draws the stills beside the sheet and the film; how to run it is at its top. Contact sheet: `previews/ash-drake-contact-sheet.png`.
 
 Measured in every frame of every move: no triangle folds over, the skin never stretches past 1.5 times (1.7 at the corner of the open mouth), and
-nothing sinks more than 1.2 cm into the ground. One slither carries him 1.997 m, which is his stride. An empty called `smoke_point` marks his nostrils.
+nothing sinks more than 1.2 cm into the ground. One slither carries him 1.997 m, which is his stride. An empty on the `Head` bone
+marks each nostril, `smoke_point_L` and `smoke_point_R`.
 Known and small: from dead ahead his eyes show only as slivers, and his tail lies in a smaller curl than the front drawing's.
 His glow stays lit when he dies, because bones cannot dim a glow: the game has to.
 
+**His smoke** is the game's own: `docs/js/monsterform.js` draws it and the recipe is `nostrilSmoke` in `data/components.json monsterFigure.extras`,
+which no other monster uses. Two thin threads, one dark and one pale so that one of them shows on any ground, wind together, lean back over him and
+follow his head. `smoke_ash_drake.mjs` runs that same code on the staged body, in memory only, and `preview_ash_drake.py` (`smoke-stills`, `smoke-film`)
+lays its puffs on the Blender pictures, so the previews show the game's smoke in place but not a view of the running game. From above and in front it is faint.
+
 **He is switched off**: `ash-drake` (MON-02) has no `figure` in `data/monsters.json`, so he still stands as his card. To put him in, once the designer says so,
 copy `staged/ash-drake.glb` to `docs/world/models/animals/` and follow the steps below with
-`"clips": { "walk": "Slither", "run": "Slither", "graze": "Idle", "attack": "Attack", "hit": "Hit" }`.
+`"bodyShare": 1, "clips": { "walk": "Slither", "run": "Slither", "graze": "Idle", "attack": "Attack", "hit": "Hit" }`, and give him the figure
+`{ "hero": "ash-drake", "form": { "plan": "canid", "length": 2.921, "height": 0.5, "coat": "#5A5650", "belly": "#3A3532" }, "extras": ["nostrilSmoke"] }`:
+that length stands him at the file's own size.
 
 ## Wire it in (only after the designer approves the previews)
 
