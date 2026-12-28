@@ -2,7 +2,7 @@
 
 Every building in the game as a solid. The model is used in two places:
 
-- **On screen.** The 3D world (`docs/world/`) stands each building up as this model, painted in the house washes and outlined in soot. A building may instead wear a more realistic sculpted model on screen (a free CC0 model, painted with the game's own surfaces), the way the animals do; it keeps this model's tile, size and door. What prints is the building's **Blender model made printable** (below) once it has been converted; until then, this built model.
+- **On screen.** The 3D world (`docs/world/`) stands each building up as this model, painted in the house washes and outlined in soot. A building may instead wear a more realistic sculpted model on screen (a free CC0 model, painted with the game's own surfaces), the way the animals do; it keeps this model's tile, size and door. What prints is the building's **Blender model made printable** (below); a building with no Blender model prints as this built model.
 - **On the table.** A 3D printer prints the `.stl` in `buildings/` to stand on the building's own tile. The base is the tile's own hexes, so the model sits exactly on the tile.
 
 **To download the files, open `index.html`** (on the site: `models/index.html`, also in the explorer's page list): one tap per building. `proof.html` shows them all drawn on one page.
@@ -34,7 +34,7 @@ blender --background --python tools/blender/print_solid.py -- <id> --report docs
 - **Approved** by the designer from the sheet, the new STL is moved over today's `docs/models/buildings/<id>.stl`. `node tools/build-models.mjs` **keeps** it: an STL whose header carries the `print_solid.py` mark is never overwritten, `--check` never calls it stale, and `buildings/index.js` reports its own height and triangles. The built model still stands for the interior and the fallback on screen, and `build-models` still checks it.
 - **Not converted yet** means `build-models` still writes the STL it builds from the parts, exactly as before.
 
-The print and the screen are no longer kept apart for a Blender building: its screen model and its print come from the same Blender model. The other 44 Blender buildings, in the order to convert them: `stl-batches.md`.
+The print and the screen are no longer kept apart for a Blender building: its screen model and its print come from the same Blender model. All 45 of the first Blender buildings are converted (29 Dec 2026), and nobody has printed one yet; how each batch went: `stl-batches.md`.
 
 ## The railway pieces
 
