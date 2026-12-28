@@ -79,10 +79,11 @@ for j, n in enumerate(names):
     if n in MID: cols.append(W0[:,j]); order.append(n)
     else: cols.append(W0[:,j]*side); order.append(nm(n,1)); cols.append(W0[:,j]*(1-side)); order.append(nm(n,-1))
 W = np.array(cols).T
-big, small, tiny = spread(W, .115), spread(W, .055), spread(W, .012)
+wide, big, small, tiny = spread(W, .17), spread(W, .115), spread(W, .055), spread(W, .012)
 hz = np.linalg.norm(P - A(J["upperarm_l"]), axis=1); th = np.linalg.norm(P - A(J["thigh_l"]), axis=1)
 b = np.maximum.reduce([1-ss(.36,.62,hz), 1-ss(.25,.45,th), ((~arm)&(~leg)&(zz<2.15)).astype(float)])
 t_ = np.maximum(ss(1.0,.90,zz)*0 + (1-ss(.86,.97,zz))*arm, (1-ss(.10,.20,zz))*leg)
+pit = 1-ss(.12,.26, np.linalg.norm((P - A((.47,-.10,1.72)))*A((1,.75,1)), axis=1)); big = big*(1-pit)[:,None] + wide*pit[:,None]   # softest round the armpit
 W = big*b[:,None] + small*(1-b)[:,None]; W = W*(1-t_[:,None]) + tiny*t_[:,None]
 print("weights", W.shape, "heaviest share median", np.median(W.max(1)/W.sum(1)).round(3))
 
@@ -139,10 +140,10 @@ if DR:
     for n_ in ("atlas", "sapling") if (q["mat"] == 1).any() else ("atlas",):
         mt = bpy.data.materials.new(n_); mt.use_nodes = True; nt = mt.node_tree; bs = nt.nodes["Principled BSDF"]; bs.inputs["Roughness"].default_value = .94; bs.inputs["Metallic"].default_value = 0
         im = nt.nodes.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.abspath(f"{base}_colour.jpg" if n_ == "atlas" else f"{base}_cut.png")); nt.links.new(im.outputs[0], bs.inputs["Base Color"])
-        if n_ == "atlas" and not os.path.exists(f"{base}_bump.png"): mt.use_backface_culling = True
+        if n_ == "atlas" and not os.path.exists(f"{base}_bump.png"): mt.use_backface_culling = False
         elif n_ == "atlas":
             b2 = nt.nodes.new("ShaderNodeTexImage"); b2.image = bpy.data.images.load(os.path.abspath(f"{base}_bump.jpg")); b2.image.colorspace_settings.name = "Non-Color"
-            nm_ = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(b2.outputs[0], nm_.inputs["Color"]); nt.links.new(nm_.outputs[0], bs.inputs["Normal"]); mt.use_backface_culling = True
+            nm_ = nt.nodes.new("ShaderNodeNormalMap"); nt.links.new(b2.outputs[0], nm_.inputs["Color"]); nt.links.new(nm_.outputs[0], bs.inputs["Normal"]); mt.use_backface_culling = False
         else:
             gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = .42; nt.links.new(im.outputs[1], gt.inputs[0]); nt.links.new(gt.outputs[0], bs.inputs["Alpha"]); mt.use_backface_culling = True
         me.materials.append(mt)
@@ -185,7 +186,7 @@ def plant(X):
         yaw = Matrix.Rotation(math.atan2(fwd.x, -fwd.y), 3, "Z"); X["foot"+s] = Matrix.Translation(goal) @ (yaw @ NR["foot"+s].to_3x3()).to_4x4()
         for n in ("ball","ball_leaf"):
             X[n+s] = Matrix.Translation(goal + yaw @ (NR[n+s].translation-NR["foot"+s].translation)) @ (yaw @ NR[n+s].to_3x3()).to_4x4()
-ar.animation_data_create(); worst = {}
+ar.animation_data_create(); worst = {}; tops = {}; BACK = {}; REACH = 1.55
 for cn, fr in clips.items():
     act = bpy.data.actions.new(cn); ar.animation_data.action = act; N = len(fr); prev = {}
     for i, (pose, lz) in enumerate(fr):
@@ -204,9 +205,12 @@ for cn, fr in clips.items():
             if n.startswith("clavicle"):                 # a raised arm lifts its shoulder with it, so the armpit never folds
                 u = "upperarm" + n[-2:]; d0 = (NR["lowerarm"+n[-2:]].translation - NR[u].translation).normalized()
                 d1 = pose[u].to_3x3() @ REST[u].to_3x3().inverted() @ d0; d0 = X[pa].to_3x3() @ NR[pa].to_3x3().inverted() @ d0
-                q_ = d0.rotation_difference(d1); k_ = min(q_.angle*.24, .50)
+                q_ = d0.rotation_difference(d1); over = max(0, q_.angle - REACH); big_ = over - over/(1+over*1.6); tops[cn] = max(tops.get(cn, 0), q_.angle)
+                BACK[n[-2:]] = Matrix.Rotation(-big_, 3, q_.axis) if big_ > 1e-4 else Matrix.Identity(3)     # past there the skin of so broad an armpit tears, so the whole arm is let down a little
+                k_ = min((q_.angle-big_)*.30, .66)
                 if q_.angle > 1e-3: world = Matrix.Rotation(k_*float(ss(.5,1.3,q_.angle)), 3, q_.axis) @ X[pa].to_3x3() @ NR[pa].to_3x3().inverted()
                 else: world = X[pa].to_3x3() @ NR[pa].to_3x3().inverted()
+            if n[:-2] in ("upperarm","lowerarm","hand"): world = BACK[n[-2:]] @ world
             if n == "pelvis": loc = NR[n].translation + (pose[n].translation - REST[n].translation)*SC
             X[n] = Matrix.Translation(loc) @ (world @ R).to_4x4()
         if cn in STAND:
@@ -228,6 +232,7 @@ for cn, fr in clips.items():
             if n == "pelvis": ar.pose.bones[n].keyframe_insert("location", frame=i)
     act.use_fake_user = True
 print("hips moved to keep the soles down, most per clip", {k: round(v,3) for k, v in worst.items()})
+print("arm lifted, degrees", {k: round(math.degrees(v)) for k, v in tops.items()})
 ar.animation_data.action = bpy.data.actions["Idle_Loop"]; sc.frame_set(0)
 bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_animation_mode="ACTIONS", export_force_sampling=True, export_yup=True, export_image_format="AUTO", export_tangents=False)
 def slim(path):

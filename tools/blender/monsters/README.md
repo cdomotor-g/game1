@@ -184,24 +184,29 @@ ordinary roll on the road deals him: a hero meets him only when a quest, a campa
    `node tools/monster-proof.mjs` and look at it.
 4. Push straight to `main`, no pull request.
 
-## The barrow troll, started fresh (dressed, staged, not in the game)
+## The barrow troll, started fresh (in the game)
 
-The villager's own head and hands did not suit him, so the body is a new sculpt on the same skeleton, with the live
+The villager's own head and hands did not suit him, so the body is a new sculpt on the same skeleton, with the first
 troll's seven moves carried over. Run with a Python that has `bpy`, `numpy`, `scipy`, `scikit-image`, `pillow` and `libigl`:
 
 1. `build_barrow_troll_body.py - body.npz` sculpts one closed skin (about 2.2 million triangles).
 2. `dress_barrow_troll.py grow body.npz rock.npz` pushes stones, cracks, moss and fine roots out of the skin itself.
 3. `thin_barrow_troll_body.py rock.npz rockmid.npz rlow.npz 5800 bumpy` thins it, keeping most triangles for face, hands and feet.
 4. `dress_barrow_troll.py paint body.npz rlow.npz dressed.npz` unwraps him, adds the moss tufts, roots, sapling, dagger and ring, and paints the one atlas.
-5. `rig_barrow_troll_body.py body.npz mid.npz dressed.npz ../../../docs/world/models/animals/barrow-troll.glb out.glb` adds bones and moves
+5. `rig_barrow_troll_body.py body.npz mid.npz dressed.npz staged/barrow-troll-old-moves.glb out.glb` adds bones and moves
    (`mid.npz` is the plain body thinned: step 3 on `body.npz`, without `bumpy`).
 6. `dress_barrow_troll.py far dressed.npz dfar.npz`, then step 5 on it, makes the light far version.
 
-`staged/barrow-troll-body.glb` is the plain shape. `staged/barrow-troll-dressed.glb` is the finished figure (8,782 triangles,
-1.34 MB) and `staged/barrow-troll-dressed-far.glb` the light one (1,788 triangles, 0.48 MB), which nothing in the game can use yet:
-the animals have no far-version switch. Pictures: `previews/barrow-troll-dressed-*`.
+The result is copied by hand to `docs/world/models/animals/barrow-troll.glb` (8,772 triangles, 1.36 MB).
+`staged/barrow-troll-old-moves.glb` is the first troll, kept because his moves are borrowed (the Minotaur's too).
+`staged/barrow-troll-body.glb` is the plain shape, `staged/barrow-troll-dressed.glb` a copy of the one in the game, and
+`staged/barrow-troll-dressed-far.glb` a light one (1,788 triangles, 0.49 MB) that nothing in the game can use yet: the
+animals have no far-version switch. Pictures: `previews/barrow-troll-dressed-*`.
 
-Known faults: a hard fold where the left upper arm meets the shoulder when his arms go up, and the skin stretches there in the
-big swing; his death leaves him doubled over, not lying down (the live troll's move does the same); ears small, face softer than
-the sheet, nose a little proud from the side; moss greyer and flatter than the sheet's; a stone on the left knee sticks out;
-a little over the 8,000 triangles asked for. Drawn in Blender only, not yet looked at in the running game.
+Two things that mattered: the arm melts into the trunk from well below the armpit (`build`), and the skin there follows the
+bones more softly than elsewhere (`wide` in the rig script), or a deep crease opens when an arm goes up. The skin is
+two-sided, so a fold at the hip never shows as a hole; the moss tufts are one-sided, or they read as shingles.
+
+Known faults: a faint line behind the shoulder at the top of the big swing, and the skin's pattern stretches there; his death
+leaves him doubled over, not lying down (the first troll's move did the same); moss greyer and flatter than the sheet's; a
+little over the 8,000 triangles asked for. Seen in Blender only, not in the running game on a phone or in a browser.

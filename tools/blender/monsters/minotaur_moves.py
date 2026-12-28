@@ -12,7 +12,7 @@ import struct
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TROLL = os.path.join(HERE, "..", "..", "..", "docs", "world", "models", "animals", "barrow-troll.glb")
+TROLL = os.path.join(HERE, "staged", "barrow-troll-old-moves.glb")     # the first troll, whose moves these are; the one in the game stands differently
 FPS = 24
 KILT = 8
 

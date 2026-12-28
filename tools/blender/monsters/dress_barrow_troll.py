@@ -95,6 +95,9 @@ def roots(B):
     return out
 
 # ---------------------------------------------------------------- the skin
+_u = A((.70,-.10,.72)); _u /= np.linalg.norm(_u); _n = A((.22,.85,.10)); _n = _n-_u*(_n@_u); _n /= np.linalg.norm(_n)
+EAR, EARX = A((.244,.060,2.352)), np.stack([np.cross(_u,_n), _u, _n])   # his ear: across, along, out (as sculpted)
+def on_ear(q): e = (q-EAR)@EARX.T; return ss(1.12, .92, np.sqrt((e[:,0]/.078)**2+((e[:,1]-.012)/.128)**2+(e[:,2]/.058)**2))*ss(.185,.21,q[:,0])
 FRONT_EYE = A((.086,.268,2.371))
 class Skin:
     def __init__(s, B):
@@ -107,7 +110,7 @@ class Skin:
         # stones: kept off the face's features, palms, fingers, toes and soles
         ok = (V[:,2] > .20) & ~s.face(V, 1.0) & ~((abs(V[:,0]) > .5) & (V[:,2] < .86)) & (N[:,2] > -.75)
         idx = np.flatnonzero(ok); R.shuffle(idx); cen, rad = [], []
-        big = [(.340,.20,.62,.062),(.345,.17,.50,.036),(.71,-.48,1.49,.060),(.80,-.40,1.60,.036),(.70,-.42,1.62,.028),(.66,-.05,2.0,.045),(.13,-.45,1.10,.040),(.30,-.44,1.02,.034)]
+        big = [(.340,.20,.62,.050),(.345,.17,.50,.036),(.71,-.48,1.49,.060),(.80,-.40,1.60,.036),(.70,-.42,1.62,.028),(.66,-.05,2.0,.045),(.13,-.45,1.10,.040),(.30,-.44,1.02,.034)]
         for sx in (1,-1):
             for x,f,z,q in big: p = B.drop(A([[sx*(x+R.normal(0,.012)), f, z+R.normal(0,.02)]]))[0]; cen.append(p); rad.append(q*R.uniform(.85,1.1))
         gx = {}; 
@@ -133,18 +136,18 @@ class Skin:
         back = 1.10*ss(.15, -.45, N[:,1]) * ss(1.42, 1.78, z)
         top = ss(.05, .55, N[:,2]) * ss(1.85, 2.0, z) * ss(.24, .10, f)
         arm = ss(.48, .62, x) * ss(.95, 1.35, z) * ss(-.25, .45, N[:,0]*np.sign(P[:,0]) - .35*N[:,1]) * .72
-        head = ss(2.38, 2.50, z) * ss(.27, .10, f) * .80
+        head = ss(2.38, 2.50, z) * ss(.27, .10, f) * .95
         leg = ss(.85,.35,z)*ss(.0,.8,N[:,0]*np.sign(P[:,0]))*ss(.2,.4,z)*.42 + ss(1.0,.7,z)*ss(-.1,.6,N[:,1]*.5+N[:,0]*np.sign(P[:,0]))*.40*(x<.55)
         m = np.maximum.reduce([back, top, arm, head, leg])
         v = m*1.15 + (n1-.5)*1.20 + (n2-.5)*(.95 if hi < .9 else .55) + ((noise(P,.020,6)-.5)*.35 if hi < .9 else 0)
-        v -= .42*ss(.50,.66,fbm(P,.030,3,(1,1,1.7),2)) + 1.5*ss(.19,.215,x)*ss(.40,.36,x)*ss(2.20,2.25,z)*ss(.20,.15,abs(f))   # skin shows through in flecks; none on the ears
+        v -= .42*ss(.50,.66,fbm(P,.030,3,(1,1,1.7),2)) + 1.5*on_ear(np.c_[x,f,z])   # skin shows through in flecks; none on the ears
         out = ss(lo, hi, v)
         out *= 1 - s.face(P, 1.05)*ss(2.47, 2.42, z); return out
     def shape(s, P, N):
         """Only what shows in the outline: folds, the bigger stones, the pads of moss and the thicker roots. The face stays as it was sculpted."""
         x, f, z = abs(P[:,0]), P[:,1], P[:,2]; keep = (1 - ss(2.0,2.06,z)*ss(2.60,2.50,z)*ss(.06,.14,f)*ss(.29,.22,x)) * (1 - ss(.45,.52,x)*ss(1.06,.96,z)) * ss(.13,.22,z) * (1 - ss(.16,.19,x)*ss(.38,.34,x)*ss(2.16,2.24,z)*ss(.18,.12,abs(f)))
         h = .012*(fbm(P, .12, 6)-.5) - .006*(1-abs(2*fbm(P, .13, 2, (1,1,.62))-1))**5
-        g = s.nr > .019; d, i = cKDTree(s.nc[g]).query(P, k=1, workers=-1); r_ = s.nr[g][i]; stone = r_*.55*np.sqrt(np.clip(1-(d/r_)**2, 0, 1))
+        g = s.nr > .019; d, i = cKDTree(s.nc[g]).query(P, k=1, workers=-1); r_ = s.nr[g][i]; stone = r_*.45*np.sqrt(np.clip(1-(d/r_)**2, 0, 1))
         m = s.moss(P, N, .30, .95); pad = fbm(P, .065, 7, (1,1,1.4), 2); g = s.rr > .0075; d, i = cKDTree(s.rp[g]).query(P, workers=-1); rr = s.rr[g][i]; root = rr*.6*np.sqrt(np.clip(1-(d/rr)**2, 0, 1))
         return (h + m*(.004+.030*pad))*keep + stone*(keep > .9) + root
     def height(s, P, N, fine=True, full=False):
@@ -340,6 +343,28 @@ def raster(U, n):
 
 # ---------------------------------------------------------------- paint
 OCHRE, OLIVE, EARTH, MOSS, ROOT, STONE, DARK = [rgb(h) for h in ("b99c6e","8c8568","937651","7b6f50","c2a97d","b7a07a","3a2f20")]
+def along(q, pts, w0, w1):                                               # 1 on a drawn line, 0 past its edge
+    pts = A(pts); d = np.full(len(q), 9.)
+    for a, b in zip(pts[:-1], pts[1:]): t = np.clip(((q-a)@(b-a))/((b-a)@(b-a)), 0, 1); d = np.minimum(d, np.linalg.norm(q-a-t[:,None]*(b-a), axis=1))
+    return ss(w1, w0, d)
+def features(q):
+    """The face as the sheet inks it: how dark, how light. q is a point on his left half."""
+    n = (noise(q,.030,8)-.5)*.004; p = q + n[:,None]; f = q[:,1]
+    dark = np.maximum.reduce([
+        .95*along(p, [(0,.364,2.187),(.055,.354,2.188),(.103,.318,2.174),(.142,.280,2.126)], .0045, .0125),   # the mouth
+        .55*along(p, [(.142,.280,2.126),(.150,.268,2.100)], .003, .014),
+        .80*along(p, [(.030,.325,2.392),(.060,.320,2.386),(.110,.296,2.388),(.150,.255,2.376)], .006, .017),   # under the brow
+        .75*along(p, [(.013,.350,2.436),(.020,.350,2.398)], .003, .010),                                       # the frown
+        .55*along(p, [(.050,.330,2.322),(.090,.320,2.310),(.138,.284,2.318)], .002, .010),                     # under the bags
+        .62*along(p, [(.066,.345,2.300),(.106,.326,2.240),(.156,.280,2.150)], .004, .017),                     # nose to jowl
+        .60*along(p, [(.028,.325,2.375),(.040,.325,2.330),(.062,.335,2.292)], .004, .015),                     # beside the nose
+        .85*along(p, [(.022,.340,2.232),(.036,.330,2.236)], .006, .016),                                       # nostrils
+        .55*along(p, [(0,.345,2.140),(.050,.332,2.138),(.090,.300,2.128)], .004, .016)])                       # under the lip
+    light = np.maximum.reduce([
+        along(p, [(.040,.365,2.416),(.110,.330,2.436)], .012, .034), along(p, [(0,.372,2.360),(0,.390,2.280)], .010, .036),
+        .8*along(p, [(0,.366,2.162),(.080,.336,2.160)], .006, .018), .7*along(p, [(0,.362,2.206),(.070,.336,2.206)], .004, .012),
+        .7*along(p, [(.110,.300,2.280),(.135,.270,2.262)], .010, .040), .7*along(p, [(0,.356,2.090),(.040,.345,2.090)], .015, .045)])
+    k = ss(.20,.24,f); return dark*k, light*k*(1-dark)
 def skin_colour(S, P, N):
     h, m = S.height(P, N, full=True); B = S.B
     ao = np.ones(len(P))
@@ -348,17 +373,19 @@ def skin_colour(S, P, N):
     c = c*(1 + .26*(m["cid"]-.5) + .16*(m["cid2"]-.5))[:,None]*(1.06)
     c = mix(c, MOSS[None]*.95, ss(.50,.62,fbm(P,.040,2))*.50*(~m["fc"]))                                     # lichen stain
     c = c*(1-.10*m["fc"])[:,None]
-    c = mix(c, DARK[None], np.clip(ss(.10,.0,m["fold"])*.55, 0, 1)); c = mix(c, DARK[None], np.clip(m["crack"]*.70 + m["c2"]*.50 + m["line"]*.75 + m["ring"]*.55, 0, .86))
+    c = mix(c, DARK[None], np.clip(ss(.10,.0,m["fold"])*.55, 0, 1)); c = mix(c, DARK[None], np.clip(m["crack"]*.70 + m["c2"]*np.where(m["fc"], .34, .50) + m["line"]*.45 + m["ring"]*.55, 0, .86))
     sc = STONE[None]*(.80+.34*S_rand(m["nid"]))[:,None]*(.86+.28*fbm(P,.012,4))[:,None]; c = mix(c, sc*(1-.35*m["c2"])[:,None], m["stone"])
     g = mix((MOSS*.52)[None], (MOSS*1.22)[None], np.clip((m["strand"]-.30)*2.3, 0, 1)); g = mix(g, rgb("9a8a60")[None], ss(.50,.75,m["pad"])*.45); c = mix(c, g, np.clip(m["moss"]*1.05, 0, 1)*(1-.55*ss(.56,.70,fbm(P,.024,6,(1,1,1.6),2))))
     c = mix(c, DARK[None], m["near"]*.72*(1-m["moss"]*.4)); rc = ROOT[None]*(1.10-.50*np.clip(m["u"],0,1)**2)[:,None]*(.82+.36*noise(P,.012,1))[:,None]; c = mix(c, rc, m["root"])
     c = mix(c, (rgb("9c8a62"))[None]*(.85+.3*noise(P,.02,3))[:,None], m["nail"])
     # eyes, lids, lips, nostrils
     q = np.c_[abs(P[:,0]),P[:,1],P[:,2]]; d = np.linalg.norm(q-FRONT_EYE, axis=1); ball = (d < .0388) & (q[:,1] > FRONT_EYE[1]); look = A((.083,.304,2.371)); a = np.hypot(q[:,0]-look[0], q[:,2]-look[2])
-    eye = np.where((a < .0062)[:,None], rgb("0d0a07"), np.where((a < .0135)[:,None], mix(rgb("7a4d14")[None], rgb("c08a2c")[None], ss(.013,.006,a)), rgb("b3a57f")[None]*.80)); eye = eye*(1-.55*ss(.0125,.0140,a)*ss(.0165,.0145,a))[:,None]
-    rim = ss(.052,.040,d)*(~ball); c = mix(c, DARK[None], rim*.55*(q[:,1] > .27)); c = np.where(ball[:,None], eye, c); h = np.where(ball, 0, h)
-    lip = ss(.020,.010, abs(q[:,2]-2.186+ss(.06,.14,q[:,0])*.03))*(q[:,1] > .26)*(q[:,0] < .125); c = mix(c, rgb("8a5f45")[None], lip*.40)
-    ear = ss(.19,.215,q[:,0])*ss(.40,.36,q[:,0])*ss(2.20,2.25,q[:,2])*ss(.20,.15,abs(q[:,1])); c = mix(c, c*1.18, ear); c = c*(.50+.50*np.maximum(np.clip(ao,0,1), ear*.8))[:,None]; return c, h
+    eye = np.where((a < .0056)[:,None], rgb("0d0a07"), np.where((a < .0120)[:,None], mix(rgb("94601c")[None], rgb("dba53c")[None], ss(.0115,.005,a)), rgb("8f7f58")[None]*.66)); eye = eye*(1-.55*ss(.0108,.0122,a)*ss(.0150,.0130,a))[:,None]
+    dk, li = features(q); c = c*(1+.30*li)[:,None]; c = mix(c, DARK[None], dk); rim = ss(.052,.040,d)*(~ball); c = mix(c, DARK[None], rim*.78*(q[:,1] > .27)); eye = eye*(.60+.40*ss(2.386,2.374,q[:,2]))[:,None]; c = np.where(ball[:,None], eye, c); h = np.where(ball, 0, h)
+    lip = ss(.020,.010, abs(q[:,2]-2.186+ss(.06,.14,q[:,0])*.03))*(q[:,1] > .26)*(q[:,0] < .125); c = mix(c, rgb("8a5f45")[None], lip*.30)
+    ear = on_ear(q); bare = OCHRE[None]*(.94+.22*fbm(P,.02,4))[:,None]; bare = mix(bare, DARK[None], m["c2"]*.45); c = mix(c, bare, ear*.85*(1-m["root"]))
+    e_ = (q-EAR)@EARX.T; hol = ss(1.10,.55,np.sqrt((e_[:,0]/.041)**2+((e_[:,1]-.010)/.068)**2))*ss(-.35,.1,np.c_[N[:,0]*np.sign(P[:,0]),N[:,1:]]@EARX[2]); c = mix(c, DARK[None], hol*ear*.72)
+    k = np.where(m["fc"], .34, .50); c = c*(k+(1-k)*np.maximum(np.clip(ao,0,1), ear*.8))[:,None]; return c, h
 S_rand = lambda i: np.random.default_rng(9).random(2000)[i]
 def part_colour(P, N, mat, uv):
     c = np.zeros((len(P),3)); h = np.zeros(len(P)); L, a = uv[:,0], uv[:,1]; g = np.c_[L*.35, a*3.0, a*0]

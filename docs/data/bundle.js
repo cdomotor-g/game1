@@ -32070,7 +32070,7 @@ window.GAME_DATA = {
           },
           "barrow-troll": {
             "ownLook": true,
-            "script": "tools/blender/monsters/build_barrow_troll_colab.py",
+            "script": "tools/blender/monsters/build_barrow_troll_body.py",
             "fit": "height",
             "bodyShare": 0.4,
             "clips": {
