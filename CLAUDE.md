@@ -1128,7 +1128,7 @@ the table never hears of it: the nights are the nights it always took. `node too
 `live`; `?fly=off` turns it off): on your own trader's airship trip you stand at the helm. The sums are
 `docs/js/fly.js` (the ship, the wind by height, the crew who fly it for you, the mast at each end, the views), the
 controls `docs/js/helm.js`; the table never hears of it, so a trip takes the days it always took. Where you stand is
-the ship's own `helm` mark, never a place typed for one ship. `node tools/check-fly.mjs` flies every airship route in
+the ship's own `helm` mark, never a place typed for one ship. The far mast stands beside the town it belongs to (`world.fly.town`, `Fly.farTown`): the buildings that place has on the table, scenery only. `node tools/check-fly.mjs` flies every airship route in
 every wind; `docs/world/helm.html` shows the controls; `tools/nobrowser/fly-proof.cjs` flies one in the running game
 and photographs or films it (`hand` or `mate` presses the real keys and buttons instead of leaving it to the crew).
 

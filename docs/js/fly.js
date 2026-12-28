@@ -146,6 +146,43 @@
     const wd = r.wind(), low = r.wind(spec.lift.trailM), high = r.wind(spec.lift.ceilingM - 6); return { v: r.v, over: Math.hypot(r.over.u, r.over.w), along: r.over.u, h: r.h, trim: r.trim, engine: r.c.engine, back: r.c.back, wheel: r.c.wheel, gas: r.c.gas, row: r.c.row, breath: r.breath, blown: r.blown, bags: r.bags, bagsAll: r.bagsAll, crew: r.crew, view: o.view, togo: r.togo(), mast: Math.atan2(r.T.w - r.w, r.T.u - r.u), psi: r.psi, moored: r.moored, winch: !!r.winch, arrived: r.arrived, bumps: r.bumps, catchable: r.catchable(), stray: r.stray || 0, wind: wd, low, high, sweeps: !!o.sweeps, hexes: r.hexes(), topMps: spec.move.topMps, ceilingM: spec.lift.ceilingM, floorM: spec.lift.trailM, cupM: r.T.h };
   }
 
+  /**
+   * Where the town at a trip's far end stands: past the mast, on the road, its buildings in rings round its middle the way a
+   * town grows, each on the next clear spot. Pure, so tools/check-fly.mjs walks it for every place and every wind.
+   * q: { sizes: [how far each building reaches from its middle, m], mast: { x, z, hangar }, berthM (how far a moored ship
+   * lies from the mast), road (half its width), spec (world.fly.town), wet(x, z) }; the road comes in from +z along x = 0.
+   * -> { c: { x, z }, spots: [{ x, z, r } or null, one a building], reach }
+   */
+  function farTown(q) {
+    const S = q.spec, big = Math.max(...q.sizes, 0), keep = [{ x: q.mast.x, z: q.mast.z, r: q.berthM + S.clearM }], end = Math.PI * 2 - S.gapRad;
+    if (q.mast.hangar) keep.push({ x: q.mast.hangar.x, z: q.mast.hangar.z, r: S.hangarM });
+    /* its middle, with a first ring of `R0`: as near the mast as the ship's own room allows */
+    const middle = (R0) => ({ x: 0, z: q.mast.z - Math.sqrt(Math.max(0, (keep[0].r + R0 + big) ** 2 - q.mast.x ** 2)) });
+    let c = middle(S.ringM[1]);
+    const clear = (x, z, r) => keep.every((k) => Math.hypot(k.x - x, k.z - z) >= k.r + r) && !(z > c.z && Math.abs(x) < q.road + S.spareM + r) && !(q.wet && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([i, j]) => q.wet(x + i, z + j)));
+    const spots = q.sizes.map(() => null); let n = 0, reach = 0;
+    /* one ring: from building `from`, `extra` metres more between neighbours; how many of them found a spot */
+    const ring = (R, from, extra, put) => {
+      let a = S.gapRad, k = from, last = null;
+      while (k < q.sizes.length && a <= end) {
+        const r = q.sizes[k], x = c.x - Math.sin(a) * R, z = c.z + Math.cos(a) * R;
+        if ((!last || Math.hypot(last.x - x, last.z - z) >= last.r + r + S.spareM + extra) && clear(x, z, r)) { last = { x, z, r }; if (put) spots[k] = last; k++; }
+        a += 0.5 / R;
+      }
+      return k - from;
+    };
+    /* a few buildings stand close about a small green; more of them, wider, up to ringM's second figure */
+    let R0 = S.ringM[0];
+    while (R0 < S.ringM[1] && (c = middle(R0), ring(R0, 0, 0, false) < q.sizes.length)) R0++;
+    c = middle(R0);
+    for (let g = 0, R = R0; g < S.rings && n < q.sizes.length; g++) {
+      const fit = ring(R, n, 0, false); let extra = 0;
+      while (fit && extra < 40 && ring(R, n, extra + 1, false) === fit) extra++;                 // spread round the ring, not bunched at one end of it
+      ring(R, n, extra, true); if (fit) reach = R + big; n += fit; R += big * 2 + S.spareM;
+    }
+    return { c, spots, reach };
+  }
+
   /** The land beside the road, in strips across it, `rows` hexes out each side: laid ahead of the ship and taken up behind it. */
   function country(THREE, o) {
     const S = o.spec.country, R = o.radius, HEX = Math.sqrt(3) * R, group = new THREE.Group(), strips = new Map(), geo = {}, mats = new Map();
@@ -167,7 +204,7 @@
           for (let i = 0; i < N; i++) for (let j = 0; i + j < N; j++) { put(p(i, j)); put(p(i, j + 1)); put(p(i + 1, j)); if (i + j + 1 < N) { put(p(i + 1, j)); put(p(i, j + 1)); put(p(i + 1, j + 1)); } }
         }
         if (P && P.perHex && row && !bare) for (let n = Math.round(P.perHex * S.perHexTimes / (1 + (Math.abs(row) - 1) * 0.35)); n > 0; n--) {
-          const an = rr() * Math.PI * 2, d = Math.sqrt(rr()) * R * 0.95, x = c.x + Math.cos(an) * d, z = c.z + Math.sin(an) * d; if ((o.stand || []).some((m) => [m, m.hangar].some((q) => q && Math.hypot(q.x - x, q.z - z) < 24))) continue; const y = o.heightAt(x, z); if (y < o.seaY + 0.2) continue; const sp = P.heightM || P.sizeM, h = sp[0] + rr() * (sp[1] - sp[0]);
+          const an = rr() * Math.PI * 2, d = Math.sqrt(rr()) * R * 0.95, x = c.x + Math.cos(an) * d, z = c.z + Math.sin(an) * d; if ((o.stand || []).some((m) => [m, m.hangar].some((q) => q && Math.hypot(q.x - x, q.z - z) < 24)) || (o.town && Math.hypot(o.town.c.x - x, o.town.c.z - z) < o.town.reach)) continue; const y = o.heightAt(x, z); if (y < o.seaY + 0.2) continue; const sp = P.heightM || P.sizeM, h = sp[0] + rr() * (sp[1] - sp[0]);
           if (P.kind === 'tree') { q.identity(); kinds.a.push(me.compose(at.set(x, y + h * 0.15, z), q, one.set(h, h, h)).clone()); kinds.b.push(me.compose(at.set(x, y + h * 0.6, z), q, one.set(h, h * (0.9 + rr() * 0.2), h)).clone()); }
           else if (P.kind === 'reed') kinds.a.push(me.compose(at.set(x, y + h / 2, z), q.identity(), one.set(h, h, h)).clone());
           else kinds.a.push(me.compose(at.set(x, y, z), q.setFromEuler(e.set(P.kind === 'rock' ? rr() * 3 : 0, rr() * 3, 0)), one.set(h, h * (P.kind === 'rock' ? 0.6 : 0.7), h)).clone());
@@ -201,7 +238,7 @@
    * Put a trip in the world. `o`: THREE, tp, along, legs, spec, out (going away from the place on view), fig (the group that
    * flies), vehicle (the airship in it), start and target { x, z, yaw } (the noses' places on the two masts, and the way a
    * ship lies there), cupM (how high a cup is), stand (which of the two has no mast yet: [{ x, z, yaw }], and props to stand
-   * it with), heightAt, real, radius, terrain(step), seaY, seed, sweeps, driver, load, sound, you.
+   * it with), town (the far mast's town: { group, c, reach, seenM() }, or none), heightAt, real, radius, terrain(step), seaY, seed, sweeps, driver, load, sound, you.
    */
   function stage(o) {
     const { THREE, spec, you } = o, v = o.vehicle.userData.vehicle, way = o.out ? -1 : 1, B = spec.body, HEX = Math.sqrt(3) * o.radius;
@@ -215,6 +252,8 @@
     /* a mast at each end that has none */
     let masts = null;
     if (o.stand && o.stand.length && global.Airfield && o.field) { masts = global.Airfield.create(THREE, o.field, { H: o.heightAt, load: o.load }); masts.stand(o.stand.map((m, k) => ({ seat: 90 + k, mast: m, hangar: m.hangar || null }))); group.add(masts.group); }
+    /* the town the far mast belongs to, stood for the trip */
+    if (o.town) group.add(o.town.group);
     const floor = (x, z) => Math.max(o.heightAt(x, z), o.seaY);
     /** The country under the ship, smoothed so that it does not ride every bump, and exactly a mast's own ground beside it. */
     let low = null;
@@ -261,7 +300,7 @@
         land.lay(Math.floor(-p.z / HEX - 0.5), o.out);
         const e = seat(); you.x = e.x; you.z = e.z;
       },
-      update(dt, night, eye) { if (masts) masts.update((d.t || 0), night, eye); },
+      update(dt, night, eye) { if (o.town) o.town.group.visible = Math.hypot(eye.x - o.town.c.x, eye.z - o.town.c.z) < o.town.seenM() + o.town.reach; if (masts) masts.update((d.t || 0), night, eye); },
       camera,
       state: () => stateOf(r, spec, { sweeps: o.sweeps, view: d.view }),
       dispose() {
@@ -310,5 +349,5 @@
     return d;
   }
 
-  global.Fly = { on, run, stage, country, stateOf, windOf, CREWS, VIEWS };
+  global.Fly = { on, run, stage, country, farTown, stateOf, windOf, CREWS, VIEWS };
 })(typeof window !== 'undefined' ? window : globalThis);

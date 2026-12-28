@@ -2284,7 +2284,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         real: realHere, terrain: countryOf,
         road: { colour: w.road.colour, width: w.road.width, end: roadEnd, lay: groundKit() && w.road.surface ? (x, z0, z1, lift) => realWay([Array.from({ length: 25 }, (_, i) => ({ x, z: z0 + ((z1 - z0) * i) / 24 }))], w.road.width, { ...w.road.surface, fadeEnds: 0.001 }, lift, HA) : null },
       });
-      stage.add(along.pieces);
+      stage.add(along.pieces); clearFarTown();
       /* the gate of the far end, once the road's last hex is laid */
       const goingOut = at === along.trip.from, endS = goingOut ? along.trip.n : 0;
       if (goingOut && list.some((x) => x.step === along.trip.n - 1)) {
@@ -2374,6 +2374,34 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (f.group.userData.tag) f.group.userData.tag.visible = false;      // its name board would hang in front of the driver
       placeTraffic();
     }
+    /** Nothing the road's last piece grows stands in the far mast's town. */
+    function clearFarTown() {
+      const T = along && along.town; if (!T || !along.pieces) return;
+      along.pieces.children.forEach((piece) => piece.children.filter((g) => g.isGroup).forEach((g) => [...g.children].filter((o) => Math.hypot(o.position.x - T.c.x, o.position.z - T.c.z) < T.reach).forEach((o) => g.remove(o))));
+    }
+    /**
+     * The town the far mast belongs to, for the length of a trip (world.fly.town): what stands there on the table, in the
+     * models it wears at home. Nothing in it can be pointed at or gone into, and what needs the water is left at home.
+     */
+    function farTownFor(place, mast) {
+      const S = w.fly.town, who = t.seats.find((x) => x.place === place), src = who ? who.town : t.free && t.free[place], sea = Object.values((D.raw.ports.start || {}).waterside || {}).flat();
+      if (!S || !src || !global.BuildingForm) return null;
+      const views = src.buildings.filter((b) => !sea.includes(b.id)).map((b) => look({ kind: 'building', id: b.id, label: '' })).filter((v) => v.as === 'model');
+      if (!views.length) return null;
+      const sizes = views.map((v) => { const b = modelOf(v.id).bounds; return Math.hypot(Math.max(-b.x0, b.x1), Math.max(-b.z0, b.z1)); });
+      const plan = global.Fly.farTown({ sizes, mast, berthM: w.airfield.mast.berthM, road: w.road.width / 2, spec: S, wet: (x, z) => !!ground && realHere(x, z) && coverHere(x, z) === 'water' }), group = new THREE.Group();
+      group.name = 'far-town';
+      plan.spots.forEach((p, n) => { if (p) group.add(model(views[n], { x: p.x, y: HA(p.x, p.z), z: p.z }, null, plan.c).group); });
+      /* the road runs on from the trip's last hex into the middle of it */
+      const z0 = zOf(along.trip.n + 1) + 2, z1 = plan.c.z;
+      if (z1 < z0 && groundKit() && w.road.surface) group.add(realWay([Array.from({ length: 25 }, (_, i) => ({ x: 0, z: z0 + ((z1 - z0) * i) / 24 }))], w.road.width, w.road.surface, 0.1, HA));
+      else if (z1 < z0) {
+        const geo = new THREE.PlaneGeometry(w.road.width, z0 - z1, 1, 8); geo.rotateX(-Math.PI / 2);
+        for (let q = geo.attributes.position, i = 0; i < q.count; i++) { const x = q.getX(i), z = (z0 + z1) / 2 + q.getZ(i); q.setXYZ(i, x, HA(x, z) + RA().lift * 2, z); }
+        group.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: w.road.colour, polygonOffset: true, polygonOffsetFactor: -2 })));
+      }
+      return { ...plan, group, seenM: () => scene.fog.far };
+    }
     /*
      * ---- flying your trader's airship (components.json world.fly, docs/js/fly.js): the same ride and the same trip, from
      * the mast beside the place on view to the mast at the road's other end, or back. The mast here is the town's own where
@@ -2389,10 +2417,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const HG = FL.mast.hangarM, side = [0, 1, 2, 3, 4].map((k) => (k * Math.PI) / 4).sort((a, b) => Math.cos(a - lee) - Math.cos(b - lee))[0];
       farMast.hangar = { x: farMast.x + Math.sin(side) * HG + HG * 0.35, z: farMast.z + Math.cos(side) * HG, yaw: side + Math.PI };
       const here = cup(own ? { ...nearMast, yaw: b.yaw - Math.PI } : nearMast), there = cup(farMast);
+      const farTown = along.town = farTownFor(out ? tp.to : tp.from, farMast); clearFarTown();
       along.mast = own ? own.seat : null; along.figs = [f]; along.figs.sig = f.sig;
       along.drive = global.Fly.stage({
         THREE, tp, along: JR().along, legs: along.legs, spec: FL, out, fig: f.group, vehicle: f.vehicle, you, start: out ? here : there, target: out ? there : here, cupM: M.cupM[1],
-        stand: own ? [farMast] : [nearMast, farMast], field: w.airfield, heightAt: HA, real: realHere, radius: R, rock: RA().props.mountain.colour,
+        stand: own ? [farMast] : [nearMast, farMast], town: farTown, field: w.airfield, heightAt: HA, real: realHere, radius: R, rock: RA().props.mountain.colour,
         terrain: (k) => { const n = Math.max(0, Math.min(tp.n - 1, k)), c = countryOf(tp.hexes[at === tp.from ? n : tp.n - 1 - n].code); return { ...c, props: RA().props[c.id] }; },
         seaY: ground ? ground.seaY : -0.6, seed: `${tp.route}|${tp.to}|${tp.total}|${t.round}`, sweeps: !!f.vehicle.userData.vehicle.oars,
         driver: driverFigure(), load: (h, cb) => global.VehicleForm.load(THREE, h, cb), sound: (id, x) => { if (ws) ws.play(id, x); },

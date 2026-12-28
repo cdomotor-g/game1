@@ -50,6 +50,22 @@ for (const rt of places.routes.filter((r) => r.ground && r.ground.length)) for (
   if (who === 'crew') { check(`${name}: moors well`, r.score().stars >= 2, `${JSON.stringify(r.score())} at ${(r.soft || 0).toFixed(2)} m/s, bumps ${r.bumps}`); if (s > slow.s) slow = { s, name }; }
   times[who].push(s / n);
 }
+/* the town at the far mast: every place a road ends at, in every wind, stands whole and clear of the ship, the hangar and the road */
+{
+  const f = {}; f.window = f; new Function('window', 'globalThis', 'document', read('docs/js/buildingform.js'))(f, f, undefined);
+  const byId = new Map(JSON.parse(read('data/buildings.json')).buildings.map((b) => [b.id, b])), start = JSON.parse(read('data/ports.json')).start, sea = Object.values(start.waterside).flat(), S = spec.town, M = spec.mast, reach = new Map();
+  const size = (id) => { if (!reach.has(id)) { let x = 0, z = 0; for (const q of f.BuildingForm.form(byId.get(id), C.buildingModel)) for (const v of q.hull.verts) { x = Math.max(x, Math.abs(v[0])); z = Math.max(z, Math.abs(v[2])); } reach.set(id, Math.hypot(x, z)); } return reach.get(id); };
+  for (const rank of [...Object.keys(start.buildingsByRank), 'everything']) for (let k = 0; k < 24; k++) {
+    const ranks = Object.keys(start.buildingsByRank), ids = rank === 'everything' ? [...byId.values()].filter((b) => b.model && !sea.includes(b.id)).map((b) => b.id) : ranks.slice(0, ranks.indexOf(rank) + 1).flatMap((x) => start.buildingsByRank[x]);
+    const lee = (k / 24) * Math.PI * 2 - Math.PI, mast = { x: M.offRoadM, z: -300 }, side = [0, 1, 2, 3, 4].map((i) => (i * Math.PI) / 4).sort((a, b) => Math.cos(a - lee) - Math.cos(b - lee))[0];
+    mast.hangar = { x: mast.x + Math.sin(side) * M.hangarM + M.hangarM * 0.35, z: mast.z + Math.cos(side) * M.hangarM };
+    const p = Fly.farTown({ sizes: ids.map(size), mast, berthM: W.airfield.mast.berthM, road: W.road.width / 2, spec: S }), on = p.spots.filter(Boolean), name = `the far town, a ${rank}, wind ${k}`;
+    check(`${name}: all of it stands`, on.length === ids.length, `${on.length} of ${ids.length}`);
+    check(`${name}: clear of the moored ship`, on.every((q) => Math.hypot(q.x - mast.x, q.z - mast.z) >= W.airfield.mast.berthM + q.r));
+    check(`${name}: clear of the hangar and the road`, on.every((q) => Math.hypot(q.x - mast.hangar.x, q.z - mast.hangar.z) >= S.hangarM + q.r - 1e-6 && (q.z <= p.c.z || Math.abs(q.x) >= W.road.width / 2 + q.r)));
+    check(`${name}: no two in one place`, on.every((q, i) => on.every((o, j) => j <= i || Math.hypot(q.x - o.x, q.z - o.z) >= q.r + o.r)));
+  }
+}
 /* a trip taken up half way starts where the trader stands */
 for (const rt of places.routes.filter((x) => x.ground && x.ground.length > 1).slice(0, 3)) {
   const n = rt.ground.length, tp = { n, plan: Array(n).fill(1), total: n, legsLeft: 1 }, r = Fly.run({ tp, along: Journey.along, legs: n - 1, spec, start: { u: 0, w: 0, psi: 0, h: 6.8 }, target: { u: n * HEX, w: 15, h: 6.8 }, seed: 'x' });

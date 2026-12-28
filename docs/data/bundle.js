@@ -36381,6 +36381,18 @@ window.GAME_DATA = {
           "hangarM": 34,
           "farHexes": 0.45
         },
+        "town": {
+          "$note": "The town at the far mast (Fly.farTown): the buildings that stand there on the table - the player's who holds the place, or the free town's - in rings past the mast with the road running in, for the length of the trip. Scenery only. ringM the first ring, from a few buildings to a full one, spareM between two neighbours, clearM past a moored ship, hangarM kept clear round the hangar, gapRad left open each side of the road, rings the most there are.",
+          "ringM": [
+            12,
+            22
+          ],
+          "spareM": 1.5,
+          "clearM": 8,
+          "hangarM": 19,
+          "gapRad": 0.32,
+          "rings": 5
+        },
         "way": {
           "halfM": 46,
           "nearMastM": 130,
