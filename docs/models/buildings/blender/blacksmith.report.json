@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 2130.3,
+ "overhangAreaMm2": 2.91,
+ "overhangShare": 0.00244,
+ "worstLeanDeg": 90.0,
+ "overhangSpots": [
+  [
+   [
+    -16,
+    -2,
+    6
+   ],
+   0.4
+  ],
+  [
+   [
+    -16,
+    0,
+    6
+   ],
+   0.39
+  ],
+  [
+   [
+    -14,
+    0,
+    6
+   ],
+   0.35
+  ],
+  [
+   [
+    -14,
+    -2,
+    6
+   ],
+   0.33
+  ],
+  [
+   [
+    -2,
+    4,
+    6
+   ],
+   0.2
+  ],
+  [
+   [
+    -14,
+    -6,
+    6
+   ],
+   0.18
+  ],
+  [
+   [
+    -16,
+    4,
+    6
+   ],
+   0.17
+  ],
+  [
+   [
+    -2,
+    -6,
+    6
+   ],
+   0.17
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  15.5
+ ],
+ "heightMm": 15.5,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 43306,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 8.179,
+ "thinResidueShare": 0.00962,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 850.1,
+ "prunedMm3": 0.0,
+ "seconds": 40.4,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/blacksmith.stl",
+ "bytes": 2165384,
+ "ok": true
+}

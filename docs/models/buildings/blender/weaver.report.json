@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1808.0,
+ "overhangAreaMm2": 1.74,
+ "overhangShare": 0.00168,
+ "worstLeanDeg": 90.0,
+ "overhangSpots": [
+  [
+   [
+    0,
+    -8,
+    4
+   ],
+   0.49
+  ],
+  [
+   [
+    -2,
+    -8,
+    4
+   ],
+   0.46
+  ],
+  [
+   [
+    0,
+    -6,
+    4
+   ],
+   0.1
+  ],
+  [
+   [
+    -2,
+    -6,
+    4
+   ],
+   0.09
+  ],
+  [
+   [
+    4,
+    -6,
+    10
+   ],
+   0.08
+  ],
+  [
+   [
+    2,
+    -8,
+    4
+   ],
+   0.07
+  ],
+  [
+   [
+    -4,
+    -8,
+    4
+   ],
+   0.07
+  ],
+  [
+   [
+    -6,
+    -6,
+    10
+   ],
+   0.07
+  ]
+ ],
+ "sizeMm": [
+  16.23,
+  18.74,
+  19.5
+ ],
+ "heightMm": 19.5,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 41724,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 14.698,
+ "thinResidueShare": 0.01265,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 1162.0,
+ "prunedMm3": 0.0,
+ "seconds": 18.5,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/weaver.stl",
+ "bytes": 2086284,
+ "ok": true
+}

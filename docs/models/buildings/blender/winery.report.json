@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 2140.7,
+ "overhangAreaMm2": 1.18,
+ "overhangShare": 0.00104,
+ "worstLeanDeg": 79.6,
+ "overhangSpots": [
+  [
+   [
+    -12,
+    2,
+    2
+   ],
+   0.17
+  ],
+  [
+   [
+    -12,
+    4,
+    2
+   ],
+   0.17
+  ],
+  [
+   [
+    -10,
+    4,
+    8
+   ],
+   0.11
+  ],
+  [
+   [
+    2,
+    -6,
+    8
+   ],
+   0.11
+  ],
+  [
+   [
+    -10,
+    -6,
+    8
+   ],
+   0.11
+  ],
+  [
+   [
+    2,
+    4,
+    8
+   ],
+   0.11
+  ],
+  [
+   [
+    -6,
+    -6,
+    4
+   ],
+   0.08
+  ],
+  [
+   [
+    0,
+    -6,
+    4
+   ],
+   0.05
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  15.3
+ ],
+ "heightMm": 15.3,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 42964,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 10.022,
+ "thinResidueShare": 0.01174,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 853.7,
+ "prunedMm3": 0.001,
+ "seconds": 12.3,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/winery.stl",
+ "bytes": 2148284,
+ "ok": true
+}

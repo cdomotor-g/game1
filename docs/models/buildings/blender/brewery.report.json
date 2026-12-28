@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 2683.9,
+ "overhangAreaMm2": 1.49,
+ "overhangShare": 0.00106,
+ "worstLeanDeg": 81.2,
+ "overhangSpots": [
+  [
+   [
+    -14,
+    4,
+    10
+   ],
+   0.21
+  ],
+  [
+   [
+    -2,
+    -6,
+    10
+   ],
+   0.2
+  ],
+  [
+   [
+    -14,
+    -6,
+    10
+   ],
+   0.2
+  ],
+  [
+   [
+    -2,
+    4,
+    10
+   ],
+   0.17
+  ],
+  [
+   [
+    -14,
+    -6,
+    2
+   ],
+   0.15
+  ],
+  [
+   [
+    -6,
+    -6,
+    4
+   ],
+   0.08
+  ],
+  [
+   [
+    -4,
+    0,
+    16
+   ],
+   0.07
+  ],
+  [
+   [
+    -4,
+    -2,
+    16
+   ],
+   0.07
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  20.1
+ ],
+ "heightMm": 20.1,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 44032,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 14.442,
+ "thinResidueShare": 0.01028,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 1404.6,
+ "prunedMm3": 0.0,
+ "seconds": 18.0,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/brewery.stl",
+ "bytes": 2201684,
+ "ok": true
+}
