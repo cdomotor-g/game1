@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1064.8,
+ "overhangAreaMm2": 14.33,
+ "overhangShare": 0.01935,
+ "worstLeanDeg": 90.0,
+ "overhangSpots": [
+  [
+   [
+    0,
+    -2,
+    8
+   ],
+   1.81
+  ],
+  [
+   [
+    -2,
+    0,
+    8
+   ],
+   1.79
+  ],
+  [
+   [
+    0,
+    0,
+    8
+   ],
+   1.68
+  ],
+  [
+   [
+    -2,
+    -2,
+    8
+   ],
+   1.57
+  ],
+  [
+   [
+    -4,
+    -2,
+    8
+   ],
+   0.65
+  ],
+  [
+   [
+    2,
+    -2,
+    8
+   ],
+   0.65
+  ],
+  [
+   [
+    0,
+    2,
+    8
+   ],
+   0.63
+  ],
+  [
+   [
+    -2,
+    -4,
+    8
+   ],
+   0.62
+  ]
+ ],
+ "sizeMm": [
+  16.23,
+  18.74,
+  14.08
+ ],
+ "heightMm": 14.08,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 42000,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 4.828,
+ "thinResidueShare": 0.01152,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 419.0,
+ "prunedMm3": 0.022,
+ "seconds": 7.7,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/shrine.stl",
+ "bytes": 2100084,
+ "ok": true
+}

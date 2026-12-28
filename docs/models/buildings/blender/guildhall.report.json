@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3614.0,
+ "overhangAreaMm2": 5.36,
+ "overhangShare": 0.00285,
+ "worstLeanDeg": 89.9,
+ "overhangSpots": [
+  [
+   [
+    -12,
+    -2,
+    6
+   ],
+   1.86
+  ],
+  [
+   [
+    -12,
+    0,
+    6
+   ],
+   1.71
+  ],
+  [
+   [
+    -10,
+    -2,
+    6
+   ],
+   0.26
+  ],
+  [
+   [
+    -10,
+    0,
+    6
+   ],
+   0.25
+  ],
+  [
+   [
+    6,
+    -6,
+    12
+   ],
+   0.22
+  ],
+  [
+   [
+    12,
+    2,
+    18
+   ],
+   0.14
+  ],
+  [
+   [
+    6,
+    4,
+    12
+   ],
+   0.14
+  ],
+  [
+   [
+    12,
+    -4,
+    18
+   ],
+   0.08
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  26.9
+ ],
+ "heightMm": 26.9,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 42954,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 39.142,
+ "thinResidueShare": 0.01678,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 2332.8,
+ "prunedMm3": 0.029,
+ "seconds": 36.2,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/guildhall.stl",
+ "bytes": 2147784,
+ "ok": true
+}

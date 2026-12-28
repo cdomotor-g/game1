@@ -903,9 +903,15 @@ def main(a=None):
 
     if spec["hero"] not in FIRST_RULES and not a["scenery"]:
         # slivers the boolean left where the body's foot meets the base: closed up here, properly, not by rounding in the file
-        bm = bmesh.new(); bm.from_mesh(out.data)
-        bmesh.ops.dissolve_degenerate(bm, dist=5e-4, edges=bm.edges)
-        bmesh.ops.triangulate(bm, faces=bm.faces)
+        # (where that itself pinches an edge, as under the manor's cut name, a finer reach is tried)
+        for reach in (5e-4, 1e-4, 1e-5, 0):
+            bm = bmesh.new(); bm.from_mesh(out.data)
+            if reach:
+                bmesh.ops.dissolve_degenerate(bm, dist=reach, edges=bm.edges)
+            bmesh.ops.triangulate(bm, faces=bm.faces)
+            if not reach or all(e.is_manifold for e in bm.edges):
+                break
+            bm.free()
         bm.to_mesh(out.data); bm.free(); out.data.update()
     # 8. checks
     report = check_solid(out, spec, v)
@@ -1063,6 +1069,8 @@ def check_solid(ob, spec, v):
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     nonman = sum(1 for e in bm.edges if not e.is_manifold)
     boundary = sum(1 for e in bm.edges if e.is_boundary)
+    if nonman:
+        log("bad edges at", [[round(x, 2) for x in (e.verts[0].co + e.verts[1].co) / 2] for e in bm.edges if not e.is_manifold][:8])
     vol = bm.calc_volume(signed=True)
     # loose pieces
     bm.verts.ensure_lookup_table()

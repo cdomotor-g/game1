@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3545.2,
+ "overhangAreaMm2": 4.39,
+ "overhangShare": 0.00242,
+ "worstLeanDeg": 84.4,
+ "overhangSpots": [
+  [
+   [
+    0,
+    -2,
+    6
+   ],
+   0.66
+  ],
+  [
+   [
+    -2,
+    0,
+    6
+   ],
+   0.66
+  ],
+  [
+   [
+    0,
+    0,
+    6
+   ],
+   0.65
+  ],
+  [
+   [
+    -2,
+    -2,
+    6
+   ],
+   0.65
+  ],
+  [
+   [
+    -2,
+    -4,
+    6
+   ],
+   0.27
+  ],
+  [
+   [
+    -2,
+    2,
+    6
+   ],
+   0.26
+  ],
+  [
+   [
+    0,
+    -4,
+    6
+   ],
+   0.25
+  ],
+  [
+   [
+    0,
+    2,
+    6
+   ],
+   0.22
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  22.6
+ ],
+ "heightMm": 22.6,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 43376,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 27.974,
+ "thinResidueShare": 0.01237,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 2261.0,
+ "prunedMm3": 0.0,
+ "seconds": 23.8,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/trading-house.stl",
+ "bytes": 2168884,
+ "ok": true
+}
