@@ -1292,7 +1292,7 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 **The data.** `transport.json freight.extra`, tokens of each good by the building a mode requires. A game kept from before this plays on without it.
 
-### P-118 · A day's fishing by your own hand (R-195) — amends Law 17 · proposed
+### P-118 · A day's fishing by your own hand (R-195) — amends Law 17 · adopted 2026-12-29
 
 **The rule.** A player whose boat is out may fish a day by hand. The day's d6 is rolled first, and the catch for that face stays the water's own. The player then makes three casts, each with the net or with the rod. A fair haul brings a third of the catch, a clean haul half of it, and a lost cast nothing. A cast the player leaves to the crew counts as a fair one, so a day left to them is the die. Add them and round to the nearest crate; a day with any haul brings at least one crate if there were any fish. Three clean hauls are half as much again as the die, and nothing brings more. A player who would rather not lets the crew fish, and the die alone decides, as now.
 
@@ -1306,7 +1306,7 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 **Left for later.** The table with no screen, which keeps the die.
 
-**The data.** `sea.json catch.byHand`: the casts in a day, what a fair and a clean haul are worth, and the river's and the lake's new lines. `catch.byGround` moves to match when this is adopted.
+**The data.** `sea.json catch.byHand`: the casts in a day, and what a fair and a clean haul are worth. `catch.byGround` has the river's and the lake's new lines, and `catch.before` the old ones, for a game kept from before. The chapter is `docs/rules/17-the-sea.md`, *Fishing*. The switch is `components.json world.fish.live`, and `?fish=off` on the 3D page starts a game without it. The designer, on 29 December 2026, asked for the finished work waiting on them to go ahead.
 
 ### P-119 · A card for every plant (R-197) — amends Law 6.4.4 and 6.4.5, adds Law 18 · adopted 2026-12-26
 

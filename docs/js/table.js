@@ -150,7 +150,7 @@
     if (t.transport) t.rails = {};
     /* Freight at the docks, harbours and depots (Law 9.7, Addendum I, P-117). A game kept before it replays as it was. */
     t.freight = !!o.freight;
-    /* Fishing with your own hands (Addendum I, P-118; the `cast` move, and the rivers' and lakes' own lines in sea.json catch.byHand). A game kept before it replays as it was. */
+    /* Fishing with your own hands (Addendum I, P-118; the `cast` move, and what a river and a lake give). A game kept before it replays as it was, on sea.json catch.before. */
     t.hands = !!o.hands;
     /* The plant cards (docs/js/botany.js, Addendum I, P-119). A game kept before them replays as it was. */
     t.botany = !!o.botany;
@@ -1119,8 +1119,8 @@
     return codes.sort((a, b) => sum(b) - sum(a))[0] || null;
   }
 
-  /** The six faces of the day's fishing on a ground: a table with hands on it reads the rivers and lakes off their own lines (P-118). */
-  const groundLine = (t, code) => { const C = D.raw.sea.catch; return (t && t.hands && C.byHand && C.byHand.byGround[code]) || C.byGround[code]; };
+  /** The six faces of the day's fishing on a ground: a table set before you could fish for yourself reads its rivers and lakes off the lines it was played on (P-118). */
+  const groundLine = (t, code) => { const C = D.raw.sea.catch; return (!(t && t.hands) && C.before && C.before[code]) || C.byGround[code]; };
 
   /** The most days a boat may fish before the best luck there is would fill its hold; with hands on the table, a perfect day of it. */
   function fishingDays(code, t) {

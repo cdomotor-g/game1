@@ -1132,10 +1132,11 @@ the ship's own `helm` mark, never a place typed for one ship. `node tools/check-
 every wind; `docs/world/helm.html` shows the controls; `tools/nobrowser/fly-proof.cjs` flies one in the running game
 and photographs or films it (`hand` or `mate` presses the real keys and buttons instead of leaving it to the crew).
 
-**Fishing for yourself** is the third, `components.json world.fish`, and it is **off** until the designer has seen it
-(`live`; `?fish=on` turns it on for one screen): a day in your town's fishing boat, three casts with the net or the rod. The sums and the
+**Fishing for yourself** is the third, `components.json world.fish`, and it is **on**: the designer said go, 29 Dec 2026
+(`live`; `?fish=off` starts a game without it): a day in your town's fishing boat, three casts with the net or the rod. The sums and the
 stage are `docs/js/fishing.js`, the controls `docs/js/tackle.js`. Unlike the other two the table does hear of it: a cast is a
-move (`cast`, `data/sea.json catch.byHand`), the table rolls the die and holds the limit, and only a game set with `hands` takes one.
+move (`cast`, `data/sea.json catch.byHand`), the table rolls the die and holds the limit, and only a game set with `hands` takes one;
+a game kept from before has none, and keeps the river and lake catch it was played on (`catch.before`).
 `node tools/check-fish.mjs` plays it; `tools/nobrowser/fish-proof.cjs` photographs or films a day (Addendum I, P-118).
 
 **Looking through the Observatory's telescope** is `components.json world.observatory`, and it is **on**: the designer has seen it

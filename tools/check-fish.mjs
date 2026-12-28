@@ -67,7 +67,7 @@ const night = (t) => { t.holds = []; t.lairs = []; T.pass(t, 0); };
 { const { t } = game(); check('a game set without hands refuses a cast', !throwIt(t, 'clean')); }
 const best = { n: 0 };
 for (const code of Object.keys(C.byGround)) for (let face = 1; face <= 6; face++) {
-  const line = H.byGround[code] || C.byGround[code], three = (m) => { const { t, town } = game({ hands: true }); town.trader.fishing = code; throwIt(t, m[0]); town.trader.face = face; for (const x of m.slice(1)) throwIt(t, x); return T.castsToday(t, 0); };
+  const line = C.byGround[code], three = (m) => { const { t, town } = game({ hands: true }); town.trader.fishing = code; throwIt(t, m[0]); town.trader.face = face; for (const x of m.slice(1)) throwIt(t, x); return T.castsToday(t, 0); };
   const fair = three(['fair', 'fair', 'fair']), clean = three(['clean', 'clean', 'clean']), lost = three(['lost', 'lost', 'lost']), one = three(['clean']);
   check(`${code} ${face}: three fair casts are the die alone`, fair.tonight === Math.max(1, line[face - 1]), `${fair.tonight}`);
   check(`${code} ${face}: three clean are half as much again and no more`, clean.tonight === Math.max(1, Math.floor(line[face - 1] * 1.5 + 0.5)), `${clean.tonight}`);
@@ -86,7 +86,9 @@ for (const code of Object.keys(C.byGround)) for (let face = 1; face <= 6; face++
 /* the same moves on the same seed are the same game: what a shared game's referee relies on */
 { const play = () => { const { t, town } = game({ hands: true }); throwIt(t, 'clean'); throwIt(t, 'lost', 'rod'); night(t); return JSON.stringify([town.stock, town.log, town.coin]); }; check('a game replays the same', play() === play()); }
 /* a boat sent with no cast of your own fishes as it always did, on every water whose line has not moved */
-{ const sent = (o) => { const { t, town } = game(o), code = town.trader.fishing; night(t); return { code, s: JSON.stringify([town.stock, town.coin]) }; }, a = sent({}), b = sent({ hands: true }); check('a boat you leave to its crew fishes as before', H.byGround[a.code] || a.s === b.s); }
+{ const sent = (o) => { const { t, town } = game(o), code = town.trader.fishing; night(t); return { code, s: JSON.stringify([town.stock, town.coin]) }; }, a = sent({}), b = sent({ hands: true }); check('a boat you leave to its crew fishes as before', C.before[a.code] || a.s === b.s); }
+/* a game kept from before P-118 replays on the river and lake it was played on */
+{ const { t } = game(), by = game({ hands: true }).t, cap = D.raw.transport.modes.find((m) => m.id === C.modes[0]).capacity, kg = D.byId.commodity.get(C.fish).massKg; for (const w of Object.keys(C.before)) check(`${w}: a game kept from before fishes the old line, a new one the new`, T.fishingDays(w, t) === Math.floor(cap / (Math.max(...C.before[w]) * kg)) && T.fishingDays(w, by) !== T.fishingDays(w, t)); }
 
 /* ---- water beside the towns that fish */
 { const wi = D.raw.ground.covers.findIndex((c) => c.id === 'water'), dry = [], dir = join(ROOT, 'docs/world/ground'); let n = 0;

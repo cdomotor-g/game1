@@ -20719,8 +20719,8 @@ window.GAME_DATA = {
       "die": "d6",
       "rule": "A fishing boat may spend its day leg fishing instead of moving: it stays on its water hex, rolls a d6, and takes the fish its ground gives for that face into the hold. It still rolls for discovery where it lies.",
       "fish": "fish",
-      "$byGroundNote": "Crates of fish for each face of the d6, 1 to 6, by the terrain code of the hex fished. Rivers and lakes are steady and small; the shelf is where the fish are; the open sea is feast or famine.",
-      "byGround": {
+      "$byGroundNote": "Crates of fish for each face of the d6, 1 to 6, by the terrain code of the hex fished. Rivers and lakes are steady and small; the shelf is where the fish are; the open sea is feast or famine. `before` is what a river and a lake gave until P-118 was adopted: a table set without `hands` (a game kept from before, or one started with ?fish=off) still reads it, so a kept game replays as it was.",
+      "before": {
         "R": [
           0,
           1,
@@ -20736,6 +20736,24 @@ window.GAME_DATA = {
           2,
           3,
           3
+        ]
+      },
+      "byGround": {
+        "R": [
+          1,
+          2,
+          2,
+          3,
+          4,
+          4
+        ],
+        "L": [
+          1,
+          2,
+          3,
+          4,
+          4,
+          5
         ],
         "S": [
           1,
@@ -20757,31 +20775,13 @@ window.GAME_DATA = {
       "shoal": 2,
       "$shoalNote": "Fish more on a hex with a shoal tile on it (discovery.json shoal). The tile comes off when a catch roll there comes up 1.",
       "byHand": {
-        "$comment": "Fishing with your own hands (P-118), switched off until components.json world.fish.live. Going out yourself you throw up to `casts` casts a day, and each comes up lost, fair or clean; a cast nobody throws is the crew's, and theirs is a fair haul, so a day left to the crew is the die alone. The day's die is rolled with the first cast; the sum of the three marks over `parts` is the share of it that comes home, to the nearest crate, and at least one whenever a cast came up with anything. byGround takes the place of catch.byGround on its waters. `fish` is what you see come up, net and rod; every one of them comes home as the same crate. `big` is the fish of a good day.",
+        "$comment": "Fishing with your own hands (P-118), on while components.json world.fish.live says so. Going out yourself you throw up to `casts` casts a day, and each comes up lost, fair or clean; a cast nobody throws is the crew's, and theirs is a fair haul, so a day left to the crew is the die alone. The day's die is rolled with the first cast; the sum of the three marks over `parts` is the share of it that comes home, to the nearest crate, and at least one whenever a cast came up with anything. `fish` is what you see come up, net and rod; every one of them comes home as the same crate. `big` is the fish of a good day.",
         "casts": 3,
         "parts": 6,
         "marks": {
           "lost": 0,
           "fair": 2,
           "clean": 3
-        },
-        "byGround": {
-          "R": [
-            1,
-            2,
-            2,
-            3,
-            4,
-            4
-          ],
-          "L": [
-            1,
-            2,
-            3,
-            4,
-            4,
-            5
-          ]
         },
         "fish": {
           "R": {
@@ -35967,8 +35967,8 @@ window.GAME_DATA = {
         }
       },
       "fish": {
-        "live": false,
-        "$note": "Going out in your town's fishing boat and casting for yourself (docs/js/fishing.js, docs/js/tackle.js, docs/js/world.js; Addendum I, P-118). `live` turns it on for everybody; until then ?fish=on shows it on one screen. Looks and feel only: the table rolls the day's fish and hears each cast as lost, fair or clean (data/sea.json catch.byHand). water: how fine the water is looked over, how near the edge of the ground you may sail, how big a piece of water has to be. boat: metres, metres a second and seconds; roomM is the water she needs round her middle; windTimes how much a wind astern helps and one ahead hinders. shoals: how many, how near, how they drift, and how long one stays down after a haul (goneS). net: reachM how far the softest and the hardest throw goes, swingS one swing there and back, onM how far from a shoal's middle still catches, cleanM how near is right in it, bulgeS when the net fills, goodS how long it stays full. rod: seconds to a bite near a shoal (biteS) and away from one (slowS), dipS how long the float stays under, and the line's pull from slack to red to snapped. weather: how much of each (docs/js/sky.js) counts as wind, rain and mist (from), and what they do to all that.",
+        "live": true,
+        "$note": "Going out in your town's fishing boat and casting for yourself (docs/js/fishing.js, docs/js/tackle.js, docs/js/world.js; Addendum I, P-118). `live` turns it on for everybody (the designer, 29 Dec 2026); ?fish=off starts a game without it on one screen. Looks and feel only: the table rolls the day's fish and hears each cast as lost, fair or clean (data/sea.json catch.byHand). water: how fine the water is looked over, how near the edge of the ground you may sail, how big a piece of water has to be. boat: metres, metres a second and seconds; roomM is the water she needs round her middle; windTimes how much a wind astern helps and one ahead hinders. shoals: how many, how near, how they drift, and how long one stays down after a haul (goneS). net: reachM how far the softest and the hardest throw goes, swingS one swing there and back, onM how far from a shoal's middle still catches, cleanM how near is right in it, bulgeS when the net fills, goodS how long it stays full. rod: seconds to a bite near a shoal (biteS) and away from one (slowS), dipS how long the float stays under, and the line's pull from slack to red to snapped. weather: how much of each (docs/js/sky.js) counts as wind, rain and mist (from), and what they do to all that.",
         "water": {
           "gridM": 4,
           "edgeM": 14,
@@ -36176,11 +36176,33 @@ window.GAME_DATA = {
           "haulAftM": 1.15,
           "haulOutM": 1.25,
           "haulUpM": 2.1,
-          "windySea": 1.7
+          "windySea": 1.7,
+          "bigFish": {
+            "$note": "The big one off the rod: up out of the water in riseS into both arms (holdM forward and up of the shoulders, a palm gripM along and under it each side), shown for holdS, turned with for turnS, then laid on the boards in layS at lieM (right, up, ahead of amidships), a second one on top turned by turn. thickM is how thick it lies.",
+            "riseS": 0.5,
+            "holdM": [
+              0.33,
+              -0.2
+            ],
+            "gripM": [
+              0.42,
+              -0.25
+            ],
+            "turnS": 0.4,
+            "layS": 0.75,
+            "lieM": [
+              0,
+              -0.09,
+              0.32
+            ],
+            "thickM": 0.2,
+            "turn": 0.22
+          }
         },
         "driver": {
           "cast": "chop",
-          "haul": "craft"
+          "haul": "craft",
+          "lay": "tend"
         },
         "sounds": {
           "swing": {

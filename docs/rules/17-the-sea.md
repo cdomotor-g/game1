@@ -45,6 +45,8 @@ Each figure is crates of **fish** taken into the hold. On a hex with a **shoal**
 
 **A town's boat.** A town with a dock may send one worker out in its fishing boat, as it sends a trader: the same food, packaging, hours and upkeep, and one of the two away at a time. Say how many days before it goes. It fishes the water beside the town each night, never longer than its hold could carry on the best rolls, and comes home with the catch.
 
+**Fishing it yourself.** Where the game is played on a screen, the player may go out with the boat and fish the day by hand. Roll the day's d6 first: it says what the water holds. Then make {{sea.catch.byHand.casts}} casts, each with the net or the rod. Count the day's fish in {{sea.catch.byHand.parts}} equal parts: a fair haul lands {{sea.catch.byHand.marks.fair}} of them, a clean haul {{sea.catch.byHand.marks.clean}}, and a lost cast none. Add the casts together, to the nearest crate; if there were fish and any cast landed some, bring home at least one. A cast left to the crew is a fair haul, so a day left to them is the die and nothing else.
+
 ## Under the sea
 
 {{fig:plate:monster-reef-serpent|margin|What the shelf may hold; a monster below is drawn for the hex's own water.}}

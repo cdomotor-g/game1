@@ -41,7 +41,7 @@ function controls(g, W, stick) {
 }
 
 (async () => {
-  const p = await open(`?seed=${seed}&fish=on&far=1&place=${place}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
+  const p = await open(`?seed=${seed}&far=1&place=${place}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
   const W = p.W, cur = () => W.World.current, press = (t, k) => W.dispatchEvent(new W.KeyboardEvent(t, { key: k, bubbles: true }));
   for (let k = 0; k < 60 && !cur(); k++) await p.pump(1, 100);
   for (let k = 0; k < 40; k++) { if (cur().skipDice) cur().skipDice(); await p.pump(1, 100); }

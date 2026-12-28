@@ -354,7 +354,7 @@
     const sea = water(THREE, { spec, level: o.level, shoals: r.shoals, gull: o.gull, onJump: (x, z, a) => { if (pieces && jumps.length < 3) leap(x, z, a); } }); group.add(sea.group);
     const thrown = net(THREE, spec); thrown.visible = false; group.add(thrown);
     const rope = tube(THREE, 18, L.ropeM, L.net.rope); rope.mesh.visible = false; group.add(rope.mesh);
-    let pieces = null, rod = null, bundle = null, float = null; const jumps = [], fall = [], tmp = new V3(), a3 = new V3(), b3 = new V3(), tip = new V3(), up = new V3(0, 1, 0), pts = Array.from({ length: 19 }, () => new V3());
+    let pieces = null, rod = null, bundle = null, float = null; const jumps = [], fall = [], prize = [], tmp = new V3(), a3 = new V3(), b3 = new V3(), tip = new V3(), up = new V3(0, 1, 0), pts = Array.from({ length: 19 }, () => new V3());
     const node = (n) => (v.model ? v.model.getObjectByName(n) : null), piece = (n) => { const q = pieces && pieces.getObjectByName(n); if (!q) return null; const c = q.clone(true); c.position.set(0, 0, 0); c.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } }); return c; };
     if (o.gear) o.load(o.gear, (root) => { if (d.gone) return; pieces = root; rod = piece('rod'); bundle = piece('bundle'); float = piece('float'); for (const m of [rod, bundle, float]) if (m) { m.visible = false; group.add(m); if (m !== float) global.VehicleForm.aboard(m); } });
     const say = (id, x, z) => { const s = spec.sounds[id]; if (s && o.sound) o.sound(s.voice, { x: x === undefined ? r.x : x, z: z === undefined ? r.z : z, moving: true, gain: s.gain || 1, pitch: s.pitch }); };
@@ -389,18 +389,39 @@
       const R = bone(of('r')), U = R && R.parent && R.parent.parent, Lh = bone(of('l')), Ul = Lh && Lh.parent && Lh.parent.parent; if (!U || !Ul) return;
       const up3 = fall.filter((f) => f.hold && f.t < 0 && f.hold + f.t > 0), rodding = rod && rod.visible && !up3.length, w = r.yaw + o.driver.rotation.y; fwd3.set(Math.sin(w), 0, Math.cos(w));
       for (const s of ['r', 'l']) held[s] += ((rodding || up3[s === 'r' ? 0 : 1] ? 1 : 0) - held[s]) * Math.min(1, dt * 7);
-      U.getWorldPosition(sh); Ul.getWorldPosition(el0); side3.subVectors(sh, el0).setY(0).normalize(); const mid = rodAt.copy(sh).add(el0).multiplyScalar(0.5), X = L.arms;
+      U.getWorldPosition(sh); Ul.getWorldPosition(el0); side3.subVectors(sh, el0).setY(0).normalize(); const mid = rodAt.copy(sh).add(el0).multiplyScalar(0.5), X = L.arms, B = prize.find((q) => q.t < L.holdS + L.bigFish.turnS + L.bigFish.layS);
+      if (B) { /* the big one, a palm under each end of its belly */ const k = 1 - smooth((B.t - L.holdS - L.bigFish.turnS - L.bigFish.layS * 0.6) / (L.bigFish.layS * 0.4)); for (const s of ['r', 'l']) { held[s] = Math.min(k, held[s] + dt * 9); B.f.localToWorld(to3.set(0, L.bigFish.gripM[1], L.bigFish.gripM[0] * (side3.dot(b3.set(0, 0, 1).transformDirection(B.f.matrixWorld)) > 0 ? 1 : -1) * (s === 'r' ? 1 : -1))); arm(s, to3, held[s]); } return; }
       if (rodding) { to3.copy(mid).addScaledVector(fwd3, X.rod[0]).addScaledVector(side3, X.rod[1]); to3.y += X.rod[2]; arm('r', to3, held.r); hand('r', to3).addScaledVector(b3.set(0, 0, 1).applyQuaternion(rod.quaternion), X.apart); arm('l', to3, held.l); return; }
       for (const s of ['r', 'l']) { const q = s === 'r' ? 1 : -1; to3.copy(mid).addScaledVector(fwd3, X.up[0]).addScaledVector(side3, X.up[1] * q); to3.y += X.up[2]; if (up3[q > 0 ? 0 : 1]) arm(s, to3, held[s]); }
     }
     /** A fish leaps clear of the shoal and goes in again. */
     function leap(x, z, a) { const f = piece(L.leaper); if (!f) return; const q = { f, x, z, a, t: 0 }; group.add(f); jumps.push(q); sea.splash(x, z, 5, 1.8); say('leap', x, z); }
-    const toss = (id, from, wait, hold) => { const f = piece(`fish-${id}`); if (!f) return; if (id === L.big && hold) f.scale.multiplyScalar(L.bigScale); const box = new THREE.Box3().setFromObject(f), long = box.max.z - box.min.z; f.position.copy(from); f.visible = false; group.add(f); global.VehicleForm.aboard(f); fall.push({ f, from: from.clone(), t: -(wait || 0) - (hold || 0), hold, long, spin: Math.random() * 6 }); };
+    /** The big one: up out of the water into both arms, shown, then laid down on the boards, where it stays till they are home. */
+    const lift = (from) => { const f = piece(`fish-${L.big}`); if (!f) return; f.scale.multiplyScalar(L.bigScale); f.position.copy(from); group.add(f); global.VehicleForm.aboard(f); prize.push({ f, from: from.clone(), t: 0, n: prize.length }); };
+    const qh = new THREE.Quaternion(), ql = new THREE.Quaternion(), eu = new THREE.Euler();
+    function prizes(dt) {
+      const B = L.bigFish, D = o.driver, deck = node('helm') && node('helm').parent;
+      for (const q of prize) {
+        if (q.laid || !D || !deck) continue; q.t += dt; const w = r.yaw + D.rotation.y;
+        if (q.t < L.holdS + B.turnS) { /* across the chest, broadside to whoever is looking, then turned with to where it is to lie */
+          const R = bone(of('r')), Lh = bone(of('l')); if (R && Lh) { R.parent.parent.getWorldPosition(sh); Lh.parent.parent.getWorldPosition(el0); tmp.copy(sh).add(el0).multiplyScalar(0.5); } else { D.getWorldPosition(tmp); tmp.y += 1.4; }
+          tmp.x += Math.sin(w) * B.holdM[0]; tmp.z += Math.cos(w) * B.holdM[0]; tmp.y += B.holdM[1]; const u = smooth(q.t / B.riseS);
+          q.f.position.lerpVectors(q.from, tmp, u); q.f.position.y += Math.sin(u * Math.PI) * 0.25; q.f.rotation.set(Math.sin(q.t * 9) * 0.04, w + Math.PI / 2 + Math.sin(q.t * 11) * 0.05 * Math.max(0, 1 - q.t / L.holdS), 0, 'YXZ');
+        } else {
+          if (!q.at) { deck.attach(q.f); q.at = q.f.position.clone(); q.was = q.f.quaternion.clone(); }
+          const u = smooth((q.t - L.holdS - B.turnS) / B.layS); qh.setFromEuler(eu.set(0, Math.PI / 2 + B.turn * q.n, Math.PI / 2, 'YXZ')); ql.copy(q.was).slerp(qh, u); q.f.quaternion.copy(ql);
+          q.f.position.lerpVectors(q.at, tmp.set(B.lieM[0], B.lieM[1] + B.thickM * q.n, B.lieM[2]), u); if (u >= 1) { q.laid = true; say('basket'); }
+        }
+        q.f.updateMatrixWorld(true);
+      }
+    }
+    const toss = (id, from, wait, hold) => { const f = piece(`fish-${id}`); if (!f) return; const box = new THREE.Box3().setFromObject(f), long = box.max.z - box.min.z; f.position.copy(from); f.visible = false; group.add(f); global.VehicleForm.aboard(f); fall.push({ f, from: from.clone(), t: -(wait || 0) - (hold || 0), hold, long, spin: Math.random() * 6 }); };
     /** What a cast brought up: into the baskets, or an empty net shaken out. */
     function land(mark) {
       const G = d.got; if (mark === 'lost' || !G) return;
       hand('r', a3); const from = r.gear === 'net' ? thrown.position.clone().add(b3.set(0, -0.7, 0)) : a3.clone().add(b3.set(0, 0.2, 0));
-      const n = r.gear === 'rod' ? (G.big ? 1 : L.rodFish[mark] || 1) : L.netFish[mark] || 4; for (let k = 0; k < n; k++) toss(G.big ? L.big : G.fish, from, (r.gear === 'net' ? 0.7 : 0) + k * 0.09, r.gear === 'rod' ? L.holdS : 0);
+      if (G.big) { lift(o.level ? b3.set(r.x + (r.float ? r.float.x - r.x : 0) * 0.3, d.y, r.z + (r.float ? r.float.z - r.z : 0) * 0.3) : from); return; }
+      const n = r.gear === 'rod' ? L.rodFish[mark] || 1 : L.netFish[mark] || 4; for (let k = 0; k < n; k++) toss(G.fish, from, (r.gear === 'net' ? 0.7 : 0) + k * 0.09, r.gear === 'rod' ? L.holdS : 0);
       d.fill = Math.min(1, (d.fill || 0) + (mark === 'clean' ? 0.45 : 0.3));
     }
     const d = {
@@ -416,7 +437,7 @@
       camera,
       state: () => ({ phase: r.phase, casts: r.casts, gear: r.gear, power: r.power(), band: r.phase === 'swing' || r.phase === 'sail' ? r.band() : null, near: (() => { const n = r.nearest(); return n && { d: n.d, bear: wrap(Math.atan2(n.s.x - r.x, n.s.z - r.z) - r.yaw) }; })(), pull: r.fight ? r.fight.pull : 0, left: r.fight ? clamp(r.fight.left / spec.rod.lineM, 0, 1.5) : 0, full: !!(r.thrown && r.thrown.full), last: r.last, got: d.got, speed: r.v, marks: r.marks }),
       dispose() {
-        d.gone = true; v.helm = null; v.sea = d.wasSea; for (const m of [rod, bundle, float]) if (m) group.remove(m); if (o.driver && o.driver.parent) o.driver.parent.remove(o.driver);
+        d.gone = true; v.helm = null; v.sea = d.wasSea; for (const m of [rod, bundle, float]) if (m) group.remove(m); if (o.driver && o.driver.parent) o.driver.parent.remove(o.driver); for (const q of prize) if (q.f.parent) q.f.parent.remove(q.f);
         if (d.cam && d.fov) { d.cam.fov = d.fov; d.cam.updateProjectionMatrix(); } sea.dispose(); thrown.userData.dispose(); rope.dispose();
       },
     };
@@ -437,8 +458,8 @@
         /* at the tiller while she sails, at the side to fish */
         const to = busy ? (ph === 'haul' ? 'haul' : 'cast') : 'helm', m0 = node(to), q = { position: tmp.copy(m0.position).setX(busy ? m0.position.x * r.side : m0.position.x) }, far = Math.hypot(o.driver.position.x - q.position.x, o.driver.position.z - q.position.z), st = Math.min(far, dt * 3.2); d.walking = far > 0.06;
         if (!d.stood) { o.driver.position.copy(q.position); d.stood = true; } else if (far > 1e-4) { o.driver.position.x += ((q.position.x - o.driver.position.x) / far) * st; o.driver.position.z += ((q.position.z - o.driver.position.z) / far) * st; } o.driver.position.y = q.position.y;
-        const face = ph === 'show' && d.eye && r.last && r.last.mark !== 'lost' ? d.eye.a - r.yaw : busy ? ang - r.yaw : 0; o.driver.rotation.y += wrap(face - o.driver.rotation.y) * Math.min(1, dt * 7);
-        const motion = d.walking ? null : ph === 'swing' ? 'cast' : ph === 'fly' ? 'cast' : ph === 'haul' || ph === 'reel' ? 'haul' : ph === 'show' && fall.some((f) => f.hold && f.t < 0) ? 'haul' : null, m = motion ? spec.driver[motion] : null;
+        const laying = prize.find((q) => !q.laid && q.t >= L.holdS), face = laying ? Math.atan2(L.bigFish.lieM[0] - o.driver.position.x, L.bigFish.lieM[2] - o.driver.position.z) : ph === 'show' && d.eye && r.last && r.last.mark !== 'lost' ? d.eye.a - r.yaw : busy ? ang - r.yaw : 0; o.driver.rotation.y += wrap(face - o.driver.rotation.y) * Math.min(1, dt * 7);
+        const motion = d.walking ? null : laying ? 'lay' : ph === 'swing' ? 'cast' : ph === 'fly' ? 'cast' : ph === 'haul' || ph === 'reel' ? 'haul' : ph === 'show' && fall.some((f) => f.hold && f.t < 0) ? 'haul' : null, m = motion ? spec.driver[motion] : null;
         if (o.driver.userData.body) global.TownLife.animate(o.driver.userData.body, { walking: d.walking, speed: 1.4, motion: m }, dt);
         if ((d.dressed = (d.dressed || 0) - dt) <= 0) { global.VehicleForm.aboard(o.driver); d.dressed = 0.4; }
         o.driver.updateMatrixWorld(true);
@@ -446,7 +467,7 @@
       /* foam at the bow and astern while she moves */
       d.wake = (d.wake || 0) + Math.abs(r.v) * dt; if (d.wake > 1.1 && Math.abs(r.v) > 0.5) { d.wake = 0; const s = Math.sin(r.yaw), c = Math.cos(r.yaw), k = clamp(r.v / spec.boat.topMps, 0.15, 1); for (const q of [-1, 1]) { sea.foam(r.x - s * 3.5 + c * q * 0.5, r.z - c * 3.5 - s * q * 0.5, 1.5, 2.6, 0.45 * k); if (k > 0.4) sea.foam(r.x + s * 2.7 + c * q * 0.9, r.z + c * 2.7 - s * q * 0.9, 0.9, 1.2, 0.4 * k); } }
       if (!busy && Math.abs(r.v) < 0.5 && Math.random() < dt * 0.4) sea.ring(r.x, r.z, 5, 3.2, 0.3);
-      casting(dt, ang); fish(dt); told();
+      prizes(dt); casting(dt, ang); fish(dt); told();
     }
 
     /** The net, the rod, the line and the float, by where the cast has got to. */
