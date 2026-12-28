@@ -35495,8 +35495,8 @@ window.GAME_DATA = {
         "nearM": 5.5,
         "treeM": 8,
         "wideDeg": 38,
-        "bots": false,
-        "$botsNote": "Whether the computer players find, name, use and plant too (docs/js/bots.js plantMoves; how often is data/temperaments.json). Off until the designer says yes to the rule: ?plantbots=on tries it on one screen."
+        "bots": true,
+        "$botsNote": "Whether the computer players find, name, use and plant too (docs/js/bots.js plantMoves; how often is data/temperaments.json). On since 29 December 2026, the designer's word: Switch it on. false puts them back to the moves they made before; ?plantbots=off does it on one screen."
       },
       "observatory": {
         "live": true,
