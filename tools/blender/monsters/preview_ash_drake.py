@@ -178,7 +178,8 @@ def join(out):
         cap = f[j][0]
         im = Image.new("RGB", (1280, 480))
         for k, v in enumerate("ab"):
-            im.paste(Image.open(os.path.join(out, "%s%04d.png" % (v, at))).convert("RGB"), (640 * k, 0))
+            box = ((74, 60, 594, 450), (80, 75, 560, 435))[k]                                       # closer on him
+            im.paste(Image.open(os.path.join(out, "%s%04d.png" % (v, at))).convert("RGB").crop(box).resize((640, 480), Image.LANCZOS), (640 * k, 0))
         label(im, (22, 432), cap, 28, fill="white", stroke_width=3, stroke_fill=(40, 34, 26))
         im.save(os.path.join(out, "cap", "f%04d.png" % j))
 
