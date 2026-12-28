@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3702.0,
+ "overhangAreaMm2": 1.45,
+ "overhangShare": 0.00082,
+ "worstLeanDeg": 80.9,
+ "overhangSpots": [
+  [
+   [
+    -10,
+    -6,
+    10
+   ],
+   0.19
+  ],
+  [
+   [
+    -10,
+    4,
+    12
+   ],
+   0.16
+  ],
+  [
+   [
+    8,
+    -6,
+    10
+   ],
+   0.15
+  ],
+  [
+   [
+    -10,
+    -6,
+    12
+   ],
+   0.15
+  ],
+  [
+   [
+    10,
+    -6,
+    12
+   ],
+   0.14
+  ],
+  [
+   [
+    -10,
+    4,
+    10
+   ],
+   0.13
+  ],
+  [
+   [
+    10,
+    4,
+    12
+   ],
+   0.12
+  ],
+  [
+   [
+    8,
+    4,
+    10
+   ],
+   0.09
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  24.3
+ ],
+ "heightMm": 24.3,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.018,
+ "triangles": 43382,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 26.464,
+ "thinResidueShare": 0.01094,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 2418.0,
+ "prunedMm3": 0.0,
+ "seconds": 22.0,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/timber-house.stl",
+ "bytes": 2169184,
+ "ok": true
+}

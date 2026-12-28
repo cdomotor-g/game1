@@ -3,10 +3,10 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 1779.8,
- "overhangAreaMm2": 29.48,
- "overhangShare": 0.01796,
- "worstLeanDeg": 89.7,
+ "volumeMm3": 1568.5,
+ "overhangAreaMm2": 20.54,
+ "overhangShare": 0.01946,
+ "worstLeanDeg": 90.0,
  "overhangSpots": [
   [
    [
@@ -14,15 +14,7 @@
     -2,
     8
    ],
-   4.02
-  ],
-  [
-   [
-    -2,
-    -2,
-    8
-   ],
-   3.6
+   2.72
   ],
   [
    [
@@ -30,7 +22,15 @@
     0,
     8
    ],
-   2.7
+   2.63
+  ],
+  [
+   [
+    -2,
+    -2,
+    8
+   ],
+   2.55
   ],
   [
    [
@@ -38,62 +38,66 @@
     0,
     8
    ],
-   2.59
+   2.47
   ],
   [
    [
+    -4,
     -2,
+    6
+   ],
+   0.91
+  ],
+  [
+   [
     2,
+    -2,
     6
    ],
-   1.16
+   0.89
+  ],
+  [
+   [
+    -2,
+    -4,
+    8
+   ],
+   0.81
   ],
   [
    [
     0,
-    2,
+    -4,
     6
    ],
-   1.15
-  ],
-  [
-   [
-    4,
-    -2,
-    6
-   ],
-   0.88
-  ],
-  [
-   [
-    -2,
-    -2,
-    10
-   ],
-   0.86
+   0.76
   ]
  ],
  "sizeMm": [
-  33.0,
-  19.9,
-  14.9
+  31.76,
+  18.74,
+  13.7
  ],
- "heightMm": 14.9,
+ "heightMm": 13.7,
  "minZ": 0.0,
  "offTilePoints": 0,
- "maxOverTopMm": 0.036,
- "triangles": 44408,
+ "maxOverTopMm": 0.03,
+ "triangles": 42954,
  "ownMmPerM": 2.0875,
  "voxelMm": 0.1,
- "thinResidueMm3": 2.1,
- "thinResidueShare": 0.00423,
+ "thinResidueMm3": 5.158,
+ "thinResidueShare": 0.01815,
  "midAirLayers": 0,
  "midAirMm3": 0.0,
  "midAirAt": [],
- "bodyMm3": 496.7,
- "prunedMm3": 0.0,
- "seconds": 158.5,
+ "bodyMm3": 284.1,
+ "prunedMm3": 0.005,
+ "seconds": 11.4,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
  "file": "docs/models/buildings/blender/market.stl",
- "bytes": 2220484,
+ "bytes": 2147784,
  "ok": true
 }

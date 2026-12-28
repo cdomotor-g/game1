@@ -1,0 +1,87 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 2561.4,
+ "overhangAreaMm2": 0.11,
+ "overhangShare": 9e-05,
+ "worstLeanDeg": 73.1,
+ "overhangSpots": [
+  [
+   [
+    2,
+    -6,
+    4
+   ],
+   0.03
+  ],
+  [
+   [
+    2,
+    2,
+    4
+   ],
+   0.02
+  ],
+  [
+   [
+    -8,
+    -6,
+    4
+   ],
+   0.02
+  ],
+  [
+   [
+    -8,
+    2,
+    4
+   ],
+   0.01
+  ],
+  [
+   [
+    -2,
+    -6,
+    4
+   ],
+   0.01
+  ],
+  [
+   [
+    -8,
+    0,
+    4
+   ],
+   0.01
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  32.19,
+  12.49
+ ],
+ "heightMm": 12.49,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 39136,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 7.145,
+ "thinResidueShare": 0.01134,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 629.9,
+ "prunedMm3": 0.0,
+ "seconds": 9.0,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/lumber-camp.stl",
+ "bytes": 1956884,
+ "ok": true
+}

@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3485.6,
+ "overhangAreaMm2": 2.05,
+ "overhangShare": 0.00122,
+ "worstLeanDeg": 80.4,
+ "overhangSpots": [
+  [
+   [
+    -4,
+    -6,
+    6
+   ],
+   0.19
+  ],
+  [
+   [
+    6,
+    -6,
+    6
+   ],
+   0.15
+  ],
+  [
+   [
+    2,
+    -6,
+    6
+   ],
+   0.15
+  ],
+  [
+   [
+    8,
+    -6,
+    12
+   ],
+   0.13
+  ],
+  [
+   [
+    -10,
+    -6,
+    12
+   ],
+   0.13
+  ],
+  [
+   [
+    -10,
+    4,
+    12
+   ],
+   0.13
+  ],
+  [
+   [
+    8,
+    4,
+    12
+   ],
+   0.12
+  ],
+  [
+   [
+    -8,
+    -6,
+    6
+   ],
+   0.12
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  21.9
+ ],
+ "heightMm": 21.9,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 44328,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 22.087,
+ "thinResidueShare": 0.01002,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 2203.4,
+ "prunedMm3": 0.0,
+ "seconds": 24.2,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/brick-house.stl",
+ "bytes": 2216484,
+ "ok": true
+}

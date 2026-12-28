@@ -16,6 +16,9 @@ What it does, in order (the print rules are docs/models/README.md; every number 
     (a column, a pole, a rail) up to MIN_MM. Never makes a hole.
  5. Per-building `OVERRIDES` (below) merge what has to be merged: an open arcade under a floor becomes one block
     (a floor hung over nothing cannot print) with pointed-arch recesses (45 degrees) cut back in so it still reads.
+ 5b. A building with a drawing in print_plain.py (`PLAIN`) is not cut out of its model at all: its shapes are drawn plainly
+    (walls, courses of roof, doors, windows) at the model's own sizes, because game detail comes out as lumps at this
+    scale. Everything in FIRST_RULES (what was approved before that, and the scenery) keeps the steps above unchanged.
  6. Makes every overhang lean no more than 45 degrees: wherever a layer sticks out past the one below, the layer below
     is filled out in a 45-degree wedge (the same rule the built models keep, buildingModel.overhang).
  7. Keeps it on the tile (inside the top of the base, never past it), surfaces it with a smooth iso-surface, thins the
@@ -51,6 +54,7 @@ SLICE_ANGLE = 45.0
 CLOSE_R = 4            # voxels: gaps narrower than this (about 0.6 mm) are closed up
 OVER_TOL_MM = 0.10      # the smoothed surface may stand this far past the top of the base (it is 0.5 mm from the tile's edge)
 BLUR_SIGMA = 2.0      # voxels: how far edges are rounded (about 0.12 mm); the smoother the field, the fewer lumps
+CRISP_SIGMA = 1.3     # the same for buildings after batch 1 (not FIRST_RULES): thin parts come out even, so edges can stay sharper
 SLOPE_EVERY = 6        # an overhang's wedge steps in one voxel a layer except every 6th layer, so it stands at about 40 degrees: a margin under 45    # degrees from upright a face may lean out over nothing (buildingModel.overhang)
 
 # Per-building decisions that no rule can read off a mesh. Keyed by the hero model's file id. Anything not listed gets
@@ -72,13 +76,6 @@ def _courses(top, half, pitch, n, thick, zs):
 
 
 OVERRIDES = {
-    # the chimney's cap is thinner than a layer and hangs out past the stack, so it came out as a fork: one solid stack, cap cut off
-    "bakery-brick": {"blocks": [{"x": [-0.55, 0.55], "z": [-2.25, -1.15], "h": [3.8, 5.0], "cut": True},
-                                {"x": [-0.30, 0.30], "z": [-2.02, -1.38], "h": [3.3, 4.42]}]},
-    # the two posts, as thick as the printer wants (0.52 m = 1.1 mm), so the windlass and roof do not melt them into a lump
-    "well-stone": {"blocks": [{"x": [sx * 0.98 - 0.26, sx * 0.98 + 0.26], "z": [-0.26, 0.26], "h": [1.0, 2.75]} for sx in (-1, 1)]},
-    # four posts 0.6 m (1.25 mm) square, so the roof stands on real legs
-    "market-pavilion": {"blocks": [{"x": [sx * 2.0 - 0.3, sx * 2.0 + 0.3], "z": [sy * 2.0 - 0.3, sy * 2.0 + 0.3], "h": [0.1, 2.85]} for sx in (-1, 1) for sy in (-1, 1)]},
     # the railway station (scenery, run with --scenery): the platform is one block, the space under its canopy solid (the canopy's slate is thinner
     # than a layer) with three shallow pointed-arch recesses between the posts (45 degrees at the head, a touch steeper), the clock a raised disc and
     # the name board a raised plate. gx is across the model (the platform side is -x), gz towards the front door.
@@ -128,7 +125,7 @@ OVERRIDES = {
     },
     # The four below: gx is across the model gz towards the front door.
     # the iron rail is a low wall, the glass room one solid drum with its bars standing on it
-    "lighthouse": {
+    "lighthouse-stone": {
         "rounds": [
             {"name": "rail off", "c": [0, -2.0], "r": [2.4, 2.4], "inner": 1.36, "h": [9.34, 10.5], "cut": True},
             {"name": "rail wall", "c": [0, -2.0], "r": [2.04, 2.04], "inner": 1.68, "h": [9.0, 9.95]},
@@ -136,7 +133,7 @@ OVERRIDES = {
         ],
     },
     # the dome is solid behind its slit, which stays as a groove
-    "observatory": {
+    "observatory-stone": {
         "rounds": [
             {"name": "drum", "c": [0, -2.68], "r": [2.9, 2.9], "h": [-0.3, 5.0]},
             {"name": "dome", "c": [0, -2.68], "r": [2.6, 2.4], "h": [4.9, 6.3]},
@@ -146,7 +143,7 @@ OVERRIDES = {
     },
     # the thatch is redrawn as four plain courses (its tufts came out as warts); the inside is solid behind a pointed doorway; the open wagon doors are
     # two thick leaves; the hay hatch and the four stalls are shallow recesses
-    "stables": {
+    "stables-timber": {
         "blocks": [{"x": [-3.0, 3.0], "z": [6.06, 7.8], "h": [0.0, 4.4], "cut": True}]
                   + [{"x": sorted((s * 1.18, s * 1.62)), "z": [5.8, 7.05], "h": [-0.3, 2.35]} for s in (-1, 1)],
         "solids": [{"name": "inside", "along": "z", "z": [-6.0, 6.0], "poly": [(-2.75, -0.3), (2.75, -0.3), (2.75, 2.4), (0, 4.8), (-2.75, 2.4)]}]
@@ -159,7 +156,7 @@ OVERRIDES = {
     },
     # the galleries are solid behind a shallow opening. The stage house, the porch and the outside stair are redrawn plain: a stage under a pointed
     # opening, a gabled porch with two discs for its masks, six solid steps. The flag is a thick pennant, sloped underneath so it holds itself up
-    "theatre": {
+    "theatre-timber": {
         "blocks": [{"x": [-3.4, 3.4], "z": [-7.3, -2.4], "h": [6.2, 11.2], "cut": True},
                    {"x": [-2.6, 2.6], "z": [6.7, 9.2], "h": [0.0, 5.2], "cut": True},
                    {"x": [-0.28, 0.28], "z": [-3.28, -2.72], "h": [8.0, 11.0]}],
@@ -190,6 +187,47 @@ OVERRIDES = {
         "podium": {"h": 2.70, "inset": 0.10, "niches": {"depth": 0.55, "z0": 0.30, "z1": 2.60, "spring": 1.75}},
     },
 }
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from print_plain import PLAIN      # noqa: E402  every building after batch 1 has its plain shapes there
+OVERRIDES.update(PLAIN)
+
+
+# approved before batch 2: their prints keep the rules they were approved with (loose cards kept; thin parts grown by the same amount whatever their own thickness)
+FIRST_RULES = {"hut-log-thatch", "carpenter-timber", "tannery-plaster", "butcher-plaster", "dairy-stone", "town-hall-arcade",
+               "lighthouse-stone", "observatory-stone", "stables-timber", "theatre-timber", "station", "castle", "labyrinth-gate"}
+CARD_M2 = 0.12        # a loose card (a blade of grass, a straw, a leaf) is one or two triangles joined to nothing, smaller than this
+
+
+def islands(G, T):
+    """Each triangle's island (the triangles it is joined to, corner to corner), as a number."""
+    _, inv = np.unique(np.round(G, 4), axis=0, return_inverse=True)
+    W = inv.reshape(-1)[T]
+    root = np.arange(W.max() + 1)
+    while True:                                              # every corner takes the lowest number among the corners it is joined to, until nothing moves
+        low = root[W].min(1); new = root.copy()
+        for i in range(3):
+            np.minimum.at(new, W[:, i], low)
+        new = new[new]
+        if (new == root).all():
+            break
+        root = new
+    return root[W[:, 0]]
+
+
+def loose_cards(G, T, small=0.0):
+    """Which triangles are loose cards: one or two triangles joined to nothing else. Swollen to MIN_MM they come out as a ring of warts round the
+    walls. And, where a building asks for it, every island whose longest side is under `small` metres (stones, tools, pegs)."""
+    isl = islands(G, T); m = isl.max() + 1
+    area = np.linalg.norm(np.cross(G[T[:, 1]] - G[T[:, 0]], G[T[:, 2]] - G[T[:, 0]]), axis=1) / 2
+    n = np.bincount(isl, minlength=m); ar = np.bincount(isl, weights=area, minlength=m)
+    lose = (n[isl] <= 2) & (ar[isl] < CARD_M2)
+    if small:
+        lo, hi = np.full((m, 3), 1e9), np.full((m, 3), -1e9)
+        for i in range(3):
+            np.minimum.at(lo, isl, G[T[:, i]]); np.maximum.at(hi, isl, G[T[:, i]])
+        lose |= ((hi - lo).max(1) < small)[isl]
+    return lose
 
 
 def log(*a):
@@ -310,7 +348,7 @@ def node_spec(bid, tmp):
 
 def read_args():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    a = {"solver": "MANIFOLD", "cache": None, "save_cache": None, "id": None, "out": None, "voxel": 0.10, "keep": False, "target_tris": 40000, "report": None, "scenery": None}
+    a = {"solver": "MANIFOLD", "cache": None, "save_cache": None, "id": None, "out": None, "voxel": 0.10, "keep": False, "target_tris": 40000, "report": None, "scenery": None, "cache_kept": False}
     i = 0
     while i < len(argv):
         t = argv[i]
@@ -319,7 +357,7 @@ def read_args():
         elif t == "--tris": a["target_tris"] = int(argv[i + 1]); i += 1
         elif t == "--report": a["report"] = argv[i + 1]; i += 1
         elif t == "--solver": a["solver"] = argv[i + 1]; i += 1
-        elif t == "--cache": a["cache"] = argv[i + 1]; i += 1
+        elif t == "--cache": a["cache"] = argv[i + 1]; a["cache_kept"] = True; i += 1
         elif t == "--save-cache": a["save_cache"] = argv[i + 1]; i += 1
         elif t == "--scenery": a["scenery"] = argv[i + 1]; i += 1
         elif t == "--keep-temp": a["keep"] = True
@@ -463,8 +501,8 @@ def surface_nets(f):
 
 
 # ------------------------------------------------------------------ main
-def main():
-    a = read_args()
+def main(a=None):
+    a = a or read_args()
     t0 = time.time()
     tmp = tempfile.mkdtemp(prefix="print-")
     if a["scenery"]:
@@ -482,7 +520,13 @@ def main():
         z = np.load(a["cache"]); verts, quads = z["verts"], z["quads"]; vox_metrics = json.loads(str(z["metrics"]))
     else:
         G, T = load_model(spec)
+        if ov.get("squeeze"):                               # narrowed so its eaves stay on the tile where the hexes meet: [across, deep], about the model's middle
+            G[:, 0] *= ov["squeeze"][0]; G[:, 2] *= ov["squeeze"][1]
         P, s, fit = fit_to_tile(G, spec)
+        if ov.get("shift"):                                 # moved on the tile, for the same reason: [across, to the front], metres of the model
+            dx, dz = ov["shift"]; c_, s_ = math.cos(fit["th"]), math.sin(fit["th"])
+            P = P + np.array([dx * c_ + dz * s_, dx * s_ - dz * c_, 0.0]) * s * k
+            fit["px"] += dx * s; fit["pz"] += dz * s
         log("model", spec["hero"], "tris", len(T), "fit scale", round(s, 4), "voxel", v, "mm")
 
         # the tile: the top of the base, as half-planes (stage metres) -> mask in the STL frame
@@ -497,6 +541,11 @@ def main():
         allx = np.array(allx)
         X0, X1 = allx[:, 0].min() * k - 1, allx[:, 0].max() * k + 1
         Y0, Y1 = -allx[:, 1].max() * k - 1, -allx[:, 1].min() * k + 1
+        first = spec["hero"] in FIRST_RULES or bool(a["scenery"])
+        if not first:                                       # only as much grid as the building needs, and a margin for what is redrawn round it
+            up = P[P[:, 2] > B + 0.3]
+            X0, X1 = max(X0, up[:, 0].min() - 1.5), min(X1, up[:, 0].max() + 1.5)
+            Y0, Y1 = max(Y0, up[:, 1].min() - 1.5), min(Y1, up[:, 1].max() + 1.5)
         Zlo = B - BODY_EMBED_MM
         Zhi = float(P[:, 2].max()) + 1.0
         lo = np.array([X0, Y0, Zlo])
@@ -525,6 +574,14 @@ def main():
         # 3. surface -> solid
         ground_tri = (G[T][:, :, 1].max(1) < GROUND_Z_M)    # the model's own flat ground: not part of the building
         ground_tri |= (P[T][:, :, 2].max(1) < B + 0.0)      # and anything under the base
+        for bx in ov.get("leave", []):                      # `leave`: what stands wholly in this box (a barrow, a ladder) is left out; blocks and solids may redraw it
+            q = G[T]
+            hit = np.logical_and.reduce([(q[:, :, i].min(1) >= bx[n][0]) & (q[:, :, i].max(1) <= bx[n][1]) for i, n in ((0, "x"), (1, "h"), (2, "z"))])
+            ground_tri |= hit
+            log("left out:", bx.get("name", ""), int(hit.sum()), "triangles")
+        if not first:
+            cards = loose_cards(G, T, ov.get("small", 0)); ground_tri |= cards
+            log("loose cards left out:", int(cards.sum()), "triangles")
         surf = rasterise(P, T, lo, shape, v, ground_tri)
         surf = dil6(surf)                                   # make the shell two voxels thick so the flood cannot leak
         outside = np.zeros(shape, dtype=bool)
@@ -557,8 +614,17 @@ def main():
         rmin = int(math.ceil((MIN_MM / v - 1) / 2))         # radius of the ball that must fit: 2r+1 voxels across >= MIN_MM
         thick = opening(S1, rmin)
         thin = S1 & ~thick
-        S2 = S1 | dil(thin, rmin)                           # grow the thin parts until they are MIN_MM across
+        if first:
+            S2 = S1 | dil(thin, rmin)                       # grow the thin parts until they are MIN_MM across
+        else:
+            # each thin part grows only by what it lacks: grown all by the same amount, a 0.4 mm eave came out fatter than a 0.7 mm one beside it, in lumps
+            S2 = S1.copy(); rest = thin
+            for r in range(rmin - 1, -1, -1):
+                has = opening(S1, r) if r else S1
+                S2 |= dil(rest & has, rmin - r); rest = rest & ~has
         S2 = ero(dil(S2, CLOSE_R), CLOSE_R) | S2             # close hairline gaps (a row of coping stones becomes one rail)
+        if not first:
+            S2 = opening(S2, rmin)                          # and what still sticks out narrower than MIN_MM (a nub, a splinter) goes
         S2 &= tile2d[:, :, None]
         log("thin parts thickened:", int(thin.sum()), "voxels; loose bits dropped:", dropped_loose, "voxels", round(time.time() - t0, 1), "s")
 
@@ -603,7 +669,7 @@ def main():
                 S2 |= reg
             log("block", bk["x"], bk["z"], bk["h"], "columns", int(colm.sum()), "voxels now", int(S2.sum()))
         # 5a'. `rounds`: upright drums, cones and rings: {c: [gx, gz], r: [foot, top], inner: r, h: [foot, top], sides: n, cut: True}, in order
-        for rd in ov.get("rounds", []):
+        def round_region(rd):
             zr_b = (zc - B) / k / fit["s"]
             dx_, dz_ = gx2 - rd["c"][0], gz2 - rd["c"][1]
             if rd.get("sides"):                              # flat sides, one of them facing the front
@@ -612,7 +678,10 @@ def main():
                 dist = np.hypot(dx_, dz_)
             (r0_, r1_), (h0_, h1_) = rd["r"], rd["h"]
             rad = r0_ + (r1_ - r0_) * np.clip((zr_b - h0_) / (h1_ - h0_), 0, 1)
-            reg = (dist[:, :, None] <= rad[None, None, :]) & (dist >= rd.get("inner", 0))[:, :, None] & tile2d[:, :, None] & ((zr_b >= h0_) & (zr_b <= h1_))[None, None, :]
+            return (dist[:, :, None] <= rad[None, None, :]) & (dist >= rd.get("inner", 0))[:, :, None] & tile2d[:, :, None] & ((zr_b >= h0_) & (zr_b <= h1_))[None, None, :]
+
+        for rd in ov.get("rounds", []):
+            reg = round_region(rd)
             S2 = (S2 & ~reg) if rd.get("cut") else (S2 | reg)
             log("round", rd.get("name", ""), "voxels", int(reg.sum()))
         # 5b. `solids` and `cuts` (scenery that no rule can read off a mesh): a convex polygon [(a, h), ...] in metres extruded along the other
@@ -620,28 +689,39 @@ def main():
         #     (`cut`: True in `solids` empties in its turn; `discs` go on after the cuts.) A solid fills (a platform, the space under a canopy); a cut empties (a shallow pointed-arch recess); "cyl" is a disc {c: [a, h], r}.
         for sd in ov.get("solids", []) + ov.get("cuts", []) + ov.get("discs", []):
             hh_b = ((zc - B) / k / fit["s"])[None, None, :]
+            if sd.get("round"):                              # an upright drum in its turn among the solids (print_plain.drum)
+                reg = round_region(sd)
+                S2 = (S2 & ~reg) if sd.get("cut") else (S2 | reg)
+                continue
             across, rng_ax = (gx2, gz2) if sd.get("along", "z") == "z" else (gz2, gx2)
             lo_r, hi_r = sd["z"] if sd.get("along", "z") == "z" else sd["x"]
             if "facing" in sd:                               # a wall at a slant: "z" runs out along its normal (gx, gz), the polygon along the wall
                 nx_, nz_ = sd["facing"]
                 across, rng_ax = gx2 * nz_ - gz2 * nx_, gx2 * nx_ + gz2 * nz_
             colm = (rng_ax >= lo_r) & (rng_ax <= hi_r) & tile2d
-            a3 = across[:, :, None]
+            top_h = sd["cyl"]["c"][1] + sd["cyl"]["r"] if "cyl" in sd else max(p[1] for p in sd["poly"])
+            low_h = sd["cyl"]["c"][1] - sd["cyl"]["r"] if "cyl" in sd else min(p[1] for p in sd["poly"])
+            ix, iy = np.where(colm.any(1))[0], np.where(colm.any(0))[0]
+            iz = np.where((hh_b[0, 0] >= low_h) & (hh_b[0, 0] <= top_h))[0]
+            if not (len(ix) and len(iy) and len(iz)):
+                continue
+            part = (slice(ix[0], ix[-1] + 1), slice(iy[0], iy[-1] + 1), slice(iz[0], iz[-1] + 1))      # only the part of the grid it can touch
+            a3, hp = across[part[0], part[1], None], hh_b[:, :, part[2]]
             if "cyl" in sd:
                 cc, rr = sd["cyl"]["c"], sd["cyl"]["r"]
-                inside = (a3 - cc[0]) ** 2 + (hh_b - cc[1]) ** 2 <= rr * rr
+                inside = (a3 - cc[0]) ** 2 + (hp - cc[1]) ** 2 <= rr * rr
             else:
                 pts = sd["poly"]
                 if sum(p0[0] * p1[1] - p1[0] * p0[1] for p0, p1 in zip(pts, pts[1:] + pts[:1])) < 0:
                     pts = pts[::-1]
                 inside = True
                 for p0, p1 in zip(pts, pts[1:] + pts[:1]):
-                    inside = inside & ((p1[0] - p0[0]) * (hh_b - p0[1]) - (p1[1] - p0[1]) * (a3 - p0[0]) >= 0)
-            reg = colm[:, :, None] & inside
+                    inside = inside & ((p1[0] - p0[0]) * (hp - p0[1]) - (p1[1] - p0[1]) * (a3 - p0[0]) >= 0)
+            reg = colm[part[0], part[1], None] & inside
             if sd.get("cut") or sd in ov.get("cuts", []):
-                S2 &= ~reg
+                S2[part] &= ~reg
             else:
-                S2 |= reg
+                S2[part] |= reg
             log("solid/cut", sd.get("name", ""), "voxels", int(reg.sum()))
         S2 &= tile2d[:, :, None]
 
@@ -742,7 +822,7 @@ def main():
         # 7. mesh it
         fld = S2.astype(np.float32)
         # a blur puts the surface between voxels: 45-degree wedges come out as clean planes and edges lose their stair-steps
-        ker = np.exp(-0.5 * (np.arange(-3, 4) / BLUR_SIGMA) ** 2); ker /= ker.sum()
+        ker = np.exp(-0.5 * (np.arange(-3, 4) / (BLUR_SIGMA if first else CRISP_SIGMA)) ** 2); ker /= ker.sum()
         for ax in range(3):
             c = np.pad(fld, [(3, 3) if i == ax else (0, 0) for i in range(3)], mode="edge")
             acc = np.zeros_like(fld)
@@ -806,17 +886,27 @@ def main():
         o2 = bpy.data.objects.new("hull", me2); bpy.context.scene.collection.objects.link(o2)
         parts.append(o2)
     log("base is", len(parts), "closed solids")
-    acc = ob
-    for part in parts:
+    # the base's own solids are joined first (small, so quick), then the body once
+    def union(acc, part):
         bpy.ops.object.select_all(action="DESELECT"); acc.select_set(True); bpy.context.view_layer.objects.active = acc
         bo = acc.modifiers.new("u", "BOOLEAN"); bo.operation = "UNION"; bo.object = part; bo.solver = a["solver"]
         bpy.ops.object.modifier_apply(modifier=bo.name)
         bpy.data.objects.remove(part, do_unlink=True)
+    for part in parts[1:]:
+        union(parts[0], part)
+    acc = ob
+    union(acc, parts[0])
     out = acc
     out.name = a["id"]
     bpy.context.view_layer.update()
     log("unioned", round(time.time() - t0, 1), "s")
 
+    if spec["hero"] not in FIRST_RULES and not a["scenery"]:
+        # slivers the boolean left where the body's foot meets the base: closed up here, properly, not by rounding in the file
+        bm = bmesh.new(); bm.from_mesh(out.data)
+        bmesh.ops.dissolve_degenerate(bm, dist=5e-4, edges=bm.edges)
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.to_mesh(out.data); bm.free(); out.data.update()
     # 8. checks
     report = check_solid(out, spec, v)
     report["voxelMm"] = v
@@ -835,6 +925,12 @@ def main():
     report["ok"] = bool(report["watertight"] and report["pieces"] == 1 and report["offTilePoints"] == 0 and report["pastBaseTriangles"] == 0 and report["fileBadEdges"] == 0
                         and report["sheetMm2"] == 0 and report["midAirLayers"] == 0 and report["minZ"] <= 0.001)
     print("PRINT_REPORT " + json.dumps(report))
+    if not report["ok"] and (report["fileBadEdges"] or not report["watertight"]) and a.get("tries", 0) < 5 and not a["cache_kept"]:
+        # a sliver left where the triangles were thinned: thin them a little differently, from the same surface
+        log("bad edges: once more, with fewer triangles")
+        keep = os.path.join(tempfile.mkdtemp(prefix="print-"), "surface.npz")
+        np.savez(keep, verts=verts, quads=quads, metrics=json.dumps(vox_metrics))
+        return main({**a, "cache": keep, "tries": a.get("tries", 0) + 1, "target_tris": a["target_tris"] - 1700})
     if a["report"]:
         json.dump(report, open(a["report"], "w"), indent=1)
     if not report["ok"]:

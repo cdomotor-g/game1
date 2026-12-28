@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1624.0,
+ "overhangAreaMm2": 1.15,
+ "overhangShare": 0.00129,
+ "worstLeanDeg": 73.5,
+ "overhangSpots": [
+  [
+   [
+    4,
+    -4,
+    10
+   ],
+   0.21
+  ],
+  [
+   [
+    4,
+    4,
+    10
+   ],
+   0.14
+  ],
+  [
+   [
+    -6,
+    -4,
+    10
+   ],
+   0.09
+  ],
+  [
+   [
+    4,
+    -4,
+    6
+   ],
+   0.09
+  ],
+  [
+   [
+    -6,
+    -4,
+    6
+   ],
+   0.07
+  ],
+  [
+   [
+    4,
+    -6,
+    10
+   ],
+   0.05
+  ],
+  [
+   [
+    -6,
+    -6,
+    10
+   ],
+   0.05
+  ],
+  [
+   [
+    -6,
+    4,
+    10
+   ],
+   0.05
+  ]
+ ],
+ "sizeMm": [
+  16.23,
+  18.74,
+  17.9
+ ],
+ "heightMm": 17.9,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 41384,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 10.768,
+ "thinResidueShare": 0.01104,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 975.0,
+ "prunedMm3": 0.0,
+ "seconds": 8.4,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/tailor.stl",
+ "bytes": 2069284,
+ "ok": true
+}

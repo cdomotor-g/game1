@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1723.2,
+ "overhangAreaMm2": 1.54,
+ "overhangShare": 0.00159,
+ "worstLeanDeg": 78.5,
+ "overhangSpots": [
+  [
+   [
+    -8,
+    2,
+    4
+   ],
+   0.34
+  ],
+  [
+   [
+    0,
+    2,
+    4
+   ],
+   0.32
+  ],
+  [
+   [
+    0,
+    -4,
+    4
+   ],
+   0.26
+  ],
+  [
+   [
+    -8,
+    -4,
+    4
+   ],
+   0.25
+  ],
+  [
+   [
+    0,
+    -6,
+    4
+   ],
+   0.12
+  ],
+  [
+   [
+    -8,
+    -6,
+    4
+   ],
+   0.12
+  ],
+  [
+   [
+    -8,
+    4,
+    4
+   ],
+   0.05
+  ],
+  [
+   [
+    0,
+    4,
+    4
+   ],
+   0.05
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  11.09
+ ],
+ "heightMm": 11.09,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 41532,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 2.963,
+ "thinResidueShare": 0.00684,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 433.0,
+ "prunedMm3": 0.0,
+ "seconds": 8.6,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/clay-pit.stl",
+ "bytes": 2076684,
+ "ok": true
+}

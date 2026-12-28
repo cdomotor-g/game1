@@ -1,0 +1,425 @@
+"""Plain shapes for the printed buildings: what `print_solid.py` leaves out of a building's Blender model, and what it draws there instead.
+
+At the print's size (1 m = about 2.1 mm) tufts of thatch, tools, barrows, straw and iron come out as lumps, and an open shell
+as a hole. Each entry of PLAIN is keyed by the hero model's file id and has the fields of OVERRIDES in print_solid.py:
+    shift    [across, to the front]: the building moved on its tile, so its eaves are not cut where two hexes meet
+    squeeze  [across, deep]: the model narrowed, for the same reason
+    small    islands of the mesh smaller than this (metres, longest side) are left out
+    leave    boxes: a triangle wholly inside one is left out
+    solids   drawn in order, `cut` empties. gx is across the model, gz towards the front door, h the height above the base's top; metres
+The helpers below only build those lists.
+"""
+import math
+
+
+def box(x0, x1, z0, z1, h0, h1, cut=False):
+    return {"name": "box", "along": "z", "z": [z0, z1], "poly": [(x0, h0), (x1, h0), (x1, h1), (x0, h1)], "cut": cut}
+
+
+def out(x0, x1, z0, z1, h0=0.0, h1=99.0):
+    """For `leave`."""
+    return {"x": [x0, x1], "z": [z0, z1], "h": [h0 - 0.5 if h0 == 0 else h0, h1]}
+
+
+def prism(axis, rng, poly, cut=False):
+    """A convex outline [(a, h), ...] drawn out along `axis` ("z": a is gx; "x": a is gz)."""
+    return {"name": "prism", "along": axis, axis: list(rng), "poly": poly, "cut": cut}
+
+
+def bar(axis, rng, a, h, r, cut=False):
+    """A round bar lying along `axis`."""
+    return {"name": "bar", "along": axis, axis: list(rng), "cyl": {"c": [a, h], "r": r}, "cut": cut}
+
+
+def drum(x, z, r0, r1, h0, h1, cut=False, sides=None, inner=0):
+    d = {"name": "drum", "round": True, "c": [x, z], "r": [r0, r1], "h": [h0, h1], "cut": cut, "inner": inner}
+    if sides:
+        d["sides"] = sides
+    return d
+
+
+def dome(x, z, r, h0, h1, n=4):
+    """A round top, as n slices of cone."""
+    at = [(r * math.cos(math.pi / 2 * i / (n + 0.35)), h0 + (h1 - h0) * math.sin(math.pi / 2 * i / (n + 0.35))) for i in range(n + 1)]
+    return [drum(x, z, at[i][0], at[i + 1][0], at[i][1], at[i + 1][1]) for i in range(n)]
+
+
+def roof(axis, top, half, eave, rng, n=4, thick=0.16, ridge=0.0, deep=0.4, clear=0.6, one=None):
+    """A gable roof as n plain courses a side, its ridge along `axis` at top = (a, h), its eaves at height `eave`, `half` out from the ridge.
+    First everything the model has above the roof's line is cleared, `clear` past its ends (None: nothing is). one = -1 or 1: that side only."""
+    a, h = top
+    pitch = (h - eave) / half
+    o = []
+    for s in ((-1, 1) if one is None else (one,)):
+        at = lambda u, up=0.0: (a + s * u, h - u * pitch + up)
+        if clear is not None:
+            o.append(prism(axis, (rng[0] - clear, rng[1] + clear), [at(0), at(half + 0.8), (a + s * (half + 0.8), h + 2.5), (a, h + 2.5)], cut=True))
+        for i in range(n):
+            u0, u1 = half * i / n, half * (i + 1) / n
+            o.append(prism(axis, rng, [at(u0, -deep), at(u0), at(u1, thick), at(u1, -deep)]))
+    if ridge:
+        o.append(bar(axis, rng, a, h, ridge))
+    return o
+
+
+def hip(x, z, r, eave, peak, n=5, thick=0.14):
+    """A square pyramid roof as n plain courses."""
+    o = []
+    for i in range(n):
+        q0, q1 = r * (1 - i / n), r * (1 - (i + 1) / n)
+        h0, h1 = eave + (peak - eave) * i / n, eave + (peak - eave) * (i + 1) / n
+        o.append(drum(x, z, q0 + thick * 0.8, q1 + thick * 0.35, h0, h1, sides=4))
+    return o
+
+
+def walls(axis, half, rng, eave, peak, at=0.0, foot=-0.3):
+    """The inside of a gabled house as one solid block."""
+    return prism(axis, rng, [(at - half, foot), (at + half, foot), (at + half, eave), (at, peak), (at - half, eave)])
+
+
+ALL = [out(-30, 30, -30, 30)]                                 # leave the whole model out: every shape of the print is drawn
+
+
+def gable(axis, half, rng, eave, peak, over=0.4, end=0.3, n=4, thick=0.17, ridge=0.2, at=0.0, foot=-0.3):
+    """A plain gabled house: solid walls `half` either side of `at`, and the roof on them, `over` past the walls and `end` past the gables."""
+    pitch = (peak - eave) / half
+    return ([walls(axis, half, rng, eave - 0.05, peak - 0.05, at, foot)]
+            + roof(axis, (at, peak), half + over, eave - over * pitch, (rng[0] - end, rng[1] + end), n=n, thick=thick, ridge=ridge, clear=None))
+
+
+def plan(axis, a0, a1, r0, r1, h0, h1, cut=False):
+    """A block given by its ends across and along `axis`."""
+    return prism(axis, (r0, r1), [(a0, h0), (a1, h0), (a1, h1), (a0, h1)], cut)
+
+
+def step(at, z, w=1.4, d=0.65):
+    return box(at - w / 2, at + w / 2, z - 0.05, z + d, -0.3, 0.14)
+
+
+def leg(axis, rng, a0, h0, a1, h1, w=0.36):
+    """A leaning post, from (a0, h0) up to (a1, h1)."""
+    return prism(axis, rng, [(a0 - w / 2, h0), (a0 + w / 2, h0), (a1 + w / 2, h1), (a1 - w / 2, h1)])
+
+
+def opening(face, at, wall, w, h0, h1, frame=0.2, out_=0.16, deep=0.24, leaf=False, point=0.0):
+    """A door or window: a raised frame with a shallow recess. face: "+z", "-z", "+x", "-x"; `at` is its middle along the wall, `wall` where
+    the wall's face is. leaf: a line down the middle (two leaves). point: how far its head rises to a point."""
+    ax, s = face[1], 1 if face[0] == "+" else -1
+    rg = lambda p, q: sorted((s * p, s * q))
+    W = wall                                               # rg turns it to the right side
+    def shape(m, base):
+        p = [(at - w / 2 - m, base), (at + w / 2 + m, base), (at + w / 2 + m, h1 + m * (0.5 if point else 1))]
+        if point:
+            p.append((at, h1 + m * 1.2 + point))
+        return p + [(at - w / 2 - m, h1 + m * (0.5 if point else 1))]
+    b = -0.3 if h0 <= 0.3 else h0 - frame
+    o = [prism(ax, rg(W - 0.2, W + out_), shape(frame, b)), prism(ax, rg(W - deep, W + out_ + 0.6), shape(0, h0), cut=True)]
+    if leaf:
+        o.append(prism(ax, rg(W - deep - 0.05, W - deep + 0.14), [(at - 0.12, h0), (at + 0.12, h0), (at + 0.12, h1 - 0.1), (at - 0.12, h1 - 0.1)]))
+    return o
+
+
+def windows(face, wall, at, h0s, w=0.8, h=1.2, frame=0.18, **k):
+    """The same window at every place of `at`, on every floor of `h0s`."""
+    return [p for a in at for h0 in h0s for p in opening(face, a, wall, w, h0, h0 + h, frame=frame, **k)]
+
+
+def pots(x, z, n, h, along="z", d=0.62):
+    """Chimney pots, fat enough to print."""
+    return [drum(x + (d * (i - (n - 1) / 2) if along == "x" else 0), z + (d * (i - (n - 1) / 2) if along == "z" else 0), 0.24, 0.2, h - 0.1, h + 0.45) for i in range(n)]
+
+
+def posts(half, ends, at, h, w=0.17, out_=0.15):
+    """The upright timbers of a framed house whose ridge runs along z: at each gz of `at` on both long walls, and at its four corners."""
+    return ([box(sx * half - out_, sx * half + out_, z - w, z + w, 0, h) for sx in (-1, 1) for z in at]
+            + [box(sx * (half - 0.03) - 0.18, sx * (half - 0.03) + 0.18, z - 0.18, z + 0.18, 0, h) for sx in (-1, 1) for z in ends])
+
+
+def stack(x, z, w, d, h0, h1, cap=0.12):
+    """A chimney: a square stack with a lip."""
+    return [box(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h0, h1),
+            box(x - w / 2 - cap, x + w / 2 + cap, z - d / 2 - cap, z + d / 2 + cap, h1 - 0.3, h1)] if cap else [box(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h0, h1)]
+
+
+def logs(axis, rng, a, r, rows):
+    """A pile of logs: rows of so many, the lowest first."""
+    o = []
+    for j, n in enumerate(rows):
+        for i in range(n):
+            o.append(bar(axis, rng, a + (i - (n - 1) / 2) * 1.85 * r, r * 0.9 + j * 1.6 * r, r))
+    return o
+
+
+PLAIN = {
+    # ---------------------------------------------------------------- batch 1, shown again
+    "bakery-brick": {
+        "leave": ALL,
+        "solids": gable("z", 1.6, (-2.0, 2.0), 2.15, 3.65, over=0.35, end=0.35, thick=0.14) + stack(0, -1.65, 0.8, 0.8, 2.5, 4.55)
+                  + [prism("z", (-2.3, 0.05), [(1.2, 2.2), (1.2, 1.6), (3.2, 1.0), (3.2, 1.45)])]                                          # the lean-to over the wood store
+                  + [box(1.4, 2.6, -2.0, -0.2, -0.3, 0.75), box(1.4, 2.6, -2.0, -0.2, 0.7, 1.2), box(2.6, 3.0, -2.2, -1.8, -0.3, 1.3), box(2.6, 3.0, -0.45, -0.05, -0.3, 1.3),
+                     box(2.25, 2.7, -1.8, -0.45, 0.8, 1.02, cut=True)]
+                  + [drum(0, -2.55, 0.92, 0.88, -0.3, 1.05)] + dome(0, -2.55, 0.88, 1.05, 1.75)                                                # the oven
+                  + opening("+z", 0, 2.0, 0.95, 0.12, 1.75) + [step(0, 2.0)] + opening("-x", 0.6, 1.6, 0.8, 0.6, 1.2, frame=0.17) + opening("+x", 1.05, 1.6, 0.8, 0.6, 1.2, frame=0.17),
+    },
+    "well-stone": {
+        "leave": [out(-4, 4, -4, 4)],
+        "solids": [drum(0, 0, 1.2, 1.2, -0.3, 1.04), drum(0, 0, 1.3, 1.3, 0.78, 1.04), drum(0, 0, 0.76, 0.76, 0.12, 1.3, cut=True),
+                   box(1.0, 3.0, -0.52, 0.52, -0.3, 0.72), box(1.3, 2.72, -0.24, 0.24, 0.3, 1.0, cut=True)]
+                  + [box(s * 1.0 - 0.27, s * 1.0 + 0.27, -0.27, 0.27, 0.6, 3.2) for s in (-1, 1)]
+                  + [bar("x", (-1.0, 1.0), 0, 1.86, 0.3)]                                     # the windlass
+                  + [prism("x", (-1.0, 1.0), [(-0.3, 2.9), (0.3, 2.9), (0.3, 3.2), (-0.3, 3.2)])]
+                  + roof("x", (0, 3.75), 1.0, 2.62, (-1.42, 1.42), n=3, thick=0.13, ridge=0.2, deep=0.5, clear=None),
+    },
+    "market-pavilion": {                                       # all drawn, a little smaller, so its eaves stay on the tile where the two hexes meet
+        "leave": [out(-9, 9, -9, 9)],
+        "solids": [drum(0, 0, 2.32, 2.32, -0.3, 0.2, sides=4)]
+                  + [box(sx * 1.75 - 0.29, sx * 1.75 + 0.29, sy * 1.75 - 0.29, sy * 1.75 + 0.29, 0.1, 3.0) for sx in (-1, 1) for sy in (-1, 1)]
+                  + [drum(0, 0, 2.02, 2.02, 2.6, 3.0, sides=4)] + hip(0, 0, 2.2, 2.95, 5.0, n=5) + [drum(0, 0, 0.28, 0.2, 4.8, 5.45)]
+                  + [drum(0, 0, 1.5, 0.0, 2.5, 4.05, sides=4, cut=True)]                                                   # the roof's inside, at 45 degrees
+                  + [prism("z", (sy * 1.75 - 0.22, sy * 1.75 + 0.22), [(sx * 1.5, 1.75), (sx * 1.5, 2.75), (sx * 0.5, 2.75)]) for sx in (-1, 1) for sy in (-1, 1)]
+                  + [prism("x", (sx * 1.75 - 0.22, sx * 1.75 + 0.22), [(sy * 1.5, 1.75), (sy * 1.5, 2.75), (sy * 0.5, 2.75)]) for sx in (-1, 1) for sy in (-1, 1)]
+                  + [box(-1.15, 1.15, -0.4, 0.4, 0.1, 0.95)]                                                              # a stall, with two baskets on it
+                  + [drum(s * 0.6, 0, 0.26, 0.33, 0.9, 1.35) for s in (-1, 1)]
+                  + [drum(-2.75, 1.5, 0.45, 0.3, -0.3, 0.75), drum(-2.75, 0.65, 0.42, 0.28, -0.3, 0.7)]                    # two sacks beside it
+                  + [box(2.55, 2.98, -0.21, 0.21, -0.3, 5.4), prism("z", (-0.19, 0.19), [(2.8, 3.9), (3.75, 4.85), (2.8, 5.4)])],
+    },
+
+    # ---------------------------------------------------------------- batch 2
+    "lumber-camp-log": {
+        "leave": ALL,
+        "solids": gable("z", 1.8, (-2.2, 2.2), 2.1, 4.35, over=0.45, end=0.42, n=5, thick=0.16)
+                  + [bar("z", (-2.5, 2.5), s * 1.8, 0.3 + 0.6 * i, 0.32) for s in (-1, 1) for i in range(3)]              # the log walls, crossed at the corners
+                  + [bar("x", (-2.1, 2.1), s * 2.2, 0.3 + 0.6 * i, 0.32) for s in (-1, 1) for i in range(3)]
+                  + opening("+z", 0, 2.45, 0.95, 0.12, 1.7) + [step(0, 2.45)]
+                  + logs("z", (-1.7, 2.0), 3.0, 0.33, [2, 1])
+                  + [drum(-1.5, 3.5, 0.4, 0.35, -0.3, 0.6), drum(-1.0, -3.4, 0.4, 0.35, -0.3, 0.45)]
+                  + opening("+x", 0, 2.05, 0.7, 0.9, 1.45),
+    },
+    "quarry-stone": {
+        "leave": ALL,
+        "solids": gable("z", 1.8, (-2.05, 2.05), 1.9, 3.6, over=0.35, end=0.28)
+                  + [box(-2.25, 2.25, -3.9, -2.0, -0.3, 1.55), box(-1.95, 2.0, -3.0, -1.9, 1.4, 2.85)]                    # the rock face, in two steps
+                  + opening("+z", 0.1, 2.05, 0.95, 0.12, 1.6) + [step(0.1, 2.05)]
+                  + [box(-2.1, -0.85, 2.3, 2.95, -0.3, 0.95), box(-2.2, -0.95, 2.9, 3.5, -0.3, 0.62), box(-2.3, -1.2, 3.45, 4.0, -0.3, 0.3)]
+                  + [leg("z", (-0.2, 0.2), 3.95, -0.3, 3.05, 3.9, 0.4), leg("x", (2.75, 3.2), 1.1, -0.3, 0.1, 3.9, 0.4), leg("x", (2.75, 3.2), -1.1, -0.3, -0.1, 3.9, 0.4),
+                     drum(3.0, 0, 0.42, 0.42, 3.7, 4.15, sides=4), box(2.72, 3.28, -0.28, 0.28, -0.3, 0.6)],                # the tripod, and the block under it
+    },
+    "clay-pit-boards": {
+        "shift": [-0.25, 0], "leave": [out(-9, 9, -9, 9)],
+        "solids": [walls("z", 1.58, (-2.05, 2.05), 1.8, 3.2)] + roof("z", (0, 3.55), 2.1, 1.75, (-2.35, 2.35), n=4, thick=0.2, ridge=0.32)
+                  + opening("+z", 0, 2.08, 0.95, 0.12, 1.7) + [box(-0.7, 0.7, 2.05, 2.7, -0.3, 0.14)]
+                  + [drum(-1.35, 3.4, 0.82, 0.42, -0.3, 1.0, sides=4)]                                                    # the clay, heaped and cut square
+                  + [box(1.75, 3.2, 0.5, 3.2, -0.3, 0.5), box(2.1, 2.85, 0.85, 2.85, 0.0, 1.0, cut=True)],                 # the pit in its curb
+    },
+
+    "sand-pit-planks": {
+        "shift": [-0.35, 0], "leave": [out(-9, 9, -9, 9)],
+        "solids": [walls("z", 1.58, (-2.05, 2.05), 1.8, 3.2)] + roof("z", (0, 3.55), 2.1, 1.75, (-2.35, 2.35), n=4, thick=0.2, ridge=0.32)
+                  + opening("+z", 0, 2.08, 0.95, 0.12, 1.7) + [box(-0.7, 0.7, 2.05, 2.7, -0.3, 0.14)]
+                  + [box(1.75, 3.2, 0.9, 3.6, -0.3, 0.45), box(2.08, 2.87, 1.23, 3.27, 0.2, 1.0, cut=True),
+                     drum(2.47, 1.85, 0.55, 0.12, 0.1, 0.72), drum(2.47, 2.7, 0.55, 0.12, 0.1, 0.72)]                      # the sand in its box, in two heaps
+                  + [drum(-1.45, 3.3, 0.85, 0.1, -0.3, 1.05)],
+    },
+
+    "mine-hill": {                                             # all drawn: the hill's thin skin of turf printed with holes in it
+        "leave": [out(-9, 9, -9, 9)],
+        "solids": [drum(0, -0.15, 2.15, 1.75, -0.3, 0.9), drum(0, -0.05, 1.75, 1.1, 0.9, 1.75), drum(0, 0.1, 1.1, 0.35, 1.75, 2.3),
+                   drum(0, -1.35, 1.75, 0.5, -0.3, 1.1)]
+                  + [prism("x", (-1.15, 1.15), [(0, -0.3), (2.0, -0.3), (2.0, 2.05), (0, 2.05)]), prism("z", (0.8, 2.0), [(-2.1, -0.3), (2.1, -0.3), (1.15, 1.6), (-1.15, 1.6)])]
+                  + [p for x, z, r, h in ((0, 1.35, 0.62, 2.75), (-1.7, 1.45, 0.52, 1.35), (1.62, 1.5, 0.48, 1.2), (-1.1, -1.0, 0.5, 1.75), (0.9, -1.35, 0.55, 1.35)) for p in [drum(x, z, r, r, h - 1.0, h - 0.5, sides=6), drum(x, z, r, r * 0.55, h - 0.5, h, sides=6)]]
+                  + opening("+z", 0, 2.02, 0.95, 0.12, 1.45, frame=0.3, out_=0.25, deep=0.5)
+                  + [box(-0.55, 0.55, 2.2, 5.4, -0.3, 0.2), box(-0.18, 0.18, 2.3, 5.5, 0.08, 0.5, cut=True),
+                     box(-0.55, 0.55, 3.0, 4.05, 0.1, 0.9), box(-0.26, 0.26, 3.3, 3.75, 0.5, 1.0, cut=True)]               # rails and the ore cart
+                  + [box(-2.75, -2.05, 2.35, 3.7, -0.3, 0.75)]                                                             # the sorting bench
+                  + [box(1.95, 2.4, 2.1, 2.6, -0.3, 3.3), box(3.2, 3.65, 2.1, 2.6, -0.3, 3.3), box(1.75, 3.85, 2.07, 2.63, 3.1, 3.6),
+                     bar("x", (2.2, 3.4), 2.35, 1.5, 0.34)],                                                               # the hoist and its drum
+    },
+
+    "charcoal-kiln-timber": {
+        "leave": ALL,
+        "solids": gable("z", 1.55, (-1.7, 1.7), 2.05, 3.95, over=0.5, end=0.35, thick=0.2, ridge=0.32)
+                  + opening("+z", 0, 1.7, 0.95, 0.12, 1.7) + [step(0, 1.7)]
+                  + [p for s in (-1, 1) for p in [drum(s * 3.15, 0, 1.45, 1.45, -0.3, 0.5)] + dome(s * 3.15, 0, 1.3, 0.5, 1.5) + [drum(s * 3.15, 0, 0.36, 0.33, 1.2, 1.75)]]
+                  + [box(-2.05, -0.95, 1.95, 2.75, -0.3, 0.75)],                                                            # cut wood, stacked
+    },
+    "farm-longhouse": {                                        # all drawn, a touch narrower, so its eaves stay on the tile where the two hexes meet
+        "leave": [out(-9, 9, -9, 9)],
+        "solids": [box(-2.05, 2.05, -6.0, 6.0, -0.3, 0.35), walls("z", 1.75, (-5.85, 5.85), 2.35, 5.0)]
+                  + roof("z", (0, 5.55), 2.2, 2.1, (-6.2, 6.2), n=5, thick=0.2, ridge=0.36, clear=None)
+                  + [walls("x", 1.5, (0.5, 1.92), 2.6, 4.1)] + roof("x", (0, 4.6), 2.0, 2.3, (0.6, 2.12), n=3, thick=0.16, ridge=0.25, clear=None)
+                  + [box(1.6, 2.4, -1.0, 1.0, 0.12, 2.45, cut=True), box(1.3, 1.72, -1.1, 1.1, 0.0, 2.6), box(1.3, 2.05, -0.16, 0.16, 0.0, 2.6)]   # the big double door, set back
+                  + opening("+z", 0, 5.87, 0.95, 0.12, 1.85) + [box(-0.7, 0.7, 5.8, 6.4, -0.3, 0.14)]
+                  + [p for z in (-3.9, 3.9) for p in opening("+x", z, 1.77, 0.8, 0.95, 1.5)] + [p for z in (-3.6, 0, 3.6) for p in opening("-x", z, 1.77, 0.8, 0.95, 1.5)],
+    },
+
+    "house-timber-thatch": {                                   # narrower than the model, so its eaves stay on the tile where the two hexes meet
+        "leave": ALL,
+        "solids": gable("z", 1.8, (-4.7, 4.7), 5.5, 8.85, over=0.4, end=0.4, n=5, thick=0.2, ridge=0.36) + stack(0, -3.9, 1.0, 1.0, 7.5, 10.2)
+                  + [box(-1.95, 1.95, -4.85, 4.85, -0.3, 0.3), box(-1.95, 1.95, -4.85, 4.85, 2.7, 3.0)] + posts(1.8, (-4.7, 4.7), (-1.55, 1.55), 4.9)      # the frame
+                  + opening("+z", 0, 4.75, 1.0, 0.12, 2.0) + [step(0, 4.8)] + opening("+z", 0, 4.75, 0.8, 3.7, 4.6)
+                  + [p for f in ("+x", "-x") for p in windows(f, 1.8, (-3.1, 3.1), (1.1,), 0.9, 0.85) + windows(f, 1.8, (0,), (3.4,), 0.9, 0.85)],
+    },
+    "brick-house-terrace": {
+        "leave": ALL,
+        "solids": gable("x", 1.75, (-4.8, 4.8), 5.75, 7.45, over=0.35, end=0.05, n=4, thick=0.14)
+                  + [p for s in (-1, 1) for p in stack(s * 4.75, 0, 0.8, 1.3, -0.3, 8.6)] + [drum(s * 4.75, z, 0.24, 0.2, 8.5, 9.05) for s in (-1, 1) for z in (-0.35, 0.35)]
+                  + [p for x in (-2.35, 2.35) for p in opening("+z", x, 1.75, 0.9, 0.12, 2.1) + [step(x, 1.75, 1.3, 0.6)]
+                     + [prism("z", (1.6, 2.4), [(x - 0.85, 2.35), (x + 0.85, 2.35), (x + 0.85, 2.55), (x, 2.95), (x - 0.85, 2.55)])]]          # doors under their hoods
+                  + [p for x in (-0.85, 0.85) for p in opening("+z", x, 1.75, 0.8, 1.0, 2.4)]
+                  + [p for x in (-2.35, -0.85, 0.85, 2.35) for p in opening("+z", x, 1.75, 0.8, 3.7, 4.95)]
+                  + [p for x in (-2.35, -0.85, 0.85, 2.35) for h in (1.0, 3.7) for p in opening("-z", x, 1.75, 0.8, h, h + 1.25)]
+                  + [drum(3.4, -2.3, 0.5, 0.45, -0.3, 0.95)],
+    },
+    "bank-stone": {
+        "leave": ALL,
+        "solids": gable("z", 2.0, (-2.55, 2.6), 4.65, 6.7, over=0.4, end=0.25) + stack(0, -2.1, 0.85, 0.85, 5.8, 7.75) + pots(0, -2.1, 1, 7.75)
+                  + gable("z", 1.55, (-5.9, -2.3), 2.5, 3.95, over=0.35, end=0.2, n=3)
+                  + [box(-2.12, 2.12, -2.65, 2.72, -0.3, 0.3)]
+                  + opening("+z", 0, 2.65, 1.0, 0.12, 2.4, leaf=False) + [step(0, 2.7, 1.8, 0.65)] + windows("+z", 2.6, (-1.42, 1.42), (1.0,), 0.62, 1.0, 0.16)
+                  + windows("+z", 2.6, (0,), (3.4,), 0.8, 1.2)
+                  + [p for f in ("+x", "-x") for p in windows(f, 2.0, (-1.1, 1.1), (0.9, 2.95), 0.8, 1.0)]
+                  + [box(-1.95, -1.05, 2.95, 3.5, -0.3, 0.5)] + [bar("x", (-1.95, -1.05), 3.22, 0.5, 0.3)],                  # the strong box
+    },
+    "inn-timber": {
+        "leave": ALL, "shift": [0, -0.3],
+        "solids": gable("z", 1.95, (-3.2, 3.0), 5.05, 8.0, over=0.42, end=0.4, n=5, thick=0.2, ridge=0.34)
+                  + stack(0, -3.6, 1.15, 0.95, -0.3, 9.7) + pots(0, -3.6, 1, 9.7) + [box(-0.85, 0.85, -4.0, -3.1, -0.3, 5.0)]
+                  + [box(-2.1, 2.1, -3.35, 3.15, -0.3, 0.3), box(-2.1, 2.1, -3.35, 3.15, 2.55, 2.85)] + posts(1.95, (-3.2, 3.0), (-1.0, 1.0), 4.6)
+                  + opening("+z", 0, 3.05, 0.95, 0.12, 1.95) + [step(0, 3.05)] + windows("+z", 3.05, (-1.3, 1.3), (1.0,), 0.6, 0.85, 0.16) + windows("+z", 3.05, (0,), (3.4,), 0.8, 1.0)
+                  + windows("-x", 1.95, (-2.1, 0, 2.0), (1.0, 3.3), 0.75, 0.85) + windows("+x", 1.95, (0, 2.0), (1.0, 3.3), 0.75, 0.85) + windows("+x", 1.95, (-2.1,), (3.75,), 0.75, 0.5)
+                  + [prism("z", (-3.35, -0.95), [(1.8, 3.4), (1.8, 2.6), (3.75, 2.05), (3.75, 2.5)])]                       # the lean-to where horses wait
+                  + [box(3.2, 3.6, z - 0.2, z + 0.2, -0.3, 2.4) for z in (-3.1, -1.2)] + [box(2.55, 3.1, -2.8, -1.5, -0.3, 0.7), box(1.9, 3.5, -2.35, -1.95, -0.3, 0.3)],
+    },
+    "infirmary-stone": {
+        "leave": ALL,
+        "solids": gable("z", 1.8, (-3.65, 3.3), 2.75, 4.35, over=0.35, end=0.25, n=4) + stack(0, -3.3, 0.9, 0.9, 3.4, 5.35) + pots(0, -3.3, 1, 5.35)
+                  + gable("z", 1.1, (3.1, 4.35), 2.05, 2.95, over=0.3, end=0.2, n=3, ridge=0.16) + opening("+z", 0, 4.35, 1.1, 0.12, 1.85, deep=0.7)
+                  + [box(-1.92, 1.92, -3.77, 3.42, -0.3, 0.3)]
+                  + [p for f in ("+x", "-x") for p in windows(f, 1.8, (-2.4, -0.2, 2.0), (1.05,), 0.75, 1.05)]
+                  + [box(2.3, 3.15, -0.6, 0.6, -0.3, 0.35), box(2.3, 3.15, 1.0, 2.2, -0.3, 0.35), drum(2.7, -1.35, 0.45, 0.42, -0.3, 0.95)]
+                  + [p for z in (-0.25, 0.25, 1.35, 1.85) for p in dome(2.72, z, 0.27, 0.3, 0.62, n=2)],                  # the herb beds and the rain barrel
+    },
+    "embassy-stone": {
+        "leave": ALL,
+        "solids": gable("z", 1.9, (-2.25, 2.1), 5.0, 6.55, over=0.3, end=0.2) + stack(0, -1.95, 1.4, 0.85, 5.5, 7.6) + pots(0, -1.95, 2, 7.6, "x")
+                  + [box(-2.0, 2.0, -2.35, 2.2, -0.3, 0.25), box(-2.0, 2.0, -2.35, 2.2, 2.45, 2.72)]
+                  + opening("+z", 0, 2.15, 0.85, 0.12, 1.95) + [step(0, 2.15, 1.7, 0.6), prism("z", (1.9, 2.75), [(-0.8, 2.2), (0.8, 2.2), (0.8, 2.45), (0, 2.95), (-0.8, 2.45)])]
+                  + windows("+z", 2.1, (-1.3, 1.3), (0.85, 3.15), 0.62, 1.2, 0.16)
+                  + [p for f in ("+x", "-x") for p in windows(f, 1.9, (-1.1, 1.0), (0.85, 3.15), 0.8, 1.2)] + windows("-z", 2.25, (-1.0, 1.0), (0.85, 3.15), 0.8, 1.2)
+                  + [drum(-2.3, 2.75, 0.45, 0.4, -0.3, 0.6), drum(-2.3, 2.75, 0.2, 0.2, 0.5, 1.6), drum(-2.3, 2.75, 0.22, 0.62, 1.3, 1.85)] + dome(-2.3, 2.75, 0.62, 1.85, 2.6)
+                  + [box(1.9, 2.8, 2.45, 2.95, -0.3, 0.7)],                                               # a tree in its tub, and a table
+    },
+    "alchemist-stone": {
+        "leave": ALL,
+        "solids": gable("z", 1.65, (-2.05, 2.05), 4.8, 6.2, over=0.4, end=0.3) + stack(0, -1.95, 0.95, 0.95, 5.2, 6.75) + [drum(0, -1.95, 0.32, 0.32, 6.6, 8.35)]
+                  + [drum(0, -1.95, 0.42, 0.42, h, h + 0.3) for h in (7.05, 7.6, 8.1)]
+                  + [prism("x", (-0.95, 0.95), [(1.9, 1.85), (2.65, 2.6), (2.65, 3.75), (1.9, 3.75)]), prism("x", (-1.15, 1.15), [(1.9, 4.5), (1.9, 3.65), (2.85, 3.65), (2.85, 3.85)])]    # the bay window, on a slope
+                  + [box(x - 0.24, x + 0.24, 2.4, 3.4, 2.75, 3.5, cut=True) for x in (-0.42, 0.42)]
+                  + opening("+z", 0, 2.05, 0.9, 0.12, 1.65) + [step(0, 2.05)]
+                  + [p for f in ("+x", "-x") for p in windows(f, 1.65, (-1.0, 1.0), (1.1, 3.2), 0.75, 0.95)]
+                  + [box(1.6, 2.6, -2.0, 1.85, -0.3, 0.32)] + [p for z in (-1.5, -0.5, 0.45, 1.4) for p in dome(2.12, z, 0.42, 0.3, 0.92, n=3)]
+                  + [drum(1.0, 2.6, 0.34, 0.25, -0.3, 0.75), drum(-1.15, 2.6, 0.36, 0.32, -0.3, 0.5)],
+    },
+    "tailor-brick": {
+        "leave": ALL,
+        "solids": gable("z", 2.0, (-2.45, 2.45), 4.65, 6.35, over=0.35, end=0.25, foot=2.4) + [prism("z", (-2.45, 2.45), [(-1.65, 2.05), (1.65, 2.05), (2.0, 2.4), (-2.0, 2.4)])]
+                  + [box(-1.65, 1.65, -2.45, 2.15, -0.3, 2.45), prism("x", (-2.0, 2.0), [(2.1, 2.1), (2.45, 2.42), (2.1, 2.42)])] + stack(0, -2.35, 0.85, 0.85, 5.6, 7.15)
+                  + [box(-2.1, 2.1, -2.55, 2.55, 2.4, 2.7)]
+                  + opening("+z", -0.55, 2.15, 0.85, 0.12, 1.7) + [step(-0.55, 2.15)] + windows("+z", 2.15, (0.85,), (0.85,), 0.65, 0.85, 0.16)
+                  + opening("+z", 0, 2.45, 2.2, 3.1, 4.1) + [box(x - 0.15, x + 0.15, 2.1, 2.5, 3.1, 4.1) for x in (-0.38, 0.38)]
+                  + [p for f in ("+x", "-x") for p in opening(f, -0.3, 1.65, 2.3, 0.85, 1.7) + windows(f, 2.0, (-1.2, 1.1), (3.15,), 0.75, 0.8)]
+                  + [box(s * 1.53 - 0.13, s * 1.53 + 0.13, z - 0.15, z + 0.15, 0.85, 1.7) for s in (-1, 1) for z in (-0.7, 0.1)],
+    },
+    "smelter-stone": {
+        "leave": ALL,
+        "solids": gable("z", 1.95, (-2.75, 2.75), 2.75, 4.45, over=0.4, end=0.22)
+                  + [drum(0, -4.05, 1.35, 1.0, -0.3, 6.3, sides=4), drum(0, -4.05, 1.0, 1.22, 6.1, 6.4, sides=4), drum(0, -4.05, 1.22, 1.22, 6.4, 7.15, sides=4),
+                     drum(0, -4.05, 0.72, 0.72, 6.3, 7.5, sides=4, cut=True), box(-0.85, -0.3, -6, -2, 6.8, 7.5, cut=True), box(0.3, 0.85, -6, -2, 6.8, 7.5, cut=True),
+                     box(-2, 2, -4.9, -4.35, 6.8, 7.5, cut=True), box(-2, 2, -3.75, -3.2, 6.8, 7.5, cut=True)]                    # the furnace stack and its battlements
+                  + [prism("x", (-1.3, 1.3), [(-6.4, -0.3), (-4.9, -0.3), (-4.9, 2.6), (-6.4, 1.8)]), prism("x", (-1.42, 1.42), [(-6.6, 1.55), (-5.0, 2.4), (-5.0, 2.75), (-6.6, 1.9)])]
+                  + opening("+z", 0, 2.75, 1.4, 0.12, 2.1, leaf=True) + [step(0, 2.75, 1.7, 0.5)] + windows("-x", 1.95, (-1.3, 1.2), (1.1,), 0.75, 0.8)
+                  + [prism("z", (-0.3, 2.6), [(1.8, 2.25), (1.8, 1.55), (3.3, 1.15), (3.3, 1.55)])] + [box(2.9, 3.25, z - 0.18, z + 0.18, -0.3, 1.45) for z in (-0.1, 2.4)]
+                  + [prism("z", (0.3, 2.0), [(1.9, -0.3), (2.75, -0.3), (2.6, 0.5), (1.9, 0.8)])]                         # the lean-to, with charcoal under it
+                  + [p for x, z, r in ((-1.9, 3.5, 0.5), (-1.25, 3.75, 0.42), (-1.5, 3.2, 0.36)) for p in dome(x, z, r, -0.1, r * 1.25, n=2)]
+                  + [box(1.2, 2.2, 3.15, 4.1, -0.3, 0.7), box(1.48, 1.92, 3.43, 3.82, 0.35, 1.0, cut=True)],
+    },
+    "brickworks-timber": {
+        "leave": ALL,
+        "solids": [drum(0, -4.65, 1.6, 1.6, -0.3, 1.15)] + dome(0, -4.65, 1.45, 1.1, 2.7) + [drum(0, -4.65, 0.52, 0.42, 2.0, 6.6, sides=4), drum(0, -4.65, 0.42, 0.6, 6.4, 6.65, sides=4), drum(0, -4.65, 0.6, 0.6, 6.65, 7.1, sides=4)]
+                  + gable("z", 1.85, (-3.2, 3.2), 2.6, 4.2, over=0.4, end=0.25) + [box(-1.97, 1.97, -3.3, 3.32, -0.3, 0.35)]
+                  + opening("+z", 0, 3.25, 1.9, 0.12, 2.0, leaf=True) + windows("-x", 1.85, (-1.6, 1.6), (1.05,), 0.85, 0.75)
+                  + [prism("z", (-3.0, 3.3), [(1.7, 2.1), (1.7, 1.5), (3.2, 1.1), (3.2, 1.5)])] + [box(2.8, 3.15, z - 0.18, z + 0.18, -0.3, 1.4) for z in (-2.8, 0.15, 3.1)]
+                  + [box(1.9, 2.55, z0, z0 + 1.8, -0.3, 0.75) for z0 in (-2.3, 0.75)]                                     # bricks drying under the lean-to
+                  + [box(-2.0, -1.1, 3.45, 4.35, -0.3, 0.95), box(1.15, 2.05, 3.5, 4.35, -0.3, 1.0)],
+    },
+    "glassworks-stone": {
+        "leave": ALL,
+        "solids": [drum(0, -4.1, 1.95, 1.05, -0.3, 7.8), drum(0, -4.1, 1.05, 1.25, 7.6, 7.85), drum(0, -4.1, 1.25, 1.25, 7.85, 8.3), drum(0, -4.1, 0.75, 0.75, 7.6, 9.0, cut=True)]
+                  + gable("z", 1.95, (-2.7, 2.75), 2.75, 4.35, over=0.4, end=0.22)
+                  + opening("+z", 0, 2.75, 0.95, 0.12, 1.8) + [step(0, 2.75)] + windows("+z", 2.75, (0,), (2.65,), 0.65, 0.7, 0.16)
+                  + windows("-x", 1.95, (-1.4, 1.4), (1.05,), 0.8, 0.85) + windows("+x", 1.95, (2.1,), (1.05,), 0.55, 0.8, 0.16)
+                  + [prism("z", (-1.5, 1.4), [(1.8, 2.35), (1.8, 1.75), (3.3, 1.35), (3.3, 1.75)])] + [box(2.9, 3.25, z - 0.18, z + 0.18, -0.3, 1.65) for z in (-1.3, 1.2)]
+                  + logs("z", (-0.9, 0.8), 2.35, 0.27, [2, 1]) + [box(1.85, 2.8, -0.9, 0.8, -0.3, 0.3)]
+                  + [box(-2.1, -1.0, 3.1, 4.1, -0.3, 0.5)] + dome(-1.55, 3.6, 0.42, 0.45, 0.8, n=2) + [box(1.15, 1.75, 3.15, 3.75, -0.3, 0.95), box(1.75, 2.35, 3.15, 3.75, -0.3, 0.5)],
+    },
+    "smithy-stone": {
+        "leave": ALL, "shift": [0, -0.15],
+        "solids": gable("z", 1.85, (-3.0, 2.95), 2.8, 4.45, over=0.42, end=0.25) + stack(0, -3.3, 1.15, 0.95, -0.3, 5.55) + pots(0, -3.3, 1, 5.55)
+                  + opening("+z", 0, 2.95, 1.9, 0.12, 2.05, deep=1.0) + [box(-0.2, 0.2, 2.35, 2.8, 0.1, 0.55), box(-0.42, 0.42, 2.35, 2.85, 0.5, 0.9)]     # the anvil in the doorway
+                  + windows("-x", 1.85, (0.6,), (1.05,), 0.85, 0.85) + windows("+x", 1.85, (-1.1, 1.3), (1.05,), 0.85, 0.85)
+                  + [box(1.8, 3.2, z - 0.17, z + 0.17, -0.3, 0.7) for z in (-1.9, 0.6)] + [box(2.95, 3.29, -2.05, 0.75, -0.3, 0.7)]                        # the yard and its fence
+                  + [box(x - 0.2, x + 0.2, z - 0.2, z + 0.2, -0.3, 1.0) for x, z in ((3.12, -1.9), (3.12, 0.6), (3.12, -0.65), (2.3, -1.9), (2.3, 0.6))]
+                  + [box(2.15, 2.75, -1.35, 0.05, -0.3, 0.55), box(2.33, 2.57, -1.15, -0.15, 0.25, 1.0, cut=True)],
+    },
+    "weaver-stone": {
+        "leave": ALL,
+        "solids": gable("z", 2.0, (-2.6, 2.65), 5.0, 6.6, over=0.38, end=0.25, foot=2.5) + [box(-1.85, 1.85, -2.5, 2.5, -0.3, 2.6), box(-2.12, 2.12, -2.72, 2.77, 2.55, 2.85)]
+                  + stack(0, -2.15, 0.85, 0.85, 5.8, 7.45) + pots(0, -2.15, 1, 7.45)
+                  + posts(2.0, (-2.6, 2.65), (), 4.7)
+                  + opening("+z", -0.1, 2.5, 0.85, 0.12, 1.75) + [step(-0.1, 2.5)] + windows("+z", 2.5, (-1.35, 1.2), (0.95,), 0.6, 0.75, 0.16)
+                  + opening("+z", 0, 2.65, 1.5, 3.35, 4.25) + [box(-0.15, 0.15, 2.3, 2.7, 3.35, 4.25)]
+                  + [p for f, s in (("+x", 1), ("-x", -1)) for p in opening(f, 0, 2.0, 3.6, 3.2, 4.2) + [box(s * 1.85 - 0.12, s * 1.85 + 0.12, z - 0.15, z + 0.15, 3.2, 4.2) for z in (-1.05, -0.35, 0.35, 1.05)]]
+                  + [p for f in ("+x", "-x") for p in windows(f, 1.85, (-1.3, 1.3), (0.95,), 0.75, 0.75)]
+                  + [box(2.75, 3.15, z - 0.2, z + 0.2, -0.3, 1.55) for z in (-1.35, 0.0, 1.35)] + [box(2.78, 3.12, -1.55, 1.55, 1.15, 1.65)],                 # cloth on its drying frame
+    },
+    "brewery-brick": {
+        "leave": ALL,
+        "solids": gable("z", 1.95, (-2.95, 3.0), 5.05, 6.6, over=0.38, end=0.25)
+                  + gable("z", 0.62, (-1.75, 2.2), 7.4, 7.95, over=0.25, end=0.15, n=2, thick=0.12, ridge=0.16, foot=5.6)
+                  + [box(s * 0.62 - 0.15, s * 0.62 + 0.15, z - 0.28, z + 0.28, 6.72, 7.2, cut=True) for s in (-1, 1) for z in (-1.15, -0.25, 0.65, 1.55)]     # the louvres over the drying floor
+                  + stack(0, -2.35, 0.95, 0.9, 5.8, 8.2) + [box(-2.07, 2.07, -3.05, 3.1, -0.3, 0.3)]
+                  + opening("+z", 0, 3.05, 1.8, 0.12, 2.1, deep=0.6) + windows("+z", 3.0, (0,), (3.5,), 0.8, 1.1)
+                  + [p for f in ("+x", "-x") for p in windows(f, 1.95, (-1.4, 1.4), (1.15, 3.35), 0.8, 1.05)]
+                  + logs("z", (2.35, 3.15), 2.8, 0.36, [2, 1]) + [box(1.9, 2.95, -1.9, 1.0, -0.3, 0.4)] + [drum(2.5, z, 0.36, 0.34, 0.3, 1.15) for z in (-0.95, 0.1)],
+    },
+    "winery-stone": {
+        "leave": ALL,
+        "solids": gable("z", 1.8, (-2.75, 2.8), 3.45, 4.7, over=0.36, end=0.25) + stack(0, -2.35, 0.8, 0.8, 3.8, 5.45, 0.14) + [drum(0, -2.35, 0.5, 0.12, 5.4, 5.9, sides=4)]
+                  + [box(-1.92, 1.92, -2.85, 2.9, -0.3, 0.28)]
+                  + opening("+z", 0, 2.85, 1.35, 0.12, 1.75, frame=0.26, leaf=True, point=0.45) + [bar("z", (2.7, 3.0), 0, 3.4, 0.52), bar("z", (2.55, 3.5), 0, 3.4, 0.29, cut=True)]
+                  + windows("-x", 1.8, (-1.5, 1.4), (1.7,), 0.65, 0.65, point=0.3) + windows("+x", 1.8, (-1.6, 1.5), (1.85,), 0.65, 0.55, point=0.3)
+                  + [box(1.7, 2.0, z - 0.16, z + 0.16, -0.3, 1.5) for z in (-2.4, -0.9, 0.6, 2.1)] + [bar("z", (-2.6, 2.4), 1.85, 1.38, 0.26)]
+                  + [drum(1.95, z, 0.2, 0.34, 0.75, 1.15) for z in (-2.0, -0.4, 1.2)] + [drum(1.95, z, 0.34, 0.15, 1.15, 1.6) for z in (-2.0, -0.4, 1.2)]                     # the vine on its trellis
+                  + [prism("x", (1.75, 2.75), [(-0.75, -0.3), (0.35, -0.3), (0.35, 0.45), (-0.2, 0.95), (-0.75, 0.45)])]
+                  + [box(-2.75, -1.15, 3.3, 4.1, -0.3, 0.2)] + [bar("z", (3.2, 4.2), x, 0.58, 0.44) for x in (-2.38, -1.48)]                                                # two barrels
+                  + [drum(1.75, 3.7, 0.5, 0.62, -0.3, 0.8), drum(1.75, 3.7, 0.4, 0.4, 0.55, 1.0, cut=True)] + dome(1.75, 3.7, 0.38, 0.5, 0.85, n=2),
+    },
+    "granary-staddle": {
+        "leave": ALL,
+        "solids": gable("z", 1.75, (-4.05, 4.05), 2.85, 5.75, over=0.42, end=0.38, n=5, thick=0.2, ridge=0.34, foot=0.85)
+                  + [box(-1.1, 1.1, -3.4, 3.4, -0.3, 0.9), prism("z", (-3.9, 3.9), [(-1.1, 0.2), (1.1, 0.2), (1.75, 0.86), (-1.75, 0.86)]), prism("x", (-1.7, 1.7), [(-3.4, 0.2), (3.4, 0.2), (4.05, 0.86), (-4.05, 0.86)])]
+                  + [box(-1.87, 1.87, -4.17, 4.17, 0.82, 1.12)]
+                  + [drum(s * 1.5, z, 0.34, 0.24, -0.3, 0.5) for s in (-1, 1) for z in (-3.7, -2.22, -0.74, 0.74, 2.22, 3.7)] + [drum(s * 1.5, z, 0.24, 0.42, 0.45, 0.65) for s in (-1, 1) for z in (-3.7, -2.22, -0.74, 0.74, 2.22, 3.7)]
+                  + posts(1.75, (-4.05, 4.05), (-1.35, 1.35), 2.4, out_=0.14)
+                  + opening("+z", 0, 4.05, 0.95, 1.12, 2.55) + [box(-0.5, 0.5, 4.0, 4.45, -0.3, 0.95), box(-0.5, 0.5, 4.4, 4.8, -0.3, 0.6), box(-0.5, 0.5, 4.75, 5.15, -0.3, 0.27)]
+                  + [p for f in ("+x", "-x") for p in windows(f, 1.75, (0,), (1.4,), 0.75, 0.5)],
+    },
+    "warehouse-timber": {                                      # narrower than the model: the tile is only 4.3 m wide where the two hexes meet
+        "leave": ALL, "shift": [-0.38, 0],
+        "solids": gable("z", 1.82, (-4.3, 4.3), 5.75, 7.7, over=0.33, end=0.25, n=4) + [box(-1.95, 1.95, -4.42, 4.42, -0.3, 0.35), box(-1.95, 1.95, -4.42, 4.42, 2.7, 3.0)]
+                  + posts(1.82, (-4.3, 4.3), (), 5.4)
+                  + opening("+z", 0, 4.35, 1.7, 0.12, 2.15, leaf=True) + opening("+z", 0, 4.3, 1.0, 3.45, 4.7) + [prism("x", (-0.2, 0.2), [(4.2, 5.75), (5.55, 7.05), (5.55, 7.45), (4.2, 7.45)])]     # the hoist's beam on its brace
+                  + [p for f in ("+x", "-x") for p in windows(f, 1.82, (-3.0, -1.0, 1.0, 3.0), (3.7,), 0.8, 0.8) + windows(f, 1.82, (-2.0, 2.0), (1.2,), 0.8, 0.8)]
+                  + [box(-2.1, -1.25, 4.7, 5.55, -0.3, 0.85), box(-1.95, -1.4, 4.85, 5.4, 0.8, 1.4), box(-1.2, -0.6, 5.2, 5.8, -0.3, 0.55), drum(1.6, 5.0, 0.42, 0.38, -0.3, 0.95), drum(2.1, 5.7, 0.42, 0.38, -0.3, 0.95)],
+    },
+}

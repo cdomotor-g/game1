@@ -3,58 +3,26 @@
  "nonManifoldEdges": 0,
  "openEdges": 0,
  "pieces": 1,
- "volumeMm3": 867.9,
- "overhangAreaMm2": 8.84,
- "overhangShare": 0.00991,
- "worstLeanDeg": 89.9,
+ "volumeMm3": 806.6,
+ "overhangAreaMm2": 9.7,
+ "overhangShare": 0.0159,
+ "worstLeanDeg": 90.0,
  "overhangSpots": [
   [
    [
     0,
-    -2,
-    8
-   ],
-   0.82
-  ],
-  [
-   [
-    -2,
-    0,
-    8
-   ],
-   0.76
-  ],
-  [
-   [
-    -2,
-    -2,
-    8
-   ],
-   0.75
-  ],
-  [
-   [
-    0,
-    0,
-    8
-   ],
-   0.74
-  ],
-  [
-   [
-    0,
-    -2,
-    6
-   ],
-   0.73
-  ],
-  [
-   [
-    0,
     0,
     6
    ],
-   0.62
+   1.23
+  ],
+  [
+   [
+    -2,
+    0,
+    6
+   ],
+   1.22
   ],
   [
    [
@@ -62,7 +30,15 @@
     -2,
     6
    ],
-   0.6
+   1.22
+  ],
+  [
+   [
+    0,
+    -2,
+    6
+   ],
+   1.19
   ],
   [
    [
@@ -70,30 +46,58 @@
     2,
     8
    ],
+   0.55
+  ],
+  [
+   [
+    0,
+    -4,
+    8
+   ],
    0.54
+  ],
+  [
+   [
+    -2,
+    -4,
+    8
+   ],
+   0.45
+  ],
+  [
+   [
+    0,
+    2,
+    8
+   ],
+   0.45
   ]
  ],
  "sizeMm": [
-  17.5,
-  19.9,
-  12.39
+  16.23,
+  18.74,
+  12.29
  ],
- "heightMm": 12.39,
+ "heightMm": 12.29,
  "minZ": 0.0,
  "offTilePoints": 0,
  "maxOverTopMm": 0.0,
- "triangles": 38976,
+ "triangles": 39560,
  "ownMmPerM": 2.0875,
  "voxelMm": 0.1,
- "thinResidueMm3": 1.03,
- "thinResidueShare": 0.00466,
+ "thinResidueMm3": 3.006,
+ "thinResidueShare": 0.01904,
  "midAirLayers": 0,
  "midAirMm3": 0.0,
  "midAirAt": [],
- "bodyMm3": 220.9,
- "prunedMm3": 0.0,
- "seconds": 32.4,
+ "bodyMm3": 157.9,
+ "prunedMm3": 0.016,
+ "seconds": 3.1,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
  "file": "docs/models/buildings/blender/well.stl",
- "bytes": 1948884,
+ "bytes": 1978084,
  "ok": true
 }

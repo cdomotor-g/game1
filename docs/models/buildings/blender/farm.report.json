@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3080.3,
+ "overhangAreaMm2": 2.58,
+ "overhangShare": 0.00183,
+ "worstLeanDeg": 83.0,
+ "overhangSpots": [
+  [
+   [
+    10,
+    4,
+    6
+   ],
+   0.29
+  ],
+  [
+   [
+    -12,
+    -6,
+    6
+   ],
+   0.29
+  ],
+  [
+   [
+    10,
+    -6,
+    6
+   ],
+   0.28
+  ],
+  [
+   [
+    -12,
+    4,
+    6
+   ],
+   0.27
+  ],
+  [
+   [
+    -4,
+    -6,
+    6
+   ],
+   0.21
+  ],
+  [
+   [
+    2,
+    -6,
+    6
+   ],
+   0.2
+  ],
+  [
+   [
+    12,
+    -6,
+    6
+   ],
+   0.11
+  ],
+  [
+   [
+    -14,
+    4,
+    6
+   ],
+   0.11
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  15.3
+ ],
+ "heightMm": 15.3,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.02,
+ "triangles": 42526,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 18.181,
+ "thinResidueShare": 0.01017,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 1787.4,
+ "prunedMm3": 0.0,
+ "seconds": 17.4,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/farm.stl",
+ "bytes": 2126384,
+ "ok": true
+}

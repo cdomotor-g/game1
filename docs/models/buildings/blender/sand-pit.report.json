@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1717.6,
+ "overhangAreaMm2": 1.56,
+ "overhangShare": 0.00163,
+ "worstLeanDeg": 78.5,
+ "overhangSpots": [
+  [
+   [
+    0,
+    -4,
+    4
+   ],
+   0.25
+  ],
+  [
+   [
+    0,
+    2,
+    4
+   ],
+   0.22
+  ],
+  [
+   [
+    -6,
+    -4,
+    4
+   ],
+   0.18
+  ],
+  [
+   [
+    -6,
+    2,
+    4
+   ],
+   0.18
+  ],
+  [
+   [
+    -8,
+    2,
+    4
+   ],
+   0.17
+  ],
+  [
+   [
+    -8,
+    -6,
+    4
+   ],
+   0.13
+  ],
+  [
+   [
+    2,
+    -6,
+    4
+   ],
+   0.13
+  ],
+  [
+   [
+    2,
+    2,
+    4
+   ],
+   0.11
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  11.09
+ ],
+ "heightMm": 11.09,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 41894,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 3.406,
+ "thinResidueShare": 0.0079,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 431.0,
+ "prunedMm3": 0.0,
+ "seconds": 16.6,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/sand-pit.stl",
+ "bytes": 2094784,
+ "ok": true
+}

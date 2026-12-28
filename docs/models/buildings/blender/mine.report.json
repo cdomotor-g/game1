@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1552.7,
+ "overhangAreaMm2": 0.82,
+ "overhangShare": 0.00093,
+ "worstLeanDeg": 90.0,
+ "overhangSpots": [
+  [
+   [
+    -10,
+    -6,
+    4
+   ],
+   0.14
+  ],
+  [
+   [
+    -10,
+    -8,
+    4
+   ],
+   0.14
+  ],
+  [
+   [
+    -10,
+    -8,
+    8
+   ],
+   0.13
+  ],
+  [
+   [
+    -10,
+    -6,
+    8
+   ],
+   0.13
+  ],
+  [
+   [
+    -8,
+    -8,
+    4
+   ],
+   0.07
+  ],
+  [
+   [
+    -8,
+    -6,
+    4
+   ],
+   0.06
+  ],
+  [
+   [
+    -8,
+    -8,
+    8
+   ],
+   0.06
+  ],
+  [
+   [
+    -8,
+    -6,
+    8
+   ],
+   0.06
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  10.5
+ ],
+ "heightMm": 10.5,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 39652,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 5.424,
+ "thinResidueShare": 0.02092,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 259.2,
+ "prunedMm3": 0.0,
+ "seconds": 5.0,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/mine.stl",
+ "bytes": 1982684,
+ "ok": true
+}

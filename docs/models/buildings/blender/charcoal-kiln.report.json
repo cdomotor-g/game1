@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 1772.0,
+ "overhangAreaMm2": 2.79,
+ "overhangShare": 0.00275,
+ "worstLeanDeg": 87.1,
+ "overhangSpots": [
+  [
+   [
+    -4,
+    2,
+    4
+   ],
+   0.38
+  ],
+  [
+   [
+    2,
+    -4,
+    4
+   ],
+   0.37
+  ],
+  [
+   [
+    2,
+    2,
+    4
+   ],
+   0.37
+  ],
+  [
+   [
+    -4,
+    -4,
+    4
+   ],
+   0.37
+  ],
+  [
+   [
+    2,
+    0,
+    4
+   ],
+   0.22
+  ],
+  [
+   [
+    -4,
+    -2,
+    4
+   ],
+   0.21
+  ],
+  [
+   [
+    2,
+    -2,
+    4
+   ],
+   0.19
+  ],
+  [
+   [
+    -4,
+    0,
+    4
+   ],
+   0.19
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  18.74,
+  11.9
+ ],
+ "heightMm": 11.9,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.028,
+ "triangles": 40882,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 4.614,
+ "thinResidueShare": 0.0095,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 485.9,
+ "prunedMm3": 0.0,
+ "seconds": 9.2,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/charcoal-kiln.stl",
+ "bytes": 2044184,
+ "ok": true
+}
