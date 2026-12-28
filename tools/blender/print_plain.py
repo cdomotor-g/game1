@@ -189,6 +189,28 @@ def hip_long(xr, zr, ridge, eave, peak, n=5, thick=0.16):
     return o
 
 
+def slot(face, at, wall, w, h0, h1, point=0.0, deep=0.5):
+    """A window as a plain pointed hollow, with no frame: for a building so big that a frame would be thinner than the printer makes."""
+    return opening(face, at, wall, w, h0, h1, frame=0.0, out_=0.0, deep=deep, point=point)[1]
+
+
+def spoke(c, deg, w, poly, cut=False):
+    """A fin standing out from the middle `c` = (gx, gz) of a round end, `deg` round from straight back: poly is [(out from the middle, h), ...]."""
+    t = math.radians(deg)
+    n, d = (math.cos(t), math.sin(t)), (math.sin(t), -math.cos(t))
+    a0, r0 = c[0] * d[0] + c[1] * d[1], c[0] * n[0] + c[1] * n[1]
+    return {"name": "spoke", "facing": list(n), "z": [r0 - w / 2, r0 + w / 2], "poly": [(a0 + p, h) for p, h in poly], "cut": cut}
+
+
+def spire(x, z, r, h0, h1, tip=0.3, sides=8):
+    return drum(x, z, r, tip, h0, h1, sides=sides)
+
+
+def pinnacle(x, z, r, h0, h1, h2):
+    """A square shaft from h0 to h1 with a pointed cap to h2."""
+    return [box(x - r, x + r, z - r, z + r, h0, h1), drum(x, z, r * 1.15, 0.2, h1, h2, sides=4)]
+
+
 def logs(axis, rng, a, r, rows):
     """A pile of logs: rows of so many, the lowest first."""
     o = []
@@ -599,5 +621,35 @@ PLAIN = {
                   + [prism(ax, (sd * 1.35 - 0.2, sd * 1.35 + 0.2), [(e * 1.3, 2.45), (e * 0.45, 3.3), (e * 0.45, 3.5), (e * 1.3, 3.5)]) for ax in "xz" for sd in (-1, 1) for e in (-1, 1)]       # braces: less to bridge from column to column
                   + [drum(0, 0, 0.62, 0.58, 0.7, 1.6, sides=7), drum(0, 0, 0.58, 0.26, 1.6, 2.75, sides=7)]                                       # the standing stone
                   + [drum(0.1, 1.15, 0.34, 0.42, 0.7, 1.05), drum(0.1, 1.15, 0.2, 0.26, 0.9, 1.3, cut=True)],
+    },
+    "cathedral-stone": {                                       # four hexes; 1 m of the model is under 1 mm here, so windows are hollows and the flying buttresses are solid fins
+        "leave": ALL,
+        "solids": gable("z", 3.6, (-10.0, 13.9), 10.3, 15.5, over=0.45, end=0.0, n=5)                                                                       # nave and choir
+                  + [drum(0, -10, 3.6, 3.6, -0.3, 10.2), drum(0, -10, 4.1, 0.5, 9.95, 15.4), drum(0, -10, 0.42, 0.2, 15.0, 17.0)]                                                                              # its round end
+                  + [p for s in (-1, 1) for p in (box(*sorted((s * 3, s * 7.4)), -10, 10, -0.3, 4.5), prism("z", (-10, 10), [(s * 3, 4.2), (s * 7.75, 4.2), (s * 7.75, 4.65), (s * 3.4, 7.0), (s * 3, 7.0)]))]                      # aisles
+                  + [drum(0, -10, 7.4, 7.4, -0.3, 4.4), drum(0, -10, 7.75, 7.75, 4.2, 4.65), drum(0, -10, 7.75, 3.4, 4.65, 7.0)]                                        # the walk round the back
+                  + [p for x, z in ((0, -17.0), (-6.1, -14.2), (6.1, -14.2)) for p in (drum(x, z, 1.75, 1.75, -0.3, 3.2, sides=8), drum(x, z, 2.0, 0.25, 3.0, 5.3, sides=8))]      # chapels
+                  + gable("x", 3.35, (-12.1, 12.1), 10.4, 15.4, over=0.4, end=0.25, n=5, at=-3.5)                                                                                              # transepts
+                  + [p for s in (-1, 1) for z in (-6.85, -0.15) for p in pinnacle(s * 12.0, z, 0.55, -0.3, 11.0, 13.0)]
+                  + [slot(f, -3.5 + e * 0.95, 12.1, 0.95, 1.8, 6.0, 0.8) for f in ("+x", "-x") for e in (-1, 1)] + [bar("x", sorted((s * 11.5, s * 13)), -3.5, 9.3, 1.25, cut=True) for s in (-1, 1)]
+                  + [p for s in (-1, 1) for p in (box(*sorted((s * 11.4, s * 12.0)), -3.68, -3.32, 8, 10.6), box(*sorted((s * 11.4, s * 12.0)), -4.8, -2.2, 9.12, 9.48))]
+                  + [slot(f, s * 9.7, w, 0.95, 1.8, 6.0, 0.8) for s in (-1, 1) for f, w in (("+z", -0.15), ("-z", 6.85))]
+                  + [box(-2.05, 2.05, -5.55, -1.45, 8, 19.0), box(-2.3, 2.3, -5.8, -1.2, 18.6, 19.1), spire(0, -3.5, 1.9, 19.1, 27.6)] + [p for x in (-1.85, 1.85) for z in (-5.35, -1.65) for p in pinnacle(x, z, 0.42, 18.8, 19.7, 21.4)]
+                  + [slot(f, a + e * 0.75, w, 0.8, 16.2, 17.6, 0.6) for f, a, w in (("+z", 0, -1.45), ("-z", 0, 5.55), ("+x", -3.5, 2.05), ("-x", -3.5, 2.05)) for e in (-1, 1)]                                                       # the crossing tower
+                  + [p for s in (-1, 1) for z in (3.2, 6.4) for p in [prism("z", (z - 0.4, z + 0.4), [(s * 3, -0.3), (s * 7.9, -0.3), (s * 7.9, 8.3), (s * 3.4, 9.5), (s * 3, 9.5)])] + pinnacle(s * 7.4, z, 0.5, 8, 9.2, 11.2)]
+                  + [p for d in (-90, -57, -20, 20, 57, 90) for p in [spoke((0, -10), d, 0.8, [(3, -0.3), (7.9, -0.3), (7.9, 7.4), (3.4, 9.5), (3, 9.5)])]
+                     + pinnacle(7.4 * math.sin(math.radians(d)), -10 - 7.4 * math.cos(math.radians(d)), 0.5, 6.8, 8.4, 10.4)]                                                                          # buttresses
+                  + [slot(f, z, 7.4, 0.95, 1.3, 3.0, 0.7) for f in ("+x", "-x") for z in (1.5, 4.8, 7.9, -8.5)] + [slot(f, z, 3.6, 0.95, 7.5, 8.9, 0.6) for f in ("+x", "-x") for z in (1.5, 4.8, 7.9, -8.5)]
+                  + [spoke((0, -10), d, 0.95, [(r, h0), (r + 2, h0), (r + 2, h1), (r, h1)], cut=True) for d in (-38, 0, 38) for r, h0, h1 in ((3.1, 7.6, 9.3),)] + [spoke((0, -10), d, 0.95, [(6.9, 1.3), (8.5, 1.3), (8.5, 3.5), (6.9, 3.5)], cut=True) for d in (-74, 74)]
+                  + [slot("-z", 0, 18.75, 0.85, 1.0, 2.0, 0.5)]
+                  + [p for s in (-1, 1) for p in [box(s * 4.85 - 2.5, s * 4.85 + 2.5, 9.35, 14.4, -0.3, 19.6), box(s * 4.85 - 2.7, s * 4.85 + 2.7, 9.15, 14.6, 19.3, 20.0), spire(s * 4.85, 11.88, 2.1, 20.0, 31.0)]
+                     + [box(s * 4.85 + e * 2.3 - 0.45, s * 4.85 + e * 2.3 + 0.45, 11.88 + g * 2.35 - 0.45, 11.88 + g * 2.35 + 0.45, -0.3, 19.6) for e in (-1, 1) for g in (-1, 1)]
+                     + [box(s * 4.85 - 2.62, s * 4.85 + 2.62, 9.23, 14.52, h, h + 0.45) for h in (6.1, 13.0)]
+                     + [q for e in (-1, 1) for g in (-1, 1) for q in pinnacle(s * 4.85 + e * 2.15, 11.88 + g * 2.15, 0.5, 19.8, 20.9, 22.9)]]                                                                                     # the two west towers
+                  + [slot(f, a + e * 0.85, w, 0.9, h0, h1, 0.8, deep=0.6) for s in (-1, 1) for f, a, w in (("+z", s * 4.85, 14.4), ("-z", s * 4.85, -9.35), ("+x" if s > 0 else "-x", 11.88, 7.35), ("-x" if s > 0 else "+x", 11.88, -2.35))
+                     for h0, h1 in ((7.4, 9.0), (10.2, 11.8), (14.2, 17.6)) for e in (-1, 1) if not (h0 < 14 and (f == "-z" or w < 0))] + [slot(f, a, w, 1.0, 1.6, 4.6, 0.8, deep=0.6) for s in (-1, 1) for f, a, w in (("+z", s * 4.85, 14.4), ("+x" if s > 0 else "-x", 11.88, 7.35))]
+                  + [prism("z", (13.0, 14.35), [(-2.4, -0.3), (2.4, -0.3), (2.4, 13.0), (0, 15.9), (-2.4, 13.0)]), prism("z", (13.9, 14.95), [(-2.3, -0.3), (2.3, -0.3), (2.3, 4.0), (0, 7.0), (-2.3, 4.0)])]
+                  + [slot("+z", 0, 14.95, 3.2, 0.0, 3.3, 1.9, deep=0.5), slot("+z", 0, 14.95, 2.1, 0.0, 3.0, 1.3, deep=1.1), box(-0.3, 0.3, 13.7, 14.5, -0.3, 4.4)]                                                               # the west door
+                  + [bar("z", (13.8, 15.2), 0, 9.6, 1.75, cut=True), bar("z", (13.4, 14.3), 0, 9.6, 0.5)] + [p for p in (box(-0.2, 0.2, 13.4, 14.25, 7.8, 11.4), box(-1.8, 1.8, 13.4, 14.25, 9.4, 9.8))] + [box(-3.2, 3.2, 14.5, 15.5, -0.3, 0.25)],
     },
 }

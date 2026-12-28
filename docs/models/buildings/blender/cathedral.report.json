@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 8149.2,
+ "overhangAreaMm2": 0.12,
+ "overhangShare": 3e-05,
+ "worstLeanDeg": 68.0,
+ "overhangSpots": [
+  [
+   [
+    10,
+    -4,
+    10
+   ],
+   0.04
+  ],
+  [
+   [
+    16,
+    -6,
+    10
+   ],
+   0.03
+  ],
+  [
+   [
+    16,
+    -4,
+    20
+   ],
+   0.02
+  ],
+  [
+   [
+    -2,
+    -2,
+    20
+   ],
+   0.01
+  ],
+  [
+   [
+    12,
+    -14,
+    14
+   ],
+   0.01
+  ],
+  [
+   [
+    -2,
+    -10,
+    8
+   ],
+   0.01
+  ],
+  [
+   [
+    8,
+    -12,
+    20
+   ],
+   0.0
+  ],
+  [
+   [
+    12,
+    -12,
+    22
+   ],
+   0.0
+  ]
+ ],
+ "sizeMm": [
+  39.53,
+  32.19,
+  32.69
+ ],
+ "heightMm": 32.69,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 43628,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 92.386,
+ "thinResidueShare": 0.01653,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 5589.1,
+ "prunedMm3": 0.002,
+ "seconds": 85.2,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/blender/cathedral.stl",
+ "bytes": 2181484,
+ "ok": true
+}
