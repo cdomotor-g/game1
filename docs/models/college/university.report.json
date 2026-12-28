@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3456.0,
+ "overhangAreaMm2": 0.79,
+ "overhangShare": 0.00043,
+ "worstLeanDeg": 89.8,
+ "overhangSpots": [
+  [
+   [
+    -4,
+    6,
+    6
+   ],
+   0.07
+  ],
+  [
+   [
+    6,
+    6,
+    6
+   ],
+   0.07
+  ],
+  [
+   [
+    -4,
+    8,
+    12
+   ],
+   0.06
+  ],
+  [
+   [
+    -2,
+    6,
+    8
+   ],
+   0.06
+  ],
+  [
+   [
+    -8,
+    6,
+    6
+   ],
+   0.06
+  ],
+  [
+   [
+    -2,
+    4,
+    8
+   ],
+   0.05
+  ],
+  [
+   [
+    2,
+    8,
+    12
+   ],
+   0.04
+  ],
+  [
+   [
+    2,
+    6,
+    6
+   ],
+   0.04
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  32.19,
+  19.59
+ ],
+ "heightMm": 19.59,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.073,
+ "triangles": 42982,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 32.267,
+ "thinResidueShare": 0.02114,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 1526.6,
+ "prunedMm3": 0.0,
+ "seconds": 16.7,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/college/university.stl",
+ "bytes": 2149184,
+ "ok": true
+}

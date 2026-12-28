@@ -89,6 +89,13 @@ What each material's surface is, and how big one brick, board or slate is, is `d
 
 The printed model has no texture: a player paints it, or does not.
 
+## The University and the Library
+
+`college/` holds both prints, each on its three-hex tile (32 by 32 mm; 20 and 22 mm tall). They stand apart from `buildings/` because the two are built but switched off for players. `tools/blender/college_print.py` draws them in plain shapes: weathervanes, glazing bars and louvres are left out, clock hands become a pin, and the open book on the dome is thickened. Nobody has printed them yet.
+
+![The University's print](college/university-sheet.jpg)
+![The Library's print](college/library-sheet.jpg)
+
 ## The middle castle
 
 `castle/` holds the print of the middle castle (P-121), at the town's scale (2.0875 mm to the metre): 103 mm square with its ditch and bank, and 54 mm to the top of its tall tower. It is scenery, so it has no tile. The flags, the portcullis and the drawbridge's chains are left off, being too thin, and the ditch is crossed by solid ground. It is made by `tools/blender/castle_print.py`. The rooms are not in it. Nobody has printed it yet.

@@ -5,8 +5,10 @@
 Drawn 27 Dec 2026 from a plain model with a hand-drawn finish, so the three views and the rooms agree with each
 other. No picture credits were used. Left to right: front, right side, back.
 
-**Status: outside modelled in the castle's own materials, waiting for the designer.** Nothing is in the game. The drawings
-above were not approved for their look (*"The style/look of these is different to everything we have already"*, 27 Dec 2026).
+**Status: built, switched off.** *"Build both like this"*, the designer, 29 Dec 2026, of the outside modelled in the castle's own
+materials. The outside, the rooms and the books, the letter, the map, the scroll and the cyclops's book are made; no player meets them until the designer says so
+(`world.college.live` in `data/components.json`; `?college=on` shows them on one page). The print is in
+[docs/models/college](../../models/college/). The drawings above were not approved for their look (*"The style/look of these is different to everything we have already"*, 27 Dec 2026).
 They still hold for the plan, the rooms and what stands where; the look is the model's, below.
 
 Age: established. Added for the University's books and in daily use for fifty years, long enough for its copper dome to go green.
@@ -25,9 +27,9 @@ Cyclops* (P-123), is on a stand here too, and prints from here the same way.
 | | |
 | --- | --- |
 | What it does in the rules | Nothing yet. Keeping copies of studies (P-42) is proposed, not adopted, and stays a separate choice. |
-| Cost, a first guess | 8 stone, 4 lumber, 3 glass, 3 copper, 3 parchment; 22 build points; tier 3. |
+| Cost, a first guess | 8 stone, 4 lumber, 3 glass, 3 copper, 3 parchment; 24 build points; tier 3. |
 | Workers | 1, the copyist, with the rules. None before. |
-| Tile | Worked out by the game from the build points and the yard, never typed here. |
+| Tile | Worked out by the game from the build points and the yard, never typed here: three hexes. |
 
 ## Floor plan
 

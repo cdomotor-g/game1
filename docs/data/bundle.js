@@ -68057,7 +68057,7 @@ window.GAME_DATA = {
         ],
         "buildPoints": 24,
         "minRounds": 2,
-        "yard": "walls",
+        "yard": "yard",
         "workerSlots": 1,
         "sign": {
           "mark": "telescope",
@@ -68075,13 +68075,13 @@ window.GAME_DATA = {
               "part": "hall",
               "at": [
                 0,
-                0
+                0.05
               ],
               "size": [
-                9.6,
-                10.2
+                6.8,
+                7.1
               ],
-              "turn": 0,
+              "turn": 180,
               "front": "gable",
               "mat": "stone",
               "roofMat": "slate",
@@ -68121,12 +68121,12 @@ window.GAME_DATA = {
             "qty": 3
           }
         ],
-        "buildPoints": 22,
+        "buildPoints": 24,
         "minRounds": 2,
-        "yard": "walls",
+        "yard": "yard",
         "workerSlots": 1,
         "sign": {
-          "mark": "telescope",
+          "mark": "scroll",
           "wash": "slate",
           "scale": 0.64,
           "at": [
@@ -68140,18 +68140,34 @@ window.GAME_DATA = {
             {
               "part": "hall",
               "at": [
-                0,
-                0
+                -0.2,
+                0.21
               ],
               "size": [
-                9.6,
-                10.2
+                5.5,
+                8.2
               ],
-              "turn": 0,
+              "turn": 180,
               "front": "gable",
               "mat": "stone",
               "roofMat": "slate",
               "doors": 1,
+              "windows": 2
+            },
+            {
+              "part": "hall",
+              "at": [
+                -0.2,
+                -0.4
+              ],
+              "size": [
+                10.4,
+                2.8
+              ],
+              "turn": 180,
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 0,
               "windows": 2
             }
           ]
@@ -68169,12 +68185,12 @@ window.GAME_DATA = {
           7.1
         ],
         "onto": [
-          -4.8,
-          4.8,
-          -5.1,
-          5.1
+          -3.71,
+          3.71,
+          -4.06,
+          3.6
         ],
-        "turn": 0,
+        "turn": 180,
         "moves": {
           "vane": {
             "swayDeg": 25,
@@ -68192,12 +68208,12 @@ window.GAME_DATA = {
           7.1
         ],
         "onto": [
-          -5.4,
-          5.4,
-          -5.1,
-          5.1
+          -5.46,
+          5.06,
+          -4.29,
+          4.31
         ],
-        "turn": 0
+        "turn": 180
       }
     }
   },

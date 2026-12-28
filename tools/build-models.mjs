@@ -44,7 +44,11 @@ const BF = sandbox.BuildingForm;
 
 const kit = read('data/components.json').buildingModel;
 const buildings = read('data/buildings.json').buildings;
-const subjects = new Map(tileSubjects(ROOT).map((s) => [s.id, s]));
+/* --print-base also answers for the University and the Library, which wait in data/college.json while they are switched off */
+const wantId = process.argv[process.argv.indexOf('--print-base') + 1], college = read('data/college.json');
+const waiting = process.argv.includes('--print-base') && !buildings.some((b) => b.id === wantId) ? college.buildings.filter((b) => b.id === wantId) : [];
+if (waiting.length) { buildings.push(...waiting); Object.assign(kit.heroes.models, college.heroes); }
+const subjects = new Map(tileSubjects(ROOT, waiting).map((s) => [s.id, s]));
 const hexMm = worldHexMm(ROOT).mm;
 const mmPerM = hexMm / kit.cellM;
 const OUT = join(ROOT, 'docs/models/buildings');
