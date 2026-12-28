@@ -4,6 +4,21 @@ A model waits here until the designer approves it. `living-test-villager-colab.g
 (the designer, 25 Dec 2026: "This will do. Put him in"): the same file is
 `assets/models/quaternius-universal-people/corin-vale.glb`. The others are earlier rounds and tests, not in the game.
 
+## theseus.glb: staged, not in the game (29 Dec 2026)
+
+Theseus, built on `ranger-man` by `build_theseus.py` from his approved sheet (`docs/art/sheets/character-theseus.md`). 31,910 triangles, 2.79 MB, 65 bones,
+seven clips. Photographed in a private copy of the running game with `tools/nobrowser/hero-proof.cjs`, 1.78 m tall (`heightM`), with the thread and without it;
+not tried on a phone or in a real browser. He goes in only when the designer has seen the pictures and said so.
+
+**The ball of thread** is the node `Theseus_Thread`. `"carries": { "thread": "Theseus_Thread" }` in his `personModel.heroes.models` entry keeps it off him, with
+data alone. Leave `carries` out and it hangs at his belt. Changing that during a game, when Ariadne's card is played, needs a small change in
+`docs/js/townlife.js` (`wearHero` takes a carried piece off the figure, or puts it in the hand; it has no "on the belt").
+
+Still off: his curls are chunkier than the sheet's; the cloak falls fuller over his left arm; running, a speck of cuff and of the
+tunic's hem shows through the cloak from behind for a moment; kneeling, the tunic's hem touches the ground.
+
+**Licence.** The body, head and clips are CC0 (Quaternius); everything else was made in this repository.
+
 ## telemachus.glb: in the game (27 Dec 2026)
 
 Telemachus (CHR-15), built on `ranger-man` by `build_telemachus.py` from his approved sheet. 32,701 triangles, 2.73 MB, 65 bones, seven clips. Approved

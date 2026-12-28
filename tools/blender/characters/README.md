@@ -109,6 +109,9 @@ What is there to reuse:
 | `telemachus_head.py` | A young, clean-shaven face; short thick curls over the forehead and ears |
 | `telemachus_cloth.py` | `Cape`: cloth over **one** shoulder and arm, a fall in front and one behind; `clear` (pushes it outside what is under it in every movement), `press` (flattens it under a pack), `of` (does the same for any finished garment) |
 | `telemachus_paint.py`, `build_telemachus.py` | A big pack on two straps with a flap and buckle, a scarf wound round the neck, loose trousers gathered over shin wraps, laced boots, a shirt's tail, a seam round the shoulder |
+| `theseus_head.py` | Tight ringlets close to the head (`Ringlets`), over a thick dark scalp; a tanned, clean-shaven, determined face |
+| `theseus_cloth.py` | `Mantle`: a cloak closed all round under one brooch, across the chest, over an arm and down behind |
+| `theseus_paint.py`, `build_theseus.py` | A tunic to the knee with a key pattern round its hem, a round neck with a woven band, laced sandals with straps up the calf, an old bronze sword, a brooch, a ball of thread as its own piece; `covered` (drops cloth nobody can see), a throat that meets the chest with no step |
 | `measure_body.py`, `preview_person.py`, `check_person.py`, `picture_sheet.py` | As they are, for anybody. `preview_person.py` hides the back of a one-sided material, as the game does |
 
 ### 5. Check it, then look at it
@@ -192,7 +195,7 @@ Each is new work for the next person who needs it. Put what you learn back on th
 | **Sandals, bare feet** | Made: laced sandals (`athena_goddess_body.py`), plain bare feet with toes and nails (`odysseus_body.py`) |
 | **Fur, goatskin** | A swatch exists (`docs/art/swatches/fur.png`). On a person, try solid tufts at the edge first; cards failed for hair |
 | **A pack** | Made (`build_telemachus.py`). See *A pack, a scarf and a cloak over one shoulder* below |
-| **Rope belt, pouch, brooch** | A leather belt, a sheathed sword and a coil of rope are made (`build_odysseus.py`). Pouch and brooch: small and new |
+| **Rope belt, pouch, brooch** | A leather belt, a sheathed sword and a coil of rope are made (`build_odysseus.py`), and a round brooch (`build_theseus.py`). Pouch: small and new |
 | **A spear or anything longer than a staff** | Works like the staff. Look at its foot against the ground, and at doorways |
 | **Dwarf, elf, orc, halfling** | The game reshapes ears, tusks and build on the pack's own face. Not tried on a repainted one |
 
@@ -265,6 +268,17 @@ Each is new work for the next person who needs it. Put what you learn back on th
 - **Where a separate sleeve meets the shirt** the line is ragged close up in the game. A narrow sewn band round the shoulder (`armhole`) covers it.
 - **Boots from the pack have loose rings and buckles** at the ankle. Drop those small pieces before lacing a new shaft, or a dark band shows behind.
 - **Tousled curls**: thick locks with a short tight wave, laid short of the shoulder. Thin loose ends read as wire.
+
+## A pinned cloak, ringlets and a bare throat: what Theseus taught
+
+- **A cloak pinned at one shoulder is a closed ring**, starting and ending under the brooch (`Mantle`), laid over everything under it, the rolled cuffs too. A
+  cuff left out of that list came out through the cloak in the jog.
+- **Drop the cloth the cloak always covers** (`covered`), but never within 5 cm of the cloak's edge: closer, he can be seen into.
+- **A lining copies its outside** (`turned_up`): each point of the cloth turned up inside the hem takes the weights of the point it lies behind. Weighted by itself it came out through the hem in the walk.
+- **Ringlets need a dark scalp.** Tight curls always leave gaps. A cap 8 mm thick in the shadow colour turns the gaps into depth; in the hair's own colour it reads as a bald patch.
+- **A bare throat**: the head's neck has an open lower edge. Lay that edge on the chest, then carry it on down out of sight. The line at the base of the neck goes.
+- **Follow the neck for the tunic's edge** (`edge`): measure round the throat and lay the collar 5 mm off it. A round guessed at stands off like a bowl.
+- **Age is paint.** Fade, dust and a frayed edge go in the picture (`theseus_paint.py`), never in the shape, and have to read at game distance.
 
 ## How Corin got here
 
