@@ -37,7 +37,7 @@ build, kept in `assets/models/` (README there says where each came from):
 | Boar, pig, anything low and heavy | `quaternius-farm/glTF/Pig.gltf` (24 bones) | Idle, Walk, Run, Jump, Death |
 | Deer, horse, bull, fox | the matching file in `quaternius-animals/glTF/` | as the wolf's |
 | Anything that stands like a person (a wight, a troll) | `quaternius-universal-people/peasant-man.glb` (65 bones; meshes removed) | Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Sword_Attack and more; add `Hit` and `Death`. Wired in with `"fit": "height"` and a clip map |
-| Nothing near (the Ash Drake, legless) | its own spine chain, about 14 bones, with `Torso` and `Head` named | all its own (`../briefs/monster-2-forge-wight-barrow-troll-ash-drake.md`) |
+| Nothing near (the Ash Drake, legless) | its own spine chain, 18 bones, with `Torso` and `Head` named | all its own (`../briefs/monster-2-forge-wight-barrow-troll-ash-drake.md`) |
 
 - **Keep the skeleton exactly**: every bone, its name and its rest pose. The game finds the
   bones `Torso` (the embers and smoke ride it) and `Head` by name.
@@ -167,6 +167,27 @@ him in the running game.
 **He is in the game** as `minotaur` (MON-21). After a rebuild, look at the pictures, then copy `staged/minotaur.glb` over
 `docs/world/models/animals/minotaur.glb`. He belongs to no campaign, because the Labyrinth has none yet, and he is `unique`, so by Law 11.2.5 no
 ordinary roll on the road deals him: a hero meets him only when a quest, a campaign card or an event card names him.
+
+## The Ash Drake: no legs, all spine (staged, not in the game)
+
+Sheet and spec: `docs/art/sheets/monster-ash-drake.md`. `build_ash_drake.py` grows him with `sculpt.py`, lays his slabs along his own cracks so
+the skin bends where the stone would, paints him and writes the file; `ash_drake_moves.py` holds his 18 bones and his five moves (`Idle`,
+`Slither`, `Attack`, `Hit`, `Death`). His belly stays on the ground: only the neck and head lift to strike, and the far end holds still while they do.
+Python needs `bpy`, `numpy` and `pillow`.
+
+    ~/bv/bin/python tools/blender/bpy_run.py tools/blender/monsters/build_ash_drake.py -- --work DIR
+
+It writes `staged/ash-drake.glb` in under a minute: 5,610 triangles, 635 KB, one skin, with a glow map of its own. `preview_ash_drake.py`
+draws the stills beside the sheet and the film; how to run it is at its top. Contact sheet: `previews/ash-drake-contact-sheet.png`.
+
+Measured in every frame of every move: no triangle folds over, the skin never stretches past 1.5 times (1.7 at the corner of the open mouth), and
+nothing sinks more than 1.2 cm into the ground. One slither carries him 1.997 m, which is his stride. An empty called `smoke_point` marks his nostrils.
+Known and small: from dead ahead his eyes show only as slivers, and his tail lies in a smaller curl than the front drawing's.
+His glow stays lit when he dies, because bones cannot dim a glow: the game has to.
+
+**He is switched off**: `ash-drake` (MON-02) has no `figure` in `data/monsters.json`, so he still stands as his card. To put him in, once the designer says so,
+copy `staged/ash-drake.glb` to `docs/world/models/animals/` and follow the steps below with
+`"clips": { "walk": "Slither", "run": "Slither", "graze": "Idle", "attack": "Attack", "hit": "Hit" }`.
 
 ## Wire it in (only after the designer approves the previews)
 
