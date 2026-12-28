@@ -1445,7 +1445,7 @@
     gaze = room.gaze({ show: what === 'book' ? 'log' : null, done: () => { gaze = null; view.hold(false); } });
   }
   /* the University and the Library (docs/js/college.js, data/college.json; switched off, ?college=on shows them): what is in reach is worked where you stand, on a card at the foot of the screen */
-  function atCollege(here) { const room = view.hall(); if (!room || !room.act) return; hide(); room.act(here, { read: (book) => { view.you.keys.clear(); reader.open(book); }, atlas: () => atlasSheet.open(), sound: (s) => Looks.sound(s) }); }
+  function atCollege(here) { const room = view.hall(); if (!room || !room.act) return; hide(); room.act(here, { read: (book) => { view.you.keys.clear(); reader.open(book); }, atlas: atlasSheet.ready() ? () => atlasSheet.open() : null, sound: (s) => Looks.sound(s) }); }
   /* ---- the castle beside the village (docs/js/castle.js draws it, docs/js/keep.js plays it, data/castle.json is its words; P-121, switched off) */
   let inCastle = false;
   const keepNow = () => Keep.view(t, me);

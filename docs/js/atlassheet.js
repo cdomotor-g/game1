@@ -362,7 +362,7 @@
     function open() { if (!hero() || !at()) return; if (ctx.onOpen) ctx.onOpen(); isOpen = true; view = null; sheet.style.display = 'block'; draw(); }
     function toggle() { if (isOpen) close(); else open(); }
 
-    return { render, open, close, toggle, isOpen: () => isOpen, key: spec.key, el: sheet, pick: (id) => { picked = id; view = null; draw(); }, frame: (f) => { framing = f; view = null; draw(); } };
+    return { render, open, close, toggle, isOpen: () => isOpen, ready: () => !!(hero() && at()), key: spec.key, el: sheet, pick: (id) => { picked = id; view = null; draw(); }, frame: (f) => { framing = f; view = null; draw(); } };
   }
 
   global.AtlasSheet = { mount };
