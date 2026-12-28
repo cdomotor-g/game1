@@ -168,12 +168,12 @@
           (m.special ? `<p class="key"><b>The card says:</b> ${esc(m.special)} <span title="The online game cannot read a rule written only in words yet (R-162)">(not yet played online)</span></p>` : '') +
           fold() + '</div></div>';
       } else if (h.fought) {
-        const f = h.fought, maze = f.site === 'maze', E = maze ? MAZE_ENDS : ENDS, w = maze ? D.raw.labyrinth.minotaur.words : {}, [head, body] = (E[f.how] || E.left)(f.name, f, { ...w, run: (w.run || '').replace('{hero}', h.name), fall: (w.fall || '').replace('{hero}', h.name) }).map((x) => x.replace(/\b([Tt]he) The /g, '$1 '));
+        const f = h.fought, maze = f.site === 'maze', E = maze ? MAZE_ENDS : ENDS, w = maze ? D.raw.labyrinth.minotaur.words : {}, [head, body] = (E[f.how] || E.left)(f.name, f, { ...w, run: (w.run || '').replace('{hero}', h.name), fall: (w.fall || '').replace('{hero}', h.name) });
         html = `${close1}<div class="pbody bs-wrap"><div class="bs-plate" style="${art(f.monster ? `monster-${f.monster}` : null)};color:${ink.red}" title="${esc(f.name)}"></div><div>` +
           `<div class="bs-kicker">the battle is over · round ${f.round} · ${f.exchanges} exchange${f.exchanges === 1 ? '' : 's'}</div><div class="bs-end">${esc(head)}</div><p>${esc(body)}</p>` +
           rollHtml(f.roll, f.name, false) + `<p><button class="go" id="bs-done">Back to the world</button></p></div></div>`;
       } else return close();
-      sheet.innerHTML = html;
+      sheet.innerHTML = html.replace(/\b([Tt]he) The /g, '$1 ');   // five cards are named with their The: The Minotaur, The Sirens
       sheet.querySelector('#bs-close').onclick = close;
       const done = sheet.querySelector('#bs-done'); if (done) done.onclick = close;
       for (const b of sheet.querySelectorAll('[data-bs]')) b.onclick = () => act(b.dataset.bs);
