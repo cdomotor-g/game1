@@ -5,7 +5,15 @@
 Drawn 27 Dec 2026 from a plain model with a hand-drawn finish, so the three views and the rooms agree with each
 other. No picture credits were used. Left to right: front, right side, back.
 
-**Status: drawn, waiting for the designer.** Nothing is built and nothing is in the game.
+**Status: outside modelled in the castle's own materials, waiting for the designer.** Nothing is in the game. The drawings
+above were not approved for their look (*"The style/look of these is different to everything we have already"*, 27 Dec 2026).
+They still hold for the plan, the rooms and what stands where; the look is the model's, below.
+
+Age: old. The town's first school, as old as the castle and in use for generations: moss at the foot, dark rain streaks under the ledges.
+
+![The university modelled: front corner, front, back corner and close up](university-rooms/modelled-outside.jpg)
+
+Made by `tools/blender/build_university.py` with `tools/blender/college_kit.py`; pictures by `tools/blender/preview_look.py`.
 
 ![The university from the air](university-rooms/from-the-air.jpg)
 

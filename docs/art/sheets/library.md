@@ -5,7 +5,15 @@
 Drawn 27 Dec 2026 from a plain model with a hand-drawn finish, so the three views and the rooms agree with each
 other. No picture credits were used. Left to right: front, right side, back.
 
-**Status: drawn, waiting for the designer.** Nothing is built and nothing is in the game.
+**Status: outside modelled in the castle's own materials, waiting for the designer.** Nothing is in the game. The drawings
+above were not approved for their look (*"The style/look of these is different to everything we have already"*, 27 Dec 2026).
+They still hold for the plan, the rooms and what stands where; the look is the model's, below.
+
+Age: established. Added for the University's books and in daily use for fifty years, long enough for its copper dome to go green.
+
+![The library modelled: front corner, front, back corner and close up](library-rooms/modelled-outside.jpg)
+
+Made by `tools/blender/build_library.py` with `tools/blender/college_kit.py`; pictures by `tools/blender/preview_look.py`.
 
 ![The library from the air](library-rooms/from-the-air.jpg)
 
