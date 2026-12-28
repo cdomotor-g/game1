@@ -249,7 +249,8 @@
         for (const [n, up] of kit) up.remove(n);
         const sz = new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3());
         for (const [n, up] of kit) up.add(n);
-        gltf.scene.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material && o.material.map) o.material.map.anisotropy = 4; } });
+        global.BodyForm.sculpted(THREE, gltf.scene);
+        gltf.scene.traverse((o) => { if (o.isMesh && o.material && o.material.map) o.material.map.anisotropy = 4; });
         Object.assign(slot, { root: gltf.scene, clips: gltf.animations, size: sz, ready: true });
         const w = slot.wait; slot.wait = []; for (const f of w) f();
       }, undefined, () => { slot.failed = true; slot.wait = []; });
@@ -540,7 +541,7 @@
       const own = Hd.models[id].heightM;
       if (own) { p.legH *= own / p.H; p.H = own; f = Object.assign({}, f, { height: own }); }
       const scale = (f.height * Hd.height.of) / slot.size.y, bw = Math.sqrt(b);
-      const root = THREE.SkeletonUtils.clone(slot.root);
+      const root = global.BodyForm.oneSkeleton(THREE.SkeletonUtils.clone(slot.root));
       root.scale.set(scale * bw, scale, scale * bw);
       root.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.person = true; m.material = dyed(THREE, tinted(THREE, m.material, f, Hd), o.dress && o.dress.cloak, Hd); } });
       for (const c of [...g.children]) g.remove(c);

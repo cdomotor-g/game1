@@ -1409,7 +1409,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       heard.towns++;
       const place = (thing, at, data) => {
         const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label, of: data }, at.toward || c);
-        stage.add(cut.group); picks.push(...cut.pick);
+        stage.add(cut.group); cut.pick.forEach(clumps); picks.push(...cut.pick);
         return cut;
       };
       const owner = i === seat ? '' : `${t.seats[i].name}: `;
@@ -1620,7 +1620,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!castleAt) { if (castle) { castle.group.visible = false; castleGone(); } return; }
       if (!castle) castle = global.Castle.create(THREE, { ...(t.books && global.Library ? { C: global.Library.furnish(D.raw.castle), furniture: D.raw.library.spots.map((s) => ({ name: `put_${s.id}`, rooms: [s.room], make: (X) => global.Library.lectern(X, s, D.raw.castle.rooms.find((r) => r.id === s.room).floor) })) } : { C: D.raw.castle }), spec: w.castle, base: 'models/castle/', renderer, TownLife: global.TownLife, people: me().peopleId, weathered, phone: onPhone, onOutside: () => build() });
       castle.place(castleAt); castle.group.visible = true; castle.wear(landLook());
-      stage.add(castle.group); picks.push(...castle.picks);
+      stage.add(castle.group); castle.picks.forEach(clumps); picks.push(...castle.picks);
       castle.sync(global.Keep ? global.Keep.view(t, seat) : null);
       wayFrom(castleOut(0, 0, w.castle.site.gateM - 0.4), w.castle.site.pathWidthM);
     }
@@ -1701,7 +1701,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!mazeAt) { if (maze) maze.group.visible = false; return; }
       if (!maze) maze = global.Labyrinth.create(THREE, { D: D.raw.labyrinth, spec: w.labyrinth, base: 'models/labyrinth/', renderer, seed: t.seed, weathered, phone: onPhone, onOutside: () => build() });
       maze.place(mazeAt); maze.group.visible = true; maze.wear(landLook());
-      stage.add(maze.group); picks.push(...maze.picks);
+      stage.add(maze.group); maze.picks.forEach(clumps); picks.push(...maze.picks);
       wayFrom(mazeOut(0, 0, w.labyrinth.site.gateM), w.labyrinth.site.pathWidthM);
     }
     /** How far the gate's steps and porch lift you off the ground. */
@@ -1773,7 +1773,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const p = where[n];
         const cut = stand(look({ kind: 'building', id: b.id, label: D.name('building', b.id) }), { ...p, y: H(p.x, p.z) }, { kind: 'free', id: b.id, label: D.name('building', b.id) }, p.toward || c);
         heard.buildings.push({ id: b.id, x: p.x, z: p.z });
-        stage.add(cut.group); picks.push(...cut.pick);
+        stage.add(cut.group); cut.pick.forEach(clumps); picks.push(...cut.pick);
       });
     }
 
@@ -3252,6 +3252,33 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const hemiSky = new THREE.Color(), white = new THREE.Color(1, 1, 1), sunAt = new THREE.Vector3();
 
     const ray = new THREE.Raycaster();
+    /**
+     * A big sculpted piece under the crosshair (the castle is 38,000 triangles) is tried a clump of triangles at a time, each clump
+     * behind its own box, so a glance at it costs next to nothing: tried whole, eight times a second, it cost the big screen a tenth
+     * of its time. The answer is the same one.
+     */
+    const CLUMP = 64, clumped = new WeakSet(), whole = THREE.Mesh.prototype.raycast;
+    function clumps(m) {
+      const geo = m.geometry, pos = geo && geo.attributes.position, ix = geo && geo.index, n = ix ? ix.count : pos ? pos.count : 0;
+      if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh || clumped.has(m) || m.raycast !== whole || n < CLUMP * 3 * 32) return;
+      clumped.add(m);
+      const inv = new THREE.Matrix4(), here = new THREE.Ray(), at = new THREE.Vector3(); let boxes = null, of = '';
+      m.raycast = function (caster, hits) {
+        const g = this.geometry, p = g.attributes.position, now = `${g.uuid}|${p.version}`;
+        if (now !== of) {
+          of = now; boxes = [];
+          for (let i = 0; i < n; i += CLUMP * 3) { const b = new THREE.Box3(); for (let k = i; k < Math.min(n, i + CLUMP * 3); k++) b.expandByPoint(at.fromBufferAttribute(p, g.index ? g.index.getX(k) : k)); boxes.push(b); }
+        }
+        here.copy(caster.ray).applyMatrix4(inv.copy(this.matrixWorld).invert());
+        const { start, count } = g.drawRange;
+        for (let i = 0; i < boxes.length; i++) {
+          if (!here.intersectsBox(boxes[i])) continue;
+          const from = Math.max(start, i * CLUMP * 3), to = Math.min(start + count, n, (i + 1) * CLUMP * 3);
+          if (to > from) { g.drawRange.start = from; g.drawRange.count = to - from; whole.call(this, caster, hits); }
+        }
+        g.drawRange.start = start; g.drawRange.count = count;
+      };
+    }
     /** What the middle of the view rests on, within reach: { kind, id, uid } or null. */
     function inReach() {
       if (outing) return null;
@@ -3322,6 +3349,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
     }
 
+    let boards = [], boardsOf = -1, boardsAt = 0;
+    const boardAt = new THREE.Vector3();
     let last = performance.now();
     function frame(now) {
       watchFrames(now - last, now);
@@ -3392,7 +3421,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* and under the water with your submarine, the water's own light (docs/js/undersea.js) */
       if (along && along.drive && along.drive.water) along.drive.water(scene, { hemi, sun, light: dome.light * dome.lightScale, dome: dome.mesh });
       if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
-      for (const part of [stage, actors]) part.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
+      /* the name boards turn to you. They are looked for when something is stood or taken away, and four times a second, not in every frame: there are thousands of parts here and a board or two */
+      const stood = stage.children.length * 1e4 + actors.children.length;
+      if (stood !== boardsOf || now - boardsAt > 250) { boardsOf = stood; boardsAt = now; boards = []; for (const part of [stage, actors]) part.traverse((o) => { if (o.userData && o.userData.faceCamera) boards.push(o); }); }
+      for (const o of boards) { o.getWorldPosition(boardAt); o.lookAt(camera.position.x, boardAt.y, camera.position.z); }
       if (now - grandScan > 2000) { grandScan = now; for (const g of doorways()) { const p = g.position; if (Math.hypot(p.x - you.x, p.z - you.z) < R * 0.6) grandOf(g.userData.doorway.id, true); } }
       if (inside && inside.waitGrand && !inside.grand) {
         const gc = grandOf(inside.id, false);

@@ -151,6 +151,19 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   }
   check('far off, every body surface averages to within 24/255 of the grey it is drawn in', far.length === 0, far.join(', '));
 }
+{ // the sculpted bodies cost no more than they must: one skeleton a body, and a ball round each skin the renderer can leave out by (docs/js/bodyform.js)
+  const m = { exports: {} }; new Function('module', 'exports', readFileSync(join(ROOT, 'docs/world/vendor/three.min.js'), 'utf8')).call(globalThis, m, m.exports);
+  const T = m.exports.Scene ? m.exports : globalThis.THREE, box = {}; new Function('window', readFileSync(join(ROOT, 'docs/js/bodyform.js'), 'utf8'))(box);
+  const root = new T.Group(), bones = [new T.Bone(), new T.Bone()]; bones[0].add(bones[1]); bones[1].position.y = 1; root.add(bones[0]); root.updateMatrixWorld(true);
+  const skin = (y, own) => { const g = new T.BoxGeometry(100, 100, 100).translate(0, y, 0), n = g.attributes.position.count; g.setAttribute('skinIndex', new T.Uint16BufferAttribute(new Uint16Array(n * 4), 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(new Float32Array(n * 4).map((v, i) => (i % 4 ? 0 : 1)), 4));
+    const s = new T.SkinnedMesh(g); s.scale.setScalar(0.01); s.frustumCulled = false; root.add(s); s.updateMatrixWorld(true); const k = new T.Skeleton(bones); if (own) k.boneInverses[1].makeTranslation(0, 5, 0); s.bind(k, s.matrixWorld); return s; };
+  const a = skin(50), b = skin(150), c = skin(50, true);
+  box.BodyForm.sculpted(T, root); box.BodyForm.oneSkeleton(root);
+  check('the skins of one sculpted body share a skeleton, and one at another rest keeps its own', a.skeleton === b.skeleton && c.skeleton !== a.skeleton);
+  const ball = a.geometry.boundingSphere.clone().applyMatrix4(a.matrixWorld);
+  check('a sculpted body has a ball round all of it, twice its width, to be left out by when it is out of sight', a.frustumCulled && Math.abs(ball.center.y - 1) < 1e-6 && Math.abs(ball.radius - Math.sqrt(6)) < 1e-6, `${ball.center.y} ${ball.radius}`);
+  check('every animal and person is loaded and cloned through them', ['wildlife', 'townlife'].every((f) => { const src = readFileSync(join(ROOT, `docs/js/${f}.js`), 'utf8'); return /BodyForm\.sculpted\(THREE, gltf\.scene\)/.test(src) && src.split('SkeletonUtils.clone(').length === src.split('oneSkeleton(THREE.SkeletonUtils.clone(').length; }));
+}
 { // the realistic ground (docs/js/groundform.js): every cover has its surface, its pictures and its say on what stands on it, and every Detail level its size
   const g = D.raw.ground, R = g.real, dir = join(ROOT, 'docs/world/ground/surfaces'), shelf = readdirSync(dir), levels = Object.keys(D.raw.components.buildingModel.detail.levels), box = {};
   new Function('window', readFileSync(join(dir, 'surfaces.js'), 'utf8'))(box);
