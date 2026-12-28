@@ -397,6 +397,13 @@ window.GAME_DATA = {
         "summary": "The library's picture books (P-123, PROPOSED, in every new 3D game with the castle - no chapter prints it yet): a classic retold in sixteen drawn pages, read in the castle's library, and one quest card that reading helps with and never gates. Nothing multiplies."
       },
       {
+        "key": "pet",
+        "file": "pet.json",
+        "collection": "coats",
+        "idField": "id",
+        "summary": "A dog of your own (P-124, PROPOSED and switched off - no chapter prints it yet): the two coats a pup comes in, what its bark adds to a running pace and what it adds to a catch at home, how it keeps to your side in the 3D world, and its words."
+      },
+      {
         "key": "labyrinth",
         "file": "labyrinth.json",
         "summary": "The Labyrinth (draft rule P-120, PROPOSED - no chapter prints it yet, but every new 3D game has it): the deck of room pieces, how they are dealt afresh from each game's seed so that the way to the round chamber winds, and what may stand in a room. Nothing multiplies."
@@ -617,6 +624,11 @@ window.GAME_DATA = {
         {
           "from": "husbandry",
           "path": "stock[].id",
+          "to": "commodities"
+        },
+        {
+          "from": "pet",
+          "path": "stock",
           "to": "commodities"
         },
         {
@@ -32129,12 +32141,22 @@ window.GAME_DATA = {
             "script": "tools/blender/monsters/build_dog.py",
             "fit": "height"
           },
+          "pet-dog": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_dog.py",
+            "fit": "height"
+          },
+          "pet-dog-red": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_dog.py",
+            "fit": "height"
+          },
           "farm-hen": {
             "ownLook": true,
             "script": "tools/blender/monsters/build_hen.py"
           }
         },
-        "$modelsNote": "Eleven of the first set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral horses, the bull and the cow by feral cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal, and the husky and the Shiba Inu by a dog sled's team (the Shiba in its own colours; it was tried as the jackal and read as a pet). The donkey is worn by nobody since the town's donkeys got a body of their own. The alpaca is kept in assets/ and not copied: the game has no alpaca for it to be. Two come from the Farm Animals pack, exported from the maker's Blender files (which hold Idle, Walk, Run and Death but no eating clip, so grazing plays Idle): the pig, worn by the wild boar, and the sheep, worn by the mouflon. Every kind of the town's own livestock wears a farm- body made by us (ownLook): farm-sheep, farm-cow (cows and calves), farm-bull, farm-horse and farm-horse-grey (wagon teams and the horse you ride too), farm-donkey, farm-pig, farm-dog and farm-dog-red, and farm-hen; feral cattle and horses, the wild boar and the mouflon keep the pack's.",
+        "$modelsNote": "Eleven of the first set's twelve are worn, each by every kind it suits, painted that kind's own colours: the stag by the stags of the three great deer, the deer by their hinds and calves and by the roe deer, the horses by feral horses, the bull and the cow by feral cattle, the fox by the red fox and the fennec, the wolf by the grey wolf and the golden jackal, and the husky and the Shiba Inu by a dog sled's team (the Shiba in its own colours; it was tried as the jackal and read as a pet). The donkey is worn by nobody since the town's donkeys got a body of their own. The alpaca is kept in assets/ and not copied: the game has no alpaca for it to be. Two come from the Farm Animals pack, exported from the maker's Blender files (which hold Idle, Walk, Run and Death but no eating clip, so grazing plays Idle): the pig, worn by the wild boar, and the sheep, worn by the mouflon. Every kind of the town's own livestock wears a farm- body made by us (ownLook): farm-sheep, farm-cow (cows and calves), farm-bull, farm-horse and farm-horse-grey (wagon teams and the horse you ride too), farm-donkey, farm-pig, farm-dog and farm-dog-red, and farm-hen; pet-dog and pet-dog-red are the same dog in a long loose coat (build_dog.py --shaggy), for a hero's own (data/pet.json, P-124, switched off); feral cattle and horses, the wild boar and the mouflon keep the pack's.",
         "$ownLookNote": "A body we make ourselves in Blender (the monsters, and the farm's own livestock, tools/blender/monsters/) says ownLook: true and names its script. It keeps its own baked atlas and materials (docs/js/wildlife.js dressHero paints nothing on it), its script writes docs/world/models/animals/<id>.glb directly, and node tools/build-animals.mjs only checks it: the file is there, under ownLookMaxMB, and carries every clip in clips plus the model's own clips. A CC0 pack's body is still repainted with the drawn fur.",
         "ownLookMaxMB": 1.5
       },
@@ -35523,6 +35545,10 @@ window.GAME_DATA = {
       "library": {
         "live": true,
         "$note": "PROPOSED (P-123): the picture books in the castle's library and the one quest reading helps with. data/library.json is their words, docs/js/library.js the reader. `live` sets every new game that has the castle with them (the designer, 27 Dec 2026); a game kept from before plays on without them, ?books=off starts one without them, and docs/world/book.html opens a book on its own."
+      },
+      "pet": {
+        "live": false,
+        "$note": "PROPOSED (P-124): a dog of your own, given free by your town, that walks with your hero, barks before a monster is on you and helps with a catch at home. data/pet.json is its words and numbers, docs/js/pet.js plays it. Off: no game has it unless it is opened with ?dog=on. `live` true sets every new game on the 3D page with it, and a kept game may take a pup too; ?dog=off then starts one without it. Players see it only on the designer's word."
       },
       "labyrinth": {
         "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?labyrinth=off starts one without it. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
@@ -52451,6 +52477,13 @@ window.GAME_DATA = {
         ]
       }
     },
+    "pet": {
+      "$note": "Your own dog's warning (P-124, proposed; docs/js/pet.js): the bark, `times` over, `gapS` apart, when a monster is met on foot. The rest of the time it is quiet: the town's dogs do the barking at the pasture (livestock).",
+      "voice": "bark",
+      "times": 3,
+      "gapS": 0.42,
+      "pitch": 1
+    },
     "ride": {
       "$note": "Your horse under you (components.json world.ride): a stride every strideM metres ridden, each stride as many hoof beats as the gait has (walk four, trot two, canter three). On a track, rock or a built place the hooves are `hard`; in water `wet`; anywhere else `soft`. Getting up is `mount`, getting down `dismount`.",
       "strideM": 2.6,
@@ -66975,6 +67008,67 @@ window.GAME_DATA = {
       "unread": "There is a book about him in the castle library. Whoever has read it knows another way.",
       "again": "You have read it before, and it is as good the second time.",
       "first": "You close the book. It goes in your field book: {lesson}."
+    }
+  },
+  "pet": {
+    "$comment": "A dog of your own (P-124, PROPOSED; switched off: components.json world.pet live false, ?dog=on starts or carries on a game with it). Each player may take one pup, free, from their home town: a name and a coat, a bark when a monster is met on foot, and one more on a catch made at home. `coats`: the sculpted body each wears (components.json animalModel.heroes.models). `warns.adds` goes on the running pace for that meeting (Law 12.1.5.1), `catch.adds` on the blue dice of a catch made alive (husbandry.json catch), never on top of the town's own dog. `name.max` is the longest name in letters. `heel` is how the dog keeps by you in the 3D world, in metres and seconds: looks only. docs/js/pet.js plays all of it.",
+    "version": 1,
+    "coats": [
+      {
+        "id": "grey",
+        "name": "Grey-brown",
+        "hero": "pet-dog",
+        "pic": "pets/grey.jpg"
+      },
+      {
+        "id": "red",
+        "name": "Red-brown",
+        "hero": "pet-dog-red",
+        "pic": "pets/red.jpg"
+      }
+    ],
+    "stock": "dog",
+    "name": {
+      "max": 16
+    },
+    "warns": {
+      "adds": 2
+    },
+    "catch": {
+      "adds": 1
+    },
+    "heel": {
+      "ahead": 2.6,
+      "side": 1.5,
+      "nearM": 0.45,
+      "slackM": 1.3,
+      "behindM": 2.2,
+      "crumbM": 0.5,
+      "keepUp": 1.9,
+      "topMps": 11,
+      "turnPerS": 7,
+      "warpM": 26,
+      "lookEveryS": 0.3,
+      "tagWithinM": 6,
+      "tagM": 1.25,
+      "male": true
+    },
+    "words": {
+      "head": "Your dog",
+      "offer": "Your town has a pup for you, free. Name it and choose its coat.",
+      "away": "Your town has a pup for you, free, for when your hero is next at home.",
+      "hint": "Your town has a pup for you, free. Your hero's sheet (Y) is where you name it.",
+      "nameLabel": "Its name",
+      "take": "Take the pup",
+      "does": "Goes where your hero goes. Barks before a monster is on you: +{warns} running pace. At home, +{catch} on every animal your town catches alive.",
+      "took": "{dog} is {hero}'s dog now: a {coat} pup, given free by the town.",
+      "bark": "{dog} barks before the {monster} is on them: {adds} more on {hero}'s running pace.",
+      "noTable": "This game was set without dogs.",
+      "notYou": "Only a player takes a pup.",
+      "notHome": "The pup waits at your own town: take it when your hero is at home.",
+      "hasOne": "One dog each, and you have {dog}.",
+      "noName": "Give your dog a name.",
+      "noCoat": "Choose its coat: {coats}."
     }
   },
   "labyrinth": {

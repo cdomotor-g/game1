@@ -167,6 +167,8 @@
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
+    /* A dog of your own (docs/js/pet.js, P-124, proposed). Setting it changes nothing until somebody takes a pup, so a kept game may be carried on with it. */
+    if (o.dogs && t.heroes && global.Pet) { t.dogs = true; t.seats.forEach((s, i) => { s.town.heroDog = () => global.Pet.helps(t, i); }); }
     if (o.campaign) global.Campaigns.setUp(t, o.campaign, (seat, kind, text) => gap(t, seat, kind, text), o.from);
     newWild(t);
     /* A resident's start (P-109, docs/js/residency.js): the seat's town is established and run by its council. A game kept before it sets no resident. */
@@ -676,7 +678,7 @@
    *   hunt {animal, lost}  hunt one named animal by hand (the 3D world): Hunt Game
    *                       aimed at it, or, `lost`, its hours spent and nothing home (P-40)
    *   hero {do, ...}      the seat's hero (docs/js/hero.js): go, walk, back, carry, leave, shop,
-   *                       buy-item, drop, buy, sell, fill, drink, rest, rise
+   *                       buy-item, drop, buy, sell, fill, drink, rest, rise, dog {name, coat} (P-124)
    *   catch {animal}      rope one named animal by hand (Lasso an Animal), led home on the rope (P-56)
    *   muster {animal}     muster the herd of that kind (Muster a Herd), led home on the rope
    *   pen                 put what is on the rope into the pasture as new stock

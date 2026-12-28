@@ -1405,6 +1405,32 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **The data.** `data/library.json` holds the book's words, the place it is read, and the card; the sixteen drawn pages are `docs/world/books/cyclops/`, and the reader is `docs/js/library.js`. The card stays out of `quests.json` until this is adopted, so the printed deck does not change.
 
+### P-124 · A dog of your own — a new law 14.1.3; amends Laws 6.3.3.1DA (Catching) and 12.1.5.1 (Fleeing) · proposed
+
+**The rule, as it would be printed (14.1.3).**
+
+1. Each player may have one dog, a pup given free by their home town. Take it at setup, or later whenever your hero is at home. Name it, and choose its coat: grey-brown or red-brown. The name and the coat change nothing else.
+2. The dog goes where your hero goes, at your hero's pace. It takes no kit slot and no Burden, and needs no food or water from you. It rides aboard a vehicle or a ship beside you, and waits outside a cave.
+3. It is a companion and not livestock. It takes no place in the pasture, and is never sold, bred or butchered. It takes no part in a battle and cannot be hurt. If your hero falls, it goes with them to the settlement.
+4. *Warning.* When your hero's own leg on land ends on a monster, the dog barks before the monster reaches you: add 2 to your running pace for that meeting. It does not warn from aboard a vehicle or a ship, or in a cave.
+5. *Catching.* While your hero is at home, the dog adds 1 to the blue dice of every catch your town makes alive. One dog works the rope: if the town keeps a dog too, the two together still add 1.
+
+**What it changes.** Law 6.3.3.1DA gains one sentence: *A hero's own dog does the same while it is at home, and the two together add no more than one.* Law 12.1.5.1 gains one: *A hero warned by a dog of their own adds 2.*
+
+**What it earns.** No coin and no points. A hero on foot can outrun 13 in 100 of the land monsters they meet as things stand, and 44 in 100 with a dog. A catch of an animal of wildness 1 goes from 44 in 100 to 56, of wildness 2 from 34 to 44, and of wildness 3 from 24 to 34: what a town that already keeps a dog has now.
+
+**What it leaves alone.** The town's own dogs and the sled team, the kit, the pack, the battle board, and every dice roll. A dog throws no dice, so a game kept without one replays move for move.
+
+**The designer's.** That there is a dog to have; that it follows you, is named, has its coat chosen, warns you and helps with a catch; that it helps at all, rather than only keeping you company; and the rule as written. Chosen by Claude and approved with it: the pup is free, one each, two coats, no food, it cannot be hurt, the 2 and the 1, that two dogs do not add up, and that it does nothing aboard or in a cave.
+
+**Not adopted.** A dog that fights, or that can die. Earning the pup first by the town owning a dog. Two dogs adding 2.
+
+**Left for later.** A dog for the computer players, who take none. Teaching it anything, and a card for the table with no screen.
+
+**Played.** Built and **switched off** (`components.json world.pet.live`): no game has it until the designer says so. `?dog=on` starts a new game with it, or carries a kept game on with it. A kept game may then take a pup too. The rule is `docs/js/pet.js`, called from `docs/js/hero.js`, `docs/js/battle.js` and `docs/js/engine.js`; the pup is offered on the hero's sheet (`docs/js/herocard.js`) and walks beside you in the 3D world (`docs/js/world.js stepPet`). `tools/check-dog.mjs` plays every part of it, replays six kept games of 1,342 moves with it off, on and taken away, and walks the dog behind you. Nobody has watched it on the page yet.
+
+**The data.** `data/pet.json`; its bark is in `data/sound.json pet`. Its two bodies are the farm dog's with a longer, looser coat and a friendlier face (`docs/world/models/animals/pet-dog.glb`, `pet-dog-red.glb`). When it is adopted, the rule goes into chapters 6, 12 and 14 with the switch.
+
 ### P-125 · The Minotaur at home: he waits in the Labyrinth's round chamber — amends Laws 11.2.5 (Discovery) and 15.1 (Quests) · proposed
 
 **The rule, as it would be printed (15.1.7C).** In a game with the Labyrinth, the Minotaur stands in the round chamber from the first day. He never leaves it.

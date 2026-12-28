@@ -273,7 +273,8 @@
     const h = t.seats[i].hero, b = h.battle;
     if (b.site.kind === 'sea') { const sea = V().seaSite(t, i, gap); return E.runningPace(sea.pace, sea.cost); }
     if (inMaze(b)) return E.runningPace(h.box.pace, 1);   // a level floor
-    return H().runningAt(t, i, b.site.route, b.site.hex);
+    /* `warned` is what a dog of their own added when it barked (docs/js/pet.js, P-124, proposed) */
+    return H().runningAt(t, i, b.site.route, b.site.hex) + (b.site.warned || 0);
   }
 
   /** "hero flee": withdraw the way you came, if your running pace beats its P (Law 12.1.5, 12.2.6). */

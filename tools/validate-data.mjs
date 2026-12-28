@@ -1892,6 +1892,20 @@ console.log(`\n${counts}`);
   if (ck && ck.safetyNet && !(Number.isInteger(ck.safetyNet.quietAfterDays) && ck.safetyNet.quietAfterDays >= 1)) errors.push('clock: safetyNet.quietAfterDays must be a whole number of days, at least 1');
 }
 
+/* ---- a dog of your own (P-124): every coat is a body there is, with its picture, and its bark is a voice */
+{
+  const pet = readJson('pet.json'), models = readJson('components.json')?.animalModel?.heroes?.models ?? {}, snd = readJson('sound.json');
+  if (pet) {
+    if (!pet.coats?.length) errors.push('pet: a dog needs a coat to choose');
+    for (const c of pet.coats ?? []) {
+      if (!models[c.hero]) errors.push(`pet: coat "${c.id}" wears "${c.hero}", which components.json animalModel.heroes.models does not have`);
+      if (c.pic && !existsSync(join(ROOT, 'docs/world', c.pic))) errors.push(`pet: coat "${c.id}" shows docs/world/${c.pic}, which does not exist`);
+    }
+    if (!(pet.warns?.adds > 0) || !(pet.catch?.adds > 0)) errors.push('pet: warns.adds and catch.adds must be above nought');
+    if (!snd?.voices?.some((v) => v.id === snd.pet?.voice)) errors.push(`pet: its bark is voice "${snd?.pet?.voice}", which sound.json does not have`);
+  }
+}
+
 /* ---- sound: everything that can make a noise has decided which (data/sound.json), and every voice it names is one the page can make */
 {
   const snd = readJson('sound.json');

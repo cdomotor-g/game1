@@ -1,6 +1,6 @@
 """The farm dog, after docs/art/sheets/animal-dog.png and .md: a lean, shaggy shepherd of no fixed breed. Grey-brown as drawn, or red-brown.
 
-    <python with bpy> tools/blender/bpy_run.py tools/blender/monsters/build_dog.py -- [--coat grey|red] [--out FILE] [--work DIR]
+    <python with bpy> tools/blender/bpy_run.py tools/blender/monsters/build_dog.py -- [--coat grey|red] [--shaggy] [--out FILE] [--work DIR]
 
 The skeleton and every move are the pack husky's (Quaternius, CC0). Its tail bones curl up; this tail hangs, so it hangs from the first two.
 Units are the skeleton's. Faces -Y, stands on Z = 0.
@@ -36,7 +36,7 @@ def ahead(F, x, z):
     return np.array((x, y[np.argmax(d < 0)], z))
 
 
-def shape(h):
+def shape(h, pet=False):
     global EYE, MOUTH
     lo, hi = (-0.72, -2.62, -0.08), (0.72, 1.85, 3.10)
     F = S.Field(lo, hi, h)
@@ -60,15 +60,15 @@ def shape(h):
             F.ball((x + dx, y + dy, 0.062), (0.036, 0.075, 0.056), 0.014, mirror=True)
     # ---- head
     F.loft([(0, -1.60, 2.56), (0, -1.80, 2.58), (0, -1.94, 2.545), (0, -2.035, 2.455), (0, -2.12, 2.395), (0, -2.20, 2.375), (0, -2.29, 2.365)],
-           [(0.270, 0.24, 0.30), (0.305, 0.255, 0.33), (0.285, 0.230, 0.28), (0.205, 0.170, 0.20), (0.152, 0.145, 0.150), (0.134, 0.126, 0.140), (0.118, 0.100, 0.120)], 0.045, power=2.3, samples=60)
-    F.ball((0.190, -1.86, 2.42), (0.115, 0.22, 0.17), 0.13, mirror=True)                                          # cheek
+           [(0.270, 0.24, 0.30), (0.290 if pet else 0.305, 0.255, 0.33), (0.262 if pet else 0.285, 0.230, 0.28), (0.188 if pet else 0.205, 0.170, 0.20), (0.152, 0.145, 0.150), (0.134, 0.126, 0.140), (0.118, 0.100, 0.120)], 0.045, power=2.3, samples=60)
+    F.ball((0.165, -1.84, 2.43) if pet else (0.190, -1.86, 2.42), (0.095, 0.20, 0.15) if pet else (0.115, 0.22, 0.17), 0.13, mirror=True)                                          # cheek
     F.ball((0.070, -2.235, 2.300), (0.076, 0.140, 0.085), 0.045, mirror=True)                                     # upper lips
     F.loft([(0, -2.265, 2.215), (0, -2.16, 2.200), (0, -2.02, 2.205), (0, -1.84, 2.26)], [(0.062, 0.036), (0.098, 0.046), (0.140, 0.070), (0.19, 0.14)], 0.040)
     EYE = ahead(F, 0.158, 2.560)
     F.ball(EYE + np.array((0.02, -0.025, 0)), (0.050, 0.050, 0.036), 0.05, mode="carve", mirror=True)
     EYE = ahead(F, 0.158, 2.560)
     F.ball(EYE - np.array(OUT) * 0.034, 0.050, 0.018, mirror=True)
-    F.loft([EYE + (0.055, 0.050, 0.025), EYE + (0.022, -0.005, 0.062), EYE + (-0.035, -0.030, 0.066), EYE + (-0.075, -0.035, 0.040)], [0.010, 0.020, 0.018, 0.008], 0.045, mirror=True)
+    F.loft([EYE + (0.055, 0.050, 0.025), EYE + (0.022, -0.005, 0.062), EYE + (-0.035, -0.030, 0.066), EYE + (-0.075, -0.035, 0.040)], [0.010, 0.012, 0.008, 0.004] if pet else [0.010, 0.020, 0.018, 0.008], 0.045, mirror=True)
     EYE = ahead(F, 0.158, 2.560)
     F.nose = S.Field([-0.3, -2.62, 2.1], [0.3, -2.1, 2.6], h)
     for G, k in ((F.nose, 0.02), (F, 0.018)):
@@ -106,6 +106,47 @@ def shag(p, tail):
     return np.maximum.reduce([w, 0.85 * ruff, 0.75 * seat, belly, 0.95 * sm(0.05, 0.0, tail) * sm(0.98, 1.12, y)])
 
 
+def grow(P, N):
+    """Where the pet's loose locks grow, how far apart, how long, how broad, which way and how far off the skin (sculpt.locks)."""
+    ax, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]
+    n = len(P)
+    gap, long, wide, lift = np.full(n, np.inf), np.zeros(n), np.zeros(n), np.zeros(n)
+    way = np.tile((0.0, 0.62, -0.62), (n, 1))
+    _, off = S.along(P, TAIL)
+    tail = (off < 0.21) & (y > 1.02) & (ax < 0.19) & (z < 1.95)
+
+    def put(where, g, l, w, up, d=None):
+        gap[where], long[where], wide[where], lift[where] = g, l, w, up
+        if d is not None:
+            way[where] = d
+
+    body = (z > 1.12) & (y > -1.0) & (y < 1.05)
+    put(body, 0.120, 0.22, 0.060, 0.13)
+    put(body & (N[:, 2] > 0.6), 0.120, 0.21, 0.060, 0.10, (0, 0.95, -0.2))
+    ruff = (y - 0.35 * (z - 2.1) < -0.72) & (y - 0.2 * (z - 2.4) > -1.70) & (z > 1.45) & (z < 2.84)
+    put(ruff, 0.082, 0.30, 0.066, 0.21, (0, 0.42, -0.88))
+    breast = (y < -1.05) & (z < 2.24) & (z > 1.36) & (N[:, 1] < -0.25)
+    put(breast, 0.080, 0.22, 0.060, 0.18, (0, 0.05, -1.0))
+    belly = (z < 1.42) & (z > 1.12) & (y > -0.8) & (y < 0.32) & (N[:, 2] < 0.1)
+    put(belly, 0.078, 0.21, 0.052, 0.34, (0, 0.55, -0.8))
+    seat = (y > 0.72 + 0.25 * np.clip(1.4 - z, 0, 1)) & (z > 0.92) & (z < 1.95) & (N[:, 1] > 0.0) & ~tail
+    put(seat, 0.075, 0.26, 0.056, 0.26, (0, 0.28, -0.95))
+    elbow = (np.abs(y + 0.72) < 0.17) & (z > 0.72) & (z < 1.30) & (N[:, 1] > 0.35)                               # the feather down the back of the foreleg
+    put(elbow, 0.070, 0.19, 0.045, 0.40, (0, 0.40, -0.9))
+    cheek = (y > -1.92) & (y < -1.66) & (z > 2.16) & (z < 2.50) & (ax > 0.16)
+    put(cheek, 0.066, 0.17, 0.046, 0.18, (0, 0.62, -0.78))
+    if tail.any():
+        at, _ = S.along(P[tail], TAIL)
+        T = np.array(TAIL)
+        k = np.clip(at.astype(int), 0, len(T) - 2)
+        put(tail, 0.066, 0.34, 0.060, 0.27, (T[k + 1] - T[k]) / np.linalg.norm(T[k + 1] - T[k], axis=1, keepdims=True))
+        thin_ = np.where(tail)[0][at < 0.6]
+        long[thin_] = 0.22
+    in_e, _ = in_ear(P)
+    gap[(in_e > 0.05) | ((y < -1.70) & ~cheek & ~ruff)] = np.inf
+    return gap, long, wide, way, lift
+
+
 def q_(co):
     return np.stack([np.abs(co[:, 0]), co[:, 1], co[:, 2]], 1)
 
@@ -136,7 +177,7 @@ def group(c):
     return g
 
 
-def painter(coat):
+def painter(coat, pet=False):
     C = {k: rgb(v) for k, v in COATS[coat].items()}
 
     def paint(P, N, F, ao):
@@ -204,8 +245,8 @@ def painter(coat):
         dots = np.minimum.reduce([np.hypot(y - a, z - b) for a, b in ((-2.27, 2.325), (-2.25, 2.30), (-2.215, 2.33), (-2.20, 2.30), (-2.23, 2.278), (-2.17, 2.32))])
         col = lay(col, col * 0.45, sm(0.008, 0.004, dots) * (ax > 0.05))
         a = 0.32 + 0.68 * ao
-        col = col * a[:, None] ** np.array((0.88, 1.0, 1.12)) * 0.98
-        col, _ = S.eye(col, p, EYE, OUT, NOSE, (0.050, 0.027, 0.020), rgb("#38230F"), rgb("#4A3D30"), (0.015, 0.016), rgb("#120D0B"), 0.55, duct=0.6)
+        col = col * a[:, None] ** np.array((0.88, 1.0, 1.12)) * (1.14 if pet else 0.98)     # locks shade one another, so the skin under them is painted lighter
+        col, _ = S.eye(col, p, EYE, OUT, NOSE, (0.053, 0.031, 0.022) if pet else (0.050, 0.027, 0.020), rgb("#38230F"), rgb("#4A3D30"), (0.015, 0.016), rgb("#120D0B"), 0.55, duct=0.6)
         return col, relief
     return paint
 
@@ -233,17 +274,18 @@ def fix(W, co, names):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--coat", default="grey", choices=sorted(COATS))
+    ap.add_argument("--shaggy", action="store_true", help="the pet's long coat: loose locks at the ruff, breast, belly, seat and tail")
     ap.add_argument("--out")
     ap.add_argument("--work")
     ap.add_argument("--h", type=float, default=0.015)
     ap.add_argument("--tris", type=int, default=7800)
     ap.add_argument("--px", type=int, default=1024, help="picture size; 512 for a quick look")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
-    out = a.out or os.path.join(HERE, "staged", "animal-dog%s.glb" % ("" if a.coat == "grey" else "-" + a.coat))
-    F = shape(a.h)
+    out = a.out or os.path.join(HERE, "staged", "animal-%s%s.glb" % ("pet" if a.shaggy else "dog", "" if a.coat == "grey" else "-" + a.coat))
+    F = shape(a.h, a.shaggy)
     arm, src = S.load_pack(os.path.join(ROOT, "assets/models/quaternius-animals/glTF/Husky.gltf"), "Cube", MOVES)
-    S.build("dog", F, arm, src, out, target=a.tris, keep=keep, group=group, scale={0: 1.0, 1: 1.8, 2: 1.15}, paint=painter(a.coat), fix=fix, work=a.work,
-            reach=0.45, size=a.px, nsize=a.px)
+    S.build("dog", F, arm, src, out, target=a.tris, keep=keep, group=group, scale={0: 1.0, 1: 1.8, 2: 1.15}, paint=painter(a.coat, a.shaggy), fix=fix, work=a.work,
+            reach=0.45, size=a.px, nsize=a.px, grow=grow if a.shaggy else None)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,8 @@ Drawn with the [horse](animal-horse.md), [donkey](animal-donkey.md), [pig](anima
 
 **Status: approved by the designer, 27 Dec 2026.** Modelled the same day by `tools/blender/monsters/build_dog.py` (7,800 triangles each, 0.9 MB).
 In the game since the same day as `farm-dog` and, red-brown (`--coat red`), `farm-dog-red`: worn by the town's dogs; sled dogs keep the pack's.
+A hero's own dog (P-124, proposed, switched off) is the same dog with a longer, looser coat and a friendlier face: `--shaggy` makes `pet-dog` and `pet-dog-red`.
+It was not drawn first. The spec's "a working dog, not a pet" is still the town's dogs.
 
 ## Spec
 

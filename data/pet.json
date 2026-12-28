@@ -1,0 +1,34 @@
+{
+  "$comment": "A dog of your own (P-124, PROPOSED; switched off: components.json world.pet live false, ?dog=on starts or carries on a game with it). Each player may take one pup, free, from their home town: a name and a coat, a bark when a monster is met on foot, and one more on a catch made at home. `coats`: the sculpted body each wears (components.json animalModel.heroes.models). `warns.adds` goes on the running pace for that meeting (Law 12.1.5.1), `catch.adds` on the blue dice of a catch made alive (husbandry.json catch), never on top of the town's own dog. `name.max` is the longest name in letters. `heel` is how the dog keeps by you in the 3D world, in metres and seconds: looks only. docs/js/pet.js plays all of it.",
+  "version": 1,
+  "coats": [
+    { "id": "grey", "name": "Grey-brown", "hero": "pet-dog", "pic": "pets/grey.jpg" },
+    { "id": "red", "name": "Red-brown", "hero": "pet-dog-red", "pic": "pets/red.jpg" }
+  ],
+  "stock": "dog",
+  "name": { "max": 16 },
+  "warns": { "adds": 2 },
+  "catch": { "adds": 1 },
+  "heel": {
+    "ahead": 2.6, "side": 1.5, "nearM": 0.45, "slackM": 1.3, "behindM": 2.2, "crumbM": 0.5,
+    "keepUp": 1.9, "topMps": 11, "turnPerS": 7, "warpM": 26, "lookEveryS": 0.3,
+    "tagWithinM": 6, "tagM": 1.25, "male": true
+  },
+  "words": {
+    "head": "Your dog",
+    "offer": "Your town has a pup for you, free. Name it and choose its coat.",
+    "away": "Your town has a pup for you, free, for when your hero is next at home.",
+    "hint": "Your town has a pup for you, free. Your hero's sheet (Y) is where you name it.",
+    "nameLabel": "Its name",
+    "take": "Take the pup",
+    "does": "Goes where your hero goes. Barks before a monster is on you: +{warns} running pace. At home, +{catch} on every animal your town catches alive.",
+    "took": "{dog} is {hero}'s dog now: a {coat} pup, given free by the town.",
+    "bark": "{dog} barks before the {monster} is on them: {adds} more on {hero}'s running pace.",
+    "noTable": "This game was set without dogs.",
+    "notYou": "Only a player takes a pup.",
+    "notHome": "The pup waits at your own town: take it when your hero is at home.",
+    "hasOne": "One dog each, and you have {dog}.",
+    "noName": "Give your dog a name.",
+    "noCoat": "Choose its coat: {coats}."
+  }
+}

@@ -233,6 +233,10 @@
     "scale": { "gain": [0.6, 1.1], "pitch": [1.2, 0.7], "rumbleFrom": 0.35, "layers": [1, 3] }
   },
 
+  "pet": {
+    "$note": "Your own dog's warning (P-124, proposed; docs/js/pet.js): the bark, `times` over, `gapS` apart, when a monster is met on foot. The rest of the time it is quiet: the town's dogs do the barking at the pasture (livestock).",
+    "voice": "bark", "times": 3, "gapS": 0.42, "pitch": 1
+  },
   "ride": {
     "$note": "Your horse under you (components.json world.ride): a stride every strideM metres ridden, each stride as many hoof beats as the gait has (walk four, trot two, canter three). On a track, rock or a built place the hooves are `hard`; in water `wet`; anywhere else `soft`. Getting up is `mount`, getting down `dismount`.",
     "strideM": 2.6, "hard": "hoof-hard", "soft": "hoof-soft", "wet": "step-splash", "hardCovers": ["road", "rock", "built"], "mount": "neigh", "dismount": "snort"

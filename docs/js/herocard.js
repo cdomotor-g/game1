@@ -42,6 +42,12 @@
   #herosheet .hc-chip { font-size: 13px; }
   #herosheet .hc-chip span { opacity: .75; }
   #herosheet ul { margin: 4px 0; padding-left: 18px; }
+  #herosheet .hc-coats { display: flex; gap: 8px; margin: 6px 0; }
+  #herosheet .hc-coat { flex: 1; padding: 4px; text-align: center; }
+  #herosheet .hc-coat[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ochre, #c4882b); }
+  #herosheet .hc-coat img, #herosheet .hc-dog img { display: block; width: 100%; max-width: 190px; margin: 0 auto 2px; border-radius: 4px; }
+  #herosheet .hc-dog { display: flex; gap: 12px; align-items: center; }
+  #herosheet .hc-dog img { width: 110px; margin: 0; }
   @media (max-width: 760px), (max-height: 480px) {
     #herocard .hc-face { width: 42px; height: 42px; }
   }`;
@@ -111,6 +117,21 @@
     /** A kit card's picture, small, beside its name (docs/js/catalogue.js), when the plate is drawn. */
     const kitPic = (it) => { if (global.CardView) return global.CardView.thumb(D, 'item', it.id, { size: 40, cls: 'hc-kitcard' }); const C = global.Catalogue, deck = C && C.deckFor(D, it.id); const r = deck && C.cardsOf(D, deck).find((x) => x.id === it.id); const src = r && C.src(D, deck, r); return src ? `<img class="hc-kitpic" src="${esc(src)}" alt="">` : ''; };
 
+    /* A dog of your own (docs/js/pet.js, P-124, proposed): what is typed and picked is kept here, because the sheet is redrawn often */
+    const pup = { name: '', coat: '' };
+    function dogHtml(tb, i, h) {
+      const P = global.Pet;
+      if (!P || !tb.dogs) return '';
+      const Q = D.raw.pet, W = Q.words, own = P.dogOf(tb, i), no = P.cannot(tb, i), does = esc(P.fill(W.does, { warns: Q.warns.adds, catch: Q.catch.adds }));
+      const pic = (c) => (c.pic ? `<img src="${esc(c.pic)}" alt="">` : '');
+      if (own) { const c = P.coatOf(own.coat); return `<h3>${esc(W.head)}</h3><div class="hc-dog">${pic(c)}<div><b>${esc(own.name)}</b> <span class="key">${esc(c.name)}</span><br><span class="key">${does}</span></div></div>`; }
+      if (tb.seats[i].computer || h.party) return '';
+      if (no) return `<h3>${esc(W.head)}</h3><p class="key">${esc(W.away)}</p>`;
+      return `<h3>${esc(W.head)}</h3><p>${esc(W.offer)}</p><p><label>${esc(W.nameLabel)} <input type="text" id="hc-dogname" maxlength="${Q.name.max}" autocomplete="off" spellcheck="false"></label></p>` +
+        `<div class="hc-coats">${Q.coats.map((c) => `<button class="hc-coat" data-hcoat="${esc(c.id)}" aria-pressed="${pup.coat === c.id}">${pic(c)}${esc(c.name)}</button>`).join('')}</div>` +
+        `<p><button class="go" id="hc-dogtake">${esc(W.take)}</button></p><p class="key">${does}</p>`;
+    }
+
     function draw() {
       const h = hero(), tb = t(), i = ctx.me();
       if (!h) return close();
@@ -127,7 +148,7 @@
         `<h3>Kit <span class="key">${h.kit.length} of ${H.kitSlots()} slots · ${Math.round(H.carried(h) * 10) / 10} kg carried, ${Math.round(carry * 10) / 10} kg more</span></h3>` +
         (h.kit.length ? h.kit.map((k) => { const it = H.itemOf(k.id); return `<div class="row"><span>${kitPic(it)}${esc(it.name)} <span class="key">${it.massKg} kg${k.wear !== null ? ` · wear ${k.wear}` : ''}${k.uses !== null ? ` · ${k.uses} of ${it.uses} left` : ''}</span></span><button data-hdrop="${esc(k.id)}" title="Put it down${home ? '' : ' and leave it where it lies'}">Put down</button></div>`; }).join('') : '<p class="key">Nothing in the kit slots.</p>') +
         (kept.length ? `<h3>Left at home <span class="key">in your town's stockpile (Law 14.4.1)</span></h3>` + kept.map((k) => { const it = H.itemOf(k.id); return `<div class="row"><span>${kitPic(it)}${esc(it.name)} <span class="key">${it.massKg} kg${k.wear !== null ? ` · wear ${k.wear}` : ''}</span></span><button data-htake="${esc(k.id)}" ${home ? '' : 'disabled'} title="${home ? 'Take it up into a free kit slot' : 'Only at home'}">Take up</button></div>`; }).join('') : '') +
-        `<p>Purse: <b>${money(h.purse)}</b>${Object.keys(h.pack).length ? ` · pack: ${Object.entries(h.pack).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ')}` : ''}${home ? ' <span class="key">(at home the town\'s coin is the purse)</span>' : ''}</p>`;
+        `<p>Purse: <b>${money(h.purse)}</b>${Object.keys(h.pack).length ? ` · pack: ${Object.entries(h.pack).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ')}` : ''}${home ? ' <span class="key">(at home the town\'s coin is the purse)</span>' : ''}</p>` + dogHtml(tb, i, h);
 
       /* a battle (docs/js/battlescene.js): the scene holds its moves */
       if (h.battle && ctx.openBattle) html += `<h3>A battle</h3><p>Against the <b>${esc(h.battle.name)}</b>, ${h.battle.exchanges} exchange${h.battle.exchanges === 1 ? '' : 's'} so far. <button class="go" data-hbattle title="The monster's plate, both boards, the dice and your moves">To the battle</button></p>`;
@@ -181,7 +202,17 @@
       if (html === lastSheet && sheet.firstChild) return;
       const was = sheet.querySelector('.pbody'), keep = was ? was.scrollTop : 0;
       lastSheet = html;
+      const typing = doc.activeElement && doc.activeElement.id === 'hc-dogname';
       sheet.innerHTML = html;
+      const nameBox = sheet.querySelector('#hc-dogname');
+      if (nameBox) {
+        nameBox.value = pup.name; if (typing) nameBox.focus();
+        nameBox.oninput = () => { pup.name = nameBox.value; };
+        const takePup = () => act({ do: 'dog', name: pup.name, coat: pup.coat });
+        nameBox.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); takePup(); } };
+        sheet.querySelector('#hc-dogtake').onclick = takePup;
+        for (const b of sheet.querySelectorAll('[data-hcoat]')) b.onclick = () => { pup.coat = b.dataset.hcoat; draw(); };
+      }
       const now = sheet.querySelector('.pbody');
       if (now && keep) now.scrollTop = keep;
       sheet.querySelector('#hc-close').onclick = close;

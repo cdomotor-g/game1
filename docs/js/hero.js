@@ -313,6 +313,9 @@
       case 'rise': return rise(t, i, a);
       case 'answer': return answer(t, i, a);
       case 'cave': return enterCave(t, i, gap);
+      /* a pup of your own (docs/js/pet.js, P-124, proposed): only at a table set with dogs */
+      case 'dog': if (t.dogs && global.Pet) return global.Pet.take(t, i, a);
+      /* falls through: at a table without dogs the move is not one */
       case 'maze': if (t.minotaur) return enterMaze(t, i, gap);   // falls through at a table without him
       default: return bad(town, t, `A hero cannot "${a.do}". Moves: go, walk, back, ride, carry, leave, shop, buy-item, drop, buy, sell, fill, drink, rest, rise, answer, cave; in a battle, fight, flee, befriend.`);
     }
@@ -853,7 +856,9 @@
       say(town, t, `${who} (${stats}), and under the blood moon ${h.name}'s lantern shows it in time to withdraw.`);
       return true;
     }
-    const running = runningAt(t, i, route.id, hex);
+    /* a dog of their own barks before it is on them (docs/js/pet.js, P-124, proposed): faster away for this meeting, and for as long as it lasts */
+    const warned = t.dogs && global.Pet ? global.Pet.warns(t, i, foe, inCave) : 0;
+    const running = runningAt(t, i, route.id, hex) + warned;
     /* whoever goes into a quest's cave has gone in to fight (P-122): the standing answer is for what the road turns up */
     const stands = h.answer === 'fight' || !!foe.shut, can = E.canFlee(running, foe);
     if (!stands && can) {
@@ -865,7 +870,7 @@
       return true;
     }
     say(town, t, `${who} (${stats})! ${!stands ? `${h.name} runs at ${running}, no faster than its ${foe.pace ?? 0}, and must stand.` : `${h.name} stands and fights.`}`, 'bad');
-    return global.Battles.begin(t, i, foe, { kind: 'road', route: route.id, hex, cave: inCave }, gap);
+    return global.Battles.begin(t, i, foe, { kind: 'road', route: route.id, hex, cave: inCave, ...(warned ? { warned } : {}) }, gap);
   }
 
   /** A walker's running pace on a hex of the road (Law 12.1.5.1): the card's P, less what the hex costs above 1. */

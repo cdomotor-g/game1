@@ -3234,6 +3234,42 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     build();
     loadGround(at, () => build());
 
+    /* A dog of your own (docs/js/pet.js, data/pet.json; P-124, proposed), at your side while you are your hero, and by your hero's figure while they are away.
+       At a door, in the castle, on a horse's or a cart's road and up in the air it is `waits`, or gone with the hero. Looks only. */
+    let pet = null, petKey = '', petAt = null, petBarks = null;
+    const petRay = new THREE.Raycaster(), petLast = { x: 0, z: 0, speed: 0 };
+    const petClear = (a, b) => {
+      const y = HA(a.x, a.z) + 0.5, d = Math.hypot(b.x - a.x, b.z - a.z); if (d < 0.1) return true;
+      petRay.set(new THREE.Vector3(a.x, y, a.z), new THREE.Vector3((b.x - a.x) / d, 0, (b.z - a.z) / d)); petRay.far = d + 0.6;
+      return !petRay.intersectObjects(picks, false).length;
+    };
+    function stepPet(dt) {
+      const P = global.Pet, own = P && t.dogs ? P.dogOf(t, seat) : null, key = own ? `${own.name}|${own.coat}` : '';
+      if (key !== petKey) {
+        petKey = key; if (pet) { pet.gone(); pet = null; }
+        if (own && global.Wildlife && global.Wildlife.wear) pet = P.heel(THREE, scene, { name: own.name, coat: own.coat, kit: D.raw.components.animalModel,
+          tag: (text) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.275), new THREE.MeshBasicMaterial({ map: labelTexture(text), side: THREE.DoubleSide })); return m; } });
+        petBarks = own ? own.barks : null;
+      }
+      if (!pet) return;
+      const h = me().hero, moved = Math.hypot(you.x - petLast.x, you.z - petLast.z) / Math.max(dt, 1e-3);
+      petLast.x = you.x; petLast.z = you.z; petLast.speed += ((moved > 40 ? 0 : moved) - petLast.speed) * Math.min(1, dt * 6);
+      if (petAt !== at) { petAt = at; pet.again(); }
+      const onFootNow = !!(along && along.foot), aboard = !!(along && along.on && !along.foot);
+      /* you are your hero: at home with them, or on the road on their feet */
+      const withYou = onFootNow || (!aboard && !outing && home() && h.at === at);
+      let lead = null, waits = false;
+      if (withYou) { lead = { x: you.x, z: you.z, yaw: you.yaw, speed: petLast.speed }; waits = !!inside || aloft.on || aloft.k > 0.05 || inKeep(); if (inside) pet.group.visible = false; }
+      else if (heroFig && !aboard && !outing) { const p = heroFig.group.position; lead = { x: p.x, z: p.z, yaw: 0.6, speed: 0 }; }
+      if (h.fallen && !withYou) lead = null;
+      pet.update(dt, lead, { H: HA, waits, clear: withYou ? petClear : null });
+      if (inside) pet.group.visible = false;
+      if (own.barks !== petBarks) {
+        petBarks = own.barks; const s = pet.state(), B = D.raw.sound.pet;
+        if (ws && B) for (let k = 0; k < B.times; k++) setTimeout(() => ws.play(B.voice, { ...(s.visible ? { x: s.x, z: s.z } : {}), pitch: B.pitch, gain: 1 }), k * B.gapS * 1000);
+      }
+    }
+
     let last = performance.now();
     function frame(now) {
       watchFrames(now - last, now);
@@ -3241,6 +3277,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (still) { global.requestAnimationFrame(frame); return; }
       walk(dt);
       poseRide(dt);
+      stepPet(dt);
       clock = now / 1000;
       stepActors(dt);
       if (changes.length) stepForms(dt);
@@ -3408,6 +3445,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       castMagic, magicState: () => (magic ? magic.state() : []),
       /** The scene's life (docs/js/scenelife.js): what smokes, what is lit, which birds fly. For proofs and checks. */
       life: () => (life ? life.state() : null),
+      /** Your own dog in the scene (docs/js/pet.js), or null: for proofs and checks. */
+      pet: () => (pet ? pet.state() : null),
       /** What the sound heard last frame: where you stand, what is underfoot, what stands round you (tools/sound-proof.mjs renders it). */
       heard: () => heardScene,
       wild, onWild: null, earth: () => earthOf(at),

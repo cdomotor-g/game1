@@ -166,6 +166,7 @@
 <script src="../js/library.js"></script>
 <script src="../js/labyrinth.js"></script>
 <script src="../js/shingles.js"></script>
+<script src="../js/pet.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
 <script src="../js/herocard.js"></script>
@@ -384,8 +385,8 @@
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
-  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off, and the Minotaur at home in it (P-125, world.labyrinth.minotaur.live, off; ?minotaur=on tries it). The quest deck holds the card that shuts a monster in a cave (P-122). */
-  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), caveQuests: true }; }
+  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off, and the Minotaur at home in it (P-125, world.labyrinth.minotaur.live, off; ?minotaur=on tries it). So does a dog of your own (P-124, world.pet.live, off; ?dog=on tries it). The quest deck holds the card that shuts a monster in a cave (P-122). */
+  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), ...(window.Pet && Pet.on(D.raw.components.world.pet) ? { dogs: true } : {}), caveQuests: true }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
@@ -395,7 +396,7 @@
     const g = { seed: Math.floor(Math.random() * 1e9), name: $('s-name').value || 'You', people: $('s-people').value, place: $('s-place').value, dayMinutes: Number($('s-day').value), bots: campaignPicked() ? [] : theBots(), heroes: true, household: true, transport: true, freight: true, ...handsOn(), ...(campaignPicked() ? {} : { quests: true, ...(questFirst() ? { questFirst: questFirst() } : {}) }), ...($('s-hero').value ? { character: $('s-hero').value } : {}), ...(kitsOn() ? { kits: true, kit: kitOfPage() } : {}), ...campaignOf(campaignPicked(), 0), ...($('s-resident').checked && !campaignPicked() && !$('s-watch').checked ? { resident: true } : {}), moves: [] };
     begin($('s-watch').checked ? watcher(g) : g);
   };
-  $('s-load').onclick = () => { tut.setOn($('s-tut').checked); begin(saved); };
+  $('s-load').onclick = () => { tut.setOn($('s-tut').checked); if (handsOn().dogs && saved.heroes) saved.dogs = true; begin(saved); };
   /* easy mode (docs/js/easy.js, docs/js/easyplay.js, data/easy.json; components.json world.easy.live, ?easy=on): a button of its own, a game of its own, never kept over yours */
   if (window.Easy && Easy.on(D.raw.components.world.easy)) {
     const w = D.raw.easy.words, b = $('s-easy');
@@ -495,6 +496,8 @@
     if (params.get('stand') === 'castle' && params.has('seed')) { lookAtCastle(); return; }
     if (params.get('stand') === 'labyrinth' && params.has('seed')) { lookAtCastle('mazeAt', D.raw.components.world.labyrinth.site.gateM + 9, 4.5, 'There is no labyrinth beside this village.'); return; }
     if (standing.length) { lookAtStand(standing[0]); return; }
+    /* a pup waits for a hero who is at home and has none (docs/js/pet.js, P-124) */
+    if (window.Pet && t.dogs && t.seats[me].hero && !Pet.dogOf(t, me) && !Pet.cannot(t, me)) toast(D.raw.pet.words.hint, false, true);
     tut.start();
     journal.reach(t.seats[me].place, 'you');
   }

@@ -571,6 +571,108 @@ def material(name, colour, normal=None, rough=0.9, cut=False):
     return m
 
 
+def islands(f, uv):
+    """Which piece of the flattened skin each triangle is in."""
+    at, up = {}, list(range(len(f)))
+
+    def top(x):
+        while up[x] != x:
+            up[x] = up[up[x]]
+            x = up[x]
+        return x
+    for t in range(len(f)):
+        for k in range(3):
+            j, m = k, (k + 1) % 3
+            if f[t, j] > f[t, m]:
+                j, m = m, j
+            key = (f[t, j], f[t, m], *np.round(np.concatenate([uv[t, j], uv[t, m]]), 5))
+            if key in at:
+                up[top(t)] = top(at[key])
+            else:
+                at[key] = t
+    return np.array([top(t) for t in range(len(f))])
+
+
+def locks(co, f, uv, vn, W, F, grow, seed=5, tries=90000):
+    """Loose locks of a long coat, laid on the finished skin. grow(P, N) -> spacing (inf where none grow), length, width, way, lift (radians
+    off the skin), each a row a point. A lock is a bent three-sided blade of nine triangles that comes to a point. It wears the bit of the
+    skin's own picture it grows out of and moves with it, so it costs no picture and no bone. Returns points, faces, uv, weights, normals."""
+    R = np.random.default_rng(seed)
+    a, b, c = co[f[:, 0]], co[f[:, 1]], co[f[:, 2]]
+    area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    t = R.choice(len(f), tries, p=area / area.sum())
+    r1, r2 = np.sqrt(R.random(tries)), R.random(tries)
+    B = np.stack([1 - r1, r1 * (1 - r2), r1 * r2], 1)
+    P = (co[f[t]] * B[:, :, None]).sum(1)
+    N = (vn[f[t]] * B[:, :, None]).sum(1)
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    gap, long, wide, way, lift = grow(P, N)
+    cell, box, pick = 0.05, {}, []
+    for i in np.where(np.isfinite(gap))[0]:                 # no two roots closer than the coat there asks for
+        k, m = np.floor(P[i] / cell).astype(int), int(math.ceil(gap[i] / cell))
+        if all(np.dot(P[j] - P[i], P[j] - P[i]) >= gap[i] ** 2 for x in range(-m, m + 1) for y in range(-m, m + 1) for z in range(-m, m + 1)
+               for j in box.get((k[0] + x, k[1] + y, k[2] + z), ())):
+            box.setdefault(tuple(k), []).append(i)
+            pick.append(i)
+    i = np.array(pick)
+    n, d, r, L, w, up = N[i], way[i].astype(float), P[i], long[i] * R.uniform(0.75, 1.2, len(i)), wide[i] * R.uniform(0.8, 1.2, len(i)), lift[i] * R.uniform(0.6, 1.4, len(i))
+    d = d + 0.22 * R.normal(size=d.shape)
+    d -= n * (d * n).sum(1, keepdims=True)
+    d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    side = np.cross(d, n)
+    bend = side * (R.uniform(-0.16, 0.16, len(i)) * L)[:, None]
+    mid = r + (d * np.cos(up)[:, None] + n * np.sin(up)[:, None]) * (0.5 * L)[:, None] + bend * 0.3
+    tip = mid + (d * np.cos(0.35 * up)[:, None] + n * np.sin(0.35 * up)[:, None]) * (0.5 * L)[:, None] + bend
+    for q, off in ((mid, 0.16 * w), (tip, 0.10 * w)):        # never under the skin
+        q += F.grad(q) * np.clip(off - F.sample(q), 0, None)[:, None]
+    hi = n * (0.30 * w)[:, None]
+    lo = n * (0.10 * w)[:, None]
+    h = side * (0.5 * w)[:, None]
+    V = np.stack([r - h - lo, r + h - lo, r + hi * 0.7, mid - 0.85 * h, mid + 0.85 * h, mid + hi, tip], 1)
+    T = np.array([(0, 2, 5), (0, 5, 3), (2, 1, 4), (2, 4, 5), (1, 0, 3), (1, 3, 4), (3, 5, 6), (5, 4, 6), (4, 3, 6)])
+    o = np.cross(V[0, T[0, 1]] - V[0, T[0, 0]], V[0, T[0, 2]] - V[0, T[0, 0]])
+    if np.dot(o, V[0, T[0]].mean(0) - V[0].mean(0)) < 0:
+        T = T[:, ::-1]
+    faces = (T[None] + 7 * np.arange(len(i))[:, None, None]).reshape(-1, 3)
+    # each point's place in the skin's picture: along the skin it lies over, so the hairs painted there run down it; where the picture is cut
+    # in between, all of it on the triangle it grows from
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    bvh = BVHTree.FromPolygons([tuple(q) for q in co], [tuple(map(int, q)) for q in f])
+    isle = islands(f, uv)
+    bb = B[i]
+    U = np.empty((len(i), 7, 2))
+    for k in range(len(i)):
+        u0 = (uv[t[i[k]]] * bb[k][:, None]).sum(0)
+        size = math.sqrt(abs(np.linalg.det(uv[t[i[k]]][1:] - uv[t[i[k]]][0])) / max(area[t[i[k]]], 1e-9))                 # picture to a unit of skin
+        ends = []
+        for step in (0.5, 1.0):
+            at, _, g, _ = bvh.find_nearest(Vector(r[k] + d[k] * L[k] * step))
+            e = np.linalg.lstsq(np.stack([b[g] - a[g], c[g] - a[g]], 1), np.array(at) - a[g], rcond=None)[0]
+            e = np.clip([1 - e.sum(), e[0], e[1]], 0, 1)
+            x = (uv[g] * (e / e.sum())[:, None]).sum(0)
+            far = np.linalg.norm(x - u0)
+            if isle[g] != isle[t[i[k]]] or not 0.4 * step * L[k] * size < far < 1.8 * step * L[k] * size:
+                x = None
+            ends.append(x)
+        m = uv[t[i[k]]].mean(0)
+        if ends[0] is None:
+            ends[0] = u0 + 0.6 * (m - u0)
+        if ends[1] is None:
+            ends[1] = ends[0]
+        across = np.array((-(ends[0] - u0)[1], (ends[0] - u0)[0]))
+        across *= 0.35 * w[k] * size / max(np.linalg.norm(across), 1e-9)
+        U[k] = (u0 - across, u0 + across, u0, ends[0] - across, ends[0] + across, ends[0], ends[1])
+    U = U.reshape(-1, 2)
+    own = vnormals(V.reshape(-1, 3), faces).reshape(-1, 7, 3)
+    nn = 0.32 * own + 0.68 * n[:, None]
+    nn /= np.linalg.norm(nn, axis=2, keepdims=True)
+    w = np.repeat((W[f[t[i]]] * bb[:, :, None]).sum(1), 7, axis=0)
+    top = np.sort(w, 1)[:, -4][:, None]
+    w = np.where(w >= np.maximum(top, 0.01), w, 0)
+    return V.reshape(-1, 3), faces, U[faces], w / w.sum(1, keepdims=True), nn.reshape(-1, 3)
+
+
 # ------------------------------------------------------------------ the whole road, the same for every animal
 def load_pack(path, meshname, moves):
     """The pack animal: its armature, its own body (for the weights) and only the moves the game plays."""
@@ -598,7 +700,7 @@ def load_pack(path, meshname, moves):
 
 
 def build(name, F, arm, src, out, *, target, keep, group, scale, paint, fix=None, rounds=6, size=1024, nsize=1024, relief=1.0, rough=0.9,
-          reach=1.0, work=None, quality=74, seed_colours=None):
+          reach=1.0, work=None, quality=74, seed_colours=None, grow=None):
     """Field to finished .glb. keep(co) where the triangles stay; group(co) which part a face belongs to; paint(P, N, F, ao) -> colour and
     relief height; everything in the skeleton's units."""
     import json
@@ -654,6 +756,13 @@ def build(name, F, arm, src, out, *, target, keep, group, scale, paint, fix=None
     normal = picture(nsize, "normal")
     say("painted")
     W, names = copy_weights(src, co, f, rounds, fix=fix)
+    if grow is not None:                                     # a long coat: loose locks over the skin
+        c2, f2, u2, w2, n2 = locks(co, f, uv, vn, W, F, grow)
+        co, f, uv, W, vn = np.concatenate([co, c2]), np.concatenate([f, f2 + len(co)]), np.concatenate([uv, u2]), np.concatenate([W, w2]), np.concatenate([vn, n2])
+        bpy.data.objects.remove(o)
+        o = new_mesh(name, co, f)
+        o.data.uv_layers.new(name="UVMap").data.foreach_set("uv", uv.ravel())
+        say(len(f2) // 9, "locks,", len(f), "triangles in all")
     me = o.data
     for n in names:
         o.vertex_groups.new(name=n)
@@ -661,6 +770,8 @@ def build(name, F, arm, src, out, *, target, keep, group, scale, paint, fix=None
         for i in np.where(W[:, g] > 0)[0]:
             o.vertex_groups[n].add([int(i)], float(W[i, g]), "REPLACE")
     me.polygons.foreach_set("use_smooth", [True] * len(f))
+    if grow is not None:
+        me.normals_split_custom_set_from_vertices([tuple(map(float, x)) for x in vn])
     me.materials.clear()
     me.materials.append(material("hide", image(name + "_colour", colour), image(name + "_normal", normal, colour=False), rough))
     say("weights on", len(names), "bones")

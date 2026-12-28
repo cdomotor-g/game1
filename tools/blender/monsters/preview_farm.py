@@ -2,8 +2,8 @@
 
     <python with bpy> preview_farm.py -- stills OUTDIR [animal ...]     side, front, back, corner, the face from the front and the corner, the old body
     <python with bpy> preview_farm.py -- family OUTDIR                  all of them beside the cow
-    <python with bpy> preview_farm.py -- film OUTDIR PART PARTS         the film's frames (share the work: run PARTS of these at once)
-    <python with bpy> preview_farm.py -- join OUTDIR FILE.mp4
+    <python with bpy> preview_farm.py -- film OUTDIR PART PARTS [pet]   the film's frames, or the hero's own dog's (share the work: run PARTS of these at once)
+    <python with bpy> preview_farm.py -- join OUTDIR FILE.mp4 [pet]
 """
 import math
 import os
@@ -16,11 +16,12 @@ import preview_animals as P  # noqa: E402
 FPS = 24
 # metres to a unit of the file, as docs/js/wildlife.js works it out from data/husbandry.json
 UNIT = {"cow": 2.31 / 8.07, "sheep": 1.43 / 5.92, "horse": 2.31 / 5.82, "horse-grey": 2.31 / 5.82, "donkey": 1.76 / 4.72, "pig": 1.43 / 9.97, "dog": 0.58 / 2.93, "dog-red": 0.58 / 2.93,
-        "hen": 0.396 / 2.83}
+        "pet": 0.58 / 2.93, "pet-red": 0.58 / 2.93, "hen": 0.396 / 2.83}
 # in the file's units: the middle of the animal, how far off to stand, the middle of the face, how far off for that; the body it replaces
 VIEW = {"horse": ((0, -0.55, 2.42), 16.5, (0, -2.80, 3.95), 5.6, "horse"), "horse-grey": ((0, -0.55, 2.42), 16.5, (0, -2.80, 3.95), 5.6, "horse-white"),
         "donkey": ((0, -0.55, 2.02), 13.6, (0, -2.40, 3.12), 5.4, "donkey"), "pig": ((0, -0.5, 2.55), 23.5, (0, -4.4, 3.35), 10.5, "pig"),
         "dog": ((0, -0.42, 1.45), 10.0, (0, -2.0, 2.47), 3.3, "husky"), "dog-red": ((0, -0.42, 1.45), 10.0, (0, -2.0, 2.47), 3.3, "shiba"),
+        "pet": ((0, -0.42, 1.45), 10.0, (0, -2.0, 2.47), 3.3, None), "pet-red": ((0, -0.42, 1.45), 10.0, (0, -2.0, 2.47), 3.3, None),
         "hen": ((0, 0.0, 1.52), 9.6, (0, -1.0, 2.52), 2.9, None)}
 SIDES = (("side", (-1, 0, .06)), ("front", (0, -1, .08)), ("back", (0, 1, .1)), ("corner", (-.8, -1, .22)))
 ACTS = [("Standing", "idle", 2.4), ("Walking", "walk", 3.0), ("Running", "run", 2.2), ("Feeding", "graze", 3.0), ("Down", "down", 1.5)]
@@ -28,6 +29,8 @@ CLIP = {"idle": "Idle", "walk": "Walk", "run": "Gallop", "graze": "Eating", "dow
 OWN = {"pig": {"run": "Run", "graze": "Idle"}}
 CAST = [([("horse", (-1.25, -0.2, 0)), ("horse-grey", (0.15, 0.35, 0)), ("donkey", (1.35, -0.1, 0))], (0, -0.1, 0.92), 10.4),
         ([("pig", (-0.95, 0.15, 0)), ("dog", (-0.15, 0.05, 0)), ("dog-red", (0.45, 0.35, 0)), ("hen", (0.85, -0.15, 0)), ("hen", (1.28, 0.30, 0))], (0.05, 0.05, 0.36), 5.6)]
+
+PETS = [([("pet", (-0.30, 0.05, 0)), ("pet-red", (0.32, 0.0, 0))], (0.0, 0.02, 0.30), 3.5)]
 
 
 def model(n):
@@ -75,10 +78,10 @@ def family(out):
     P.shoot(sc, os.path.join(out, "family.png"))
 
 
-def film(out, part, parts):
+def film(out, part, parts, cast_=CAST):
     f = 0
     n_scene = sum(int(s * FPS) for _, _, s in ACTS)
-    for cast, mid, far in CAST:
+    for cast, mid, far in cast_:
         sc, cam = P.stage(704, 396, 6, 1)
         sc.render.use_persistent_data = True
         A = [(n, *P.bring(model(n), UNIT[n], at)) for n, at in cast]
@@ -103,12 +106,12 @@ def film(out, part, parts):
                 g += 1
 
 
-def join(out, path):
-    P.FILM = [(c, None, None, s) for _ in CAST for c, _, s in ACTS]
+def join(out, path, cast_=CAST):
+    P.FILM = [(c, None, None, s) for _ in cast_ for c, _, s in ACTS]
     P.join(out, path)
 
 
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]
     os.makedirs(a[1], exist_ok=True)
-    {"stills": lambda: stills(*a[1:]), "family": lambda: family(a[1]), "film": lambda: film(a[1], int(a[2]), int(a[3])), "join": lambda: join(a[1], a[2])}[a[0]]()
+    {"stills": lambda: stills(*a[1:]), "family": lambda: family(a[1]), "film": lambda: film(a[1], int(a[2]), int(a[3]), PETS if "pet" in a else CAST), "join": lambda: join(a[1], a[2], PETS if "pet" in a else CAST)}[a[0]]()

@@ -139,7 +139,9 @@ sculpted the same way: `build_horse.py` (`--coat bay|grey`), `build_donkey.py`, 
 and no eating clip); the dog's tail hangs, so it hangs from the first two tail bones. The pack has no hen, so `build_hen.py` makes 15 bones and the
 five moves in code. Pictures and film at the game's sizes: `preview_farm.py` (`-- stills OUTDIR [animal ...]`, `-- family OUTDIR`,
 `-- film OUTDIR PART PARTS`, `-- join OUTDIR FILE.mp4`). After a rebuild, look at the pictures, then copy `staged/animal-X.glb` over
-`docs/world/models/animals/farm-X.glb`. The wagon collar and traces are fitted to this horse (`components.json vehicleModel.teams.horse`, `sculptCollar`
+`docs/world/models/animals/farm-X.glb`. `build_dog.py --shaggy` (with `--coat grey|red`) makes a hero's own dog, `staged/animal-pet.glb` and
+`animal-pet-red.glb`: loose locks of hair grown over the farm dog's skin (`sculpt.py locks`), wearing its picture and its weights. Copy them over
+`pet-dog.glb` and `pet-dog-red.glb`; their film is `film OUTDIR PART PARTS pet` and `join OUTDIR FILE.mp4 pet`. The wagon collar and traces are fitted to this horse (`components.json vehicleModel.teams.horse`, `sculptCollar`
 and `sculptTrace`). The wild boar, feral horses and the sled dogs (`teams.dog.hero`, and `docs/js/runabouts.js`) keep the pack's bodies.
 To take them out, name `["horse", "horse-white"]`, `donkey`, `pig` and `["husky", "shiba"]` there again, drop the chickens' `hero`, put the collar back to
 along 0.14, radius 0.14, band 0.045 without `sculptTrace`, and run `node tools/build-data.mjs`.
