@@ -1320,7 +1320,7 @@ The designer: *orders from the road, not without a magic spell (that we need to 
 
 **Not adopted.** Medicine as a power: a card says so where a plant was used as one, and never what to take. A poisonous plant's card says so plainly.
 
-**Played.** All four are in the game (`docs/js/botany.js`, `docs/js/herbarium.js`; `components.json world.botany.live`), and each player keeps their own cards. `?botany=off` on the 3D page is a new game without them, and a game kept from before plays on as it was. The computer players do not play them yet. `tools/check-botany.mjs` checks the rules and `tools/nobrowser/botany-proof.cjs` films them.
+**Played.** All four are in the game (`docs/js/botany.js`, `docs/js/herbarium.js`; `components.json world.botany.live`), and each player keeps their own cards. `?botany=off` on the 3D page is a new game without them, and a game kept from before plays on as it was. The computer players know how to play them, by a person's own four moves (`docs/js/bots.js` plantMoves), and are switched off until the designer says yes (`components.json world.botany.bots`; `?plantbots=on` for one screen): a gentle one goes out for a plant every four days, a fair one every three and a sharp one every two, `tools/plant-balance.mjs players` measures them. `tools/check-botany.mjs` checks the rules and `tools/nobrowser/botany-proof.cjs` films them.
 
 **The data.** `data/plantcards.json`, with the deck in `components.json`; the chapter is `docs/rules/18-plants.md`. The designer, on 26 December 2026: *Put in the cards and rules now*.
 

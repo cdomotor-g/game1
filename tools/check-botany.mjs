@@ -4,13 +4,14 @@
  * hears of them; every card's USE is one the table can do; finding takes the hour, once a round, and only what grows
  * there; a set of one region scores once; one plant a round is used and does what its card says; a tree starts a
  * wood in its own climate and dies in the wrong one, a shrub keeps weeds off, a plant run wild brings them until the
- * ground is pulled clean; naming gives a leaf and no number; a game replays the same and no die moves.
+ * ground is pulled clean; naming gives a leaf and no number; a game replays the same and no die moves. Computer
+ * players leave the cards alone while their switch is off, and with it on play them only by a person's own moves.
  *
  *   node tools/check-botany.mjs
  */
 import { loadTwin } from './lib/twin.mjs';
 
-const { T, D, E, Botany: X, Flora, H } = loadTwin();
+const { T, D, E, B, Botany: X, Flora, H } = loadTwin();
 const C = X.deck(), P = C.play, F = D.raw.flora, by = (id) => C.cards.find((c) => c.id === id);
 let failed = 0;
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra !== '' ? ` - ${extra}` : ''}`); if (!ok) failed++; };
@@ -98,5 +99,34 @@ const withEffect = (e) => C.cards.find((c) => c.effect === e).id;
   const run = (leaf) => { const t = game(); act(t, { do: 'find', id: 'holm-oak', leaf }); act(t, { do: 'use', id: 'holm-oak' }); next(t); const s = JSON.stringify([town(t).stock, town(t).coin, E.score(town(t)).total, t.markets]); return { s, r: t.rng() }; };
   check('a leaf changes no number', run(true).s === run(false).s); check('a game replays the same', run(true).s === run(true).s);
   const a = game(), b = game(); act(a, { do: 'look' }); check('no die moves', a.rng() === b.rng());
+}
+{ // computer players (docs/js/bots.js plantMoves, components.json world.botany.bots)
+  const W = D.raw.components.world.botany, was = W.bots, own = (o) => ({ seats: [{ peopleId: 'human', name: 'Ada', place: 'vale', ...o }, { peopleId: 'dwarf', name: 'Bo', place: 'harbour', ...o }], household: true, transport: true });
+  const fresh = (seed, o = {}, botany = true) => T.newTable({ seed, botany, heroes: true, ...own(o) });
+  const play = (seed, bots, o, botany) => {
+    W.bots = bots; const t = fresh(seed, o, botany), moves = [], odd = [];
+    for (let d = 0; d < 40 && t.phase === 'actions'; d++) for (let i = 0; i < 2; i++) {
+      const day = { find: 0, use: 0 }, round = t.round;
+      B.playDay(T, t, i, (a) => {
+        moves.push([i, a]); if (a.kind !== 'plant') return;
+        const l = t.seats[i].town.log.slice(-1)[0]; if (l.kind === 'bad') odd.push(`${a.do} ${a.id}: ${l.text}`);
+        if (a.do in day && ++day[a.do] > 1) odd.push(`two ${a.do} on day ${round}`);
+      });
+    }
+    W.bots = was; return { t, moves, odd };
+  };
+  const state = (t) => JSON.stringify([t.round, t.seats.map((s) => [s.town.stock, s.town.coin, s.botany, E.score(s.town).total])]), plants = (g) => g.moves.filter(([, a]) => a.kind === 'plant');
+  const off = play(5, false), none = play(5, true, {}, false);
+  check('switched off, a computer player leaves the plant cards alone', !plants(off).length && off.t.seats.every((s) => !(s.botany && s.botany.found.length)));
+  check('and plays the same moves it plays with no plant cards on the table', JSON.stringify(off.moves) === JSON.stringify(none.moves), `${off.moves.length} moves`);
+  const ons = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => play(k, true, { difficulty: 'sharp' })), all = ons.flatMap(plants), n = (what) => all.filter(([, a]) => a.do === what).length;
+  check('switched on, it finds, uses and plants', n('find') > 0 && n('use') > 0 && n('plant') > 0, `${n('find')} found, ${n('use')} used, ${n('plant')} planted in ${ons.length} games of two`);
+  check('never a plant move the table refuses, and one find and one use a day at most', !ons.flatMap((g) => g.odd).length, ons.flatMap((g) => g.odd).slice(0, 3).join('; '));
+  check('it plants nothing that dies here or runs wild', ons.every((g) => g.t.seats.every((s) => X.bag(s).planted.every((p) => p.alive && !p.wild))));
+  check('it names some plants right and some wrong', all.some(([, a]) => a.do === 'find' && a.leaf) && all.some(([, a]) => a.do === 'find' && !a.leaf));
+  const again = fresh(5, { difficulty: 'sharp' }); for (const [i, a] of ons[4].moves) T.act(again, i, a);
+  check('a game kept as its moves plays again the same with the switch off', state(again) === state(ons[4].t));
+  const found = (difficulty) => [1, 2, 3, 4, 5, 6].reduce((k, seed) => k + play(seed, true, { difficulty }).t.seats.reduce((q, s) => q + X.bag(s).found.length, 0), 0), g = found('gentle'), sh = found('sharp');
+  check('a gentle one goes out for plants less often than a sharp one', g > 0 && g < sh, `${g} and ${sh}`);
 }
 console.log(failed ? `${failed} failed` : 'all good'); process.exit(failed ? 1 : 0);

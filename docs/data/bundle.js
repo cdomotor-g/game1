@@ -35472,7 +35472,9 @@ window.GAME_DATA = {
         "key": "n",
         "nearM": 5.5,
         "treeM": 8,
-        "wideDeg": 38
+        "wideDeg": 38,
+        "bots": false,
+        "$botsNote": "Whether the computer players find, name, use and plant too (docs/js/bots.js plantMoves; how often is data/temperaments.json). Off until the designer says yes to the rule: ?plantbots=on tries it on one screen."
       },
       "observatory": {
         "live": true,
@@ -53611,7 +53613,15 @@ window.GAME_DATA = {
       "learnMemory": 4,
       "$learnMemoryNote": "How many rounds back it remembers an answer: what a neighbour holds changes, so an old refusal or an old deal says little.",
       "learnPatience": 3,
-      "$learnPatienceNote": "How many refusals of one kind of offer, with no deal between, before it stops offering that kind to that neighbour."
+      "$learnPatienceNote": "How many refusals of one kind of offer, with no deal between, before it stops offering that kind to that neighbour.",
+      "plantEvery": 2,
+      "$plantEveryNote": "The plant cards (Law 18, docs/js/bots.js plantMoves; played only where components.json world.botany.bots is on): how many days between one plant it goes out to find and the next, for one that works every hour of its day; one that rests goes out as much less often (this over its hours: 4 for a gentle one, 3 for a fair one, 2 for a sharp one). A person may find one every day.",
+      "plantsKept": 8,
+      "$plantsKeptNote": "How many plant cards it goes on finding until it holds.",
+      "plantsGrown": 3,
+      "$plantsGrownNote": "How many trees and shrubs it plants by its town. It plants nothing that would die here or run wild.",
+      "namesRight": 0.5,
+      "$namesRightNote": "How often it names a plant right at the first try, out of the three put to it, for the gold leaf and nothing else. A guess is 0.33."
     },
     "temperaments": [
       {

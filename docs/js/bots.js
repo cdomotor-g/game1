@@ -198,14 +198,19 @@
    * One move: try what the town wants, best first, through `tryMove(action)`
    * (which returns whether the move was made). Returns true if the bot did
    * something (or stood by a refused move), false when it has nothing left to do.
+   * `hand(a)`, if given, is told each move before it is tried, and once with
+   * nothing when the day's work is done (the plant cards, plantHand below).
    */
-  function step(s, tryMove, m) {
+  function step(s, tryMove, m, hand) {
     m = m || BASE();
-    if (E.remainingEffort(s) <= rest(s, m)) return false;
-    for (const w of wants(s, m)) {
-      const ok = tryMove(w.a);
-      if (ok || w.always) return true;
+    if (E.remainingEffort(s) > rest(s, m)) {
+      for (const w of wants(s, m)) {
+        if (hand) hand(w.a);
+        const ok = tryMove(w.a);
+        if (ok || w.always) return true;
+      }
     }
+    if (hand) hand(null);
     return false;
   }
 
@@ -684,17 +689,140 @@
     return n;
   }
 
-  function playDay(T, t, i, record, opts) {
-    const s = t.seats[i], m = mindOf(t, i);
+  /* ------------------------------------------------------------ plants (Law 18, P-119) */
+
+  /**
+   * Whether computer players use the plant cards at this table: only at a table
+   * set with them, and only when components.json world.botany.bots says so
+   * (?plantbots=on|off is one screen's own answer). Off, a computer player makes
+   * the moves it always made, to the letter.
+   */
+  function plantsOn(t) {
+    const X = global.Botany, w = (D.raw.components.world || {}).botany || {};
+    const q = /[?&]plantbots=(on|off)\b/.exec((global.location && global.location.search) || '');
+    return !!(t.botany && X && X.deck()) && (q ? q[1] === 'on' : !!w.bots);
+  }
+
+  /** A number from 0 to 1 fixed by the game's seed, the seat and what is asked: a computer player's own whim, and no die. */
+  function whim(t, i, ...what) {
+    let h = 2166136261 >>> 0; const s = [t.seed, 'bot-plants', i, ...what].join('|');
+    for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; }
+    h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h ^= h >>> 12; h = Math.imul(h, 0x297a2d39) >>> 0; h ^= h >>> 15;
+    return (h >>> 0) / 4294967296;
+  }
+
+  /** The plant a computer player walks up to: any that grows where it stands and it has no card for. Not the best one: it takes what it meets. */
+  function plantMet(t, i) {
+    const X = global.Botany;
+    return D.raw.flora.species.filter((sp) => !X.findWhy(t, i, sp.id)).map((sp) => sp.id).sort((a, b) => whim(t, i, a) - whim(t, i, b))[0] || null;
+  }
+
+  /** A held plant worth putting in the ground: it grows here, it will not run wild, and a tree waits until there are the two a wood needs. */
+  function plantToGrow(t, i) {
+    const X = global.Botany, seat = t.seats[i], b = X.bag(seat);
+    const dry = (seat.town.stock.water || 0) < X.deck().play.plantWater; /* water is the last thing asked for, and it can be drawn */
+    const good = b.found.filter((id) => { const f = X.fate(t, i, id), why = X.plantWhy(t, i, id); return (!why || (dry && /water\.$/.test(why))) && f.grows && !f.wild; });
+    const trees = good.filter((id) => X.species(id).kind === 'tree');
+    const begun = (seat.town.woods || []).some((w) => w.planted && w.slots.some((x) => x < 0)) && b.planted.some((x) => x.alive && X.species(x.id).kind === 'tree');
+    const alone = begun && b.planted.filter((x) => x.alive && X.species(x.id).kind === 'tree').length < D.raw.flora.woods.seedTrees;
+    if (trees.length && (alone || trees.length >= D.raw.flora.woods.seedTrees)) return trees[0];
+    return good.find((id) => X.species(id).kind === 'shrub') || null;
+  }
+
+  /** The held card that helps the move `a` it is about to make, or null. One plant a round, so nothing once it is spent. */
+  function plantFor(t, i, a) {
+    const X = global.Botany;
+    if (!a || X.usedToday(t, i)) return null;
+    return X.bag(t.seats[i]).found.find((id) => {
+      const e = X.read(X.cardOf(id).effect);
+      if (a.kind === 'job') return e.job === a.id;
+      if (a.kind === 'sell') return e.sell && (e.sell === 'any' || e.sell === a.id || X.goodId(e.sell) === a.id);
+      return a.kind === 'work' && e.do === 'build';
+    }) || null;
+  }
+
+  /** The end of a day with no plant used: a card that still does something now. */
+  function plantLeft(t, i) {
+    const X = global.Botany, s = t.seats[i], town = s.town, h = s.hero;
+    if (X.usedToday(t, i)) return null;
+    const does = {
+      unrest: () => town.unrest > (town.thralls || []).reduce((n, x) => n + x.unrest, 0),
+      build: () => town.sites.some((x) => x.points < x.need),
+      mend: () => town.tools.some((x) => x.wear > 0),
+      take: () => true,
+      hunger: () => !!h && h.hunger > 0,
+      thirst: () => !!h && h.thirst > 0,
+    };
+    for (const k of Object.keys(does)) {
+      const id = does[k]() && X.bag(s).found.find((x) => X.read(X.cardOf(x).effect).do === k);
+      if (id) return id;
+    }
+    return null;
+  }
+
+  /**
+   * A computer player's morning with the plant cards, by the same moves a person
+   * makes (docs/js/botany.js). A fed town with an hour to spare goes out for a
+   * plant every plantEvery days (one that rests, less often) until it holds plantsKept; it names it by picking
+   * one of three, right namesRight of the time, for the gold leaf and nothing
+   * else; it puts in the ground only what will grow and will not run wild; and it
+   * turns a card that calms the town as soon as there is unrest. The rest of the
+   * day's use is `plantHand`, below.
+   */
+  function plantMoves(T, t, i, record) {
+    if (!plantsOn(t)) return 0;
+    const X = global.Botany, s = t.seats[i], town = s.town, m = mindOf(t, i), w = m.w, b = X.bag(s);
     let n = 0;
-    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + (global.Quests ? global.Quests.botMoves(T, t, i, record) : 0) + traderMoves(T, t, i, record) + magicMoves(T, t, i, record) + makeOffers(T, t, i, record, opts) + berthMoves(T, t, i, record) + roadMoves(T, t, i, record);
+    const go = (a) => { const r = T.act(t, i, { kind: 'plant', ...a }); if (record) record({ kind: 'plant', ...a }); n++; return r.ok; };
+    const calm = town.unrest > 0 && !X.usedToday(t, i) && b.found.find((id) => X.read(X.cardOf(id).effect).do === 'unrest');
+    if (calm && town.unrest > (town.thralls || []).reduce((k, x) => k + x.unrest, 0)) go({ do: 'use', id: calm });
+    if (foodHeld(town) < foodNeeded(town)) return n; /* tonight's supper first */
+    const spare = () => E.remainingEffort(town) - rest(town, m);
+    const p = X.deck().play;
+    if (b.found.length < w.plantsKept && t.round - b.at >= Math.round(w.plantEvery / Math.max(0.1, w.hours)) && spare() > p.findHours) {
+      const id = plantMet(t, i);
+      if (id) go({ do: 'find', id, leaf: whim(t, i, 'name', id) < w.namesRight });
+    }
+    if (b.planted.length < w.plantsGrown && spare() > p.plantHours) {
+      const id = plantToGrow(t, i);
+      /* the water for it: drawn if it has a well, else a flask off its own market, keeping its reserve */
+      const need = p.plantWater - (town.stock.water || 0);
+      if (id && need > 0) {
+        const well = E.jobs(town).find((j) => j.recipe.id === 'draw-water' && j.runnable && spare() > p.plantHours + j.hours);
+        const a = well ? { kind: 'job', id: well.recipe.id } : E.ownedBuilding(town, 'market') && town.coin >= w.reserve + 4 * (D.byId.commodity.get('water').baseValue || 1) * need ? { kind: 'buy', id: 'water', qty: need } : null;
+        if (a) { T.act(t, i, a); if (record) record(a); n++; }
+      }
+      if (id && !X.plantWhy(t, i, id)) go({ do: 'plant', id });
+    }
+    return n;
+  }
+
+  /**
+   * The other half: a hand on the cards while the day's work goes on. Called with
+   * the move it is about to make, it first turns the card that helps it; called
+   * with none, at the end of the day, a card that does something on its own.
+   */
+  function plantHand(t, i, act) {
+    if (!plantsOn(t)) return null;
+    return (a) => { const id = a ? plantFor(t, i, a) : plantLeft(t, i); return id ? act({ kind: 'plant', do: 'use', id }) : false; };
+  }
+
+  /** A computer player's whole move at its table: `step`, with a plant card turned first where one helps. */
+  function stepAt(t, i, act) {
+    return step(t.seats[i].town, act, mindOf(t, i), plantHand(t, i, act));
+  }
+
+  function playDay(T, t, i, record, opts) {
+    const s = t.seats[i];
+    let n = 0;
+    if (t.phase === 'actions' && !s.done) n += answerOffers(T, t, i, record) + answerCards(T, t, i, record) + (global.Quests ? global.Quests.botMoves(T, t, i, record) : 0) + traderMoves(T, t, i, record) + magicMoves(T, t, i, record) + makeOffers(T, t, i, record, opts) + berthMoves(T, t, i, record) + roadMoves(T, t, i, record) + plantMoves(T, t, i, record);
     for (let guard = 0; guard < 60 && t.phase === 'actions' && !s.done; guard++) {
-      const made = step(s.town, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; }, m);
+      const made = stepAt(t, i, (a) => { const r = T.act(t, i, a); if (record) record(a); n++; return r.ok; });
       if (!made) break;
     }
     if (t.phase === 'actions' && !s.done) { n += answerCards(T, t, i, record); T.act(t, i, { kind: 'pass' }); if (record) record({ kind: 'pass' }); }
     return n;
   }
 
-  global.Bots = { magicMoves, BUILD_ORDER, FOOD_JOBS, mind, mindOf, characterOf, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, offerWares, learned, whomFor, makeOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
+  global.Bots = { plantsOn, plantMoves, plantHand, stepAt, magicMoves, BUILD_ORDER, FOOD_JOBS, mind, mindOf, characterOf, foodHeld, foodNeeded, wants, intent, step, applyToEngine, answer, answerCards, dealValue, answerOffer, answerOffers, offerWares, learned, whomFor, makeOffers, tripPlan, traderMoves, roadMoves, lairMet, escortFor, playDay };
 })(typeof window !== 'undefined' ? window : globalThis);

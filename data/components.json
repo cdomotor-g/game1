@@ -2189,7 +2189,9 @@
     "botany": {
       "live": true,
       "$note": "The plant cards in the 3D world (docs/js/botany.js, docs/js/herbarium.js; Addendum I, P-119): walk up to a plant, name it from three clues, pick its card, and use or plant it from your herbarium. `live` turns it on for everybody; ?botany=off is without it on one screen. key opens the herbarium; nearM is how near a plant has to be, wideDeg how far off straight ahead.",
-      "key": "n", "nearM": 5.5, "treeM": 8, "wideDeg": 38
+      "key": "n", "nearM": 5.5, "treeM": 8, "wideDeg": 38,
+      "bots": false,
+      "$botsNote": "Whether the computer players find, name, use and plant too (docs/js/bots.js plantMoves; how often is data/temperaments.json). Off until the designer says yes to the rule: ?plantbots=on tries it on one screen."
     },
     "observatory": {
       "live": true,

@@ -997,7 +997,9 @@ picture and a framing entry**; `validate-data` fails one with none. Pictures are
 (`docs/rules/18-plants.md`): find one, use one, plant one, name one. Their sums are `docs/js/botany.js` alone, their
 screens `docs/js/herbarium.js` (key N), their numbers `plantcards.json play`; a gold leaf for naming may never hold a
 number. A USE is one of the kinds `botany.js` knows; `node tools/check-botany.mjs` fails one it cannot do, and
-`tools/nobrowser/botany-proof.cjs` plays and films all four.
+`tools/nobrowser/botany-proof.cjs` plays and films all four. The computer players play them by the same moves
+(`docs/js/bots.js` plantMoves, how often in `data/temperaments.json`) only while `components.json world.botany.bots` is on:
+it is off until the designer says yes, and off they must play the same moves they always did.
 
 ## A card that floats over the 3D page asks the HUD where to stand
 

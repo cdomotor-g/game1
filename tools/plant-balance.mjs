@@ -6,10 +6,14 @@
  * the best of what they hold and plants what will grow. A measurement, not a check: nothing fails.
  *
  *   node tools/plant-balance.mjs [games=60]
+ *   node tools/plant-balance.mjs players [games=60] [gentle|fair|sharp] [first seed=1]
+ *     the computer players' own way with plants (docs/js/bots.js plantMoves; components.json world.botany.bots): the same
+ *     seeds with the first seat's switch on and off, a different temperament each game, and what it did to its neighbour
  */
 import { loadTwin } from './lib/twin.mjs';
 
 const { T, D, E, B, Botany: X } = loadTwin();
+if (process.argv[2] === 'players') { players(Number(process.argv[3]) || 60, process.argv[4] || 'fair', Number(process.argv[5]) || 1); process.exit(0); }
 const GAMES = Number(process.argv[2]) || 60, CARDS = X.deck().cards, mean = (a) => a.reduce((n, x) => n + x, 0) / (a.length || 1);
 const PLACES = ['vale', 'harbour'];
 
@@ -57,3 +61,21 @@ const t0 = T.newTable({ seed: 5, seats: [{ place: 'vale' }] }).seats[0].town, pr
 const worth = (e) => (e.sell ? e.coin : e.good && e.good !== 'fuel' ? price(e.good) * (e.more || e.less || e.n) : e.good === 'fuel' ? price('coal') * e.less : null);
 const list = kinds.map((k) => [k, worth(X.read(k))]).filter((x) => x[1] !== null).sort((a, b) => b[1] - a[1]);
 console.log(list.map(([k, w]) => `${String(w).padStart(4)}  ${k}`).join('\n'));
+
+/** Computer players with their plants and without, on the same seeds. The switch is turned for the first seat only. */
+function players(games, difficulty, from) {
+  const W = D.raw.components.world.botany, kinds = D.raw.temperaments.temperaments, at = ['vale', 'harbour'], avg = (a) => a.reduce((n, x) => n + x, 0) / a.length;
+  const play = (seed, on) => {
+    const seat = (name, peopleId, k) => ({ name, peopleId, place: at[(seed + k) % 2], difficulty });
+    const t = T.newTable({ seed, botany: true, heroes: true, household: true, transport: true, seats: [seat('A', 'human', 0), seat('B', 'dwarf', 1)] }), did = { find: 0, use: 0, plant: 0 };
+    t.seats[0].temperament = kinds[seed % kinds.length].id;
+    for (let d = 0; d < 40 && t.phase === 'actions'; d++) { W.bots = on; B.playDay(T, t, 0, (a) => { if (a.kind === 'plant') did[a.do]++; }); W.bots = false; B.playDay(T, t, 1); }
+    const b = X.bag(t.seats[0]), s = T.scores(t);
+    return { points: s[0].total, other: s[1].total, coin: t.seats[0].town.coin, ...did, leaf: b.leaf.length, sets: b.sets.length };
+  };
+  const r = Array.from({ length: games }, (_, k) => [play(from + k, false), play(from + k, true)]);
+  const by = (k) => { const d = r.map(([a, b]) => b[k] - a[k]), m = avg(d); return `${m >= 0 ? '+' : ''}${Math.round(m)} (give or take ${Math.round(Math.sqrt(avg(d.map((x) => (x - m) ** 2)) / d.length))})`; };
+  const has = (k) => avg(r.map(([, b]) => b[k])).toFixed(1);
+  console.log(`${difficulty}, ${games} games: ${Math.round(avg(r.map(([a]) => a.points)))} points without plants, ${by('points')} with them; its neighbour ${by('other')}; coin ${by('coin')}`);
+  console.log(`  a game: ${has('find')} found, ${has('leaf')} named right, ${has('use')} used, ${has('plant')} planted; a set of five in ${Math.round(avg(r.map(([, b]) => b.sets)) * 100)} games of 100; ahead of its neighbour in ${Math.round(100 * r.filter(([a]) => a.points > a.other).length / games)} without, ${Math.round(100 * r.filter(([, b]) => b.points > b.other).length / games)} with`);
+}
