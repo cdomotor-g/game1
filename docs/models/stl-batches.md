@@ -2,7 +2,7 @@
 
 The rule: a building is not finished until its STL is made from its Blender model (`docs/models/README.md`, *A Blender building's STL is made from its Blender model*). The **town hall is done** (approved, in place). These are the other **44** buildings that had a Blender model when this list was made, in the order they were done: easy first.
 
-**One batch per fresh session** (`.claude/skills/art-pipeline/SKILL.md`). **Where it stands (29 Dec 2026): finished.** All seven batches and the town hall are approved and in place. Nothing has been test printed: try the shrine, the rail depot and the brickworks first, since each has 11 to 14 mm² of flat underside that may sag a little. The notes below are kept as the record of the plan.
+**One batch per fresh session** (`.claude/skills/art-pipeline/SKILL.md`). **Where it stands (29 Dec 2026): finished.** All seven batches and the town hall are approved and in place. Nothing has been test printed: try the market first (about 21 mm² of flat underside that may sag a little), then the shrine, the rail depot and the brickworks (11 to 14 mm² each). The notes below are kept as the record of the plan.
 
 Per building: run `print_solid.py`, pass its checks, make the preview sheet (game model, old STL, new STL, close-ups), say whether it needs an `OVERRIDES` entry, then (on the designer's yes) move the STL into place and run `node tools/build-models.mjs --check`.
 
