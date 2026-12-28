@@ -10,6 +10,7 @@
  * The frame: metres, the gate's threshold at the origin, z out of the gate, y up. A cell (gx, gz) is at x = gx * 5, z = -(gz * 5 + 2.5).
  *
  *   Labyrinth.on(spec)              is it switched on
+ *   Labyrinth.homeOn(spec)          does the Minotaur live in it (P-125)
  *   Labyrinth.deal(seed, D)         the maze of that game: { cells, chamber, way, turns }
  *   Labyrinth.walker(maze, D)       { floor, step, cellAt }, needs no page
  *   Labyrinth.create(THREE, opts)   the gate, the rooms, the torches and the red thread
@@ -23,6 +24,12 @@
   function on(spec) {
     let q = null; try { q = new URLSearchParams(global.location.search).get('labyrinth'); } catch (e) { /* no page */ }
     return q ? q === 'on' : !!(spec && spec.live);
+  }
+
+  /** Whether the Minotaur lives in it (P-125; world.labyrinth.minotaur.live): `?minotaur=on` or `off` says so for one new game. */
+  function homeOn(spec) {
+    let q = null; try { q = new URLSearchParams(global.location.search).get('minotaur'); } catch (e) { /* no page */ }
+    return on(spec) && (q ? q === 'on' : !!(spec && spec.minotaur && spec.minotaur.live));
   }
 
   /* ------------------------------------------------------------ the deal */
@@ -119,6 +126,7 @@
   const centre = (c, D) => [c.x * D.cellM, -c.level * D.dropM, -(c.z * D.cellM + D.cellM / 2)];
 
   function walker(maze, D) {
+    let guest = 0;   // how much floor the Minotaur takes up when he is at home (P-125), metres
     const at = new Map(), E = D.cellM / 2, body = 0.28, R = D.roomM - body, G = D.doorM - body, J = E - D.jambM - 0.08;
     for (const c of maze.cells) { const b = c.kind === 'chamber' ? 1 : 0; for (let a = -b; a <= b; a++) for (let d = -b; d <= b; d++) at.set(`${c.x + a},${c.z + d}`, c); }
     const cellAt = (x, z) => at.get(`${Math.round(x / D.cellM)},${Math.floor(-z / D.cellM)}`) || null;
@@ -132,6 +140,7 @@
       for (const t of c.things) { const [a, b] = spin(u - t.x, v - t.z, -t.yaw); if (ROUND[t.what].some(([p, q, r]) => Math.hypot(a - p, b - q) < r + body * 0.7)) return null; }
       if (c.kind === 'chamber') {
         if (Math.hypot(u, v + 2.5) < 1.24 + body) return null;
+        if (guest && Math.hypot(u - D.chamber.stand[0], v - D.chamber.stand[2]) < guest + body) return null;
         for (const s of [-1, 1]) if (Math.hypot(u - s * (D.roomM + 0.42), v - 5.12) < 0.3 + body) return null;
         if (Math.hypot(u, v) < 6 - body) return y;
         return v > 0 && Math.abs(u) < (v > 7.5 - D.jambM - body ? G : R) ? y : null;
@@ -149,7 +158,7 @@
       for (const [bx, bz] of [[x, z], [x, a.z], [a.x, z]]) { const y = floor(bx, bz); if (y !== null && Math.abs(y - a.y) < 0.75) return { x: bx, y, z: bz, room: cellAt(bx, bz).id }; }
       return { x: a.x, y: a.y, z: a.z, room: a.room };
     }
-    return { floor, step, cellAt, local, world, centre: (c) => centre(c, D) };
+    return { floor, step, cellAt, local, world, centre: (c) => centre(c, D), get guest() { return guest; }, set guest(m) { guest = m || 0; } };
   }
 
   /* ------------------------------------------------------------ on screen */
@@ -290,22 +299,41 @@
       renderer.render(scene, camera); renderer.toneMapping = tm; renderer.toneMappingExposure = te;
     }
 
+    /* ---- the Minotaur at home (P-125): his figure is docs/js/monsterform.js's, world.js makes and moves it */
+    const lair = () => rooms.get(maze.chamber), P = D.chamber.stand;
+    /** Stand a figure in the round chamber, facing the door, or take it away (null). `solid` false leaves it lying there to be stepped over. */
+    function guest(fig, solid) {
+      if (st.guest && st.guest !== fig && st.guest.group.parent) st.guest.group.parent.remove(st.guest.group);
+      st.guest = fig || null; W.guest = fig && solid !== false ? D.minotaur.bodyM : 0;
+      if (!fig || !lair()) return;
+      fig.group.position.set(P[0], P[1], P[2]); fig.group.traverse((o) => { if (o.isMesh && o.material) for (const m of [].concat(o.material)) m.envMapIntensity = LS.env.guest === undefined ? 0.3 : LS.env.guest; });
+      if (fig.group.parent !== lair()) lair().add(fig.group);
+    }
+    /** You, in the chamber's own metres: what the figure turns to face. */
+    const fromChamber = () => { if (!st.at) return null; const [x, z] = W.local(maze.cells[maze.chamber], st.at.x, st.at.z); return { x, z }; };
+    /** Whether he is what the middle of the view rests on, near enough to speak of. */
+    function reach(camera) {
+      if (!st.guest || !W.guest || !st.at || st.at.room !== maze.chamber) return null;
+      const to = new V3(P[0], 1.3, P[2]); lair().localToWorld(to); const d = to.sub(camera.position), far = d.length();
+      return far < 4.5 && d.normalize().dot(camera.getWorldDirection(new V3())) > 0.88 ? { kind: 'maze', id: D.minotaur.monster } : null;
+    }
+
     /* ---- where you are */
     function stand(p) { const y = W.floor(p.x, p.z), c = W.cellAt(p.x, p.z); st.at = { x: p.x, y: y === null ? 0 : y, z: p.z, room: c ? c.id : 0 }; show(st.at.room); pay(st.at.x, st.at.y, st.at.z); return st.at; }
     function walk(x, z) { const s = W.step(st.at, x, z); if (s.room !== st.room) show(s.room); st.at = s; pay(s.x, s.y, s.z); return s; }
 
     return {
-      scene, holder, group, picks, maze, walker: W, spec: { organ: false }, lift, solid, reach: () => null, near, walk, stand, update, outdoors, render, show, matrix: mat, line,
+      scene, holder, group, picks, maze, walker: W, spec: { organ: false }, lift, solid, reach, guest, fromChamber, near, walk, stand, update, outdoors, render, show, matrix: mat, line,
       get ready() { return st.ready; }, get outside() { return st.outside; }, get failed() { return st.failed; }, get at() { return st.at; }, get room() { return { inner: maze.cells[st.room].kind === 'chamber' ? [12, 12] : [D.roomM * 2, D.cellM], h: D.wallM }; }, get thread() { return threadLong(); },
       onReady(cb) { if (st.ready) cb(); else if (!st.failed) st.wait.push(cb); },
       place(s) { mat.makeRotationY(s.yaw).setPosition(s.x, s.level + S.site.overPadM, s.z); group.matrix.copy(mat); holder.matrix.copy(mat); group.updateMatrixWorld(true); holder.updateMatrixWorld(true); },
       quit() { st.at = null; line.length = 0; drawThread(); },
       /** Lift the ceilings off and light it evenly, to be looked at from above. */
       plan(v) { st.plan = !!v; show(st.room); },
-      state: () => ({ kind: 'labyrinth', ready: st.ready, outside: st.outside, failed: st.failed, why: st.why, at: st.at, kindOf: st.at && maze.cells[st.at.room].kind, thread: threadLong(), lights: pool.filter((p) => p.intensity > 0).length }),
+      state: () => ({ kind: 'labyrinth', ready: st.ready, outside: st.outside, failed: st.failed, why: st.why, at: st.at, kindOf: st.at && maze.cells[st.at.room].kind, thread: threadLong(), lights: pool.filter((p) => p.intensity > 0).length, guest: st.guest ? { at: st.guest.group.position.toArray(), solid: W.guest > 0 } : null }),
     };
   }
 
-  global.Labyrinth = { on, deal, lay, deckOf, stream, walker, create, wayTo };
+  global.Labyrinth = { on, homeOn, deal, lay, deckOf, stream, walker, create, wayTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.Labyrinth;
 })(typeof window !== 'undefined' ? window : globalThis);

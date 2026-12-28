@@ -19,6 +19,8 @@
  *   - a card that shuts a monster in a cave (P-122): who may hold it, where the tile
  *     goes, nobody else let in, nobody met on the road, losing and trying again,
  *     winning, giving up, and a game kept from before it untouched
+ *   - the Minotaur at home in the Labyrinth (P-125): looking, fighting, running,
+ *     falling, slain once for everybody, his card paid or gone, and the cave where there is no gate
  *   - a game kept as seed and moves replays to the same quests
  *
  *   node tools/check-quests.mjs
@@ -295,6 +297,98 @@ function holding(id, o) {
     const g = { seed: 77, name: 'Ada', people: 'human', place: 'vale', dayMinutes: 0, bots: [], heroes: true, quests: true, caveQuests: true, questFirst: BULL, moves: [{ a: { kind: 'quest', do: 'accept', id: BULL } }, { a: { kind: 'pass' } }] };
     const a = W.replay(g), b = W.replay({ ...g, caveQuests: undefined, questFirst: undefined, moves: [] });
     check('a game kept with it replays with it, and one kept without it without', a.caveQuests && a.quests.people.concat(a.seats[0].quests.offers.map((o) => o.id)).includes(BULL) && !b.quests.people.includes(BULL));
+  }
+}
+
+/* ------------------------------------------------------------ the Minotaur at home (P-125): the same card in a game with the Labyrinth */
+{
+  const BULL = 'the-bull-in-the-hill', M = D.raw.labyrinth.minotaur, bull = D.raw.monsters.monsters.find((m) => m.id === M.monster);
+  const home = (o = {}) => table({ castle: true, labyrinth: true, caveQuests: true, minotaur: true, ...o });
+  const enter = (t, i = 0) => T.act(t, i, { kind: 'hero', do: 'maze' }), hero = (t, i, a) => T.act(t, i, { kind: 'hero', ...a });
+  const at = (t, i = 0) => Heroes.mazeView(t, i), said = (t, i = 0) => t.seats[i].town.log.map((l) => l.text).join('\n');
+  const give = (t, i, how) => { const s = t.seats[i]; t.quests.people = t.quests.people.filter((id) => id !== BULL); for (const x of t.seats) { x.quests.offers = x.quests.offers.filter((q) => q.id !== BULL); } s.quests.held = []; s.hero.level = Math.max(4, s.hero.level); s.quests.offers = [{ id: BULL, how: 'notice', round: t.round }]; return how === 'held' ? quest(t, i, 'accept', BULL) : null; };
+  const bare = (h, x = {}) => { h.kit = []; h.health = h.box.health; h.fallen = false; Object.assign(h, x); };
+  const kill = (t, i = 0) => { const h = t.seats[i].hero; bare(h, { strength: 99 }); if (!h.battle) enter(t, i); for (let k = 0; k < 4 && h.battle; k++) { h.health = h.box.health; h.battle.last = null; hero(t, i, { do: 'fight' }); } return !h.battle && !!t.minotaurSlain; };
+  const sum = (t, i) => Object.values(t.seats[i].town.points).reduce((a, b) => a + b, 0), purse = (t, i) => t.seats[i].town.coin;
+  const bee = { peopleId: 'human', name: 'Bee', place: 'vale' }, bot = { peopleId: 'human', name: 'Bot', place: 'vale', computer: true };
+
+  /* the switch, and who has the gate */
+  check('a table set without him has nobody in the chamber, and no such move', at(table({ labyrinth: true, caveQuests: true })) === null && !enter(table({ labyrinth: true, caveQuests: true })).ok);
+  check('nor has one without the Labyrinth, whatever else it says', !table({ caveQuests: true, minotaur: true }).minotaur);
+  check('a town whose gate finds no room has no way in, and keeps the cave (15.1.7B)', at(T.newTable({ seed: 3, heroes: true, quests: true, castle: true, labyrinth: true, caveQuests: true, minotaur: true, seats: [{ peopleId: 'human', name: 'Ada', place: 'harbour' }] })) === null);
+  {
+    const t = T.newTable({ seed: 3, heroes: true, quests: true, castle: true, labyrinth: true, caveQuests: true, minotaur: true, seats: [{ peopleId: 'human', name: 'Ada', place: 'nafpaktos' }, ...[1, 2].map((k) => ({ peopleId: 'human', name: `B${k}`, place: 'nafpaktos', computer: true }))] });
+    give(t, 0, 'held');
+    check('...whose card still digs one', !Heroes.gateAt(t, 0) && Q.view(t, 0).held[0].cave && !Q.view(t, 0).held[0].maze && (t.finds || []).length === 1 && t.finds[0].quest === BULL);
+  }
+
+  /* looking is free */
+  {
+    const t = home({ extra: [bee] }), before = JSON.stringify(t), v = at(t);
+    check('he is there on the first day, and looking changes nothing', v.state === 'ready' && v.monster.id === 'minotaur' && JSON.stringify(t) === before, v.choice);
+    const h = t.seats[0].hero, g = h.kit.reduce((n, k) => { const it = D.byId.item.get(k.id); return n + (it.battle || 0) + (it.armour || 0); }, 0);
+    check('the choice prints both sides before the dice', v.choice.includes(`Strength ${bull.strength}, armour ${bull.armour}, health ${bull.health}`) && v.choice.includes(`he has ${bull.strength + bull.armour},`) && v.choice.includes(`has ${h.strength + g}.`) && !/[{}]/.test(v.choice));
+    h.at = null; h.road = { route: 'x' }; check('a hero away from home may only look', at(t).state === 'away' && !enter(t).ok && !h.battle); h.road = null; h.at = 'vale';
+    h.fallen = true; check('nor may one who is down', at(t).state === 'down' && !enter(t).ok); h.fallen = false;
+    t.campaign = {}; check('nor one in a story', at(t).state === 'story'); delete t.campaign;
+    check('he is no lair on any road', !(t.lairs || []).length);
+  }
+
+  /* the fight, any level, no card, no light */
+  {
+    const t = home({ extra: [bee] }), h = t.seats[0].hero, r = (bare(h, { strength: bull.armour + 1 }), enter(t));
+    check('any hero at home may fight him: level 0, no card, no torch, the first exchange today', r.ok && h.level === 0 && !!h.battle && h.battle.exchanges === 1 && h.battle.site.kind === 'maze' && !(t.lairs || []).length);
+    check('...one round a day', !hero(t, 0, { do: 'fight' }).ok && at(t).state === 'ongoing');
+    check('...and nobody else goes in with them', at(t, 1).state === 'other' && at(t, 1).line.includes(h.name) && !enter(t, 1).ok && !t.seats[1].hero.battle);
+    h.box.pace = 4; const slow = hero(t, 0, { do: 'flee' }).ok, still = !!h.battle; h.box.pace = 5; h.battle.health = 3;
+    check('pace 4 cannot run, pace 5 can', !slow && still && hero(t, 0, { do: 'flee' }).ok && !h.battle && h.fought.how === 'fled' && h.at === 'vale' && !h.road);
+    check('...he does not follow, and once a day is all', !(t.lairs || []).length && at(t).state === 'done' && !enter(t).ok);
+    passAll(t); bare(h, { strength: bull.armour + 1 });
+    check('...tomorrow he is whole again', enter(t).ok && h.battle && h.battle.healthBox === bull.health && h.battle.health > 3);
+    h.strength = 0; for (let k = 0; k < 12 && !h.fallen; k++) { if (h.battle) { h.health = 1; hero(t, 0, { do: 'fight' }); } passAll(t); }
+    check('a hero who falls is at home, with only a dagger', h.fallen && h.at === 'vale' && h.kit.every((k) => k.id === 'dagger') && !t.minotaurSlain);
+    const coin = purse(t, 0), was = h.health; let days = 0; passAll(t); const up = h.health - was;
+    while (h.fallen && days < 20) { passAll(t); days++; }
+    check('...nursed for nothing, 2 health a round, and may try again', up === R.rest.medicalAid.physicianPerRound && !h.fallen && days < 8 && at(t).state === 'ready' && !/paid.*care/i.test(said(t)), `${days + 1} days, ${purse(t, 0) - coin} coin`);
+  }
+
+  /* winning, once for everybody */
+  {
+    const t = home({ extra: [bee] }); give(t, 0); t.seats[0].quests.offers = [];
+    const pts = sum(t, 0), coin = purse(t, 0);
+    check('slain without the card: his bounty and no more', kill(t) && sum(t, 0) - pts === t.seats[0].hero.fought.bounty && t.seats[0].hero.fought.bounty === 1900 + D.raw.score.monster.perWound * t.seats[0].hero.fought.wounds && purse(t, 0) === coin, `${sum(t, 0) - pts} points`);
+    check('...he is gone for the rest of the game, for everybody', at(t).state === 'after' && at(t, 1).state === 'after' && !enter(t).ok && !enter(t, 1).ok);
+    const h = t.seats[0].hero, d0 = h.deeds + h.level * 100; give(t, 0, 'held');
+    check('the card pays his slayer the moment it is taken', t.seats[0].quests.done.includes(BULL) && purse(t, 0) - coin === 120 && h.deeds + h.level * 100 !== d0);
+  }
+  {
+    const t = home({ extra: [bee] }); give(t, 0, 'held');
+    const c = Q.view(t, 0).held[0];
+    check('the card puts no cave on the map, and says where he is', c && c.maze && !c.cave && !(t.finds || []).length && c.hook === M.quest.hook && c.task === M.quest.task && /round chamber of the Labyrinth/.test(c.progress));
+    const pts = sum(t, 0), coin = purse(t, 0), deed = D.raw.score.points.find((p) => p.id === 'deed').scores;
+    check('...and pays when its holder slays him: 120 coin, 2,000 points, 5 deeds', kill(t) && purse(t, 0) - coin === 120 && sum(t, 0) - pts === 2000 + 5 * deed + t.seats[0].hero.fought.bounty && t.seats[0].quests.done.filter((x) => x === BULL).length === 1);
+  }
+  {
+    const t = home({ extra: [bee] }); give(t, 0, 'held');
+    check('holding it keeps nobody else out', kill(t, 1) && t.minotaurSlain.seat === 1);
+    check('...and another player\'s kill takes it out of the game, with another card drawn', !t.seats[0].quests.held.length && t.seats[0].quests.gone.includes(BULL) && t.seats[0].quests.offers.length === 1 && t.seats[0].quests.offers[0].id !== BULL && !t.seats[1].quests.done.includes(BULL));
+    let got = false; for (let k = 0; k < 40; k++) { t.seats[0].quests.offers = []; Q.omen(t, 0); const o = t.seats[0].quests.offers[0]; got = got || (o && o.id === BULL); if (o) t.quests.people.push(o.id); }
+    check('...nor is it ever dealt to them again', !got);
+  }
+  {
+    const t = home(); give(t, 0, 'held');
+    check('given up, it leaves the game and he stays', quest(t, 0, 'abandon', BULL).ok && at(t).state === 'ready');
+    const v = home({ extra: [bot] });
+    check('a computer player never goes in, and is never dealt it', !enter(v, 1).ok && !v.quests.computer.includes(BULL) && (v.seats[1].quests.offers = [{ id: BULL, how: 'omen', round: 1 }], v.seats[1].hero.level = 4, !!Q.refusal(v, 1, BULL)));
+  }
+
+  /* kept as seed and moves */
+  {
+    const g = { seed: 77, name: 'Ada', people: 'human', place: 'vale', dayMinutes: 0, bots: [], heroes: true, quests: true, castle: true, labyrinth: true, caveQuests: true, moves: [{ a: { kind: 'pass' } }] };
+    const strip = (t) => JSON.stringify(t, (k, v) => (k === 'minotaur' ? undefined : v));
+    const old = W.replay(g), a = W.replay({ ...g, minotaur: true, moves: [{ a: { kind: 'hero', do: 'maze' } }, { a: { kind: 'pass' } }] }), b = W.replay({ ...g, minotaur: true, moves: [{ a: { kind: 'hero', do: 'maze' } }, { a: { kind: 'pass' } }] });
+    check('a game kept from before him is as it was: the cave card, and an empty chamber', !old.minotaur && Heroes.mazeView(old, 0) === null && Q.view(old, 0) && strip(old) === strip(W.replay(g)));
+    check('a game kept with him replays to the same fight', a.minotaur && !!a.seats[0].hero.fought === !!b.seats[0].hero.fought && strip(a) === strip(b) && /round chamber/.test(a.seats[0].town.log.map((l) => l.text).join(' ') + JSON.stringify(a.log || '')));
   }
 }
 

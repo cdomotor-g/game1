@@ -84,6 +84,10 @@
   }
   /** The place a goal is due at, for seat i. */
   const target = (t, i, g) => (g.at === 'nearest' ? nearestOf(t, i) : g.at || null);
+  /* the Minotaur's card in a game where he is at home in the Labyrinth (P-125): no cave, words of its own (data/labyrinth.json minotaur.quest) */
+  const atHome = (t, q) => !!(t && q.goal && q.goal.cave && t.minotaur && q.goal.monster === D.raw.labyrinth.minotaur.monster && global.Heroes.mazeHome(t));
+  const homeCard = () => D.raw.labyrinth.minotaur.quest;
+  const hookOf = (t, q) => (atHome(t, q) ? homeCard().hook : q.hook);
   const inPlay = (t, id) => !!(id && t.markets[id]);
 
   /**
@@ -127,6 +131,7 @@
     if (!g) return false;
     if (g.kind === 'story') return !!(global.Campaigns && D.raw.campaigns.campaigns.some((c) => c.id === g.campaign));
     if (g.kind === 'castle') return !!(t.castle && global.Keep);
+    if (atHome(t, q)) return !!t.caveQuests;
     if (g.cave) return !!t.caveQuests && t.seats.some((s, i) => !s.computer && caveSite(t, i));
     if (g.kind === 'shepherd') return !!(t.books && t.heroes && global.Battles && t.seats.some((_, i) => nearestOf(t, i)));
     if (g.at === 'nearest') return t.seats.some((_, i) => nearestOf(t, i));
@@ -135,7 +140,7 @@
     return true;
   }
   /** Whether seat i could ever do it: a delivery due at its own place is no errand. */
-  const forSeat = (t, i, q) => { if (q.goal.kind === 'castle') return global.Keep.open(t, i, q); if (q.goal.kind === 'shepherd') return !!(t.seats[i].hero && nearestOf(t, i)); if (q.goal.cave) return !!t.seats[i].hero && !t.seats[i].computer && !!caveSite(t, i); const at = target(t, i, q.goal); return !(q.goal.at && (!at || at === t.seats[i].place)); };
+  const forSeat = (t, i, q) => { if (q.goal.kind === 'castle') return global.Keep.open(t, i, q); if (q.goal.kind === 'shepherd') return !!(t.seats[i].hero && nearestOf(t, i)); if (atHome(t, q)) return !!t.seats[i].hero && !t.seats[i].computer && global.Heroes.gateAt(t, i) && (!t.minotaurSlain || t.minotaurSlain.seat === i); if (q.goal.cave) return !!t.seats[i].hero && !t.seats[i].computer && !!caveSite(t, i); const at = target(t, i, q.goal); return !(q.goal.at && (!at || at === t.seats[i].place)); };
 
   function setUp(t, o, gap) {
     t.quests = { rolls: 0, people: [], computer: [], story: null, gap };
@@ -169,6 +174,7 @@
 
   /** The task in words for seat i, its place named where the card says "the nearest". */
   function taskText(t, i, q) {
+    if (atHome(t, q)) return homeCard().task;
     const at = q.goal && q.goal.at === 'nearest' ? nearestOf(t, i) : null;
     return at ? q.task.replace(/the nearest settlement that is not yours/, `${placeName(at)} (the nearest settlement that is not yours)`) : q.task;
   }
@@ -184,7 +190,7 @@
       if (!q || (only && !only(q)) || !forSeat(t, i, q) || (q.goal.kind === 'story' && t.quests.story)) { deck.push(id); continue; }
       s.quests.offers.push({ id, how, round: t.round });
       const where = { omen: 'An omen on the road', rumour: 'A rumour at the inn', notice: 'A notice on the town hall', castle: 'The lord of the castle has a task' }[how];
-      return say(t, i, `${where}: ${q.name} (${q.cardCode}). ${q.hook} ${taskText(t, i, q)} Pays ${paysText(q)}. Accept or decline it (Law 15.1).`, 'good');
+      return say(t, i, `${where}: ${q.name} (${q.cardCode}). ${hookOf(t, q)} ${taskText(t, i, q)} Pays ${paysText(q)}. Accept or decline it (Law 15.1).`, 'good');
     }
     return say(t, i, 'The quest deck has nothing for you just now.');
   }
@@ -197,7 +203,10 @@
     const s = t.seats[i], q = qOf(id), h = s.hero;
     if (!s.quests.offers.some((o) => o.id === id)) return 'That card is not offered to you.';
     if (h && !E.canAccept(h.level, q)) return `${q.name} prints level ${q.minLevel}, and ${h.name} is level ${h.level}: decline it (Law 15.1, ${R.level.track} gate).`;
-    if (q.goal.cave) {
+    if (atHome(t, q)) {
+      if (!h) return `${q.name} is a fight in the Labyrinth, and you have no hero to go in: decline it.`;
+      if (s.computer) return 'A computer player never goes in to the Minotaur.';
+    } else if (q.goal.cave) {
       if (!h) return `${q.name} is a fight in a cave, and you have no hero to go in: decline it.`;
       if (s.computer) return 'A computer player never takes a card that shuts a monster in a cave.';
       if (!caveSite(t, i)) return `No road out of ${placeName(s.place)} has a hills or mountain hex to put the cave on: decline it.`;
@@ -217,7 +226,8 @@
     const hq = { id, since: t.round, count: 0, picked: false };
     s.quests.held.push(hq);
     say(t, i, `Accepted: ${q.name}. ${taskText(t, i, q)}${q.goal.within ? ` Inside ${q.goal.within} rounds: by the end of round ${t.round + q.goal.within - 1}.` : ''}`, 'good');
-    if (q.goal.cave) digCave(t, i, q);
+    if (atHome(t, q)) { if (t.minotaurSlain && t.minotaurSlain.seat === i) complete(t, i, hq); }   // his slayer is paid the moment the card is taken
+    else if (q.goal.cave) digCave(t, i, q);
     if (q.goal.kind === 'story') return startStory(t, i, q, gap);
     check(t);
     return true;
@@ -255,7 +265,7 @@
   function abandon(t, i, id) {
     const s = t.seats[i], hq = s.quests.held.find((x) => x.id === id);
     if (!hq) return bad(t, i, 'You hold no such quest.');
-    if (qOf(id).goal.cave) {
+    if (qOf(id).goal.cave && !atHome(t, qOf(id))) {
       if (s.hero && s.hero.battle && s.hero.battle.shut) return bad(t, i, `${s.hero.name} is in the cave with ${beast(s.hero.battle.monster)}: ${qOf(id).name} cannot be given up in the middle of the fight.`);
       freeCave(t, id);
     }
@@ -330,10 +340,25 @@
       if (g.kind === 'shepherd' && g.monster === monster) { say(t, i, D.raw.library.words.fightDone, 'good'); complete(t, i, hq); continue; }
       if (g.kind !== 'slay') continue;
       if (g.monster && g.monster !== monster) continue;
-      if (g.on === 'home-road' && !(r && r.between.includes(s.place))) continue;
+      if (g.on === 'home-road' && !atHome(t, q) && !(r && r.between.includes(s.place))) continue;
       if (g.at && !(r && r.between.includes(g.at))) continue;
       complete(t, i, hq);
     }
+    if (t.minotaurSlain && monster === D.raw.labyrinth.minotaur.monster) gone(t, i);
+  }
+  /** The Minotaur is slain by seat i: his card, if anybody else holds it or is offered it, leaves the game, and they draw another (P-125). */
+  function gone(t, i) {
+    t.seats.forEach((s, k) => {
+      if (k === i) return;
+      for (const x of [...s.quests.held, ...s.quests.offers]) {
+        const q = qOf(x.id);
+        if (!atHome(t, q)) continue;
+        s.quests.held = s.quests.held.filter((y) => y !== x); s.quests.offers = s.quests.offers.filter((y) => y !== x);
+        s.quests.gone.push(q.id);
+        say(t, k, `${t.minotaurSlain.by} has slain ${beast(q.goal.monster)}: ${q.name} leaves the game, and you draw another.`);
+        draw(t, k, 'notice');
+      }
+    });
   }
   /**
    * A card with more than one way through it (goal kind `shepherd`, P-123): a monster
@@ -422,7 +447,7 @@
     const s = t.seats[i], q = qOf(hq.id), r = q.reward || {}, h = s.hero, town = s.town;
     s.quests.held = s.quests.held.filter((x) => x !== hq);
     s.quests.done.push(q.id);
-    if (q.goal.cave) freeCave(t, q.id);
+    if (q.goal.cave && !atHome(t, q)) freeCave(t, q.id);
     say(t, i, `Done: ${q.name} (${q.cardCode}).`, 'good');
     if (r.coin) { town.coin += r.coin; say(t, i, `${r.coin}${sym()} into the town's purse.`, 'good'); }
     if (r.vp) { const row = D.raw.score.points.find((p) => p.id === 'quest'); E.addPoints(town, r.vp, row.condition, q.name); }
@@ -575,7 +600,7 @@
       case 'deliver': return `due at ${placeName(at)}${left}`;
       case 'carry': return `${hq.picked ? `carried, due at ${placeName(g.at)}` : `to be taken up at ${placeName(g.from)}`}${left}`;
       case 'lay': return `${hq.count} of ${g.qty} hexes laid`;
-      case 'slay': if (g.cave) { const c = caveOf(t, q.id), r = c && routeOf(c.route); return r ? `${beast(g.monster)}, in the cave on hex ${c.hex + 1} of the road to ${placeName(r.between.find((x) => x !== t.seats[i].place))}` : `${beast(g.monster)}, in his cave`; } return g.monster ? `the ${(D.raw.monsters.monsters.find((m) => m.id === g.monster) || { name: g.monster }).name}, near ${placeName(g.at)}` : 'any monster on a road out of your town';
+      case 'slay': if (atHome(t, q)) return homeCard().where.replace(/\.$/, ''); if (g.cave) { const c = caveOf(t, q.id), r = c && routeOf(c.route); return r ? `${beast(g.monster)}, in the cave on hex ${c.hex + 1} of the road to ${placeName(r.between.find((x) => x !== t.seats[i].place))}` : `${beast(g.monster)}, in his cave`; } return g.monster ? `the ${(D.raw.monsters.monsters.find((m) => m.id === g.monster) || { name: g.monster }).name}, near ${placeName(g.at)}` : 'any monster on a road out of your town';
       case 'cave': return 'any cave, with a light';
       case 'castle': return g.what === 'ring' ? (global.Keep.view(t, i).carry.includes('ring') ? 'found: hand it to the lord' : `at the castle: ${global.Keep.clue(t, i, 'ring').split(': ').pop()}`) : 'at the castle beside your village';
       case 'shepherd': return `the giant sits on the road out of ${placeName(t.seats[i].place)}`;
@@ -592,7 +617,7 @@
   function view(t, i) {
     if (!t.quests) return null;
     const s = t.seats[i];
-    const card = (q) => ({ id: q.id, code: q.cardCode, name: q.name, hook: q.hook, task: taskText(t, i, q), pays: paysText(q), kind: q.goal.kind, minLevel: q.minLevel || 0, complexity: q.complexity, story: q.goal.kind === 'story', ...(q.goal.cave ? { cave: true } : {}) });
+    const card = (q) => ({ id: q.id, code: q.cardCode, name: q.name, hook: hookOf(t, q), task: taskText(t, i, q), pays: paysText(q), kind: q.goal.kind, minLevel: q.minLevel || 0, complexity: q.complexity, story: q.goal.kind === 'story', ...(atHome(t, q) ? { maze: true } : q.goal.cave ? { cave: true } : {}) });
     return {
       held: s.quests.held.map((hq) => { const q = qOf(hq.id); return { ...card(q), since: hq.since, progress: progressText(t, i, hq, q), at: target(t, i, q.goal), ...(q.goal.kind === 'shepherd' ? { ways: waysOf(t, i, q), tip: global.Keep.hasRead(t, i, q.goal.book) ? null : D.raw.library.words.unread } : {}) }; }),
       offers: s.quests.offers.map((o) => ({ ...card(qOf(o.id)), how: o.how, why: refusal(t, i, o.id) })),

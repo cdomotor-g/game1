@@ -52,7 +52,7 @@ No picture credits spent since the two drawings.
 
 ## For whoever puts the Minotaur in
 
-`data/labyrinth.json chamber`: he stands at `stand`, facing the only door, with 2.4 m clear all round but for the stone block behind. In the world the gate is at `view.mazeAt()`. His quest (P-122, QST-21) still shuts him in a cave on a road: the chamber is empty until he is moved in.
+`data/labyrinth.json chamber`: he stands at `stand`, facing the only door, with 2.4 m clear all round but for the stone block behind. In the world the gate is at `view.mazeAt()`. His quest (P-122, QST-21) still shuts him in a cave on a road: the chamber is empty until he is moved in. Moving him in is built and switched off (P-125).
 
 ## Notes
 

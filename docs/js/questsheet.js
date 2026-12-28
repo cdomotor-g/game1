@@ -67,6 +67,7 @@
       } else if (kind === 'held') {
         var hint = c.kind === 'deliver' ? 'Send your trader there with the goods (Markets, then plan a trade), or carry them with your hero. They are handed over the moment they arrive.'
           : c.kind === 'carry' ? 'Your hero takes it up at the first place and hands it over at the second.'
+          : c.maze ? 'Walk to the gate beside your town and find the round chamber: looking is free. Your hero must be at home to fight him, needs no torch, and if they fall the card stays yours and you may try again.'
           : c.cave ? 'Your hero needs a lit torch or a lantern. The hero sheet (Y) walks to the cave and stops there, then goes in. If your hero falls, the card stays yours and you may try again.'
           : c.kind === 'slay' ? 'Your hero walks the road (Y, then set out); a monster met on a road out of your town counts.'
           : c.kind === 'cave' ? 'Your hero needs a lit torch or a lantern and a cave on the road (Y).'

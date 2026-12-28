@@ -72,6 +72,14 @@
     left: (n) => ['The fight is broken off.', `The ${n} stays on its hex, and heals when its board is cleared (Law 12.2.7).`],
   };
 
+  /** The same, of the Minotaur at home in the round chamber (P-125; words in data/labyrinth.json minotaur.words). */
+  const MAZE_ENDS = {
+    slain: (n, f, w) => [`The ${n} is slain.`, `${w.win} His bounty, ${f.bounty}, goes onto your V columns as renown, and his mana is the lesser of his Y and the purple die (Law 12.4).`],
+    fled: (n, f, w) => ['You got away.', w.run],
+    down: (n, f, w) => ['Your hero is down.', `${w.fall} They are nursed for nothing, and may try again.`],
+    left: (n) => ['The fight is broken off.', `The ${n} stays in the round chamber, and heals.`],
+  };
+
   function mount(D, ctx) {
     const B = global.Battles, doc = global.document;
     const spec = D.raw.components.world.battle;
@@ -152,7 +160,7 @@
         /* the monster's own card under its plate: tap it for the card big (docs/js/cardview.js) */
         const pic = global.CardView ? global.CardView.thumb(D, 'card', m.cardCode, { size: 84 }) : '';
         html = `${close1}<div class="pbody bs-wrap"><div><div class="bs-plate" style="${art(m.plate)};color:${ink.red}" title="${esc(m.name)}"></div>${pic ? `<div style="margin-top:8px;text-align:center">${pic}</div>` : ''}</div><div>` +
-          `<div class="bs-kicker">${esc([m.cardCode, m.element, m.unique ? 'unique' : '', v.site === 'sea' ? 'at sea' : 'on the road'].filter(Boolean).join(' · '))}</div>` +
+          `<div class="bs-kicker">${esc([m.cardCode, m.element, m.unique ? 'unique' : '', v.site === 'sea' ? 'at sea' : v.site === 'maze' ? 'in the round chamber' : 'on the road'].filter(Boolean).join(' · '))}</div>` +
           `<h2>A battle with the ${esc(v.name)}</h2><p class="key">${v.exchanges} exchange${v.exchanges === 1 ? '' : 's'} since round ${v.began}. It stays until it is slain, enslaved or befriended, or you leave it (Law 12.2.6).</p>` +
           `<div class="bs-sides">${heroSide(h)}${monsterSide(v)}</div>` +
           rollHtml(v.roll, v.name, fresh) +
@@ -160,7 +168,7 @@
           (m.special ? `<p class="key"><b>The card says:</b> ${esc(m.special)} <span title="The online game cannot read a rule written only in words yet (R-162)">(not yet played online)</span></p>` : '') +
           fold() + '</div></div>';
       } else if (h.fought) {
-        const f = h.fought, [head, body] = (ENDS[f.how] || ENDS.left)(f.name, f);
+        const f = h.fought, maze = f.site === 'maze', E = maze ? MAZE_ENDS : ENDS, w = maze ? D.raw.labyrinth.minotaur.words : {}, [head, body] = (E[f.how] || E.left)(f.name, f, { ...w, run: (w.run || '').replace('{hero}', h.name), fall: (w.fall || '').replace('{hero}', h.name) }).map((x) => x.replace(/\b([Tt]he) The /g, '$1 '));
         html = `${close1}<div class="pbody bs-wrap"><div class="bs-plate" style="${art(f.monster ? `monster-${f.monster}` : null)};color:${ink.red}" title="${esc(f.name)}"></div><div>` +
           `<div class="bs-kicker">the battle is over · round ${f.round} · ${f.exchanges} exchange${f.exchanges === 1 ? '' : 's'}</div><div class="bs-end">${esc(head)}</div><p>${esc(body)}</p>` +
           rollHtml(f.roll, f.name, false) + `<p><button class="go" id="bs-done">Back to the world</button></p></div></div>`;

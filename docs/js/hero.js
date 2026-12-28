@@ -276,6 +276,7 @@
    *   answer {how}     flee or fight: how the hero meets a monster it could outrun (Law 12)
    *   fight {enslave} / flee / befriend / battle   in a battle (docs/js/battle.js, Law 12)
    *   cave             go into a cave tile where the hero stands, with a torch or a lantern (Law 11.2.7)
+   *   maze             fight the Minotaur at home in the round chamber of the Labyrinth (P-125)
    *   cast {spell, on} / quaff {id, on} / take {id}   magic (Law 13): docs/js/arcana.js
    */
   function act(t, i, a, gap) {
@@ -312,6 +313,7 @@
       case 'rise': return rise(t, i, a);
       case 'answer': return answer(t, i, a);
       case 'cave': return enterCave(t, i, gap);
+      case 'maze': if (t.minotaur) return enterMaze(t, i, gap);   // falls through at a table without him
       default: return bad(town, t, `A hero cannot "${a.do}". Moves: go, walk, back, ride, carry, leave, shop, buy-item, drop, buy, sell, fill, drink, rest, rise, answer, cave; in a battle, fight, flee, befriend.`);
     }
   }
@@ -920,6 +922,58 @@
     return lair;
   }
 
+  /* ------------------------------------------------------------ the Minotaur at home (P-125, proposed) */
+
+  const mazeData = () => (D.raw.labyrinth || {}).minotaur;
+  /** Whether seat i's town has the Labyrinth's gate beside it: some have no room for it (data/labyrinth.json minotaur.noGate). */
+  function gateAt(t, i) {
+    const M = mazeData();
+    if (!t.labyrinth || !M) return false;
+    const place = t.seats[i].place, list = M.noGate[t.castle ? 'castle' : 'plain'];
+    const beside = Math.min(5, t.seats.filter((s, k) => k !== i && s.place === place).length);
+    return !(list[place] || list['*']).includes(beside);
+  }
+  /** Whether the Minotaur is at home at this table: set with him, and a person's town has the gate. Then his quest card sends nobody to a cave. */
+  const mazeHome = (t) => !!(t.minotaur && t.heroes && t.seats.some((s, i) => !s.computer && gateAt(t, i)));
+
+  /**
+   * What seat i finds in the round chamber, changing nothing: null at a table he is
+   * not at home at; else { state, line, choice } - `state` is after (slain), ready,
+   * ongoing, other, or why your hero may only look (nobody, away, busy, down, done),
+   * `line` its words, `choice` the numbers on both sides when you may fight.
+   */
+  function mazeView(t, i) {
+    if (!mazeHome(t)) return null;
+    const M = mazeData(), W = M.words, h = t.seats[i].hero, m = D.raw.monsters.monsters.find((x) => x.id === M.monster);
+    const said = (state, more = {}) => ({ state, line: W[state].replace('{hero}', h ? h.name : '').replace('{name}', more.name || ''), monster: m, slain: t.minotaurSlain || null });
+    if (t.minotaurSlain) return said('after');
+    const his = (x) => !!(x && x.battle && x.battle.monster === M.monster);
+    if (his(h)) return said('ongoing');
+    const k = t.seats.findIndex((s) => his(s.hero));
+    if (k >= 0) return said('other', { name: t.seats[k].hero.name });
+    if (!h) return said('nobody');
+    if (h.fallen || h.health <= 0) return said('down');
+    if (t.campaign) return said('story');
+    if (h.party || h.sea || h.port || h.with || !home(t, i)) return said('away');
+    if (h.battle) return said('busy');
+    if (h.mazed === t.round) return said('done');
+    const g = h.kit.reduce((n, c) => { const it = itemOf(c.id) || {}; return n + (it.battle || 0) + (it.armour || 0); }, 0);
+    const fill = { strength: m.strength, armour: m.armour || 0, health: m.health, his: m.strength + (m.armour || 0), hero: h.name, yours: h.strength + g };
+    return { state: 'ready', line: null, monster: m, slain: null, choice: W.choice.replace(/\{(\w+)\}/g, (x, key) => (fill[key] === undefined ? x : fill[key])) };
+  }
+
+  /** "hero maze": into the round chamber to fight him. An ordinary battle, its first exchange today (docs/js/battle.js). */
+  function enterMaze(t, i, gap) {
+    const s = t.seats[i], h = s.hero, town = s.town, v = s.computer ? null : gateAt(t, i) ? mazeView(t, i) : null;
+    if (s.computer) return bad(town, t, 'A computer player never goes in to the Minotaur (P-125).');
+    if (!v) return bad(town, t, `There is no Labyrinth beside ${placeOf(s.place).name}.`);
+    if (v.state !== 'ready') return bad(town, t, v.line);
+    const m = v.monster;
+    h.mazed = t.round;
+    say(town, t, `${h.name} walks into the round chamber, and the Minotaur comes to meet them.`, 'bad');
+    return global.Battles.begin(t, i, { card: m, name: m.name, strength: m.strength, armour: m.armour || 0, pace: m.pace, health: m.health, wounds: 0, lair: null }, { kind: 'maze' }, gap);
+  }
+
   /** "hero answer flee|fight": how the hero meets a monster it could outrun. */
   function answer(t, i, a) {
     const s = t.seats[i], h = s.hero;
@@ -1102,7 +1156,7 @@
   /** What the character record sheet would hold if the game ended now (Law 16.7.4). */
   const record = (h) => ({ id: h.id, level: h.level, deeds: h.deeds, rises: h.rises.slice() });
 
-  global.Heroes = { deal, newHero, setForm, act, legPlan, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem, groundHere,
+  global.Heroes = { gateAt, mazeHome, mazeView, deal, newHero, setForm, act, legPlan, finds, trodden, tableFor, outcome, dawn, beforeFeeding, night, strip, whereText, record, home, burdenLeft, carried, itemOf, charOf, kitSlots, kitOffer, botKit, kitWorth, kitCap, innAt, priceOfItem, groundHere,
     /* what docs/js/voyage.js plays a ship with: the hero's own dice, the reading of a face, the meeting and the arrival */
     unit, roll, pick, dieFaces, resultOf, discoveryTable, meet, landed, coinOf, pay, kgText,
     /* what docs/js/battle.js fights with: wear, a lair left on the road, running away */

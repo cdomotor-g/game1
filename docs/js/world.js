@@ -1673,7 +1673,24 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (b.z > 0 && maze.at.z < 1.5 && maze.at.room === 0) { mazeLeave(); return; }
       mazeStand(maze.walk(b.x, b.z));
     }
+    /** The Minotaur at home (P-125; docs/js/hero.js mazeView): he stands in the round chamber, turns to you, fights, and falls; slain, he is gone when you leave. */
+    let bull = null;
+    function stepBull(dt, now) {
+      const MF = global.MonsterForm, R = D.raw.labyrinth;
+      if (!t.minotaur || !MF || !maze || !maze.ready || !(inside && inside.maze) || (t.minotaurSlain && !bull)) return;
+      if (!bull) {
+        if (!global.Heroes.mazeHome(t)) return;
+        bull = MF.make(THREE, D.raw.monsters.monsters.find((m) => m.id === R.minotaur.monster), { roll: 0.3, onArrive: (f) => { if (bull === f || !bull) maze.guest(f, !t.minotaurSlain); } });
+        maze.guest(bull);
+      }
+      if (t.minotaurSlain && !bull.fallen) { bull.fallen = now; maze.guest(bull, false); }
+      const seat = t.seats.findIndex((s) => s.hero && s.hero.battle && s.hero.battle.monster === R.minotaur.monster), st = MF.state(t, { battle: seat < 0 ? null : seat }, bull);
+      if (st.is === 'fight' && bull.was === 'wait') bull.seenEx = 0;   // the blow the fight began with is seen too
+      bull.was = st.is;
+      MF.step(bull, dt, { you: maze.fromChamber(), now: now / 1000 }, st);
+    }
     function mazeLeave() {
+      if (bull && t.minotaurSlain && maze) { maze.guest(null); bull = null; }
       if (inside && inside.maze) inside = null;
       if (!maze) return;
       const q = mazeOut(0, 0, 0.55); you.x = q.x; you.z = q.z; if (mazeAt) you.yaw = mazeAt.yaw; you.pitch = -0.05;
@@ -3195,6 +3212,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       stepActors(dt);
       if (changes.length) stepForms(dt);
       stepLairs(dt, now);
+      stepBull(dt, now);
       beckonStep(now);
       if (wild) {
         const k = you.keys, moving = ['w', 's', 'a', 'd', 'arrowup', 'arrowdown'].some((x) => k.has(x)) || you.pad.size > 0;

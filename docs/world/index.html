@@ -384,8 +384,8 @@
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
-  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off. The quest deck holds the card that shuts a monster in a cave (P-122). */
-  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true } : {}), caveQuests: true }; }
+  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off, and the Minotaur at home in it (P-125, world.labyrinth.minotaur.live, off; ?minotaur=on tries it). The quest deck holds the card that shuts a monster in a cave (P-122). */
+  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), caveQuests: true }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
@@ -1001,6 +1001,8 @@
       html += herb.sheet(what);
     } else if (what.kind === 'castle') {
       html += castleSheet(what);
+    } else if (what.kind === 'maze') {
+      html += mazeSheet(what);
     } else if (what.kind === 'dig') {
       /* Dig and discover (P-105, docs/js/digs.js, data/digs.json): each spot is dug a layer at a time, the top layer the newest */
       const G = D.raw.digs, s0 = t.seats[me], b = Digs.bag(s0, t.round), why = Residency.whyNot(t, me), lsn = G.lesson;
@@ -1120,6 +1122,7 @@
     $('p-close').onclick = hide;
     if (what.kind === 'plant' || what.kind === 'herbarium') herb.wire(p, what);
     if (what.kind === 'castle') castleWire(p);
+    if (what.kind === 'maze') mazeWire(p);
     p.querySelectorAll('[data-readbook]').forEach((b) => { b.onclick = () => reader.open(b.dataset.readbook); });
     p.querySelectorAll('[data-job]').forEach((b) => { b.onclick = () => act({ kind: 'job', id: b.dataset.job }); });
     /* a cast or a drink is a Table move (docs/js/arcana.js); the world shows it once the table has said yes (world.js seeCasts) */
@@ -1238,6 +1241,7 @@
     if (here && here.kind === 'building' && here.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length) { act({ kind: 'pen' }); return; }
     if (here && here.kind === 'observatory') { atTelescope(here.do); return; }
     if (here && here.kind === 'castle') { atCastle(here); return; }
+    if (here && here.kind === 'maze') { show({ kind: 'maze', id: here.id }); return; }
     if (here && here.kind !== 'airfield') show(here);
     else if (!here && !game.watch) { const n = herb.near(); if (n) show(n); }
   }
@@ -1445,7 +1449,23 @@
     else if (r.castle !== 'bridge') toast(`${view.castle().name(r.castle)}.`, false, true);
   }
   /** The Labyrinth (docs/js/labyrinth.js): a word at the gate, and at the round chamber. */
-  function mazeRoom(r) { const W = D.raw.labyrinth.words; if (r.first) toast(W.enter, false, true); else if (r.kind === 'chamber') toast(W.chamber, false, true); }
+  function mazeRoom(r) {
+    const W = D.raw.labyrinth.words, home = Heroes.mazeView(t, me);
+    if (open && open.kind === 'maze') hide();
+    if (r.first) toast(W.enter, false, true);
+    if (r.kind !== 'chamber') return;
+    if (!home) { if (!r.first) toast(W.chamber, false, true); } else if (home.state === 'after') toast(home.line, false, true); else show({ kind: 'maze', id: home.monster.id, first: !metBull }), metBull = true;
+  }
+  /** The Minotaur at home (P-125): what you see, both sides' numbers, and the choice to fight him or turn back. */
+  let metBull = false;
+  function mazeSheet(x) {
+    const W = D.raw.labyrinth.minotaur.words, v = Heroes.mazeView(t, me), end = (s) => `<h2>The Minotaur</h2><p>${esc(s)}</p>`;
+    if (!v || v.state === 'after') return end(v ? v.line : D.raw.labyrinth.words.chamber);
+    return end(x.first ? W.first : W.again) + (v.state === 'ready' && !game.watch
+      ? `<p>${esc(v.choice)}</p><p><button class="go" data-maze="fight" title="An ordinary battle: one round a day, the first today (Law 12.2)">${esc(W.fight)}</button> <button data-maze="back" title="Looking is free: he does not strike first">${esc(W.back)}</button></p>`
+      : `<p class="key">${esc(v.line || '')}</p>`);
+  }
+  function mazeWire(p) { p.querySelectorAll('[data-maze]').forEach((b) => { b.onclick = () => { const fight = b.dataset.maze === 'fight'; hide(); if (fight) act({ kind: 'hero', do: 'maze' }); }; }); }
   /** A move in the castle: what came of it is shown on a sheet when it is worth reading twice. */
   function castleMove(a, title) {
     const log = t.seats[me].town.log, n = log.length;
@@ -1971,7 +1991,7 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { observatory: (x) => x.name, castle: (x) => (x.do === 'far' ? 'The castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
+  const names = { observatory: (x) => x.name, maze: () => 'the Minotaur', castle: (x) => (x.do === 'far' ? 'The castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   /* a building or a site you point at, as the pop-up says it: its trade's picture, its name, whose it is and how far its building has got.
      A building is named from further off than you can use it (docs/js/shingles.js; components.json world.shingle.aimM). */
   function namePlate(x) {

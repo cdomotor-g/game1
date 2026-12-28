@@ -35525,6 +35525,10 @@ window.GAME_DATA = {
       "labyrinth": {
         "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?labyrinth=off starts one without it. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
         "live": true,
+        "minotaur": {
+          "live": false,
+          "$note": "The Minotaur at home in the round chamber (P-125, PROPOSED; words and gates in data/labyrinth.json minotaur; docs/js/hero.js, docs/js/quests.js). Built 28 Dec 2026 and switched off: `live` true sets every new game on the 3D page that has the maze with him. ?minotaur=on tries it in one new game now, and ?minotaur=off starts one without him. A game kept from before plays on as it was."
+        },
         "site": {
           "padHalfM": 14,
           "blendM": 9,
@@ -66931,6 +66935,93 @@ window.GAME_DATA = {
     "words": {
       "enter": "The Labyrinth. Your thread runs out behind you: follow it back to the gate.",
       "chamber": "The round chamber. Nobody is here."
+    },
+    "minotaur": {
+      "$comment": "The Minotaur at home (P-125, PROPOSED): in a game set with him he stands in the round chamber until he is slain. Only at a table set with `minotaur` (components.json world.labyrinth.minotaur). `noGate` is where the gate finds no room, by how many towns stand beside yours, at a table with the castle and at one without; `*` is every place not named. The rules read it, because the 3D view finds the gate's place after the cards are dealt; tools/check-labyrinth.mjs works it out again from the ground itself.",
+      "monster": "minotaur",
+      "bodyM": 0.75,
+      "noGate": {
+        "castle": {
+          "*": [
+            4,
+            5
+          ],
+          "harbour": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "nafpaktos": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "marseille": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "tunis": [
+            3,
+            4,
+            5
+          ],
+          "abu-qir": [
+            3,
+            5
+          ]
+        },
+        "plain": {
+          "*": [
+            5
+          ],
+          "harbour": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "marseille": [
+            3,
+            4,
+            5
+          ],
+          "thessaloniki": [
+            4,
+            5
+          ]
+        }
+      },
+      "quest": {
+        "hook": "Something under the hill by your gate lows like a bull after dark, and no farm for miles has lost one. The shepherd who went in to look came out without his lamp, and has taken up fishing.",
+        "task": "The Minotaur is in the round chamber, at the heart of the Labyrinth beside your town. Find your way to him and slay him. If your hero has slain him already, this card pays at once.",
+        "where": "The Minotaur, in the round chamber of the Labyrinth."
+      },
+      "words": {
+        "first": "The round chamber. The Minotaur lifts his head. He has heard you since the gate, and he has not moved.",
+        "again": "The round chamber. He is where you left him.",
+        "choice": "Strength {strength}, armour {armour}, health {health}. Before the dice he has {his}, and {hero} has {yours}. Once the first blow lands, only a hero faster than he is can run.",
+        "fight": "Fight him",
+        "back": "Turn back",
+        "away": "He looks past you for somebody to fight. {hero} is away from home, so today you can only look.",
+        "busy": "He looks past you for somebody to fight. {hero} is in a fight already, so today you can only look.",
+        "story": "He looks past you for somebody to fight. In a story you can only look.",
+        "nobody": "He looks past you for somebody to fight. You have no hero, so you can only look.",
+        "down": "{hero} is in bed and in no state for this. Today you can only look.",
+        "done": "{hero} has fought him once today. Come back tomorrow.",
+        "ongoing": "The fight is not over. They trade one round a day.",
+        "other": "{name} is in there with him. Wait at the door.",
+        "win": "The Minotaur goes down, and the chamber is very quiet. Your thread still runs back to the gate.",
+        "run": "{hero} runs, following the thread. He stops at the chamber door and comes no further.",
+        "fall": "{hero} falls. Somebody follows the red thread in and carries them home.",
+        "after": "The round chamber. Nobody lives here now."
+      }
     },
     "cellM": 5,
     "roomM": 1.75,

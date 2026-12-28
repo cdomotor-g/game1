@@ -87,14 +87,15 @@
    * A monster the hero stands against (Heroes.meet, after the footrace). The
    * board is dealt, the player to the left takes it, and today's exchange is
    * fought: the meeting is the first round of the battle.
-   * `site` is { kind: 'road', route, hex, cave } or { kind: 'sea', atlas: [c, r] }.
+   * `site` is { kind: 'road', route, hex, cave }, { kind: 'sea', atlas: [c, r] }, or
+   * { kind: 'maze' }: the Minotaur at home (P-125), who is no lair on any road.
    */
   function begin(t, i, foe, site, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
     const board = boardOf(foe);
     /* The monster stands on its hex as a lair from the moment it is met: the one record every reader of the wild already reads. */
     let lair = foe.lair || null;
-    if (!lair && foe.card) {
+    if (!lair && foe.card && site.kind !== 'maze') {
       lair = site.kind === 'sea' ? V().seaSite(t, i, gap).lair(foe) : H().leaveLair(t, i, foe, { id: site.route }, site.hex);
     }
     if (lair) { lair.health = board.health; lair.battle = i; }
@@ -188,7 +189,10 @@
     h.fought = { monster: b.monster, name: b.name, how, round: t.round, exchanges: b.exchanges, bounty: b.bounty, wounds: b.wounds, health: b.health, healthBox: b.healthBox, roll: b.roll || null, site: b.site.kind };
   }
 
-  const stands = (b) => (b.shut ? 'in its cave' : 'on its hex');
+  const inMaze = (b) => b.site.kind === 'maze';
+  /** A line of the round chamber's (data/labyrinth.json minotaur.words). */
+  const mazeWord = (key, h) => D.raw.labyrinth.minotaur.words[key].replace('{hero}', h.name);
+  const stands = (b) => (inMaze(b) ? 'in the round chamber' : b.shut ? 'in its cave' : 'on its hex');
   /** The battle ends with the monster on its hex: a lair, back at its full H once its board is cleared (Law 12.2.7, P-88 adopted). */
   function leave(t, i, text, gap, how = 'left') {
     const s = t.seats[i], h = s.hero, b = h.battle, lair = lairOf(t, b);
@@ -196,9 +200,10 @@
     /* one a quest shuts in a cave (P-122) goes back into the dark, whole again, and is no lair on the road */
     if (lair && lair.shut) t.lairs = t.lairs.filter((x) => x !== lair);
     /* and a hero it brought down is tended where they are carried, or no card that sends one in there could be tried twice (R-112) */
-    if (b.shut && h.health <= 0) h.tended = true;
+    if ((b.shut || inMaze(b)) && h.health <= 0) h.tended = true;
     ended(t, i, how);
     h.battle = null;
+    if (inMaze(b) && how === 'fled') say(s.town, t, mazeWord('run', h), 'bad');
     say(s.town, t, `${text}${b.health !== null ? `; its board is cleared and it heals to ${fullHealth(b)}` : ''}.`, 'bad');
     return true;
   }
@@ -225,6 +230,9 @@
     const fell = (b.lair && ((t.lairs || []).find((x) => x.id === b.lair) || {}).route) || (h.road && h.road.route) || null;
     if (b.lair) t.lairs = (t.lairs || []).filter((x) => x.id !== b.lair);
     ended(t, i, 'slain');
+    /* There is one Minotaur (P-125): slain, he is gone for the rest of the game, and the table remembers by whom. */
+    if (t.minotaur && m && m.id === D.raw.labyrinth.minotaur.monster) t.minotaurSlain = { seat: i, by: h.name, round: t.round };
+    if (inMaze(b)) say(town, t, mazeWord('win', h), 'good');
     if (global.Quests) global.Quests.slain(t, i, b.monster, fell);
     h.battle = null;
     E.addPoints(town, b.bounty, 'renown', `the ${b.name.replace(/^The /, '')} slain by ${h.name}`);
@@ -264,6 +272,7 @@
   function runningPace(t, i, gap) {
     const h = t.seats[i].hero, b = h.battle;
     if (b.site.kind === 'sea') { const sea = V().seaSite(t, i, gap); return E.runningPace(sea.pace, sea.cost); }
+    if (inMaze(b)) return E.runningPace(h.box.pace, 1);   // a level floor
     return H().runningAt(t, i, b.site.route, b.site.hex);
   }
 
@@ -273,9 +282,9 @@
     const running = runningPace(t, i, gap);
     if (!E.canFlee(running, { pace: b.pace ?? 0 })) return bad(town, t, `${h.name} runs at ${running}, no faster than the ${b.name}'s ${b.pace ?? 0}, and may not run (Law 12.1.5.1).`);
     const site = b.site;
-    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away; the ${b.name} stays ${b.shut ? 'in its cave' : 'on its hex, a lair'}`, gap, 'fled');
+    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away; the ${b.name} stays ${b.shut || inMaze(b) ? stands(b) : 'on its hex, a lair'}`, gap, 'fled');
     if (site.kind === 'sea') V().seaSite(t, i, gap).flee();
-    else if (!site.cave) H().flee(t, i);
+    else if (!site.cave && site.kind !== 'maze') H().flee(t, i);
     return true;
   }
 

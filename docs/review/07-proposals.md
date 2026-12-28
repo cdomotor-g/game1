@@ -1345,7 +1345,7 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **Not adopted.** Theseus failing for good: he pays in health, hours and thread.
 
-**Left for later.** The Minotaur in his chamber (he lives in a cave until then, P-122), what a length of thread costs, and how often the round chamber, three rooms wide, finds no room on the table.
+**Left for later.** The Minotaur in his chamber (written and built as P-125, and switched off; he lives in a cave until then, P-122), what a length of thread costs, and how often the round chamber, three rooms wide, finds no room on the table.
 
 **Played.** The gate and the maze have been in the 3D game since 27 December 2026 (`docs/js/labyrinth.js`; `components.json world.labyrinth.live`). Every new game on the 3D page has them, `?labyrinth=off` starts one without them, and a game kept from before plays on as it was. `tools/check-labyrinth.mjs` checks the deal and the walking. The tile rule is not in the game. The tiles and the gate can be printed (`docs/models/labyrinth/`); nobody has yet.
 
@@ -1379,7 +1379,7 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **What it leaves alone.** Every other quest, the cave table and the discovery roll. R-112 stands for a hero who falls anywhere else (P-48).
 
-**The designer's.** The name, the story, the task and the pay were shown to the designer and approved: *Put the quest in*. The wording of the rule was not, and neither was the nursing. The Minotaur's card says he is shut in a maze; he lives in a cave until the Labyrinth is built (P-120).
+**The designer's.** The name, the story, the task and the pay were shown to the designer and approved: *Put the quest in*. The wording of the rule was not, and neither was the nursing. The Minotaur's card says he is shut in a maze; he lives in a cave until the Labyrinth is built (P-120). The rule that takes him home is P-125.
 
 **Played.** In the 3D game since 27 December 2026 (`docs/js/quests.js`, `docs/js/hero.js`, `docs/js/battle.js`). Every new game has the card in its deck, and a game kept from before deals the deck it had. The computer players are never dealt it. `tools/check-quests.mjs` checks each part of the rule; it has not been watched on the page or played through by people. A trader's discovery roll could turn up a unique monster, against P-94: it no longer turns up the Minotaur.
 
@@ -1404,3 +1404,27 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 **Played.** In the game since 27 December 2026, on the designer's word: every new game on the 3D page that has the castle has the book and its quest (`components.json world.library.live`). A game kept from before plays on as it was, `?books=off` starts one without them, and `docs/world/book.html` opens the book by itself. `tools/check-library.mjs` plays all three ways through the quest, reads the book, walks to the shelf, and checks that the printed copies say what the book says.
 
 **The data.** `data/library.json` holds the book's words, the place it is read, and the card; the sixteen drawn pages are `docs/world/books/cyclops/`, and the reader is `docs/js/library.js`. The card stays out of `quests.json` until this is adopted, so the printed deck does not change.
+
+### P-125 · The Minotaur at home: he waits in the Labyrinth's round chamber — amends Laws 11.2.5 (Discovery) and 15.1 (Quests) · proposed
+
+**The rule, as it would be printed (15.1.7C).** In a game with the Labyrinth, the Minotaur stands in the round chamber from the first day. He never leaves it.
+
+1. *Looking is free.* Anybody may walk in, look at him and walk out again. It costs no hours, and he does not strike first.
+2. *Fighting is your choice.* Your hero must be at home and not in another fight. Any level will do, and no quest card or torch is needed. It is an ordinary battle: one round a day, the first on the day you begin.
+3. *After the first blow,* only a hero faster than he is (pace 5 or more) can run. He does not follow. If you run, he heals. You may begin a fight with him once a day.
+4. *If your hero falls,* they lose what any fallen hero loses, and are nursed at home for nothing, 2 health a round. He heals, and you may try again.
+5. *There is one Minotaur.* Once he is slain he is gone for the rest of the game, and the chamber stays empty. Whoever slew him scores 1,900 points, 100 more for each wound he dealt, and up to 4 mana.
+6. *The quest card* (*The Bull in the Hill*) puts no cave on the map in such a game, and holding it keeps nobody else out. It pays when your hero slays him. If your hero has slain him already, it pays the moment you accept it. If another player slew him, the card leaves the game and you draw another.
+7. *Computer players* never go in, and are never dealt the card.
+
+A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
+
+**What it changes.** Law 11.2.5 gains one sentence: *The Minotaur is also met at home, in the round chamber of the Labyrinth.* He is still never met on the road. In a game with the maze the cave of P-122 is not dug, no lantern is needed, and level 4 is asked for the card and not for the fight. His numbers, the card's name, its level and its pay stay as they are.
+
+**No maze, so a cave.** A game saved before this, easy mode, a game shared through your own server, `?labyrinth=off`, and a town whose gate finds no room. Saltmarsh Harbour never has room; Marseille, Tunis, Abu Qir and Nafpaktos have none beside a full table. `data/labyrinth.json minotaur.noGate` lists them, and `tools/check-labyrinth.mjs` works the list out again from the ground itself. Where one player at a table has a gate and another has none, he is at home, and the player with no gate is not dealt the card. In a story he can be looked at and not fought.
+
+**The designer's.** That he is always home, in every new game with a maze; that you may turn back before the fight; that the quest pays for beating him; and the rule and the words above, as written. Chosen by Claude and approved with them: he stays dead, the card pays afterwards, no level for the fight, one try a day, the nursing, and that pace 5 can run.
+
+**Played.** Built and **switched off** (`components.json world.labyrinth.minotaur.live`): no new game has it until the designer says so, and `?minotaur=on` sets one new game with it. The rule is in `docs/js/hero.js` (`mazeView`, `enterMaze`), `docs/js/battle.js` and `docs/js/quests.js`; the figure in the chamber is `docs/js/world.js stepBull`. `tools/check-quests.mjs` plays the looking, the fight, running, falling, winning and the card, and `tools/check-labyrinth.mjs` walks round him. Nobody has watched it on the page yet.
+
+**The data.** `data/labyrinth.json minotaur`. When it is adopted, the rule goes into chapters 11 and 15 with the switch.
