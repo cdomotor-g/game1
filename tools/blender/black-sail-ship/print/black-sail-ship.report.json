@@ -1,0 +1,102 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 17643.5,
+ "overhangAreaMm2": 7.44,
+ "overhangShare": 0.00073,
+ "worstLeanDeg": 89.9,
+ "overhangSpots": [
+  [
+   [
+    -2,
+    22,
+    2
+   ],
+   0.31
+  ],
+  [
+   [
+    -2,
+    -10,
+    2
+   ],
+   0.27
+  ],
+  [
+   [
+    -2,
+    -22,
+    2
+   ],
+   0.25
+  ],
+  [
+   [
+    4,
+    30,
+    4
+   ],
+   0.25
+  ],
+  [
+   [
+    -2,
+    2,
+    2
+   ],
+   0.24
+  ],
+  [
+   [
+    -2,
+    -16,
+    2
+   ],
+   0.23
+  ],
+  [
+   [
+    -2,
+    18,
+    2
+   ],
+   0.23
+  ],
+  [
+   [
+    2,
+    26,
+    10
+   ],
+   0.23
+  ]
+ ],
+ "sizeMm": [
+  42.1,
+  82.2,
+  51.52
+ ],
+ "heightMm": 51.52,
+ "minZ": -0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.0,
+ "triangles": 90000,
+ "ownMmPerM": 4.175,
+ "voxelMm": 0.1,
+ "thinResidueShare": 0.0013,
+ "nonManifoldAtMesh": 0,
+ "file": "tools/blender/black-sail-ship/print/black-sail-ship.stl",
+ "bytes": 4500084,
+ "ok": true,
+ "scaleMmPerM": 4.175,
+ "label": "THE BLACK-SAILED SHIP cut under the base, 2.4 mm tall",
+ "looseDropped": 0,
+ "startsInAirVoxels": 0,
+ "solidMm3": 17763.2,
+ "leftOut": [
+  "black-sail-ship-far",
+  "oars-*"
+ ]
+}
