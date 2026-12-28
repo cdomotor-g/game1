@@ -101,7 +101,7 @@
       "victory": "Chapter 12 is turned and finished: the fourteen are home and no more will ever be sent - within rules.json victory.gameLengthRounds rounds. The table wins together.",
       "defeat": "The rounds run out with a card unturned. Theseus does not die in this story and cannot in the campaign: at 0 health the chapter is played again (modes.campaign.replay).",
       "order": { "homer": "The old writers tell it in this order, but for one thing: Apollodorus puts the Bull of Marathon before the poisoned cup, and Plutarch after it.", "deck": "The deck follows Plutarch, with Bacchylides' dive between Athens and Crete." },
-      "freePlay": "The Minotaur is in the monster deck already and stays there. Theseus and Ariadne join the character deck once their cards are made. Only the order is the campaign's." }
+      "freePlay": "Theseus is in the character deck and the Minotaur in the monster deck, and both stay there for free play. Ariadne joins them once her card is made. Only the order is the campaign's." }
   ],
 
   "steps": {
@@ -521,7 +521,7 @@
     { "id": "labyrinth-naxos", "cardCode": "CAM-33", "campaign": "the-labyrinth", "chapter": 11, "act": "home",
       "name": "Naxos",
       "books": "Plutarch 20; Apollodorus, Epitome 1",
-      "site": { "region": "aegean", "place": "naxos" },
+      "site": { "region": "cyclades", "place": "naxos" },
       "told": "They land on Naxos to sleep. In the night the god Dionysus comes, with vine leaves in his hair. He has seen Ariadne, and he loves her, and he takes her away to be his wife. In the morning Theseus calls and calls along the beach. There is nobody there. A god has her, and there is nothing that he can do. So the ship goes on without her, and nobody on board is laughing now. This is one way to tell it. In others Theseus sails off and leaves her asleep on the sand. The old writers never agreed, and you can say which you believe.",
       "play": "Rest 1 round on Naxos, all health back, free. In the morning put Ariadne's card away: no roll, and nothing you do can keep her. Sail for Athens by way of Delos: 2 legs, no discovery roll. On Delos the fourteen dance the maze: everybody holds hands in a line, and the line winds in and out again.",
       "does": [{ "kind": "rest", "rounds": 1, "health": "full", "free": true }, { "kind": "put-away", "who": ["ariadne"] }, { "kind": "mark", "flag": "ariadne-aboard", "clear": true, "text": "Ariadne is gone." }, { "kind": "note", "text": "On Delos, one leg on, the fourteen dance the maze: a line of people holding hands, winding in and out again." }, { "kind": "sail", "to": "next", "legs": 2, "discovery": false }],
@@ -534,7 +534,7 @@
       "name": "The Black Sail",
       "books": "Plutarch 22-23; Hyginus 43",
       "site": { "region": "hellas", "place": "athens" },
-      "told": "Nobody has thought about the sail. They are so glad, and so sad, and so nearly home, that not one of them looks up. The old king has watched the sea every day. He sees the ship at last, and the sail is black. He believes that his son is dead. He cannot bear it, and he takes his own life before the ship comes in. So the fourteen run ashore to their mothers and fathers, and Theseus runs to find his, and both things happen on the same day. Athens never sends anyone to Crete again. An old story says the sea was named after the king: the Aegean.",
+      "told": "Nobody has thought about the sail. They are so glad, and so sad, and so nearly home, that not one of them looks up. The old king has watched the sea every day. He sees the ship at last, and the sail is black. He believes that his son is dead. It breaks his heart, and he dies before the ship comes in. So the fourteen run ashore to their mothers and fathers, and Theseus runs to find his, and both things happen on the same day. Athens never sends anyone to Crete again. An old story says the sea was named after the king: the Aegean.",
       "play": "The voyage is over: no legs, and no roll. Nothing you did could have changed this, and nobody at the table did it wrong. Look for the white sail, and lay it on the board. Each player says what happens to the one of the fourteen that they named on card 5. The story is finished, and the table has won it together.",
       "does": [{ "kind": "mark", "flag": "black-sail", "clear": true, "text": "The white sail is still folded away on board." }, { "kind": "tell", "each": "player", "what": "what happens to the one they named on card 5" }, { "kind": "win" }],
       "cost": "The king.",

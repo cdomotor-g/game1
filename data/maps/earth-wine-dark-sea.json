@@ -12,13 +12,13 @@
     "terrainBudget": [],
     "$terrainBudgetNote": "Left empty on purpose: a real place has no budget.",
     "settlements": {
-      "count": 16,
+      "count": 21,
       "seat": 1,
-      "city": 3,
-      "town": 4,
-      "village": 8
+      "city": 5,
+      "town": 5,
+      "village": 10
     },
-    "$settlementNote": "The poem's sixteen places. Ithaca is the seat, because the campaign is the story of getting back to it; Troy, Telepylus and Phaeacia are cities because Homer gives each a king and walls.",
+    "$settlementNote": "Two stories share this sea. Sixteen places are the Odyssey's: Ithaca is the seat, because that campaign is the story of getting back to it; Troy, Telepylus and Phaeacia are cities because Homer gives each a king and walls. Five are the Labyrinth's: Athens and Knossos are cities because each has a king, Troezen a town, Marathon and Naxos villages. The Labyrinth's five are listed last, so that they take the hexes the Odyssey's leave.",
     "routes": {
       "rail": false,
       "shipping": true,
@@ -91,6 +91,12 @@
           "name": "Cape Malea",
           "lat": 36.48,
           "lon": 23.12,
+          "terrain": "hills"
+        },
+        {
+          "name": "Naxos",
+          "lat": 37.1,
+          "lon": 25.38,
           "terrain": "hills"
         }
       ],
@@ -236,6 +242,22 @@
           "lat": 38.4,
           "lon": 27.2,
           "learn": "The Aegean coast of Anatolia, where the rivers have built wide plains and pushed the old harbours inland."
+        },
+        {
+          "id": "crete",
+          "name": "Crete",
+          "lat": 35.24,
+          "lon": 24.9,
+          "learn": "A long island with a spine of mountains, 250 km from end to end. Its people built palaces and sailed this sea a thousand years before Homer.",
+          "reachKm": 170
+        },
+        {
+          "id": "cyclades",
+          "name": "The Cyclades",
+          "lat": 37.1,
+          "lon": 25.38,
+          "learn": "The tops of drowned hills, close enough together that a ship crossing the Aegean is seldom out of sight of land.",
+          "reachKm": 45
         }
       ],
       "seas": [
@@ -256,7 +278,7 @@
         {
           "id": "aegean",
           "name": "The Aegean Sea",
-          "lat": 37.6,
+          "lat": 36.1,
           "lon": 25
         },
         {
@@ -443,6 +465,46 @@
           "lat": 36.05,
           "lon": 14.25,
           "note": "Gozo, beside Malta, where a cave above Ramla Bay is shown as Calypso's. Alders, poplars and cypresses, four springs, and seven years."
+        },
+        {
+          "id": "troezen",
+          "name": "Troezen",
+          "rank": "town",
+          "lat": 37.5,
+          "lon": 23.36,
+          "note": "Across the gulf from Athens, under the hills of the Argolid. Theseus grew up here in his grandfather's house, and lifted the stone here."
+        },
+        {
+          "id": "athens",
+          "name": "Athens",
+          "rank": "city",
+          "lat": 37.97,
+          "lon": 23.73,
+          "note": "King Aegeus's city, on its rock above the plain. Theseus comes to it a stranger, sails from it under a black sail, and comes home to it."
+        },
+        {
+          "id": "marathon",
+          "name": "Marathon",
+          "rank": "village",
+          "lat": 38.12,
+          "lon": 23.97,
+          "note": "The plain by the sea north-east of Athens, where the bull that Heracles brought from Crete ran loose until Theseus caught it alive."
+        },
+        {
+          "id": "knossos",
+          "name": "Knossos",
+          "rank": "city",
+          "lat": 35.3,
+          "lon": 25.16,
+          "note": "King Minos's palace, a short way inland from the north coast of Crete. The story puts the Labyrinth here, and the real palace, dug up from 1900, has so many rooms that people have wondered if it began the tale."
+        },
+        {
+          "id": "naxos",
+          "name": "Naxos",
+          "rank": "village",
+          "lat": 37.1,
+          "lon": 25.38,
+          "note": "The largest of the Cyclades. Theseus sails without Ariadne from its beach, and Dionysus finds her there."
         }
       ],
       "oceanSeeds": [
@@ -602,9 +664,9 @@
     "~--~~~~~~~-h-h--~~~~-.hh..-~~-..",
     "~~~~~~~~----.h-~~~~~-h.h...-~-..",
     "~~~~~~~-.hhh--~~~~~~--hh..-~~--.",
-    "~----~~--...-~~~~~~~~~-hh----~--",
-    "-...--~---..-~~~~~~~~-.h--~--~-.",
-    ".h....-~~~---~~~~~~~~~---h-~~~~-",
+    "~----~~--...-~~~~~~~~~-hh-------",
+    "-...--~---..-~~~~~~~~-.h--~-h--.",
+    ".h....-~~~---~~~~~~~~~---h-~--~-",
     "hhh..--~~-.-~~~~~~~~~~~~--~~~~~~",
     "hhhhd.--~~---~~~~~~~~~~~~-----~~",
     "^hhd.----~~~~~~~~~~~~~~~-hhhh-~~",
@@ -704,9 +766,9 @@
       "terrain": "hills",
       "labelAt": [
         23,
-        11
+        10
       ],
-      "summary": "25 hexes, mostly hills. Mountains cover most of Greece and the sea reaches into it everywhere, so its towns faced the water and travelled by ship.",
+      "summary": "22 hexes, mostly hills. Mountains cover most of Greece and the sea reaches into it everywhere, so its towns faced the water and travelled by ship.",
       "learn": "Mountains cover most of Greece and the sea reaches into it everywhere, so its towns faced the water and travelled by ship."
     },
     {
@@ -882,8 +944,30 @@
         31,
         10
       ],
-      "summary": "8 hexes, mostly grassland. The Aegean coast of Anatolia, where the rivers have built wide plains and pushed the old harbours inland.",
+      "summary": "7 hexes, mostly grassland. The Aegean coast of Anatolia, where the rivers have built wide plains and pushed the old harbours inland.",
       "learn": "The Aegean coast of Anatolia, where the rivers have built wide plains and pushed the old harbours inland."
+    },
+    {
+      "id": "crete",
+      "name": "Crete",
+      "terrain": "hills",
+      "labelAt": [
+        25,
+        17
+      ],
+      "summary": "4 hexes, mostly hills. A long island with a spine of mountains, 250 km from end to end. Its people built palaces and sailed this sea a thousand years before Homer.",
+      "learn": "A long island with a spine of mountains, 250 km from end to end. Its people built palaces and sailed this sea a thousand years before Homer."
+    },
+    {
+      "id": "cyclades",
+      "name": "The Cyclades",
+      "terrain": "hills",
+      "labelAt": [
+        28,
+        13
+      ],
+      "summary": "1 hexes, mostly hills. The tops of drowned hills, close enough together that a ship crossing the Aegean is seldom out of sight of land.",
+      "learn": "The tops of drowned hills, close enough together that a ship crossing the Aegean is seldom out of sight of land."
     },
     {
       "id": "sirens-meadow",
@@ -911,7 +995,7 @@
       "terrain": "deep-water",
       "labelAt": [
         27,
-        11
+        15
       ],
       "summary": "Open water."
     },
@@ -1090,6 +1174,51 @@
       "rank": "village",
       "harbour": true,
       "note": "Gozo, beside Malta, where a cave above Ramla Bay is shown as Calypso's. Alders, poplars and cypresses, four springs, and seven years."
+    },
+    {
+      "id": "troezen",
+      "name": "Troezen",
+      "col": 24,
+      "row": 11,
+      "rank": "town",
+      "harbour": true,
+      "note": "Across the gulf from Athens, under the hills of the Argolid. Theseus grew up here in his grandfather's house, and lifted the stone here. Stands 1 hex from where it really is: the hex it falls in is shallow water."
+    },
+    {
+      "id": "athens",
+      "name": "Athens",
+      "col": 25,
+      "row": 11,
+      "rank": "city",
+      "harbour": true,
+      "note": "King Aegeus's city, on its rock above the plain. Theseus comes to it a stranger, sails from it under a black sail, and comes home to it."
+    },
+    {
+      "id": "marathon",
+      "name": "Marathon",
+      "col": 26,
+      "row": 10,
+      "rank": "village",
+      "harbour": true,
+      "note": "The plain by the sea north-east of Athens, where the bull that Heracles brought from Crete ran loose until Theseus caught it alive."
+    },
+    {
+      "id": "knossos",
+      "name": "Knossos",
+      "col": 27,
+      "row": 17,
+      "rank": "city",
+      "harbour": true,
+      "note": "King Minos's palace, a short way inland from the north coast of Crete. The story puts the Labyrinth here, and the real palace, dug up from 1900, has so many rooms that people have wondered if it began the tale."
+    },
+    {
+      "id": "naxos",
+      "name": "Naxos",
+      "col": 28,
+      "row": 13,
+      "rank": "village",
+      "harbour": true,
+      "note": "The largest of the Cyclades. Theseus sails without Ariadne from its beach, and Dionysus finds her there."
     }
   ],
   "rivers": [
@@ -1252,6 +1381,20 @@
         ]
       },
       {
+        "id": "sparta-troezen",
+        "name": "Sparta to Troezen",
+        "hexes": [
+          [
+            24,
+            13
+          ],
+          [
+            25,
+            12
+          ]
+        ]
+      },
+      {
         "id": "sparta-malea",
         "name": "Sparta to Cape Malea",
         "hexes": [
@@ -1266,6 +1409,130 @@
           [
             26,
             14
+          ]
+        ]
+      },
+      {
+        "id": "troezen-athens",
+        "name": "Troezen to Athens",
+        "hexes": [
+          [
+            25,
+            12
+          ],
+          [
+            26,
+            12
+          ],
+          [
+            26,
+            11
+          ]
+        ]
+      },
+      {
+        "id": "athens-marathon",
+        "name": "Athens to Marathon",
+        "hexes": [
+          [
+            26,
+            11
+          ],
+          [
+            27,
+            10
+          ]
+        ]
+      },
+      {
+        "id": "malea-knossos",
+        "name": "Cape Malea to Knossos",
+        "hexes": [
+          [
+            26,
+            14
+          ],
+          [
+            27,
+            14
+          ],
+          [
+            27,
+            15
+          ],
+          [
+            28,
+            16
+          ]
+        ]
+      },
+      {
+        "id": "knossos-naxos",
+        "name": "Knossos to Naxos",
+        "hexes": [
+          [
+            28,
+            16
+          ],
+          [
+            28,
+            15
+          ],
+          [
+            29,
+            14
+          ],
+          [
+            29,
+            13
+          ]
+        ]
+      },
+      {
+        "id": "marathon-troy",
+        "name": "Marathon to Troy",
+        "hexes": [
+          [
+            27,
+            10
+          ],
+          [
+            27,
+            9
+          ],
+          [
+            28,
+            8
+          ],
+          [
+            28,
+            7
+          ],
+          [
+            29,
+            6
+          ],
+          [
+            29,
+            5
+          ]
+        ]
+      },
+      {
+        "id": "troy-ismarus",
+        "name": "Troy to Ismarus",
+        "hexes": [
+          [
+            29,
+            5
+          ],
+          [
+            28,
+            5
+          ],
+          [
+            28,
+            4
           ]
         ]
       },
@@ -1338,70 +1605,6 @@
           [
             11,
             15
-          ]
-        ]
-      },
-      {
-        "id": "sparta-troy",
-        "name": "Sparta to Troy",
-        "hexes": [
-          [
-            24,
-            13
-          ],
-          [
-            25,
-            13
-          ],
-          [
-            26,
-            12
-          ],
-          [
-            26,
-            11
-          ],
-          [
-            27,
-            10
-          ],
-          [
-            27,
-            9
-          ],
-          [
-            28,
-            8
-          ],
-          [
-            28,
-            7
-          ],
-          [
-            29,
-            6
-          ],
-          [
-            29,
-            5
-          ]
-        ]
-      },
-      {
-        "id": "troy-ismarus",
-        "name": "Troy to Ismarus",
-        "hexes": [
-          [
-            29,
-            5
-          ],
-          [
-            28,
-            5
-          ],
-          [
-            28,
-            4
           ]
         ]
       },
@@ -1614,7 +1817,19 @@
         "to": "sparta"
       },
       {
-        "from": "eumaeus-steading",
+        "from": "sparta",
+        "to": "troezen"
+      },
+      {
+        "from": "troezen",
+        "to": "athens"
+      },
+      {
+        "from": "athens",
+        "to": "marathon"
+      },
+      {
+        "from": "marathon",
         "to": "troy"
       },
       {

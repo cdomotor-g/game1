@@ -144,7 +144,7 @@
       "role": "settlements at their hex, with names",
       "blend": "normal",
       "default": true,
-      "bytes": 4325
+      "bytes": 5561
     },
     {
       "id": "regions",
@@ -155,7 +155,7 @@
       "role": "region and sea names",
       "blend": "normal",
       "default": true,
-      "bytes": 3080
+      "bytes": 3247
     },
     {
       "id": "frame",

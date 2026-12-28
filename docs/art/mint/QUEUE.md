@@ -15,9 +15,9 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 354/429 · maps 1/1 · building tiles 61/61**
+**cards 354/441 · maps 1/1 · building tiles 61/61**
 
-> **Note.** cards: 46 of 429 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
+> **Note.** cards: 46 of 441 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 42 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
@@ -40,9 +40,9 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**354 of 429 minted.** 3 waiting on a brief, 72 waiting on art, 0 waiting on frame.
+**354 of 441 minted.** 15 waiting on a brief, 72 waiting on art, 0 waiting on frame.
 
-### 1 · WRITE — the designer — 3 cards
+### 1 · WRITE — the designer — 15 cards
 
 These exist in the data with no brief. Write one into `docs/art/prompts/` under the plate id, following the shared preamble at the top of that file and the contract in `docs/art/09-framing-and-composition.md`.
 
@@ -51,6 +51,18 @@ These exist in the data with no brief. Write one into `docs/art/prompts/` under 
 | `CHR-23` | Theseus | Characters | `character-chr-23` | · | · | · |
 | `VEH-24` | Hob and Nob | Vehicles | `vehicle-veh-24` | · | · | · |
 | `VEH-25` | The Reed Duchess | Vehicles | `vehicle-veh-25` | · | · | · |
+| `CAM-23` | The Sword under the Stone | Campaign | `campaign-labyrinth-the-sword-under-the-stone` | · | · | · |
+| `CAM-24` | The Road to Athens | Campaign | `campaign-labyrinth-the-road-to-athens` | · | · | · |
+| `CAM-25` | The Cup and the Sword | Campaign | `campaign-labyrinth-the-cup-and-the-sword` | · | · | · |
+| `CAM-26` | The Bull of Marathon | Campaign | `campaign-labyrinth-the-bull-of-marathon` | · | · | · |
+| `CAM-27` | The Lots for Crete | Campaign | `campaign-labyrinth-the-lots-for-crete` | · | · | · |
+| `CAM-28` | The Ring in the Sea | Campaign | `campaign-labyrinth-the-ring-in-the-sea` | · | · | · |
+| `CAM-29` | Ariadne's Thread | Campaign | `campaign-labyrinth-ariadnes-thread` | · | · | · |
+| `CAM-30` | The Labyrinth | Campaign | `campaign-labyrinth-the-labyrinth` | · | · | · |
+| `CAM-31` | The Minotaur | Campaign | `campaign-labyrinth-the-minotaur` | · | · | · |
+| `CAM-32` | Flight from Crete | Campaign | `campaign-labyrinth-flight-from-crete` | · | · | · |
+| `CAM-33` | Naxos | Campaign | `campaign-labyrinth-naxos` | · | · | · |
+| `CAM-34` | The Black Sail | Campaign | `campaign-labyrinth-the-black-sail` | · | · | · |
 
 ### 2 · DRAW — the artist — 72 cards
 

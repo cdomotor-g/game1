@@ -96,6 +96,7 @@ node tools/build-icons.mjs
 | [`ledger-game.svg`](ledger-game.svg) | Game (wild animals) — the picture that heads its ledger column (livestock) |
 | [`goods.svg`](goods.svg) | Every good together, ten to a row |
 | [`campaign-homers-odyssey.svg`](campaign-homers-odyssey.svg) | Homer's Odyssey — a black ship under a square sail - the one thing every chapter of the poem has in it; printed beside the code of every card the campaign brings |
+| [`campaign-the-labyrinth.svg`](campaign-the-labyrinth.svg) | The Labyrinth — a ball of thread, wound outward from the middle, with its loose end running away along the ground; printed beside the code of every card the campaign brings |
 
 The **element** marks are stroked, never filled, on a 24-unit grid, and each one
 is built on the same construction: a ground line, and what the element does to

@@ -1554,6 +1554,125 @@ Hermes leads the suitors' souls down to the asphodel meadow, where Agamemnon hea
 - Why every companion dies and Odysseus does not: Homer names the cattle of the Sun, in his first ten lines, as the crime that cost the crew their homecoming.
 - The recognitions of the second half - the son, the dog, the nurse, the wife, the father - each by its own token, and that Penelope tests her husband with a trick as he tested everyone else.
 
+### The Labyrinth
+
+*Theseus, Ariadne and the thread, in twelve chapters.* A boy lifts a stone, walks to Athens, and finds a city that pays for an old war with its children. He goes to Crete in place of one of them, comes out of the maze by a thread, and forgets one thing on the way home.
+
+![The Labyrinth mark](../art/icons/campaign-the-labyrinth.svg) **The mark.** A ball of thread, wound outward from the middle, with its loose end running away along the ground. One stroke. It is printed beside the card code, top right, of every card that belongs to the campaign - its own, and every character and monster it brings - so a table can pull them out of the free-play decks by the corner alone.
+
+Played on **The Wine-Dark Sea** (`data/maps/earth-wine-dark-sea.json`), 1-5 players, 24 rounds. Chapter 12 is turned and finished: the fourteen are home and no more will ever be sent - within rules.json victory.gameLengthRounds rounds. The table wins together.
+
+**Cast:** Theseus (CHR-23). **Monsters:** .
+
+**Act I - The Stranger** (books Plutarch 3-14, chapters 1-4). Troezen to Marathon. A boy nobody knows finds out who he is, walks the dangerous road, and is known by his father at the last moment.
+
+**Act II - Crete** (books Plutarch 15-19; Bacchylides 17, chapters 5-9). The lots are drawn, the black sail goes up, and Theseus goes into the Labyrinth on the end of Ariadne's thread.
+
+**Act III - The Way Home** (books Plutarch 19-23, chapters 10-12). Out of Crete by night, by Naxos and Delos to Athens, with the wrong sail still up.
+
+| Code | # | Chapter | Book | Where | Play | Cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| CAM-23 | 1 | The Sword under the Stone | Plutarch 3-6 | troezen · hellas | The party stands at Troezen. Theseus lifts the stone: no roll. He takes up the sword (weapon, battle 1). The sandals fit. Take the road north: 1 leg, no discovery roll. | None. |
+| CAM-24 | 2 | The Road to Athens | Plutarch 8-12 | hellas | Three fights in one day, one exchange each, one after the other: Theseus against Periphetes (strength 3); any one hero against the Sow (strength 2); Theseus against Procrustes (strength 3). Win or lose, you go on. Sinis, Sciron and Cercyon are beaten with no roll. Then rest 1 round by the river, all health back, free. Walk on to Athens: 1 leg, no discovery roll. | Health on the road, and one round to get it back. |
+| CAM-25 | 3 | The Cup and the Sword | Plutarch 12 | athens · hellas | No fight and no roll. Theseus's player says aloud how he shows the sword without saying who he is. The king knows him, and the cup is spilled. Go out to Marathon, where there is trouble: 1 leg, no discovery roll. | None. It was very close. |
+| CAM-26 | 4 | The Bull of Marathon | Plutarch 14 | marathon · hellas | Rest 1 round with Hecale, all health back, free. Then the bull (strength 4). Every hero may try, one exchange each a round, until somebody wins one: then the ropes are on. It is caught, not killed. Lead it home to Athens: 1 leg, no discovery roll. | One round, and a round more each time the bull shakes you all off. |
+| CAM-27 | 5 | The Lots for Crete | Plutarch 15-18 | athens · hellas | Each player in turn names one of the fourteen and says one thing about them. Theseus goes with no lot drawn. Put the white sail somewhere you will not forget it. Set the ship: 1 ship, 6 rowers. Sail out: 1 leg, no discovery roll. | None yet. |
+| CAM-28 | 6 | The Ring in the Sea | Bacchylides 17 | aegean | Theseus dives: no roll. The dolphins have him. He comes back with the cloak and the wreath, and Minos has nothing to say. Each of the other players says what they shout when he comes up. Sail on to Crete: 1 leg, no discovery roll. | None. |
+| CAM-29 | 7 | Ariadne's Thread | Plutarch 19; Apollodorus | knossos · crete | Deal Ariadne as a host. Theseus's player makes her the promise aloud. She gives him the thread: twelve lengths. Rest 1 round, until morning, all health back, free. The next card is here, at Knossos: no legs. | One round, and a promise. |
+| CAM-30 | 8 | The Labyrinth | Plutarch 15, 19; Apollodorus | knossos · crete | Lay the maze by its own rule: fifteen tiles, twelve lengths of thread. The players take turns to turn up a room. It takes 1 round to find the round chamber. If the thread runs out first, wind it all back and start again: 1 round more. Nobody is lost while the thread holds. The next card is in the chamber: no legs. | One round. Now and then, two. |
+| CAM-31 | 9 | The Minotaur | Apollodorus, Epitome 1; Plutarch 19 | knossos · crete | Theseus fights the Minotaur alone (his own card: strength 7, armour 2). One exchange a round for two rounds. After the second he falls, whatever the dice say; they only decide how badly Theseus is hurt. When it is over, follow the thread out: no roll. The next card is outside, the same night: no legs. | One round, and a good deal of health. |
+| CAM-32 | 10 | Flight from Crete | Plutarch 19 | knossos · crete | Ariadne sails with the party. Each player says how they hole a ship: no roll. Then the harbour watch (strength 3): one exchange, by any hero. Win or lose, you are away. Sail for Naxos: 1 leg, no discovery roll. | A little health. |
+| CAM-33 | 11 | Naxos | Plutarch 20; Apollodorus, Epitome 1 | naxos · cyclades | Rest 1 round on Naxos, all health back, free. In the morning put Ariadne's card away: no roll, and nothing you do can keep her. Sail for Athens by way of Delos: 2 legs, no discovery roll. On Delos the fourteen dance the maze: everybody holds hands in a line, and the line winds in and out again. | One round, and Ariadne. |
+| CAM-34 | 12 | The Black Sail | Plutarch 22-23; Hyginus 43 | athens · hellas | The voyage is over: no legs, and no roll. Nothing you did could have changed this, and nobody at the table did it wrong. Look for the white sail, and lay it on the board. Each player says what happens to the one of the fourteen that they named on card 5. The story is finished, and the table has won it together. | The king. |
+
+#### The story, chapter by chapter
+
+What the source tells at each chapter, and the one thing to take from it. Read the
+`told` aloud when the card is turned.
+
+**1. The Sword under the Stone** *(The story of Theseus, book Plutarch 3-6)*
+
+Theseus grows up by the sea at Troezen with his mother, Aethra, and nobody will tell him who his father is. When he is grown she takes him to a great stone and asks him to lift it. He gets his shoulder under it, and up it comes. In the hollow beneath lie a sword and a pair of sandals. "Your father is Aegeus, king of Athens," she says at last. "He hid these for you. Take them to him, and tell no one on the way." His mother and his grandfather beg him to go by boat. The road is full of robbers. Theseus takes the road.
+
+*To take away:* Aegeus left a test, not a letter. Only somebody strong enough to lift the stone would ever learn the name.
+
+**2. The Road to Athens** *(The story of Theseus, book Plutarch 8-12)*
+
+Six dangers wait on the road round the gulf. Periphetes breaks travellers with a club, and Theseus takes the club away and keeps it. Sinis ties people to bent pine trees and lets go. A huge sow is tearing up the fields at Crommyon. Sciron makes strangers wash his feet at the edge of a cliff, and kicks. Cercyon makes everyone wrestle him, and nobody has won. Procrustes has a bed that every guest must fit, and he makes them fit it. Theseus does to each of them just what they did to others. When he comes at last to the river outside Athens, a family there gives him the first kind welcome of the whole road.
+
+*Guest-friendship kept.* Procrustes is the worst host in Greece. The family by the river, the Phytalidae, are the first good ones.
+*To take away:* A "Procrustean" rule is one that makes everybody fit it, whatever it does to them. Some old writers said the Sow was really a robber woman with a rude nickname.
+
+**3. The Cup and the Sword** *(The story of Theseus, book Plutarch 12)*
+
+Athens is quarrelling and its king is old and frightened. Theseus says only that he is a stranger. But Medea, who lives with the king and knows a good deal of magic, guesses who he is and sees her own place slipping. She tells Aegeus that the young man is dangerous, and together they give a dinner with poison in the guest's cup. Theseus draws his sword, as if to cut the meat. The king looks at the sword. He looks at the sandals. He knocks the cup out of his son's hand, and the poison runs across the floor.
+
+*Guest-friendship broken.* Poison at your own table is the worst thing a host can do.
+*To take away:* The sword and the sandals do the talking. Odysseus is known by a scar and a bed in just the same way.
+
+**4. The Bull of Marathon** *(The story of Theseus, book Plutarch 14)*
+
+A great bull is loose on the plain of Marathon, and the farmers there have had enough. On the way Theseus shelters with an old woman called Hecale, who is poor, and kind, and calls him by a pet name as if he were small. She promises to thank the gods if he comes back safe. He catches the bull alive, and leads it right through the middle of Athens for everybody to see. But when he goes back to tell Hecale, she has died. He makes sure that she is remembered: the villages round about keep a feast in her name every year.
+
+*Guest-friendship kept.* The poorest house in the story keeps the best table.
+*To take away:* Theseus wins a bull and is late to say thank you. Watch for that again on the last card. Apollodorus tells this chapter before the poisoned cup.
+
+**5. The Lots for Crete** *(The story of Theseus, book Plutarch 15-18)*
+
+Years ago the son of King Minos of Crete was killed near Athens. Minos made war, and the gods sent hunger and sickness, until Athens agreed to pay. Every nine years seven boys and seven girls are sent to Crete, to the Labyrinth and what lives in it. This is the third time. Parents stand in the square while the lots are drawn, and they look at the king, whose own son is safe. Theseus stands up and says that he will go, without a lot. The ship has a black sail. Aegeus gives the pilot a white one as well. "If my son is alive," he says, "put up the white."
+
+*To take away:* The fourteen are paying for something that happened before most of them were born. One writer, Hellanicus, says that Minos came himself to choose them.
+
+**6. The Ring in the Sea** *(The story of Theseus, book Bacchylides 17)*
+
+Minos is on the ship. He puts a hand on one of the girls, Eriboea, and she cries out, and Theseus steps between them. "Zeus is your father," he says. "Mine is Poseidon." Minos asks Zeus for a sign, and lightning comes. Then he throws his gold ring into the sea. "If the sea is your father's house," he says, "fetch it." Theseus jumps. The ship runs on without him, and the others weep. But dolphins carry him down to the sea-god's hall, where the daughters of the sea are dancing and shining like fire. Amphitrite the queen gives him a purple cloak and a wreath of roses. He comes up beside the ship, and he is not even wet.
+
+*To take away:* Bacchylides never says what became of the ring. Theseus was sent for one thing and came back with something better, and nobody in the song asks.
+
+**7. Ariadne's Thread** *(The story of Theseus, book Plutarch 19; Apollodorus)*
+
+At Knossos the fourteen are shut up to wait. Daedalus built the Labyrinth so well that no one who goes in can find the door again. Ariadne, the daughter of Minos, has seen Theseus, and she cannot bear that he should die there. She asks Daedalus how it can be done, and his answer is very small: a ball of thread. Tie one end to the door, let it run out behind you, and follow it back. She will give it to Theseus if he will take her away with him to Athens and marry her. He promises.
+
+*To take away:* Getting in needs courage. Getting out needs a plan, and the plan is Ariadne's and Daedalus's. "Clew" is an old word for a ball of thread, and it is where we get the word "clue".
+
+**8. The Labyrinth** *(The story of Theseus, book Plutarch 15, 19; Apollodorus)*
+
+The door is behind them, and the thread is tied to it. Inside there are only turnings. Every passage looks like the last one, and some of them stop. When one stops, Theseus winds the thread back to the last corner and tries the other way. The others keep close and keep quiet. It is dark, and it smells of cattle. The ball in his hand gets smaller and smaller. Then the walls open out into a round room, and something in the middle of it is breathing.
+
+*To take away:* Many old coins from Knossos show a maze with only one path, which nobody could get lost in. The one in the story must have had many, or he would not have needed the thread.
+
+**9. The Minotaur** *(The story of Theseus, book Apollodorus, Epitome 1; Plutarch 19)*
+
+He has the body of a man and the head of a bull. His name is Asterius, which means "of the stars", though nobody has used it for a long time. He did not ask to be born, and he did not build this place. He has lived in it alone, and everyone who ever came in was afraid of him. He is also very strong, and he does not stop. Theseus gives the end of the thread to the others and goes in by himself. Apollodorus says that he had only his bare hands. When it is over it is very quiet. Theseus picks up the thread, and they follow it back to the door.
+
+*To take away:* Theseus is the hero here, and it is still all right to be sorry for the Minotaur. Old pictures on pots often give Theseus a sword.
+
+**10. Flight from Crete** *(The story of Theseus, book Plutarch 19)*
+
+They come out into the night, all fourteen, blinking. Ariadne is waiting. There is no time to be happy, because Minos has more ships than anyone. So before they go they creep along the beach and knock a hole in the bottom of every one. Then someone on the harbour wall sees them and shouts. There is a short, muddled fight in the dark at the harbour mouth, and then there is open water, and Crete is getting smaller behind them. Somebody starts to laugh, and then they all do.
+
+*To take away:* Two old writers tell the escape differently. One has the holes in the ships and the other has a fight in the harbour. This card uses both.
+
+**11. Naxos** *(The story of Theseus, book Plutarch 20; Apollodorus, Epitome 1)*
+
+They land on Naxos to sleep. In the night the god Dionysus comes, with vine leaves in his hair. He has seen Ariadne, and he loves her, and he takes her away to be his wife. In the morning Theseus calls and calls along the beach. There is nobody there. A god has her, and there is nothing that he can do. So the ship goes on without her, and nobody on board is laughing now. This is one way to tell it. In others Theseus sails off and leaves her asleep on the sand. The old writers never agreed, and you can say which you believe.
+
+*To take away:* This card follows Apollodorus. Plutarch gives several other endings for Ariadne, and does not choose. The dance on Delos was called the Crane, and he says that people still danced it in his own time.
+
+**12. The Black Sail** *(The story of Theseus, book Plutarch 22-23; Hyginus 43)*
+
+Nobody has thought about the sail. They are so glad, and so sad, and so nearly home, that not one of them looks up. The old king has watched the sea every day. He sees the ship at last, and the sail is black. He believes that his son is dead. It breaks his heart, and he dies before the ship comes in. So the fourteen run ashore to their mothers and fathers, and Theseus runs to find his, and both things happen on the same day. Athens never sends anyone to Crete again. An old story says the sea was named after the king: the Aegean.
+
+*To take away:* Athens kept the ship for hundreds of years and changed each plank as it rotted. Was it still the same ship? People have argued about it ever since. If the king's part is hard for anyone at the table, stop here and talk about it.
+
+#### What the campaign teaches
+
+- The order of the story, place by place, and which old writer tells each part.
+- That a myth has no one true version: Naxos alone is told at least five ways.
+- That Theseus is good at strength and bad at remembering, and that both of them matter.
+- That Ariadne finds the way out, not Theseus. The word "clue" comes from "clew", a ball of thread.
+- The puzzle of the ship: change every plank, one at a time, and is it still the same ship?
+
 ## The elements
 
 Four elements, four marks. The mark is data - one path per element in
