@@ -22113,6 +22113,19 @@ window.GAME_DATA = {
           ],
           "noFuel": true,
           "insteadOfWork": true
+        },
+        "figure": {
+          "hero": "ash-drake",
+          "form": {
+            "plan": "canid",
+            "length": 2.921,
+            "height": 0.5,
+            "coat": "#5A5650",
+            "belly": "#3A3532"
+          },
+          "extras": [
+            "nostrilSmoke"
+          ]
         }
       },
       {
@@ -32100,6 +32113,18 @@ window.GAME_DATA = {
             "bodyShare": 0.93,
             "clips": {
               "run": "Run",
+              "graze": "Idle",
+              "attack": "Attack",
+              "hit": "Hit"
+            }
+          },
+          "ash-drake": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_ash_drake.py",
+            "bodyShare": 1,
+            "clips": {
+              "walk": "Slither",
+              "run": "Slither",
               "graze": "Idle",
               "attack": "Attack",
               "hit": "Hit"
