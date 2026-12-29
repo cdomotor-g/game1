@@ -37344,7 +37344,6 @@ window.GAME_DATA = {
                 }
               },
               "gullwing": {
-                "live": false,
                 "beamM": 3.4,
                 "halfLongM": 7.2,
                 "topMps": 5.6,
@@ -70769,6 +70768,34 @@ window.GAME_DATA = {
               "n": 2
             },
             "done": "All the oars came in together."
+          }
+        ]
+      },
+      {
+        "id": "gullwing",
+        "group": "Boats",
+        "picture": "easy/gullwing.jpg",
+        "jobs": [
+          {
+            "id": "gullwing-letters",
+            "way": "out",
+            "name": "Letters by sail",
+            "ask": "Carry the letters to Pompeii in the quickest little ship on the bay.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "Every letter came dry, and one of them was a birthday card."
+          },
+          {
+            "id": "gullwing-duck",
+            "way": "home",
+            "name": "Mind your head",
+            "ask": "Duck when the big sail swings over, and land her gently: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "Not one bump on the head."
           }
         ]
       },
