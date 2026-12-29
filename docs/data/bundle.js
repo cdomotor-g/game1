@@ -70087,6 +70087,7 @@ window.GAME_DATA = {
         "name": "Good neighbour",
         "art": "two hands clasped",
         "how": "Strike {n} fair bargains with other towns in one game",
+        "once": "Strike a fair bargain with another town",
         "levels": [
           1,
           3,
@@ -70103,6 +70104,7 @@ window.GAME_DATA = {
         "name": "Heart of the maze",
         "art": "the Labyrinth with Ariadne's thread",
         "how": "Reach the heart of the Labyrinth in {n} differently laid mazes",
+        "once": "Reach the heart of the Labyrinth",
         "levels": [
           1,
           3,
@@ -70183,6 +70185,7 @@ window.GAME_DATA = {
         "name": "Far harbours",
         "art": "a sailing ship on the waves",
         "how": "Go ashore at {n} different ports across the sea",
+        "once": "Go ashore at a port across the sea",
         "levels": [
           1,
           3,
@@ -70199,6 +70202,7 @@ window.GAME_DATA = {
         "name": "A clean catch",
         "art": "a leaping fish and a net",
         "how": "Bring in {n} clean casts in one outing",
+        "once": "Bring in a clean cast",
         "levels": [
           1,
           2,
@@ -70247,6 +70251,7 @@ window.GAME_DATA = {
         "name": "On the rails",
         "art": "a steam engine head on",
         "how": "Do a job with {n} different trains and sleds",
+        "once": "Do a job with a train or a sled",
         "levels": [
           1,
           3,
@@ -70292,6 +70297,7 @@ window.GAME_DATA = {
         "name": "Promise keeper",
         "art": "a sealed scroll and a sword",
         "how": "Finish {n} different quests",
+        "once": "Finish a quest",
         "levels": [
           1,
           4,
@@ -70308,6 +70314,7 @@ window.GAME_DATA = {
         "name": "Monster slayer",
         "art": "a wyvern under a spear",
         "how": "Best {n} different kinds of monster",
+        "once": "Best a monster",
         "levels": [
           1,
           4,

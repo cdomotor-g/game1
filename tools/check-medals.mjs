@@ -38,6 +38,7 @@ const medal = (id) => S.medals.find((m) => m.id === id), levels = (m) => (m.one 
   check('twenty-four medals, no id or name twice', S.medals.length === 24 && own('id') && own('name'));
   check('each is in a group there is, and has a measure docs/js/medals.js knows', S.medals.every((m) => S.groups.some((g) => g.id === m.group) && typeof M.MEASURE[m.measure] === 'function'));
   check('each says how it is earned, kept and read', S.medals.every((m) => m.how && m.art && m.reads && ['game', 'ever'].includes(m.counts) && ['table', 'any', 'device'].includes(m.from) && (m.one ? S.metals.includes(m.one) && !/\{n\}/.test(m.how) : m.levels.length === 3 && m.levels[0] < m.levels[1] && m.levels[1] < m.levels[2] && /\{n\}/.test(m.how))));
+  check('a level of just one says so in its own words', S.medals.every((m) => m.one || (m.levels[0] === 1) === !!m.once));
   check('nothing is for missing a day or doing one thing over and over: a count is of one game, or of different things', S.medals.every((m) => !/in a row of days you play|log ?in|streak/i.test(m.how)) && Object.keys(M.MEASURE).every((k) => S.medals.some((m) => m.measure === k)));
   check('three are secret', S.medals.filter((m) => m.secret).length === 3);
   const words = JSON.stringify(S.words) + S.medals.map((m) => m.name + m.how + m.art).join('');

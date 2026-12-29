@@ -117,7 +117,7 @@
     const levels = (m) => (m.one ? [{ metal: m.one, n: 1 }] : m.levels.map((n, k) => ({ metal: spec.metals[k], n })));
     /** How far along a medal is: a count, whichever kind it is. */
     const count = (m) => (m.counts === 'ever' ? (kept.ever[m.measure] || []).length : kept.best[m.measure] || 0);
-    const how = (m, n) => m.how.replace('{n}', n);
+    const how = (m, n) => (n === 1 && m.once) || m.how.replace('{n}', n);
 
     /**
      * Look at a game and at what the browser keeps, and say what is newly earned, best first news last: [{ medal, metal, level, was }].
@@ -203,12 +203,12 @@
   .md-hole::before, .md-hole::after { content: ''; position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50%; background: #18231d; box-shadow: inset 0 3px 7px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.10); }
   .md-hole::before { width: 17%; aspect-ratio: 1; top: 21%; }
   .md-hole::after { width: 90%; aspect-ratio: 1; bottom: 4%; }
-  .md-hole i { position: absolute; z-index: 1; left: 0; right: 0; bottom: 33%; font: 700 34px/1 Georgia, serif; font-style: normal; color: rgba(226,181,102,.45); }
+  .md-hole i { position: absolute; z-index: 1; left: 0; right: 0; bottom: 33%; font: 700 34px/1 Georgia, serif; font-style: normal; text-align: center; color: rgba(226,181,102,.45); }
   .md-bar { display: block; height: 6px; margin: 6px 14% 0; border-radius: 3px; background: rgba(0,0,0,.5); overflow: hidden; }
   .md-bar i { display: block; height: 100%; background: #c4882b; }
 
   .md-one { display: flex; gap: 22px; align-items: center; padding: 18px 4px 6px; }
-  .md-one .md-hang, .md-one .md-hole { flex: none; --w: min(300px, 42vw); }
+  .md-one .md-hang, .md-one .md-hole { flex: none; --w: min(300px, 42vw); } .md-one .md-hole i { bottom: 32%; font-size: 84px; }
   .md-one h3 { border: 0; margin: 0 0 4px; font-size: 23px; color: #ede4d1; padding: 0; }
   .md-one p { margin: 0 0 9px; }
   .md-one .md-metal { color: #e2b566; font-weight: 700; }
