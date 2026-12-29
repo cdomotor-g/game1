@@ -394,7 +394,7 @@ window.GAME_DATA = {
         "file": "college.json",
         "collection": "lessons",
         "idField": "id",
-        "summary": "The University and the Library (switched off - no chapter prints them): two buildings to walk into, their rooms and what stands in them, eight lessons (six experiments you work, a letter you ink and the story of the Library of Alexandria) with the source of each, and the two building records that go into buildings.json when they go live. Nothing multiplies."
+        "summary": "The University and the Library (their rules, P-42 and P-43, are PROPOSED - no chapter prints them yet): two buildings to walk into, their rooms and what stands in them, eight lessons (six experiments you work, a letter you ink and the story of the Library of Alexandria) with the source of each. Nothing multiplies."
       },
       {
         "key": "library",
@@ -12782,6 +12782,155 @@ window.GAME_DATA = {
               "mat": "timber",
               "roofMat": "thatch",
               "doors": 1,
+              "windows": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "university",
+        "name": "University",
+        "shortName": "College",
+        "cardCode": "BLD-57",
+        "category": "civic",
+        "tier": 3,
+        "summary": "Walk in and try six experiments that changed what people knew.",
+        "story": "Four rooms round a small court, a tower with a clock on every face, and a great many people being wrong on purpose until they are right.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 10
+          },
+          {
+            "commodity": "lumber",
+            "qty": 4
+          },
+          {
+            "commodity": "glass",
+            "qty": 3
+          },
+          {
+            "commodity": "copper",
+            "qty": 2
+          },
+          {
+            "commodity": "parchment",
+            "qty": 2
+          }
+        ],
+        "buildPoints": 24,
+        "minRounds": 2,
+        "yard": "yard",
+        "workerSlots": 1,
+        "sign": {
+          "mark": "telescope",
+          "wash": "slate",
+          "scale": 0.64,
+          "at": [
+            1.6,
+            1.9
+          ]
+        },
+        "hero": "university-stone",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                0.05
+              ],
+              "size": [
+                6.8,
+                7.1
+              ],
+              "turn": 180,
+              "front": "gable",
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 1,
+              "windows": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "library",
+        "name": "Library",
+        "cardCode": "BLD-58",
+        "category": "civic",
+        "tier": 3,
+        "summary": "Walk in, read by the fire, ink a letter and look at the great map.",
+        "story": "One round room of books under a green dome. The door is never locked, and the cat is not for lending.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 8
+          },
+          {
+            "commodity": "lumber",
+            "qty": 4
+          },
+          {
+            "commodity": "glass",
+            "qty": 3
+          },
+          {
+            "commodity": "copper",
+            "qty": 3
+          },
+          {
+            "commodity": "parchment",
+            "qty": 3
+          }
+        ],
+        "buildPoints": 24,
+        "minRounds": 2,
+        "yard": "yard",
+        "workerSlots": 1,
+        "sign": {
+          "mark": "scroll",
+          "wash": "slate",
+          "scale": 0.64,
+          "at": [
+            1.6,
+            1.9
+          ]
+        },
+        "hero": "library-stone",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -0.2,
+                0.21
+              ],
+              "size": [
+                5.5,
+                8.2
+              ],
+              "turn": 180,
+              "front": "gable",
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 1,
+              "windows": 2
+            },
+            {
+              "part": "hall",
+              "at": [
+                -0.2,
+                -0.4
+              ],
+              "size": [
+                10.4,
+                2.8
+              ],
+              "turn": 180,
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 0,
               "windows": 2
             }
           ]
@@ -30631,6 +30780,90 @@ window.GAME_DATA = {
               }
             }
           },
+          "university-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_university.py",
+            "fit": [
+              -7.6,
+              7.6,
+              -8.6,
+              7.1
+            ],
+            "onto": [
+              -3.71,
+              3.71,
+              -4.06,
+              3.6
+            ],
+            "turn": 180,
+            "lit": {
+              "size": 1024,
+              "row": [
+                944,
+                1024
+              ],
+              "x0": 512,
+              "cell": 64,
+              "cells": {
+                "2": "#c9822e",
+                "4": "#ffd58a"
+              }
+            },
+            "moves": {
+              "vane": {
+                "swayDeg": 25,
+                "swayS": 9
+              }
+            },
+            "inside": {
+              "kind": "college",
+              "house": "university",
+              "enterAt": [
+                0.75,
+                1.95
+              ],
+              "doorZ": 7
+            }
+          },
+          "library-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_library.py",
+            "fit": [
+              -9.6,
+              9.6,
+              -8.6,
+              7.1
+            ],
+            "onto": [
+              -5.46,
+              5.06,
+              -4.29,
+              4.31
+            ],
+            "turn": 180,
+            "lit": {
+              "size": 1024,
+              "row": [
+                944,
+                1024
+              ],
+              "x0": 512,
+              "cell": 64,
+              "cells": {
+                "2": "#c9822e",
+                "4": "#ffd58a"
+              }
+            },
+            "inside": {
+              "kind": "college",
+              "house": "library",
+              "enterAt": [
+                0,
+                5.9
+              ],
+              "doorZ": 7
+            }
+          },
           "shrine-canopy": {
             "ownLook": true,
             "script": "tools/blender/build_shrine.py",
@@ -35815,8 +36048,8 @@ window.GAME_DATA = {
         "$note": "Live since 27 December 2026 on the designer's yes (data/easy.json): easy mode, a button beside Play that opens a grown town which runs itself, with every vehicle that can be driven waiting in it. docs/js/easy.js plays it, docs/js/easyplay.js draws its sheets. ?easy=off hides the button for one screen."
       },
       "college": {
-        "live": false,
-        "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws them and works what is in them, data/college.json is every word, place and figure. Built 29 Dec 2026 and switched off: ?college=on puts the two buildings on that page only, and ?seed=7&college=on&stand=university,library shows them side by side. Going live moves the two records from data/college.json into data/buildings.json and their models into buildingModel.heroes, and prints two cards and two tiles. Looks and lessons only: no experiment moves a resource."
+        "live": true,
+        "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
       },
       "castle": {
         "live": true,
@@ -66570,7 +66803,7 @@ window.GAME_DATA = {
     }
   },
   "college": {
-    "$comment": "The University and the Library (docs/art/sheets/university.md, library.md; design note 18), built and SWITCHED OFF: components.json world.college.live. While it is off no deck, tile, law or book has them: their two building records and their models' places wait here in `buildings` and `heroes`, and docs/js/college.js adds them to the page's own copy of the data when the switch is on. Going live moves them to buildings.json and components.json. One frame a house in metres: x east, y up, z towards the front door, as the models are made (tools/blender/build_university.py, build_library.py, build_college_interior.py). Rooms are walked by the castle's walker (docs/js/castle.js).",
+    "$comment": "The University and the Library (docs/art/sheets/university.md, library.md; design note 18), built 29 Dec 2026 and live the same day (components.json world.college.live). Their two building records are in buildings.json (BLD-57, BLD-58) and their models' places in components.json buildingModel.heroes, each with an `inside` that names its house here. One frame a house in metres: x east, y up, z towards the front door, as the models are made (tools/blender/build_university.py, build_library.py, build_college_interior.py). Rooms are walked by the castle's walker (docs/js/castle.js).",
     "version": "0.1.0",
     "step": [
       0.62,
@@ -68087,225 +68320,6 @@ window.GAME_DATA = {
       "map": {
         "say": "The whole Earth, as the game is played on it. The sea is deeper than the mountains are high, and the map-maker has been careful to show it.",
         "open": "Open the Atlas"
-      }
-    },
-    "$buildings": "First guesses for the costs, from the sheets. summary: what it does in the rules, which is nothing yet (P-42 and P-43 are proposals).",
-    "buildings": [
-      {
-        "id": "university",
-        "name": "University",
-        "shortName": "University",
-        "category": "civic",
-        "tier": 3,
-        "summary": "Walk in and try six experiments that changed what people knew.",
-        "story": "Four rooms round a small court, a tower with a clock on every face, and a great many people being wrong on purpose until they are right.",
-        "cost": [
-          {
-            "commodity": "stone",
-            "qty": 10
-          },
-          {
-            "commodity": "lumber",
-            "qty": 4
-          },
-          {
-            "commodity": "glass",
-            "qty": 3
-          },
-          {
-            "commodity": "copper",
-            "qty": 2
-          },
-          {
-            "commodity": "parchment",
-            "qty": 2
-          }
-        ],
-        "buildPoints": 24,
-        "minRounds": 2,
-        "yard": "yard",
-        "workerSlots": 1,
-        "sign": {
-          "mark": "telescope",
-          "wash": "slate",
-          "scale": 0.64,
-          "at": [
-            1.6,
-            1.9
-          ]
-        },
-        "hero": "university-stone",
-        "model": {
-          "parts": [
-            {
-              "part": "hall",
-              "at": [
-                0,
-                0.05
-              ],
-              "size": [
-                6.8,
-                7.1
-              ],
-              "turn": 180,
-              "front": "gable",
-              "mat": "stone",
-              "roofMat": "slate",
-              "doors": 1,
-              "windows": 2
-            }
-          ]
-        }
-      },
-      {
-        "id": "library",
-        "name": "Library",
-        "shortName": "Library",
-        "category": "civic",
-        "tier": 3,
-        "summary": "Walk in, read by the fire, ink a letter and look at the great map.",
-        "story": "One round room of books under a green dome. The door is never locked, and the cat is not for lending.",
-        "cost": [
-          {
-            "commodity": "stone",
-            "qty": 8
-          },
-          {
-            "commodity": "lumber",
-            "qty": 4
-          },
-          {
-            "commodity": "glass",
-            "qty": 3
-          },
-          {
-            "commodity": "copper",
-            "qty": 3
-          },
-          {
-            "commodity": "parchment",
-            "qty": 3
-          }
-        ],
-        "buildPoints": 24,
-        "minRounds": 2,
-        "yard": "yard",
-        "workerSlots": 1,
-        "sign": {
-          "mark": "scroll",
-          "wash": "slate",
-          "scale": 0.64,
-          "at": [
-            1.6,
-            1.9
-          ]
-        },
-        "hero": "library-stone",
-        "model": {
-          "parts": [
-            {
-              "part": "hall",
-              "at": [
-                -0.2,
-                0.21
-              ],
-              "size": [
-                5.5,
-                8.2
-              ],
-              "turn": 180,
-              "front": "gable",
-              "mat": "stone",
-              "roofMat": "slate",
-              "doors": 1,
-              "windows": 2
-            },
-            {
-              "part": "hall",
-              "at": [
-                -0.2,
-                -0.4
-              ],
-              "size": [
-                10.4,
-                2.8
-              ],
-              "turn": 180,
-              "mat": "stone",
-              "roofMat": "slate",
-              "doors": 0,
-              "windows": 2
-            }
-          ]
-        }
-      }
-    ],
-    "heroes": {
-      "university-stone": {
-        "ownLook": true,
-        "script": "tools/blender/build_university.py",
-        "fit": [
-          -7.6,
-          7.6,
-          -8.6,
-          7.1
-        ],
-        "onto": [
-          -3.71,
-          3.71,
-          -4.06,
-          3.6
-        ],
-        "turn": 180,
-        "lit": {
-          "size": 1024,
-          "row": [
-            944,
-            1024
-          ],
-          "x0": 512,
-          "cell": 64,
-          "cells": {
-            "2": "#c9822e",
-            "4": "#ffd58a"
-          }
-        },
-        "moves": {
-          "vane": {
-            "swayDeg": 25,
-            "swayS": 9
-          }
-        }
-      },
-      "library-stone": {
-        "ownLook": true,
-        "script": "tools/blender/build_library.py",
-        "fit": [
-          -9.6,
-          9.6,
-          -8.6,
-          7.1
-        ],
-        "onto": [
-          -5.46,
-          5.06,
-          -4.29,
-          4.31
-        ],
-        "turn": 180,
-        "lit": {
-          "size": 1024,
-          "row": [
-            944,
-            1024
-          ],
-          "x0": 512,
-          "cell": 64,
-          "cells": {
-            "2": "#c9822e",
-            "4": "#ffd58a"
-          }
-        }
       }
     }
   },

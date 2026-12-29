@@ -807,6 +807,8 @@ A size used to multiply durability as well, and it does not any more. A bigger l
 | Observatory | civic | 3 | 8 stone + 2 glass + 2 copper + 1 parchment | 20 | — |
 | Stables | civic | 2 | 8 lumber + 2 stone | 10 | — |
 | Theatre | civic | 3 | 10 lumber + 2 brick + 2 cloth | 24 | — |
+| University | civic | 3 | 10 stone + 4 lumber + 3 glass + 2 copper + 2 parchment | 24 | — |
+| Library | civic | 3 | 8 stone + 4 lumber + 3 glass + 3 copper + 3 parchment | 24 | — |
 
 ## Peoples
 

@@ -15,7 +15,7 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 354/430 · maps 1/1 · building tiles 61/61**
+**cards 354/430 · maps 1/1 · building tiles 61/63**
 
 > **Note.** cards: 46 of 430 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
@@ -148,7 +148,7 @@ Declared, numbered, backed — and simply not being illustrated this round. Set 
 
 | Deck | Cards in the data | Plate format |
 | --- | --: | --- |
-| Buildings | 56 | the tile's own, derived from its footprint |
+| Buildings | 58 | the tile's own, derived from its footprint |
 
 ---
 
@@ -194,15 +194,20 @@ Drawn by a tool from its own data, so there is no handover to track and no step 
 
 One printed building tile - the face of a building or a sown field, cut to the footprint its own numbers earned it. Briefs in [`docs/art/prompts/buildingtiles.md`](../prompts/buildingtiles.md), plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**61 of 61 minted.** 0 waiting on a brief, 0 waiting on art, 0 waiting on frame.
+**61 of 63 minted.** 0 waiting on a brief, 2 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist
+### 2 · DRAW — the artist — 2 tiles
 
-Nothing waiting.
+The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 1095 px on the long side (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), 2191 px if it can be had, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
+
+| Code | Tile | Category | Plate | brief | plate | frame |
+| --- | --- | --- | --- | :-: | :-: | :-: |
+| `university` | University | Civic | `tile-university` | ✓ | · | · |
+| `library` | Library | Civic | `tile-library` | ✓ | · | · |
 
 ### 3 · FRAME — whoever accepts the plate
 

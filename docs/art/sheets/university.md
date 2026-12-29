@@ -5,10 +5,10 @@
 Drawn 27 Dec 2026 from a plain model with a hand-drawn finish, so the three views and the rooms agree with each
 other. No picture credits were used. Left to right: front, right side, back.
 
-**Status: built, switched off.** *"Build both like this"*, the designer, 29 Dec 2026, of the outside modelled in the castle's own
-materials. The outside, the rooms and six experiments you work by hand are made; no player meets them until the designer says so
-(`world.college.live` in `data/components.json`; `?college=on` shows them on one page). The print is in
-[docs/models/college](../../models/college/). The drawings above were not approved for their look (*"The style/look of these is different to everything we have already"*, 27 Dec 2026).
+**Status: live, 29 Dec 2026** (*"Put both live now"*). *"Build both like this"*, the designer, 29 Dec 2026, of the outside modelled in the castle's own
+materials. The outside, the rooms and six experiments you work by hand are made (`world.college.live` in
+`data/components.json`; `?college=off` shuts the insides on one screen). The card and tile pictures are not drawn yet: they need picture credits. The print is in
+[docs/models/buildings](../../models/buildings/). The drawings above were not approved for their look (*"The style/look of these is different to everything we have already"*, 27 Dec 2026).
 They still hold for the plan, the rooms and what stands where; the look is the model's, below.
 
 Age: old. The town's first school, as old as the castle and in use for generations: moss at the foot, dark rain streaks under the ledges.

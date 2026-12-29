@@ -1,12 +1,12 @@
 /**
  * The University and the Library: two buildings you walk into, with experiments that work and books to read
- * (docs/art/sheets/university.md, library.md; design note 18). BUILT AND SWITCHED OFF: components.json world.college.live;
- * ?college=on shows them on one screen. Every word, place and figure is data/college.json.
+ * (docs/art/sheets/university.md, library.md; design note 18). LIVE: components.json world.college.live;
+ * ?college=off shuts both insides on one screen. Every word, place and figure is data/college.json.
  *
  * It gives the world page a hall of its own, as docs/js/observatory.js does, and walks it with the castle's walker
- * (docs/js/castle.js), since both have more than one room and the Library has a gallery. While it is on, `join`
- * adds the two building records and their models' places to THIS PAGE'S copy of the data and nowhere else, so
- * nothing printed and nobody's saved game knows of them. Looks and lessons only: no experiment moves a resource.
+ * (docs/js/castle.js), since both have more than one room and the Library has a gallery. The two are building records
+ * like any other (buildings.json), and a model whose `inside` is of kind `college` opens the house it names here.
+ * Looks and lessons only: no experiment moves a resource.
  */
 (function (global) {
   'use strict';
@@ -16,16 +16,6 @@
   function on(spec) {
     let asked = null; try { asked = new URLSearchParams(global.location.search).get('college'); } catch (e) { /* no address: a test */ }
     return asked === 'on' || (asked !== 'off' && !!(spec && spec.live));
-  }
-
-  /** Add the two buildings to this page's data (docs/js/data.js D). Once. */
-  function join(D) {
-    const C = D.raw.college, M = D.raw.components.buildingModel.heroes.models; if (!C || !D.byId || D.byId.building.get(C.buildings[0].id)) return;
-    for (const [k, v] of Object.entries(C.heroes)) {
-      const id = Object.keys(C.houses).find((h) => C.houses[h].hero === k), h = C.houses[id];
-      M[k] = { ...v, inside: { kind: 'college', house: id, enterAt: h.enterAt, doorZ: h.doorZ } };
-    }
-    for (const b of C.buildings) { D.raw.buildings.buildings.push(b); D.byId.building.set(b.id, b); }
   }
 
   /* ------------------------------------------------------------ the sums, kept apart from the drawing (tools/check-college.mjs) */
@@ -410,6 +400,6 @@
     };
   }
 
-  global.College = { on, join, create, sums: { bladder, mercury, bean, shadows, dice } };
+  global.College = { on, create, sums: { bladder, mercury, bean, shadows, dice } };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.College;
 })(typeof window !== 'undefined' ? window : globalThis);

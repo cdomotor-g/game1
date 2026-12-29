@@ -16,8 +16,9 @@ let bad = 0; const no = (t) => { bad++; console.log(`  not right: ${t}`); }, ok 
 globalThis.location = { search: '' };
 const sw = K.world.college; want(College.on(sw) === !!sw.live, sw.live ? 'live for players' : 'switched off for players');
 globalThis.location = { search: '?college=on' }; want(College.on({ live: false }), '?college=on shows it on one page');
-if (!sw.live) want(!B.some((b) => C.buildings.some((q) => q.id === b.id)), 'neither record is in buildings.json yet');
-const goods = new Set(R.map((r) => r.id)); for (const b of C.buildings) for (const c of b.cost || []) if (!goods.has(c.commodity)) no(`${b.id} costs ${c.commodity}, which is no commodity`);
+globalThis.location = { search: '?college=off' }; want(!College.on({ live: true }), '?college=off shuts it on one page');
+const M = K.buildingModel.heroes.models, REC = Object.entries(C.houses).map(([id, H]) => { const b = B.find((x) => x.id === id), i = b && M[b.hero] && M[b.hero].inside; want(b && b.hero === H.hero && i && i.kind === 'college' && i.house === id && `${i.enterAt}` === `${H.enterAt}` && i.doorZ === H.doorZ, `${id}: its record in buildings.json opens this house`); return b; }).filter(Boolean);
+const goods = new Set(R.map((r) => r.id)); for (const b of REC) for (const c of b.cost || []) if (!goods.has(c.commodity)) no(`${b.id} costs ${c.commodity}, which is no commodity`);
 
 for (const [id, H] of Object.entries(C.houses)) {
   const W = globalThis.Castle.walker({ rooms: H.rooms, step: C.step, zones: H.zones, blocks: H.blocks, doors: H.doors }), start = H.rooms.find((r) => r.id === H.start), q0 = W.stand(H.enterAt[0], H.enterAt[1], 0, !!start.out);

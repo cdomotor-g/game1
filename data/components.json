@@ -1443,6 +1443,8 @@
       "stables-timber": { "ownLook": true, "script": "tools/blender/build_stables.py", "fit": [-3, 3, -6, 6], "onto": [-5.52, 5.52, -4.38, 1.14], "turn": -90 },
       "theatre-timber": { "ownLook": true, "script": "tools/blender/build_theatre.py", "fit": [-6.5, 6.5, -6.5, 6.5], "onto": [-4.23, 3.83, -4.03, 4.03], "turn": -90,
         "moves": { "flag": { "swayDeg": 14, "swayS": 4.5 } } },
+      "university-stone": {"ownLook": true, "script": "tools/blender/build_university.py", "fit": [-7.6, 7.6, -8.6, 7.1], "onto": [-3.71, 3.71, -4.06, 3.6], "turn": 180, "lit": {"size": 1024, "row": [944, 1024], "x0": 512, "cell": 64, "cells": {"2": "#c9822e", "4": "#ffd58a"}}, "moves": {"vane": {"swayDeg": 25, "swayS": 9}}, "inside": {"kind": "college", "house": "university", "enterAt": [0.75, 1.95], "doorZ": 7}},
+      "library-stone": {"ownLook": true, "script": "tools/blender/build_library.py", "fit": [-9.6, 9.6, -8.6, 7.1], "onto": [-5.46, 5.06, -4.29, 4.31], "turn": 180, "lit": {"size": 1024, "row": [944, 1024], "x0": 512, "cell": 64, "cells": {"2": "#c9822e", "4": "#ffd58a"}}, "inside": {"kind": "college", "house": "library", "enterAt": [0, 5.9], "doorZ": 7}},
       "shrine-canopy": { "ownLook": true, "script": "tools/blender/build_shrine.py", "fit": [-2.7, 2.7, -2.7, 2.7], "onto": [-2.7, 2.7, -2.7, 2.7] },
       "weaver-stone": { "ownLook": true, "script": "tools/blender/build_weaver.py", "walls": [3.8, 5.2], "doorAt": 0 },
       "manor-stone": { "ownLook": true, "script": "tools/blender/build_manor.py", "walls": [9.34, 5.1], "doorAt": 0 },
@@ -2240,8 +2242,8 @@
       "$note": "Live since 27 December 2026 on the designer's yes (data/easy.json): easy mode, a button beside Play that opens a grown town which runs itself, with every vehicle that can be driven waiting in it. docs/js/easy.js plays it, docs/js/easyplay.js draws its sheets. ?easy=off hides the button for one screen."
     },
     "college": {
-      "live": false,
-      "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws them and works what is in them, data/college.json is every word, place and figure. Built 29 Dec 2026 and switched off: ?college=on puts the two buildings on that page only, and ?seed=7&college=on&stand=university,library shows them side by side. Going live moves the two records from data/college.json into data/buildings.json and their models into buildingModel.heroes, and prints two cards and two tiles. Looks and lessons only: no experiment moves a resource."
+      "live": true,
+      "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
     },
     "castle": {
       "live": true,

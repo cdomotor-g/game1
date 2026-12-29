@@ -574,6 +574,24 @@
       "workerSlots": 2,
       "sign": {"mark": "masks", "wash": "oxide", "post": true, "stand": [-5.3, 1.75], "turn": -90}, "hero": "theatre-timber",
       "model": {"parts":[{"part":"round","at":[-0.2,0],"r":4.1,"h":3.35,"sides":8,"mat":"timber","top":"cone","roofMat":"thatch"},{"part":"tower","at":[1.6,0],"size":[3.1],"storeys":2,"doors":0,"mat":"timber","roofMat":"thatch"},{"part":"hall","at":[-0.4,0],"size":[4.2,6.8],"turn":-90,"front":"gable","mat":"timber","roofMat":"thatch","doors":1,"windows":2}]}
+    },
+    {
+      "id": "university", "name": "University", "shortName": "College", "cardCode": "BLD-57", "category": "civic", "tier": 3,
+      "summary": "Walk in and try six experiments that changed what people knew.",
+      "story": "Four rooms round a small court, a tower with a clock on every face, and a great many people being wrong on purpose until they are right.",
+      "cost": [{"commodity": "stone", "qty": 10}, {"commodity": "lumber", "qty": 4}, {"commodity": "glass", "qty": 3}, {"commodity": "copper", "qty": 2}, {"commodity": "parchment", "qty": 2}], "buildPoints": 24, "minRounds": 2, "yard": "yard",
+      "workerSlots": 1,
+      "sign": {"mark": "telescope", "wash": "slate", "scale": 0.64, "at": [1.6, 1.9]}, "hero": "university-stone",
+      "model": {"parts": [{"part": "hall", "at": [0, 0.05], "size": [6.8, 7.1], "turn": 180, "front": "gable", "mat": "stone", "roofMat": "slate", "doors": 1, "windows": 2}]}
+    },
+    {
+      "id": "library", "name": "Library", "cardCode": "BLD-58", "category": "civic", "tier": 3,
+      "summary": "Walk in, read by the fire, ink a letter and look at the great map.",
+      "story": "One round room of books under a green dome. The door is never locked, and the cat is not for lending.",
+      "cost": [{"commodity": "stone", "qty": 8}, {"commodity": "lumber", "qty": 4}, {"commodity": "glass", "qty": 3}, {"commodity": "copper", "qty": 3}, {"commodity": "parchment", "qty": 3}], "buildPoints": 24, "minRounds": 2, "yard": "yard",
+      "workerSlots": 1,
+      "sign": {"mark": "scroll", "wash": "slate", "scale": 0.64, "at": [1.6, 1.9]}, "hero": "library-stone",
+      "model": {"parts": [{"part": "hall", "at": [-0.2, 0.21], "size": [5.5, 8.2], "turn": 180, "front": "gable", "mat": "stone", "roofMat": "slate", "doors": 1, "windows": 2}, {"part": "hall", "at": [-0.2, -0.4], "size": [10.4, 2.8], "turn": 180, "mat": "stone", "roofMat": "slate", "doors": 0, "windows": 2}]}
     }
   ]
 }

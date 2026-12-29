@@ -91,10 +91,10 @@ The printed model has no texture: a player paints it, or does not.
 
 ## The University and the Library
 
-`college/` holds both prints, each on its three-hex tile (32 by 32 mm; 20 and 22 mm tall). They stand apart from `buildings/` because the two are built but switched off for players. `tools/blender/college_print.py` draws them in plain shapes: weathervanes, glazing bars and louvres are left out, clock hands become a pin, and the open book on the dome is thickened. Nobody has printed them yet.
+Both prints are in `buildings/` with the others, each on its three-hex tile (32 by 32 mm; 20 and 22 mm tall). `tools/blender/print_plain.py` draws them in plain shapes: weathervanes, glazing bars and louvres are left out, clock hands become a pin, and the open book on the dome is thickened. Nobody has printed them yet.
 
-![The University's print](college/university-sheet.jpg)
-![The Library's print](college/library-sheet.jpg)
+![The University's print](buildings/blender/university-sheet.jpg)
+![The Library's print](buildings/blender/library-sheet.jpg)
 
 ## The middle castle
 

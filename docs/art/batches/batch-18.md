@@ -1,7 +1,7 @@
 # batch-18: the university and the library
 
 Kind: buildings you walk into. Started 27 Dec 2026 (*University and Library*).
-**Built, switched off.** The designer said *"Build both like this"* on 29 Dec 2026; no player meets either until they say so.
+**Live 29 Dec 2026.** The designer said *"Build both like this"*, then *"Put both live now"*. Their card and tile pictures wait for picture credits, so there are no printed cards for them yet.
 
 ![The two new outsides beside the castle, the observatory and the theatre, in the same light](batch-18-side-by-side.jpg)
 
@@ -17,7 +17,7 @@ Kind: buildings you walk into. Started 27 Dec 2026 (*University and Library*).
 | A - pictures and plans | 27 Dec 2026 | *The style/look of these is different to everything we have already* |
 | A2 - outsides modelled in the castle's stone, slate and wood | 29 Dec 2026 | *Build both like this* |
 | B - built, switched off | 29 Dec 2026 | |
-| Live | | |
+| Live, before the card pictures | 29 Dec 2026 | *Put both live now* |
 
 ## Credits
 
