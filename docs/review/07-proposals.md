@@ -1454,3 +1454,27 @@ A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
 **Played.** Built and **switched off** (`components.json world.labyrinth.minotaur.live`): no new game has it until the designer says so, and `?minotaur=on` sets one new game with it. The rule is in `docs/js/hero.js` (`mazeView`, `enterMaze`), `docs/js/battle.js` and `docs/js/quests.js`; the figure in the chamber is `docs/js/world.js stepBull`. `tools/check-quests.mjs` plays the looking, the fight, running, falling, winning and the card, and `tools/check-labyrinth.mjs` walks round him. Walked through on the page in Chrome on 29 December 2026: looking at him, turning back, a second visit, a fight, his fall and the empty chamber after, and a plain game with nobody in it. Nobody has played a whole game with it yet.
 
 **The data.** `data/labyrinth.json minotaur`. When it is adopted, the rule goes into chapters 11 and 15 with the switch.
+
+### P-126 · Medals: a keepsake for things well done — changes no law · proposed
+
+**The rule, as it would be printed.** None. A medal is no part of the game's law: it scores nothing, pays no coin and lends no power, and a table that never looks at one plays the same game.
+
+1. *What there is.* Twenty-four medals in six groups: Town, Explorer, Sailor and pilot, Scholar, Legends and Secret. Eighteen come in bronze, silver and gold, each harder than the last; the rest come in one metal.
+2. *How they are earned.* Each is tied to something the game already records: moves at the table, or, for the sky, the maze's heart, the picture books and the jobs worked by hand, what your own device already keeps.
+3. *What there is not.* No medal for playing every day, for missing one, or for doing one thing over and over. Where a number is asked for, it is a number of different things.
+4. *Shown once.* A new medal comes up for a few seconds at the top of the screen, never in a battle or on top of another window. A game that has already earned several says so in one line.
+5. *Kept.* The medal case stays on the device from one game to the next. Medals in it are not taken away, and a lost case can be earned again.
+6. *Secret ones* show as a covered place with no name until they are won.
+7. *Printed.* Every medal has a file for a 3D printer, offered in the case once it is won, so that a child can wear what they earned.
+
+**What it changes.** No law, no number and no move. It answers the first half of [4.4](../../GOOD-TO-GREAT.md#44-deeds-worth-chasing), a list of deeds that are a badge only. The word is *medal* because a *deed* already means what a hero does to gain a level (Law 16).
+
+**The designer's.** That there are medals; that they are badges for show; the full set with a print file each; bronze, silver and gold in worn metal, chosen from three finished ones. Chosen by Claude: which twenty-four, their names, how many each metal asks for, the ribbons and the words.
+
+**Not adopted.** Medals that score. Ideas the game could not tell apart from ordinary play were changed for ones it can.
+
+**Waiting on something else.** *The bull in the dark* needs the Minotaur at home (P-125), which is switched off. Until he is switched on that medal is left out of the case, and there are twenty-three.
+
+**Played.** Built and **switched off** (`components.json world.medals.live`): nobody sees a medal until the designer says so, and `?medals=on` shows them for one visit. `tools/check-medals.mjs` earns every medal at its top metal through played moves, but for two things it is handed: the sights already found through the telescope, and word that the maze's heart was reached. It checks that a hungry night breaks the run, that two tabs do not lose each other's medals, that a spoilt case starts afresh, and that every print file is a closed solid with a flat back and nothing hanging over. Nobody has earned all of them in one long run of ordinary play, and nobody has printed one.
+
+**The data.** `data/medals.json`. The rule is `docs/js/medals.js`; the pictures are in `docs/world/medals/` and the print files in `docs/models/medals/`, both made by `tools/medals/` from one height map each.

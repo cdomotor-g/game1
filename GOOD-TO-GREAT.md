@@ -472,6 +472,8 @@ Impact ★★★☆☆ · size M (a solid session, 1–3% of a week) · stream *
 - A list of deeds kept as data, earned off the moves and shown when earned.
 - A deed that gives fame or points goes through the review as a proposal first; until then it is a badge only.
 
+**So far.** Twenty-four medals, badges only, are built and switched off ([P-126](docs/review/07-proposals.md), `?medals=on` tries them). The word is *medals*, since *deeds* already means what levels a hero.
+
 **Starts after:** Your say, if a deed is to score.
 
 ### 4.5 Something that carries between games

@@ -112,3 +112,13 @@ Both prints are in `buildings/` with the others, each on its three-hex tile (32 
 - **Left off the gate**: the bronze door leaves (the doorway is a recess with a line down it) and what is thinner than 0.6 mm.
 
 They are made by `tools/blender/labyrinth_print.py`. For bigger rooms, scale every piece by the same amount in the printer's own program. Nobody has printed them yet, and nobody has laid the chamber on a table to see how often it finds no room.
+
+## The medals
+
+`medals/` holds a print for each of the 24 medals (P-126) in each metal it comes in, 60 in all: the metal is told by the border, beads for bronze, rope for silver, a wreath for gold. Each is 46 mm across, 53 mm with its loop, and under 6 mm thick.
+
+- **Print it flat on its back.** Its sides are upright and nothing hangs over, so it needs no supports. Thin layers (0.12 mm) show the picture best.
+- **Colour it** by the plastic you print it in, and thread a ribbon through the loop, which has a hole 4.6 mm across.
+- What stands highest is pressed down a little from the picture in the game, and the finest lines are made wider, so that a printer can lay them and a pocket cannot snap them.
+
+They are made by `tools/medals/prints.py`, which needs Python with numpy and Pillow and the two small C files beside it. `tools/check-medals.mjs` proves every one is a closed solid. Nobody has printed one yet.

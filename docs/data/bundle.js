@@ -404,6 +404,13 @@ window.GAME_DATA = {
         "summary": "The library's picture books (P-123, PROPOSED, in every new 3D game with the castle - no chapter prints it yet): a classic retold in sixteen drawn pages, read in the castle's library, and one quest card that reading helps with and never gates. Nothing multiplies."
       },
       {
+        "key": "medals",
+        "file": "medals.json",
+        "collection": "medals",
+        "idField": "id",
+        "summary": "Medals to earn (P-126, PROPOSED and switched off): twenty-four in bronze, silver and gold, three of them secret, each with what the game reads to know it is earned, and the words of the case. For show only: no points, coin or power. Nothing multiplies."
+      },
+      {
         "key": "pet",
         "file": "pet.json",
         "collection": "coats",
@@ -35964,6 +35971,10 @@ window.GAME_DATA = {
         "live": false,
         "$note": "PROPOSED (P-124): a dog of your own, given free by your town, that walks with your hero, barks before a monster is on you and helps with a catch at home. data/pet.json is its words and numbers, docs/js/pet.js plays it. Off: no game has it unless it is opened with ?dog=on. `live` true sets every new game on the 3D page with it, and a kept game may take a pup too; ?dog=off then starts one without it. Players see it only on the designer's word."
       },
+      "medals": {
+        "live": false,
+        "$note": "PROPOSED (P-126): medals to earn, a case to keep them in and a file to 3D print each. data/medals.json is the list and its words, docs/js/medals.js reads the game, keeps what is earned on this device and draws the pop-up and the case. For show only: it never makes a move or touches a score. Off: the page is as it was. ?medals=on tries it on one screen, ?medals=off hides it. Players see it only on the designer's word."
+      },
       "labyrinth": {
         "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?labyrinth=off starts one without it. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
         "live": true,
@@ -69893,6 +69904,490 @@ window.GAME_DATA = {
       "again": "You have read it before, and it is as good the second time.",
       "first": "You close the book. It goes in your field book: {lesson}."
     }
+  },
+  "medals": {
+    "$comment": "The medals (P-126, PROPOSED and switched off: components.json world.medals; ?medals=on tries them). A medal is for show: no points, no coin, no power. `measure` names what docs/js/medals.js reads; `counts` says how it is kept: `game` is the best in any one game, `ever` is different things over every game on this device. Both give the same answer when a kept game is replayed, and neither rewards doing one thing over and over. `levels` are the counts for bronze, silver and gold; a medal with `one` has a single level, in that metal. `from` is where it is read: `table` in a game of your own, `any` in easy mode too, `device` from what the page already keeps in this browser. `needs` names a switch in components.json: the medal is not in the case until that is live. A `secret` medal shows as a blank until it is earned. The pictures (docs/world/medals/<id>-<metal>.webp) and the print files (docs/models/medals/<id>-<metal>.stl) are made from one height map each by tools/medals/.",
+    "version": "0.1.0",
+    "id": "medals",
+    "metals": [
+      "bronze",
+      "silver",
+      "gold"
+    ],
+    "groups": [
+      {
+        "id": "town",
+        "name": "Town",
+        "ribbon": [
+          "#4C7A61",
+          "#EDE4D1"
+        ]
+      },
+      {
+        "id": "explorer",
+        "name": "Explorer",
+        "ribbon": [
+          "#C4882B",
+          "#1A1714"
+        ]
+      },
+      {
+        "id": "sailor",
+        "name": "Sailor and pilot",
+        "ribbon": [
+          "#3C5A6E",
+          "#EDE4D1"
+        ]
+      },
+      {
+        "id": "scholar",
+        "name": "Scholar",
+        "ribbon": [
+          "#6B4C7D",
+          "#D9CBAF"
+        ]
+      },
+      {
+        "id": "legends",
+        "name": "Legends",
+        "ribbon": [
+          "#A33B26",
+          "#C4882B"
+        ]
+      },
+      {
+        "id": "secret",
+        "name": "Secret",
+        "ribbon": [
+          "#1A1714",
+          "#D9CBAF"
+        ]
+      }
+    ],
+    "vehicles": {
+      "boats": [
+        "reed-duchess",
+        "concordia",
+        "gullwing",
+        "saltreach-pride",
+        "ember-coast-trader",
+        "red-lantern",
+        "carrion-queen",
+        "old-tunny"
+      ],
+      "rails": [
+        "reach-flyer",
+        "steppe-hauler",
+        "old-smoke",
+        "hob-and-nob",
+        "nine-and-the-drum"
+      ],
+      "air": [
+        "pilgrims-patience",
+        "sweep-of-vossgard",
+        "drebbels-folly",
+        "lantern-fish"
+      ],
+      "goat": "ember-goat"
+    },
+    "pop": {
+      "seconds": 8,
+      "most": 3
+    },
+    "print": {
+      "acrossMm": 46,
+      "words": "Print it flat on its back. It needs no supports. Colour it bronze, silver or gold, and thread a ribbon through the loop."
+    },
+    "words": {
+      "title": "Medal case",
+      "button": "Medals",
+      "hint": "Your medals: what you have earned, and what there is to earn",
+      "count": "{n} of {of} earned",
+      "empty": "Nothing yet. Medals come from playing, and stay here from one game to the next.",
+      "earned": "{metal} medal earned",
+      "better": "Now in {metal}",
+      "secretEarned": "A secret medal",
+      "secret": "A secret",
+      "secretHow": "Nobody will say how.",
+      "many": "{n} medals for what you have already done",
+      "manyHow": "They are waiting in your medal case.",
+      "see": "See it",
+      "next": "For {metal}",
+      "top": "There is no higher.",
+      "on": "Earned {date}",
+      "progress": "{n} of {of}",
+      "file": "Print this medal",
+      "back": "All medals",
+      "close": "Close"
+    },
+    "medals": [
+      {
+        "id": "full-table",
+        "group": "town",
+        "name": "The full table",
+        "art": "a tied sheaf of wheat",
+        "how": "Feed everyone in town, {n} nights running",
+        "levels": [
+          10,
+          16,
+          24
+        ],
+        "counts": "game",
+        "measure": "fedRun",
+        "reads": "the town's night log: 'Fed the town' against 'went unfed', kept night by night because the log forgets",
+        "from": "table"
+      },
+      {
+        "id": "master-builder",
+        "group": "town",
+        "name": "Master builder",
+        "art": "a crane over a half-built tower",
+        "how": "Have {n} different kinds of building standing in one game",
+        "levels": [
+          5,
+          8,
+          12
+        ],
+        "counts": "game",
+        "measure": "buildingKinds",
+        "reads": "town.buildings, over what the town was dealt with",
+        "from": "table"
+      },
+      {
+        "id": "great-feast",
+        "group": "town",
+        "name": "A great feast",
+        "art": "a long table with a boar and cups",
+        "how": "Hold a feast the larder can really feed",
+        "one": "silver",
+        "counts": "game",
+        "measure": "feasts",
+        "reads": "the town's night log: 'A feast'",
+        "from": "table"
+      },
+      {
+        "id": "road-maker",
+        "group": "town",
+        "name": "Road maker",
+        "art": "a paved road over hills with a milestone",
+        "how": "Lay {n} stretches of road or rail in one game",
+        "levels": [
+          2,
+          5,
+          9
+        ],
+        "counts": "game",
+        "measure": "waysLaid",
+        "reads": "table.roads and table.rails, by who laid each stretch",
+        "from": "table"
+      },
+      {
+        "id": "good-neighbour",
+        "group": "town",
+        "name": "Good neighbour",
+        "art": "two hands clasped",
+        "how": "Strike {n} fair bargains with other towns in one game",
+        "levels": [
+          1,
+          3,
+          6
+        ],
+        "counts": "game",
+        "measure": "bargains",
+        "reads": "table.deals, taken",
+        "from": "table"
+      },
+      {
+        "id": "heart-of-the-maze",
+        "group": "explorer",
+        "name": "Heart of the maze",
+        "art": "the Labyrinth with Ariadne's thread",
+        "how": "Reach the heart of the Labyrinth in {n} differently laid mazes",
+        "levels": [
+          1,
+          3,
+          5
+        ],
+        "counts": "ever",
+        "measure": "mazeHearts",
+        "reads": "the 3D page's own word when you step into the chamber, with the game's seed",
+        "from": "device"
+      },
+      {
+        "id": "far-walker",
+        "group": "explorer",
+        "name": "Far walker",
+        "art": "a walking staff, boots and a long road",
+        "how": "Reach {n} different real places, yourself or by your trader",
+        "levels": [
+          4,
+          12,
+          25
+        ],
+        "counts": "ever",
+        "measure": "placesReached",
+        "reads": "the travel journal kept on the device",
+        "from": "device"
+      },
+      {
+        "id": "castle-secrets",
+        "group": "explorer",
+        "name": "Secrets of the castle",
+        "art": "a great key and a keep",
+        "how": "Search {n} hiding places in the castle in one game",
+        "levels": [
+          2,
+          5,
+          8
+        ],
+        "counts": "game",
+        "measure": "castleSearched",
+        "reads": "seat.castle.searched",
+        "from": "table"
+      },
+      {
+        "id": "old-earth",
+        "group": "explorer",
+        "name": "Old earth",
+        "art": "a trowel and a painted jar",
+        "how": "Dig up {n} different finds",
+        "levels": [
+          2,
+          7,
+          14
+        ],
+        "counts": "ever",
+        "measure": "digFinds",
+        "reads": "seat.dig.finds",
+        "from": "table"
+      },
+      {
+        "id": "green-fingers",
+        "group": "explorer",
+        "name": "Green fingers",
+        "art": "a sprig in flower",
+        "how": "Find {n} different wild plants",
+        "levels": [
+          4,
+          12,
+          25
+        ],
+        "counts": "ever",
+        "measure": "plantsFound",
+        "reads": "seat.botany.found",
+        "from": "table"
+      },
+      {
+        "id": "far-harbours",
+        "group": "sailor",
+        "name": "Far harbours",
+        "art": "a sailing ship on the waves",
+        "how": "Go ashore at {n} different ports across the sea",
+        "levels": [
+          1,
+          3,
+          6
+        ],
+        "counts": "ever",
+        "measure": "portsReached",
+        "reads": "seat.hero.port, looked at after each move (table.ports is shared by all players, so not that)",
+        "from": "table"
+      },
+      {
+        "id": "clean-catch",
+        "group": "sailor",
+        "name": "A clean catch",
+        "art": "a leaping fish and a net",
+        "how": "Bring in {n} clean casts in one outing",
+        "levels": [
+          1,
+          2,
+          3
+        ],
+        "counts": "game",
+        "measure": "cleanCasts",
+        "reads": "the marks of the day's casts, looked at after each cast",
+        "from": "any"
+      },
+      {
+        "id": "above-and-below",
+        "group": "sailor",
+        "name": "Above and below",
+        "art": "an airship over a submarine",
+        "how": "Do {n} different airship and submarine jobs",
+        "levels": [
+          2,
+          5,
+          8
+        ],
+        "counts": "ever",
+        "measure": "airAndDeep",
+        "reads": "the jobs easy mode keeps on the device",
+        "from": "device"
+      },
+      {
+        "id": "every-deck",
+        "group": "sailor",
+        "name": "Every deck",
+        "art": "a ship's wheel",
+        "how": "Do a job with {n} different boats",
+        "levels": [
+          2,
+          5,
+          8
+        ],
+        "counts": "ever",
+        "measure": "boatsMastered",
+        "reads": "the jobs easy mode keeps on the device",
+        "from": "device"
+      },
+      {
+        "id": "on-the-rails",
+        "group": "sailor",
+        "name": "On the rails",
+        "art": "a steam engine head on",
+        "how": "Do a job with {n} different trains and sleds",
+        "levels": [
+          1,
+          3,
+          5
+        ],
+        "counts": "ever",
+        "measure": "railsMastered",
+        "reads": "the jobs easy mode keeps on the device",
+        "from": "device"
+      },
+      {
+        "id": "stargazer",
+        "group": "scholar",
+        "name": "Stargazer",
+        "art": "a telescope under a ring of stars",
+        "how": "Find {n} of the sky's 40 sights through the telescope",
+        "levels": [
+          5,
+          15,
+          30
+        ],
+        "counts": "ever",
+        "measure": "skyFound",
+        "reads": "the observing log kept on the device",
+        "from": "device"
+      },
+      {
+        "id": "last-page",
+        "group": "scholar",
+        "name": "To the last page",
+        "art": "an open book and a lamp",
+        "how": "Read a book from the castle library to its last page",
+        "one": "bronze",
+        "counts": "ever",
+        "measure": "booksRead",
+        "reads": "seat.castle.read: a book closed after its last page is the read move, once a game",
+        "note": "One level while there is one book. Gains silver and gold as the shelf fills.",
+        "from": "table"
+      },
+      {
+        "id": "promise-keeper",
+        "group": "legends",
+        "name": "Promise keeper",
+        "art": "a sealed scroll and a sword",
+        "how": "Finish {n} different quests",
+        "levels": [
+          1,
+          4,
+          9
+        ],
+        "counts": "ever",
+        "measure": "questsDone",
+        "reads": "seat.quests.done",
+        "from": "table"
+      },
+      {
+        "id": "monster-slayer",
+        "group": "legends",
+        "name": "Monster slayer",
+        "art": "a wyvern under a spear",
+        "how": "Best {n} different kinds of monster",
+        "levels": [
+          1,
+          4,
+          8
+        ],
+        "counts": "ever",
+        "measure": "monstersSlain",
+        "reads": "the town's log: 'slays the'",
+        "from": "table"
+      },
+      {
+        "id": "grown-hero",
+        "group": "legends",
+        "name": "Tales by the fire",
+        "art": "a crested helmet",
+        "how": "Raise a hero to level {n} in one game",
+        "levels": [
+          2,
+          5,
+          9
+        ],
+        "counts": "game",
+        "measure": "heroLevel",
+        "reads": "seat.hero.level, over what the hero was dealt with",
+        "from": "table"
+      },
+      {
+        "id": "bull-in-the-dark",
+        "group": "legends",
+        "name": "The bull in the dark",
+        "art": "the Minotaur's head",
+        "how": "Beat the Minotaur in his own maze",
+        "one": "gold",
+        "counts": "ever",
+        "measure": "minotaur",
+        "reads": "table.minotaurSlain, by whose hero",
+        "note": "Can only be earned once the Minotaur is switched on in the maze.",
+        "needs": "world.labyrinth.minotaur",
+        "from": "table"
+      },
+      {
+        "id": "nobody",
+        "group": "secret",
+        "secret": true,
+        "name": "My name is Nobody",
+        "art": "a ram with a man beneath it",
+        "how": "Get past the Cyclops with the trick from the book",
+        "one": "gold",
+        "counts": "ever",
+        "measure": "cyclopsTrick",
+        "reads": "the town's log: the line for going the book's way past the Cyclops",
+        "from": "table"
+      },
+      {
+        "id": "sleeping-goat",
+        "group": "secret",
+        "secret": true,
+        "name": "The goat slept on",
+        "art": "a goat asleep on a coil of rope",
+        "how": "Do the job 'Don't wake the goat'",
+        "one": "silver",
+        "counts": "ever",
+        "measure": "goatAsleep",
+        "reads": "the jobs easy mode keeps on the device",
+        "from": "device"
+      },
+      {
+        "id": "beacon",
+        "group": "secret",
+        "secret": true,
+        "name": "A light in the dark",
+        "art": "a beacon burning on a tower",
+        "how": "Light the castle beacon after dark",
+        "one": "bronze",
+        "counts": "ever",
+        "measure": "beaconLit",
+        "reads": "seat.castle.beacon",
+        "from": "table"
+      }
+    ]
   },
   "pet": {
     "$comment": "A dog of your own (P-124, PROPOSED; switched off: components.json world.pet live false, ?dog=on starts or carries on a game with it). Each player may take one pup, free, from their home town: a name and a coat, a bark when a monster is met on foot, and one more on a catch made at home. `coats`: the sculpted body each wears (components.json animalModel.heroes.models). `warns.adds` goes on the running pace for that meeting (Law 12.1.5.1), `catch.adds` on the blue dice of a catch made alive (husbandry.json catch), never on top of the town's own dog. `name.max` is the longest name in letters. `heel` is how the dog keeps by you in the 3D world, in metres and seconds: looks only. docs/js/pet.js plays all of it.",
