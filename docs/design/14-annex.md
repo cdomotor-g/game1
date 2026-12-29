@@ -1166,6 +1166,7 @@ purse counts against it like everything else. I is Wisdom, which a task card tes
 | CHR-21 | Athena | immortal | Goddess, as Mentor | 14 | 4 | 12 | 6 | 6 | 8 | 6 | 10 | Mentor: one character in her hex adds 1 to every roll. Disguise: once per round she may make one character a beggar, a shepherd or a stranger - nobody can name them until she chooses. |
 | CHR-22 | Antinous | human | Chief of the suitors | 11 | 4 | 12 | 3 | 4 | — | 1 | 80 | The hall behind him: in Ithaca's hall he rolls a third red die and keeps the best two. There are a hundred and eight of them. Throws a stool: in the first exchange of any battle he is in, the other side counts no armour. |
 | CHR-23 | Theseus | human | Prince of Athens | 11 | 4 | 12 | 4 | 5 | — | 3 | 50 | The bandit road: +1 on his blue total against bandits. He walked to Athens the long way, and cleared it as he went. Puts his own name in: once per game, he takes a wound meant for a companion in his hex. |
+| CHR-24 | Ariadne | human | Princess of Crete | 9 | 2 | 6 | 4 | 4 | — | 5 | 80 | The way back: on a leg back over ground her party crossed on its last leg, each hex costs 1 less, minimum 1. Asks the man who built it: once per game, her party makes a discovery roll twice and keeps the one she likes. |
 
 There is no D box. What a character brings to a battle besides strength is the gear in
 their kit slots, and that is a thing they can change.

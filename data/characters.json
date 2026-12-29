@@ -4,7 +4,7 @@
   "$figureNote": "figure is how the hero stands in the 3D world (docs/js/townlife.js, personModel.heroes): `model` is one of the sculpted people in personModel.heroes.models, matched to how the card draws them; `cloak`, when given, is the colour the outfit's cloth is dyed (personModel.heroes.dress), read off the card; `held` is what is in their right hand, one of the tools a worker can hold. Nothing here is a rule. A hero with their own Blender model (tools/blender/characters/) names it as `model` instead. `forms`, when given, are the looks this hero can change between in the 3D world (docs/js/formchange.js): each is an `id`, the `name` on its button, how the hero then stands (`as`), a `model` and what is `held`; the first is the one they start in, the one their card draws. `change` names the effect they change in (personModel.heroes.forms.effects). Looks only: the card and its numbers are the same in every form.",
   "$heroDeckNote": "The deck only grows at its end. A hero dealt from the deck is dealt off as many of these cards as there were when the game was set (`heroDeck`, kept with the game; docs/js/hero.js deal), so a game kept from before a card was added deals the hero it always dealt. `heroDeckBefore` is how many there were when games began to keep that number (29 Dec 2026): every older game is dealt off that many.",
   "heroDeckBefore": 22,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "characters": [
     { "id": "corin-vale", "start": { "burden": 9, "charisma": 4, "wisdom": 3, "level": 0, "hunger": 0, "thirst": 0, "pace": 5 }, "cardCode": "CHR-01", "figure": {"model": "corin-vale", "held": "staff"}, "name": "Corin Vale", "people": "human", "calling": "Wayfarer", "temperament": "merchant",
       "strength": 3, "health": 10, "startingGold": 45, "manaCapacity": 0, "manaElement": "air",
@@ -129,6 +129,12 @@
       "strength": 4, "health": 11, "startingGold": 50, "manaCapacity": 0, "manaElement": "water",
       "traits": ["The bandit road: +1 on his blue total against bandits. He walked to Athens the long way, and cleared it as he went.", "Puts his own name in: once per game, he takes a wound meant for a companion in his hex."],
       "startsWith": ["sword"],
-      "story": "He grew up in Troezen not knowing whose son he was, until he was strong enough to lift the stone his father had left over a sword and a pair of sandals. He could have sailed to Athens. He took the bandit road, on foot, and when the lots were drawn for Crete he put his own name in." }
+      "story": "He grew up in Troezen not knowing whose son he was, until he was strong enough to lift the stone his father had left over a sword and a pair of sandals. He could have sailed to Athens. He took the bandit road, on foot, and when the lots were drawn for Crete he put his own name in." },
+    { "id": "ariadne", "start": { "burden": 6, "charisma": 4, "wisdom": 5, "level": 0, "hunger": 0, "thirst": 0, "pace": 4 }, "cardCode": "CHR-24", "figure": {"model": "ariadne"}, "name": "Ariadne", "people": "human", "calling": "Princess of Crete", "temperament": "steady",
+      "$note": "In the game since 29 Dec 2026 on the designer's word (\"Put her in the game\"), before her story: a hero for free play, in no campaign, with her numbers, traits and story line a first draft. Her plate (docs/art/prompts/characters.md) is not drawn. The Labyrinth's story cards, when they come, tag her with their campaign. The thread in her hand is a look, not an item she owns.",
+      "strength": 2, "health": 9, "startingGold": 80, "manaCapacity": 0, "manaElement": "earth",
+      "traits": ["The way back: on a leg back over ground her party crossed on its last leg, each hex costs 1 less, minimum 1.", "Asks the man who built it: once per game, her party makes a discovery roll twice and keeps the one she likes."],
+      "startsWith": ["fine-robes"],
+      "story": "Her father is King Minos, who had a maze built that nobody walked out of. Everyone else on Crete was afraid of it. She went to the man who built it and asked him how it was done, and came away with the answer in her hand: a ball of red thread, and one end to tie to the door." }
   ]
 }

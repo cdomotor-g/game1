@@ -5,9 +5,10 @@
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with Odysseus's sheet as the style and layout
 reference. First drawing. Left to right: front, right side, back.
 
-**Status: approved by the designer, 26 Dec 2026.** Modelled 29 Dec 2026 ("Build Ariadne") and staged
-(`tools/blender/characters/staged/ariadne.glb`). **Not in the game**: that waits for the designer's yes. She belongs to the
-Labyrinth's story and has no card yet, so she is not in `data/characters.json`.
+**Status: approved by the designer, 26 Dec 2026.** Modelled 29 Dec 2026 ("Build Ariadne") and in
+the game the same day ("Put her in the game"), as CHR-24 in `data/characters.json`: a hero to choose in free play. That is
+before her story: her card's picture is not drawn, and her numbers and traits are a first draft. She holds the ball of thread,
+as drawn; it is a look only, until the Labyrinth's story makes a rule of it.
 
 ## Spec
 

@@ -15,9 +15,9 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 354/429 · maps 1/1 · building tiles 61/61**
+**cards 354/430 · maps 1/1 · building tiles 61/61**
 
-> **Note.** cards: 46 of 429 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
+> **Note.** cards: 46 of 430 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 42 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
@@ -40,15 +40,16 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**354 of 429 minted.** 3 waiting on a brief, 72 waiting on art, 0 waiting on frame.
+**354 of 430 minted.** 4 waiting on a brief, 72 waiting on art, 0 waiting on frame.
 
-### 1 · WRITE — the designer — 3 cards
+### 1 · WRITE — the designer — 4 cards
 
 These exist in the data with no brief. Write one into `docs/art/prompts/` under the plate id, following the shared preamble at the top of that file and the contract in `docs/art/09-framing-and-composition.md`.
 
 | Code | Card | Deck | Plate | brief | plate | frame |
 | --- | --- | --- | --- | :-: | :-: | :-: |
 | `CHR-23` | Theseus | Characters | `character-chr-23` | · | · | · |
+| `CHR-24` | Ariadne | Characters | `character-chr-24` | · | · | · |
 | `VEH-24` | Hob and Nob | Vehicles | `vehicle-veh-24` | · | · | · |
 | `VEH-25` | The Reed Duchess | Vehicles | `vehicle-veh-25` | · | · | · |
 

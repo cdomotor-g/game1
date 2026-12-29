@@ -4,14 +4,15 @@ A model waits here until the designer approves it. `living-test-villager-colab.g
 (the designer, 25 Dec 2026: "This will do. Put him in"): the same file is
 `assets/models/quaternius-universal-people/corin-vale.glb`. The others are earlier rounds and tests, not in the game.
 
-## ariadne.glb: staged, not in the game (29 Dec 2026)
+## ariadne.glb: in the game (29 Dec 2026)
 
-Ariadne, built on `ranger-woman` by `build_ariadne.py` from her approved sheet (`docs/art/sheets/character-ariadne.md`). 32,763 triangles, 2.89 MB, 65 bones,
+Ariadne (CHR-24), built on `ranger-woman` by `build_ariadne.py` from her approved sheet (`docs/art/sheets/character-ariadne.md`). 32,763 triangles, 2.89 MB, 65 bones,
 seven clips. Photographed in a private copy of the running game with `tools/nobrowser/hero-proof.cjs`, and kneeling there beside Theseus and Penelope, 1.66 m tall
-(`heightM`); not tried on a phone or in a real browser. She goes in only when the designer has seen the pictures and said so.
+(`heightM`); not tried on a phone or in a real browser. Approved ("Put her in the game"): the same file is
+`assets/models/quaternius-universal-people/ariadne.glb`.
 
 **The ball of thread** is the node `Ariadne_Thread`, in her right hand. `"carries": { "thread": "Ariadne_Thread" }` in her `personModel.heroes.models` entry
-keeps it off her, with data alone. Leave `carries` out and she holds it, as her sheet draws her.
+keeps it off her, with data alone. Leave `carries` out and she holds it, as her sheet draws her: that is how she is in the game.
 
 Still off: her ringlets are chunkier than the sheet's fine curls; the skirt stands a little wider, and the cream a little whiter; running, the tiers bunch where a
 knee lifts them and the thread's loose end stands out stiffly for a moment; the back foot shows when she runs or kneels.
