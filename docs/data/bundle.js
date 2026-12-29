@@ -408,7 +408,7 @@ window.GAME_DATA = {
         "file": "medals.json",
         "collection": "medals",
         "idField": "id",
-        "summary": "Medals to earn (P-126, PROPOSED and switched off): twenty-four in bronze, silver and gold, three of them secret, each with what the game reads to know it is earned, and the words of the case. For show only: no points, coin or power. Nothing multiplies."
+        "summary": "Medals to earn (P-126, PROPOSED; live on the designer's word): twenty-four in bronze, silver and gold, three of them secret, each with what the game reads to know it is earned, and the words of the case. For show only: no points, coin or power. Nothing multiplies."
       },
       {
         "key": "pet",
@@ -35972,8 +35972,8 @@ window.GAME_DATA = {
         "$note": "PROPOSED (P-124): a dog of your own, given free by your town, that walks with your hero, barks before a monster is on you and helps with a catch at home. data/pet.json is its words and numbers, docs/js/pet.js plays it. Off: no game has it unless it is opened with ?dog=on. `live` true sets every new game on the 3D page with it, and a kept game may take a pup too; ?dog=off then starts one without it. Players see it only on the designer's word."
       },
       "medals": {
-        "live": false,
-        "$note": "PROPOSED (P-126): medals to earn, a case to keep them in and a file to 3D print each. data/medals.json is the list and its words, docs/js/medals.js reads the game, keeps what is earned on this device and draws the pop-up and the case. For show only: it never makes a move or touches a score. Off: the page is as it was. ?medals=on tries it on one screen, ?medals=off hides it. Players see it only on the designer's word."
+        "live": true,
+        "$note": "PROPOSED (P-126): medals to earn, a case to keep them in and a file to 3D print each. data/medals.json is the list and its words, docs/js/medals.js reads the game, keeps what is earned on this device and draws the pop-up and the case. For show only: it never makes a move or touches a score. Live on the designer's word (30 Dec 2026, 'Put them live'). ?medals=off hides it on one screen; set `live` to false and the page is as it was."
       },
       "labyrinth": {
         "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?labyrinth=off starts one without it. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
@@ -69906,7 +69906,7 @@ window.GAME_DATA = {
     }
   },
   "medals": {
-    "$comment": "The medals (P-126, PROPOSED and switched off: components.json world.medals; ?medals=on tries them). A medal is for show: no points, no coin, no power. `measure` names what docs/js/medals.js reads; `counts` says how it is kept: `game` is the best in any one game, `ever` is different things over every game on this device. Both give the same answer when a kept game is replayed, and neither rewards doing one thing over and over. `levels` are the counts for bronze, silver and gold; a medal with `one` has a single level, in that metal. `from` is where it is read: `table` in a game of your own, `any` in easy mode too, `device` from what the page already keeps in this browser. `needs` names a switch in components.json: the medal is not in the case until that is live. A `secret` medal shows as a blank until it is earned. The pictures (docs/world/medals/<id>-<metal>.webp) and the print files (docs/models/medals/<id>-<metal>.stl) are made from one height map each by tools/medals/.",
+    "$comment": "The medals (P-126, PROPOSED; live on the designer's word: components.json world.medals; ?medals=off hides them). A medal is for show: no points, no coin, no power. `measure` names what docs/js/medals.js reads; `counts` says how it is kept: `game` is the best in any one game, `ever` is different things over every game on this device. Both give the same answer when a kept game is replayed, and neither rewards doing one thing over and over. `levels` are the counts for bronze, silver and gold; a medal with `one` has a single level, in that metal. `from` is where it is read: `table` in a game of your own, `any` in easy mode too, `device` from what the page already keeps in this browser. `needs` names a switch in components.json: the medal is not in the case until that is live. A `secret` medal shows as a blank until it is earned. The pictures (docs/world/medals/<id>-<metal>.webp) and the print files (docs/models/medals/<id>-<metal>.stl) are made from one height map each by tools/medals/.",
     "version": "0.1.0",
     "id": "medals",
     "metals": [

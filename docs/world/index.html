@@ -259,7 +259,7 @@
   /* ---- the library's picture books (docs/js/library.js, data/library.json; P-123): read to the last page, a book is a move, once */
   const reader = Library.mount(D, { base: 'books/', sound: (s) => Looks.sound(s), finished: (book) => { if (t && t.books && !Keep.hasRead(t, me, book)) act({ kind: 'castle', do: 'read', book }); } });
   const journal = Journal.mount(D, { placeName, round: () => (t ? t.round : null), busy: () => shown('start') || shown('night') || tut.helpOpen() });
-  /* ---- medals (docs/js/medals.js, data/medals.json; P-126, switched off: components.json world.medals, ?medals=on): it reads the page and never moves the game */
+  /* ---- medals (docs/js/medals.js, data/medals.json; P-126, live: components.json world.medals, ?medals=off hides it): it reads the page and never moves the game */
   let dealt = null; // your seat as this game was dealt, so a medal is for what you did and not for what you were given
   const medals = window.Medals && Medals.on(D.raw.components.world.medals) ? Medals.mount(D, {
     now: () => {

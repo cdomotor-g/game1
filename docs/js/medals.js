@@ -1,5 +1,5 @@
 /*
- * game1 medals (P-126, PROPOSED; data/components.json world.medals.live, ?medals=on tries them).
+ * game1 medals (P-126, PROPOSED; live: data/components.json world.medals.live, ?medals=off hides them).
  *
  * Twenty-four things worth having done, each a medal in bronze, silver or gold
  * (data/medals.json), a card that says so when one is earned, and a case that
