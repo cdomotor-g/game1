@@ -36049,7 +36049,7 @@ window.GAME_DATA = {
       },
       "college": {
         "live": true,
-        "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
+        "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; docs/js/crowd.js puts the students and readers in them, where data/college.json `crowd` says what each gathers at (?crowd=off empties the rooms on one screen); ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
       },
       "castle": {
         "live": true,
@@ -66970,6 +66970,231 @@ window.GAME_DATA = {
         ]
       }
     },
+    "crowd": {
+      "$note": "The people in the rooms besides the scholar and the copyist (docs/js/crowd.js). A house's `crowd` says what each group gathers at (`of` a spot, or `along` a wall of books) and what each of them is doing; where they stand is worked out, never written: near the thing and facing it, clear of the doors, of the way you walk to each thing and of the place you use it from. `side` is the side you use the thing from, where the nearest place is the wrong one. `seats` are facts about the furniture: [x, the seat's height, z] and what it faces. `skins` run light to dark and the last two take the first two `hairs`; the last of `hairs` is grey, so no small reader has it. ?crowd=off empties the rooms on one screen.",
+      "live": false,
+      "gridM": 0.15,
+      "ringM": [
+        0.95,
+        2.7
+      ],
+      "turnDeg": [
+        25,
+        100
+      ],
+      "shelfM": 0.32,
+      "halfM": 0.27,
+      "talkM": 1.9,
+      "talkDeg": 15,
+      "clear": {
+        "way": 0.5,
+        "door": 1.15,
+        "front": 0.75,
+        "each": 0.72,
+        "seat": 0.12
+      },
+      "sides": {
+        "body": [
+          10,
+          7
+        ],
+        "head": [
+          16,
+          12
+        ]
+      },
+      "skins": [
+        "#C9A27E",
+        "#E0BD98",
+        "#A87850",
+        "#7A5236",
+        "#5A3A28"
+      ],
+      "hairs": [
+        "#4A3526",
+        "#2A2019",
+        "#8A5A30",
+        "#A8783C",
+        "#6E6258"
+      ],
+      "tall": [
+        0.95,
+        0.98,
+        1,
+        1.03,
+        1.06
+      ],
+      "tunics": [
+        "#5b6b3a",
+        "#7a3f2c",
+        "#3f5a6b",
+        "#8a6a34",
+        "#6b4a5e",
+        "#4e5a52"
+      ],
+      "trousers": [
+        "#4a3b2c",
+        "#3a3a38",
+        "#5a4a34"
+      ],
+      "capes": [
+        "#2c3a4c",
+        "#4a2430",
+        "#33402c"
+      ],
+      "covers": [
+        "#7a2f1c",
+        "#2f4a63",
+        "#4e5a2c",
+        "#6b4426"
+      ],
+      "page": "#ead9b0",
+      "poses": {
+        "$note": "In degrees, left arm then right: [forward, out, the elbow, turned in]. head: how far it is bent down. book: its width, as a share of how tall they are.",
+        "stand": {
+          "arms": [
+            [
+              3,
+              6,
+              14,
+              8
+            ],
+            [
+              3,
+              6,
+              14,
+              8
+            ]
+          ],
+          "head": 4
+        },
+        "chin": {
+          "arms": [
+            [
+              14,
+              4,
+              92,
+              66
+            ],
+            [
+              34,
+              2,
+              128,
+              30
+            ]
+          ],
+          "head": 10,
+          "lean": 3
+        },
+        "fold": {
+          "arms": [
+            [
+              16,
+              4,
+              96,
+              74
+            ],
+            [
+              22,
+              4,
+              96,
+              74
+            ]
+          ],
+          "head": 6
+        },
+        "point": {
+          "arms": [
+            [
+              3,
+              6,
+              14,
+              8
+            ],
+            [
+              72,
+              4,
+              10,
+              4
+            ]
+          ],
+          "head": 6,
+          "lean": 4
+        },
+        "read": {
+          "arms": [
+            [
+              24,
+              5,
+              84,
+              30
+            ],
+            [
+              24,
+              5,
+              84,
+              30
+            ]
+          ],
+          "head": 26,
+          "book": 0.2
+        },
+        "lap": {
+          "arms": [
+            [
+              26,
+              5,
+              40,
+              14
+            ],
+            [
+              26,
+              5,
+              40,
+              14
+            ]
+          ],
+          "head": 4,
+          "lean": 5
+        },
+        "desk": {
+          "arms": [
+            [
+              60,
+              3,
+              22,
+              14
+            ],
+            [
+              60,
+              3,
+              22,
+              14
+            ]
+          ],
+          "head": 24,
+          "lean": 4
+        },
+        "aloud": {
+          "arms": [
+            [
+              30,
+              5,
+              78,
+              26
+            ],
+            [
+              30,
+              5,
+              78,
+              26
+            ]
+          ],
+          "head": 10,
+          "book": 0.24
+        }
+      }
+    },
     "$houses": "rooms: `fill` how light the room is before its lamps. zones, blocks, doors, ladders: where you can stand, as data/castle.json says it (`ring` is an eight-sided ring [x, z, inner, outer], measured to the flat of its sides). spots: what E does there.",
     "houses": {
       "university": {
@@ -67395,6 +67620,288 @@ window.GAME_DATA = {
             "yaw": 0,
             "role": "leader",
             "seed": 24
+          }
+        ],
+        "seats": [
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              -2.4,
+              0.46,
+              -5.9
+            ],
+            "to": [
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              -2.4,
+              0.46,
+              -5.25
+            ],
+            "to": [
+              0.7,
+              -5.25
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              -2.4,
+              0.46,
+              -4.65
+            ],
+            "to": [
+              0.7,
+              -4.65
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              2.7,
+              0.46,
+              -5.9
+            ],
+            "to": [
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              2.7,
+              0.46,
+              -5.25
+            ],
+            "to": [
+              0.7,
+              -5.25
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              2.7,
+              0.46,
+              -4.65
+            ],
+            "to": [
+              0.7,
+              -4.65
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "air",
+            "at": [
+              -4.05,
+              0.45,
+              2.6
+            ],
+            "to": [
+              -6.05,
+              3.5
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "air",
+            "at": [
+              -5,
+              0.45,
+              4.7
+            ],
+            "to": [
+              -6.05,
+              3.5
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "dark",
+            "at": [
+              6.7,
+              0.45,
+              3.2
+            ],
+            "to": [
+              5.75,
+              2
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "dark",
+            "at": [
+              5,
+              0.45,
+              0.6
+            ],
+            "to": [
+              5.75,
+              2
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "court",
+            "at": [
+              -2.59,
+              0.45,
+              1.2
+            ],
+            "to": [
+              0,
+              1.2
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "court",
+            "at": [
+              -2.59,
+              0.45,
+              2
+            ],
+            "to": [
+              0,
+              2
+            ]
+          }
+        ],
+        "crowd": [
+          {
+            "of": "pump",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              },
+              {
+                "do": "chin"
+              },
+              {
+                "do": "point"
+              }
+            ],
+            "lines": [
+              "Watch the bell, not the crank. Everybody watches the crank.",
+              "The bladder is tied shut and it still gets fatter. I have checked the knot twice.",
+              "It goes quiet before it stops swinging. I keep leaning in, and that does not help."
+            ]
+          },
+          {
+            "of": "tubes",
+            "side": [
+              0,
+              -1
+            ],
+            "name": "Talk to a student",
+            "people": [
+              {
+                "do": "fold"
+              }
+            ],
+            "lines": [
+              "Lean it over and the silver runs along the glass, and never gets any higher. I measured from the table. Then I measured the table.",
+              "We live at the bottom of a sea of air, they say. Nobody here feels wet."
+            ]
+          },
+          {
+            "of": "prism",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "do": "point"
+              },
+              {
+                "sit": true,
+                "do": "lap"
+              }
+            ],
+            "lines": [
+              "I thought the glass painted the light. Then we put the colours back together, and out came white.",
+              "Violet bends the most, so it lands at the top. I have it written on my hand.",
+              "I came in for five minutes, and my eyes have only just got used to it."
+            ]
+          },
+          {
+            "of": "flasks",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              },
+              {
+                "sit": true,
+                "do": "lap"
+              },
+              {
+                "do": "chin"
+              }
+            ],
+            "lines": [
+              "The same broth, boiled on the same day. The bend in the neck is the whole trick.",
+              "The air gets in, and the dust does not get round the bend. I would like a nose like that at hay time.",
+              "I was told not to drink it. I had not thought of it until then."
+            ]
+          },
+          {
+            "of": "beans",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "do": "fold"
+              },
+              {
+                "do": "point"
+              }
+            ],
+            "lines": [
+              "I bet on the middle. I always bet on the middle. It is dull, and I win.",
+              "One bean, no idea. Three hundred beans, every idea.",
+              "I have been trying to follow one all the way down. I lose it at about the fourth pin."
+            ]
+          },
+          {
+            "of": "strip",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "do": "chin"
+              }
+            ],
+            "lines": [
+              "Two sticks and a shadow, and you have the size of the world. My boots cost more.",
+              "If that is a fiftieth of the way round, then fifty of them is all of it. It sounds easy, now that somebody has done it."
+            ]
+          },
+          {
+            "of": "noon",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              }
+            ],
+            "lines": [
+              "I am not late. I am waiting for the shadow to get to the mark.",
+              "This is the only clock here that has never needed winding."
+            ]
           }
         ],
         "spots": [
@@ -67995,6 +68502,354 @@ window.GAME_DATA = {
             "yaw": -90,
             "role": "worker",
             "seed": 41
+          }
+        ],
+        "seats": [
+          {
+            "kind": "chair",
+            "room": "read",
+            "at": [
+              0,
+              0.51,
+              1.45
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "chair",
+            "room": "read",
+            "at": [
+              0,
+              0.51,
+              -1.45
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "chair",
+            "room": "read",
+            "at": [
+              1.45,
+              0.51,
+              0
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "chair",
+            "room": "read",
+            "at": [
+              -1.45,
+              0.51,
+              0
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "copy",
+            "at": [
+              -8.45,
+              0.45,
+              2.12
+            ],
+            "to": [
+              -8.45,
+              1.55
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "maps",
+            "at": [
+              6.15,
+              0.45,
+              0.9
+            ],
+            "to": [
+              6.75,
+              0.1
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "maps",
+            "at": [
+              8.45,
+              0.45,
+              -0.6
+            ],
+            "to": [
+              7.6,
+              0.1
+            ]
+          },
+          {
+            "kind": "armchair",
+            "room": "story",
+            "at": [
+              1.3,
+              0.51,
+              -6.75
+            ],
+            "to": [
+              0,
+              -6.6
+            ]
+          },
+          {
+            "kind": "cushion",
+            "room": "story",
+            "at": [
+              0.62,
+              0.19,
+              -5.55
+            ],
+            "to": [
+              1.3,
+              -6.75
+            ]
+          },
+          {
+            "kind": "cushion",
+            "room": "story",
+            "at": [
+              1.15,
+              0.19,
+              -5.75
+            ],
+            "to": [
+              1.3,
+              -6.75
+            ]
+          },
+          {
+            "kind": "cushion",
+            "room": "story",
+            "at": [
+              -0.35,
+              0.19,
+              -5.45
+            ],
+            "to": [
+              1.3,
+              -6.75
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "porch",
+            "at": [
+              -1.5,
+              0.46,
+              5.5
+            ],
+            "to": [
+              0,
+              5.5
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "porch",
+            "at": [
+              -1.5,
+              0.46,
+              6.15
+            ],
+            "to": [
+              0,
+              6.15
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "porch",
+            "at": [
+              1.5,
+              0.46,
+              5.5
+            ],
+            "to": [
+              0,
+              5.5
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "porch",
+            "at": [
+              1.5,
+              0.46,
+              6.15
+            ],
+            "to": [
+              0,
+              6.15
+            ]
+          }
+        ],
+        "crowd": [
+          {
+            "of": "globe",
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              },
+              {
+                "sit": true,
+                "do": "read"
+              },
+              {
+                "sit": true,
+                "do": "chin"
+              }
+            ],
+            "lines": [
+              "No, do go on. I was only on the same line for the third time.",
+              "This one is about bees. It was meant to be about bridges.",
+              "I read the last page first. Now I have to find out how they got there."
+            ]
+          },
+          {
+            "along": "read",
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "do": "read"
+              }
+            ],
+            "lines": [
+              "I am looking for the one with the red cover. There turn out to be a great many.",
+              "They are in the order of the alphabet, so I only have to remember what it is called."
+            ]
+          },
+          {
+            "along": "porch",
+            "name": "Talk to someone waiting",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              }
+            ],
+            "lines": [
+              "I am waiting for a friend. They said one more page, an hour ago.",
+              "It is quieter in there than out here, and warmer. I like the pigeons."
+            ]
+          },
+          {
+            "along": "gallery",
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "do": "read"
+              }
+            ],
+            "lines": [
+              "Hardly anyone climbs up here, which is why I do.",
+              "From up here you can tell who is reading and who is asleep with their eyes open."
+            ]
+          },
+          {
+            "of": "letter",
+            "name": "Talk to the apprentice",
+            "people": [
+              {
+                "sit": true,
+                "do": "desk"
+              }
+            ],
+            "lines": [
+              "I rule the lines. When I can rule a straight one, I get a quill.",
+              "I made the ink. Oak galls and iron. It was not black at first, and then it was."
+            ]
+          },
+          {
+            "of": "map",
+            "ringM": [
+              1.7,
+              2.6
+            ],
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "do": "point"
+              }
+            ],
+            "lines": [
+              "I found where we live. I put my finger on it, and now we live under a smudge.",
+              "All that sea. I had thought there would be more land."
+            ]
+          },
+          {
+            "of": "scroll",
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "sit": true,
+                "do": "chin"
+              }
+            ],
+            "lines": [
+              "So it was not one great fire. It was a roof that nobody mended. I think that is worse.",
+              "They kept the ship's own book, and gave back the copy. I would have noticed."
+            ]
+          },
+          {
+            "of": "cat",
+            "side": [
+              -1,
+              0
+            ],
+            "name": "Talk to the storyteller",
+            "people": [
+              {
+                "sit": true,
+                "of": "armchair",
+                "do": "aloud"
+              }
+            ],
+            "lines": [
+              "I do all the voices. The Cyclops is my best one.",
+              "We are at the good part. We are nearly always at the good part."
+            ]
+          },
+          {
+            "of": "cat",
+            "name": "Talk to a small reader",
+            "people": [
+              {
+                "sit": true,
+                "of": "cushion",
+                "do": "lap",
+                "small": 0.62
+              },
+              {
+                "sit": true,
+                "of": "cushion",
+                "do": "stand",
+                "small": 0.56
+              }
+            ],
+            "lines": [
+              "He said his name was Nobody! And the giant believed him.",
+              "The cat was here first. We are allowed to share."
+            ]
           }
         ],
         "spots": [

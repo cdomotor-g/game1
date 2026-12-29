@@ -6,7 +6,7 @@
  * It gives the world page a hall of its own, as docs/js/observatory.js does, and walks it with the castle's walker
  * (docs/js/castle.js), since both have more than one room and the Library has a gallery. The two are building records
  * like any other (buildings.json), and a model whose `inside` is of kind `college` opens the house it names here.
- * Looks and lessons only: no experiment moves a resource.
+ * The students and readers in the rooms are docs/js/crowd.js. Looks and lessons only: no experiment moves a resource.
  */
 (function (global) {
   'use strict';
@@ -34,12 +34,14 @@
 
   function create(THREE, opts) {
     const C = opts.raw.college, id = opts.spec.house, H = C.houses[id], LS = C.light, WD = C.words, V3 = THREE.Vector3;
-    const W = global.Castle.walker({ rooms: H.rooms, step: C.step, zones: H.zones, blocks: H.blocks, doors: H.doors });
+    /* the people in the rooms (docs/js/crowd.js): you walk round them, and can talk to each */
+    const folkAt = global.Crowd && H.crowd && global.Crowd.on(C.crowd) ? global.Crowd.place(H, C) : [], SPOTS = folkAt.length ? [...H.spots, ...global.Crowd.spots(folkAt, H, C)] : H.spots;
+    const W = global.Castle.walker({ rooms: H.rooms, step: C.step, zones: H.zones, blocks: folkAt.length ? [...H.blocks, ...global.Crowd.blocks(folkAt, C)] : H.blocks, doors: H.doors });
     const rooms = new Map(H.rooms.map((r) => [r.id, r]));
     const scene = new THREE.Scene(), holder = new THREE.Group(), mat = new THREE.Matrix4(), inv = new THREE.Matrix4();
     holder.matrixAutoUpdate = false; scene.add(holder); scene.background = new THREE.Color(LS.night);
     const st = { ready: false, failed: false, wait: [], t: 0, day: 1, at: null, room: H.start, seen: new Set(), card: null, went: null };
-    const N = {}, M = [], fires = [], lamps = [], people = {};
+    const N = {}, M = [], fires = [], lamps = [], people = {}, crowd = [];
     const flick = (t, s) => { const [b, a1, a2, a3] = LS.flicker; return b + a1 * Math.sin(t * 7.3 + s * 3.1) + a2 * Math.sin(t * 17.1 + s * 5.7) + a3 * Math.sin(t * 31.7 + s); };
     const start = () => { const [x, z] = H.enterAt, q = W.stand(x, z, 0, !!rooms.get(H.start).out); return { x, y: q ? q.y : 0, z, out: !!rooms.get(H.start).out, room: H.start }; };
 
@@ -280,7 +282,14 @@
     }
     function folk(peopleId) {
       for (const q of H.people) { if (people[q.id]) { holder.remove(people[q.id]); delete people[q.id]; } try { const g = opts.TownLife.person(THREE, { people: peopleId, role: q.role, seed: q.seed, built: true }); g.position.set(...q.at); g.rotation.y = q.yaw * D2R; g.userData.room = q.room; indoorCloth(g); holder.add(g); people[q.id] = g; } catch (e) { /* nobody in today */ } }
+      for (const g of crowd.splice(0)) { holder.remove(g); g.traverse((o) => { if (o.isMesh && o.geometry.type === 'BufferGeometry') o.geometry.dispose(); }); }
+      st.make = folkAt.length ? global.Crowd.maker(THREE, { TownLife: opts.TownLife, BodyForm: global.BodyForm, crowd: C.crowd, shade: disc([[0, 'rgba(12,7,3,.62)'], [0.45, 'rgba(12,7,3,.4)'], [1, 'rgba(12,7,3,0)']]), people: peopleId, peoples: opts.raw.peoples.peoples }) : null;
       show(st.room);
+    }
+    /** The next of the crowd, one a frame so that the page never stops for them all at once. */
+    function nextOne() {
+      const i = crowd.length; if (!st.make || i >= folkAt.length) return;
+      try { const g = st.make(folkAt[i], i + H.crowd.length * 5); g.visible = st.seen.has(folkAt[i].room); holder.add(g); crowd.push(g); } catch (e) { st.make = null; st.crowdWhy = String(e && e.message); }
     }
     /** Only the room you are in and those you can see from it are drawn; the court is seen with the whole outside round it. */
     function show(room) {
@@ -302,7 +311,7 @@
 
     /* ---- the frame */
     function update(dt, ctx) {
-      dt = Math.min(dt, 0.1); st.t += dt; if (!st.ready) return;
+      dt = Math.min(dt, 0.1); st.t += dt; if (!st.ready) return; nextOne();
       const day = st.day = clamp(ctx.light === undefined ? 1 : ctx.light, 0, 1) * (1 - 0.35 * (ctx.overcast || 0)), r = rooms.get(st.room);
       inv.copy(holder.matrix).invert(); const me = ctx.camera.position.clone().applyMatrix4(inv);
       if (r.out) {
@@ -319,6 +328,7 @@
       for (const f of fires) { if (!f.s.visible) continue; const k = flick(st.t, f.seed); f.s.scale.set(f.big * 0.62 * (0.9 + 0.12 * k), f.big * (0.78 + 0.24 * k), 1); f.g.material.opacity = 0.5 * k; }
       for (const x of parts) x.tick(dt, me, ctx);
       for (const g of Object.values(people)) if (g.visible && opts.TownLife.animate) opts.TownLife.animate(g, { walking: false }, dt);
+      for (const g of crowd) if (g.visible) global.Crowd.live(g, me, st.t, dt);
       if (st.card) { const a = st.card.x.at; if (Math.hypot(a[0] - me.x, a[2] - me.z) > (st.card.x.m || C.reach.m) + 1.2) close(); else if (st.card.live) st.card.live(); }
     }
     function render(renderer, camera) {
@@ -346,7 +356,7 @@
         const d = new V3(...x.at).sub(c), far = Math.hypot(d.x, d.z), off = d.normalize().angleTo(look) / D2R, m = x.m || C.reach.m, deg = x.deg || C.reach.deg, wide = far < 1.4 ? deg * 1.7 : deg;
         if (far < m && off < wide && (!best || off / wide + far / m < best.off)) best = { off: off / wide + far / m, x, ladder };
       };
-      for (const x of H.spots) tryIt(x, false); for (const x of H.ladders) tryIt(x, true);
+      for (const x of SPOTS) tryIt(x, false); for (const x of H.ladders) tryIt(x, true);
       return best ? { kind: 'college', do: best.ladder ? 'ladder' : best.x.do, id: best.x.id, name: best.x.name } : null;
     }
 
@@ -359,7 +369,7 @@
     function act(here, page) {
       const P = page || {}, sound = (s) => P.sound && P.sound(s);
       if (here.do === 'ladder') { const j = H.ladders.find((x) => x.id === here.id); close(); go(j.to, j.yaw * D2R); sound('open'); return true; }
-      const x = H.spots.find((q) => q.id === here.id); if (!x) return false;
+      const x = SPOTS.find((q) => q.id === here.id); if (!x) return false;
       if (x.do === 'door') { const d = H.doors.find((q) => q.id === x.to); close(); go(d.inAt, Math.atan2(d.inAt[0] - d.outAt[0], d.inAt[2] - d.outAt[2])); sound('open'); return true; }
       if (x.do === 'read') { close(); if (P.read) P.read(x.book); return true; }
       if (st.card && st.card.x === x) { close(); return true; }
@@ -372,7 +382,7 @@
       if (L) { h.textContent = L.name; read.append(el('p', null, L.see)); let n = 0; const b = el('button', 'college-more', WD.term); b.type = 'button'; read.append(b); b.onclick = () => { sound('click'); n++; b.before(el('p', null, n === 1 ? L.term : L.deeper)); if (n === 1) b.textContent = WD.deeper; else { const c = el('p', 'college-credit', L.credit); if (L.legendNote) c.textContent = `${L.legendNote} ${L.credit}.`; b.replaceWith(c); } }; }
       const T = WD[x.do] || {}, S = X[x.id] && X[x.id].s;
       if (x.do === 'words') tell(x.words);
-      else if (x.do === 'talk') tell(`“${pick(WD[x.id])}”`);
+      else if (x.do === 'talk') tell(`“${x.lines ? x.lines[x.next++ % x.lines.length] : pick(WD[x.id])}”`);
       else if (x.do === 'scroll') tell(''); 
       else if (x.do === 'map') { tell(T.say); if (P.atlas) button(T.open, () => { close(); P.atlas(); }, true); }
       else if (x.do === 'pump') { let used = false; button(T.crank, () => { used = true; S.want = Math.max(0.03, S.want * 0.72); S.spin += Math.PI * 2; }, true); button(T.tap, () => { used = true; S.want = 1; S.tap = 1; }); card.live = () => tell(used ? say(T.left, { n: Math.round(S.air * 100) }) : T.start); }
@@ -396,7 +406,7 @@
       moved() { const m = st.went; st.went = null; return m; },
       onReady(cb) { if (st.ready) cb(); else if (!st.failed) st.wait.push(cb); }, onRoom(cb) { st.onRoom = cb; },
       place(m, peopleId) { mat.copy(m); holder.matrix.copy(m); holder.updateMatrixWorld(true); close(); st.at = start(); show(H.start); if (peopleId && st.who !== peopleId) { st.who = peopleId; if (st.ready) folk(peopleId); } },
-      state: () => ({ kind: 'college', house: id, ready: st.ready, failed: st.failed, why: st.why, at: st.at, room: st.room, day: st.day, card: st.card && st.card.x.id, lights: pool.filter((p) => p.intensity > 0).length, nodes: Object.keys(N).length }),
+      state: () => ({ kind: 'college', house: id, ready: st.ready, failed: st.failed, why: st.why, at: st.at, room: st.room, day: st.day, card: st.card && st.card.x.id, crowd: crowd.length, crowdWhy: st.crowdWhy, lights: pool.filter((p) => p.intensity > 0).length, nodes: Object.keys(N).length }),
     };
   }
 

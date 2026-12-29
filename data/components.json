@@ -2243,7 +2243,7 @@
     },
     "college": {
       "live": true,
-      "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
+      "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; docs/js/crowd.js puts the students and readers in them, where data/college.json `crowd` says what each gathers at (?crowd=off empties the rooms on one screen); ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
     },
     "castle": {
       "live": true,

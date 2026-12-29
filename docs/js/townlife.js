@@ -144,7 +144,8 @@
     if (!BF) return personBoxes(THREE, opts);
     const pm = PM(), P = pm.plan, o = opts || {};
     const ppl = D().byId.people.get(o.people) || D().peoples[0];
-    const f = ppl.form || { height: 1.7, build: 'middling', skin: '#C9A27E', hair: '#4A3526' };
+    let f = ppl.form || { height: 1.7, build: 'middling', skin: '#C9A27E', hair: '#4A3526' };
+    if (o.dress && o.dress.form) f = Object.assign({}, f, o.dress.form); /* one person's own skin, hair, beard */
     const H = f.height, b = pm.builds[f.build] || 1;
     const C = pm.clothes, own = paint(`peoples.${ppl.id}`);
     const leader = o.role === 'leader';
@@ -165,9 +166,10 @@
       const hip = new THREE.Group(); hip.position.set(sx * hipW * 0.24, legH, 0);
       const knee = V(0, -legH * 0.5, r * 0.15), ankle = V(0, -legH + footH, 0), shin = V(0, -legH * 0.72, r * 0.05);
       hip.add(limbOf(V(0, 0, 0), knee, r * 1.7, r * 1.2, trousers, 'cloth'));
-      hip.add(limbOf(knee, shin, r * 1.2, r * 1.15, trousers, 'cloth'));
-      hip.add(limbOf(shin, ankle, r * (f.barefoot ? 0.95 : 1.2), r * (f.barefoot ? 0.75 : 1.05), boots, bootSurf));
-      const ft = part(r * 2.1, footH * 1.4, footL * 1.05, boots, bootSurf); ft.position.set(0, -legH + footH * 0.6, footL * 0.25); hip.add(ft);
+      const low = [limbOf(knee, shin, r * 1.2, r * 1.15, trousers, 'cloth')];
+      low.push(limbOf(shin, ankle, r * (f.barefoot ? 0.95 : 1.2), r * (f.barefoot ? 0.75 : 1.05), boots, bootSurf));
+      const ft = part(r * 2.1, footH * 1.4, footL * 1.05, boots, bootSurf); ft.position.set(0, -legH + footH * 0.6, footL * 0.25); low.push(ft);
+      for (const q of low) { q.userData.low = true; hip.add(q); } hip.userData.joint = knee; /* what is below the knee, for whoever sits it down (docs/js/crowd.js) */
       g.add(hip); legs.push(hip);
     }
     const hips = part(hipW * 1.1, hipH * 2.6, dep * 1.02, trousers, 'cloth'); hips.position.y = legH + hipH * 0.2; g.add(hips);
@@ -191,10 +193,10 @@
       const armL = P.arm * H, handH = P.hand * H, elbow = V(0, -armL * 0.46, -r * 0.1), wrist = V(0, -armL + handH, r * 0.15);
       const cap = part(r * 2.6, r * 2.0, r * 2.3, tunic, 'cloth'); cap.position.set(-sx * r * 0.3, r * 0.15, 0); sh.add(cap);
       sh.add(limbOf(V(0, 0, 0), elbow, r * 1.05, r * 0.85, tunic, 'cloth'));
-      sh.add(limbOf(elbow, wrist, r * 0.85, r * 0.66, tunic, 'cloth'));
+      const fore = limbOf(elbow, wrist, r * 0.85, r * 0.66, tunic, 'cloth'); sh.add(fore);
       const hand = part(limb * 0.8, handH * 1.25, limb * 0.9, f.skin, 'skin'); hand.position.set(0, -armL + handH / 2, r * 0.18); sh.add(hand);
       const grip = new THREE.Group(); grip.position.y = -armL + handH * 0.4; sh.add(grip);
-      sh.userData.grip = grip;
+      sh.userData.grip = grip; sh.userData.joint = elbow; for (const q of [fore, hand, grip]) q.userData.low = true;
       torso.add(sh); arms.push(sh);
     }
     /* the head on its neck */
