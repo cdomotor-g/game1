@@ -171,8 +171,10 @@
   }
 
   /** Something to talk to for each of them, as the rooms' own spots are. */
-  const spots = (folk, H, C) => folk.map((f, i) => { const g = H.crowd[f.group], S = C.crowd; return { id: `folk-${i}`, room: f.room, y: f.y, at: [f.x, f.y + (f.seat ? f.seat + 0.6 * f.small : 1.45 * f.small), f.z], m: S.talkM, deg: S.talkDeg, do: 'talk', name: g.name, lines: g.lines, next: f.n }; });
+  const spots = (folk, H, C) => folk.map((f, i) => { const g = H.crowd[f.group], S = C.crowd; return { id: `folk-${i}`, room: f.room, y: f.y, at: [f.x, f.y + (f.seat ? f.seat + 0.6 * f.small : 1.45 * f.small), f.z], m: S.talkM, deg: S.talkDeg, do: 'talk', name: g.name, lines: g.lines, next: f.n, tall: [f.y + (f.seat ? f.seat + 0.2 * f.small : 0.9 * f.small), f.y + (f.seat ? f.seat + 0.95 * f.small : 1.75 * f.small)] }; });
+  /** Where on a spot you are looking from `c` along `look`: a thing is one point, a person is a height, so you need not look down at somebody sitting. */
+  const aim = (x, c, look) => (x.tall ? [x.at[0], Math.min(x.tall[1], Math.max(x.tall[0], c[1] + look[1] / (Math.hypot(look[0], look[2]) || 1e-6) * Math.hypot(x.at[0] - c[0], x.at[2] - c[2]))), x.at[2]] : x.at);
 
-  global.Crowd = { on, spots, floor, place, blocks, maker, live };
+  global.Crowd = { on, spots, aim, floor, place, blocks, maker, live };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.Crowd;
 })(typeof window !== 'undefined' ? window : globalThis);

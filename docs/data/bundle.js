@@ -67020,7 +67020,7 @@ window.GAME_DATA = {
     },
     "crowd": {
       "$note": "The people in the rooms besides the scholar and the copyist (docs/js/crowd.js). A house's `crowd` says what each group gathers at (`of` a spot, or `along` a wall of books) and what each of them is doing; where they stand is worked out, never written: near the thing and facing it, clear of the doors, of the way you walk to each thing and of the place you use it from. `side` is the side you use the thing from, where the nearest place is the wrong one. `seats` are facts about the furniture: [x, the seat's height, z] and what it faces. `skins` run light to dark and the last two take the first two `hairs`; the last of `hairs` is grey, so no small reader has it. ?crowd=off empties the rooms on one screen.",
-      "live": false,
+      "live": true,
       "gridM": 0.15,
       "ringM": [
         0.95,

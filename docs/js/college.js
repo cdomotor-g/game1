@@ -353,7 +353,7 @@
       const tryIt = (x, ladder) => {
         if (st.card && st.card.x === x) return;   // its card is open: no label over the thing you are looking at
         if (x.room !== st.at.room || (x.y !== undefined && Math.abs(x.y - st.at.y) > 1)) return;
-        const d = new V3(...x.at).sub(c), far = Math.hypot(d.x, d.z), off = d.normalize().angleTo(look) / D2R, m = x.m || C.reach.m, deg = x.deg || C.reach.deg, wide = far < 1.4 ? deg * 1.7 : deg;
+        const d = new V3(...(x.tall ? Crowd.aim(x, c.toArray(), look.toArray()) : x.at)).sub(c), far = Math.hypot(d.x, d.z), off = d.normalize().angleTo(look) / D2R, m = x.m || C.reach.m, deg = x.deg || C.reach.deg, wide = far < 1.4 ? deg * 1.7 : deg;
         if (far < m && off < wide && (!best || off / wide + far / m < best.off)) best = { off: off / wide + far / m, x, ladder };
       };
       for (const x of SPOTS) tryIt(x, false); for (const x of H.ladders) tryIt(x, true);
