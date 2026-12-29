@@ -23,8 +23,8 @@ let slow = 0, met = 0, none = 0, lain = 0;
     if (!own.sites.length) own.sites.push({ uid: 'proof', id: 'school', points: 1, need: 6 });
     for (const card of cards) {
       own.vehicles = ['ship', 'barge']; own.vehicleCards = { ship: card }; own.trader = null; { const t0 = performance.now(); cur().refresh(); slow = Math.max(slow, performance.now() - t0); } await p.pump(4, 100);
-      const boats = cur().vehicles().filter((v) => /ship|barge|galley|smack/.test(v.look || '')), roots = new Set(boats.map((b) => b.group)), box = new T.Box3(), hits = {};
-      const hulls = boats.map((b) => { const id = b.look === 'ship' ? card : C.townLife.traffic.looks[b.look].hero, m = M[id] || { lengthM: 8, beamM: 3 }; b.group.updateMatrixWorld(true); const e = new T.Euler().setFromQuaternion(b.group.quaternion, 'YXZ'); return { id, x: b.group.position.x, y: b.group.position.y, z: b.group.position.z, yaw: e.y, L: m.lengthM, B: m.beamM || 3, mine: b.vehicle }; });
+      const boats = cur().vehicles().filter((v) => /ship|barge|galley|smack|black-sail/.test(v.look || '')), roots = new Set(boats.map((b) => b.group)), box = new T.Box3(), hits = {};
+      const hulls = boats.map((b) => { const id = b.look === 'ship' ? card : b.look === 'black-sail' ? C.world.labyrinth.ship.look.hero : C.townLife.traffic.looks[b.look].hero, m = M[id] || { lengthM: 8, beamM: 3 }; b.group.updateMatrixWorld(true); const e = new T.Euler().setFromQuaternion(b.group.quaternion, 'YXZ'); return { id, x: b.group.position.x, y: b.group.position.y, z: b.group.position.z, yaw: e.y, L: m.lengthM, B: m.beamM || 3, mine: b.vehicle }; });
       const mine = hulls.filter((h) => h.id === card)[0]; lain += hulls.length; if (!mine) none++;
       const meets = (h, b) => { /* the corners and middle of the thing's box in the hull's own frame */ if (b.max.y < h.y - 0.4 || b.min.y > h.y + 2.2) return false;
         const n = Math.max(1, Math.ceil(Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 0.8)), s = Math.sin(h.yaw), c = Math.cos(h.yaw);

@@ -8,7 +8,8 @@ off where she is dragged up beaches, one plank is newer than the rest and the bl
 
 `oars-left` and `oars-right` are fifteen oars each, the origin on the line of the ports. A stroke is a turn about Y (dip and lift) and a lean along Y that grows with the distance
 from the ports (the sweep), as on the Concordia: y' = y + k (x - port). `steer` turns about its own shaft, the line from its origin to the empty `steer-axis`. `sail-black` hangs
-from the yard (origin at the yard, on the mast) and may be swayed or hidden; `sail-white` may be hidden. `black-sail-ship-far` is the far copy.
+from the yard (origin at the yard, on the mast) and may be swayed or hidden; `sail-white` may be hidden. `lid` is a sheet under the rail that
+keeps the sea out of her. `black-sail-ship-far` is the far copy, with no oars.
 """
 import math
 import os
@@ -76,7 +77,7 @@ CFG = {
         "faded": (A.tex_grain(.5, 3, .04), "#37322f", 1.0, 64),
     },
     "stain": {"tar": (.20, 1.6), "deck": (.22, 1.3), "inside": (.22, 1.1), "timber": (.16, 1.4), "rust": (.12, 1.1), "white": (.14, .6), "black": (.12, 1.7)},
-    "floor": .5, "tris": 14000, "mb": 1.25, "moving_out": (),
+    "floor": .5, "tris": 14000, "mb": 1.25, "moving_out": ("lid",),
     "sizes": [("forefoot to stern", "max(b['black-sail-ship'][1].y, 0) - b['black-sail-ship'][0].y", 18.0, .15), ("hull across the rails", "2 * CFG_W", 3.0, .06),
               ("across the oars", "b['oars-left'][1].x - b['oars-right'][0].x", 9.2, .3), ("masthead above the keel", "hi.z + .8", 12.7, .3)],
 }
@@ -515,13 +516,7 @@ deck(F, DE, lambda y: inner(y) + .03, BOW_Z, -8.0, Y0, 4.4, 2)
 deck(F, DE, lambda y: inner(y) + .03, STERN_Z, Y1, 8.4, 4.4, 1.3)
 A.bent(F, TI, [post_s[i] for i in (0, 2, 4, 6, 8, 10, 12, 13)], .24, .16, X)
 A.bent(F, TI, [post_b[i] for i in (0, 2, 4, 6, 8, 10, 12, 14)], .24, .16, X)
-for sg in (1, -1):
-    for i in range(N):
-        y = oy(i)
-        p, q = V(sg * 1.45, y, PZ), V(sg * TIP, y, DIP)
-        for f in (1, -1):
-            quad(F, OA, [p + Z * .04 + Y * .01 * f, q + Z * .12 + Y * .01 * f, q - Z * .08 + Y * .01 * f, p - Z * .04 + Y * .01 * f], Y * f)
-        quad(F, OA, [p + Y * .04, q + Y * .06, q - Y * .06, p - Y * .04], Z)
+for sg in (1, -1):                                                   # no oars on it: she is seen from afar only at her mooring, with them in
     quad(F, EW, [V(sg * (skin(-7.3, .62) + .05), -7.3, .62), V(sg * (skin(-6.95, .8) + .05), -6.95, .8), V(sg * (skin(-6.6, .62) + .05), -6.6, .62), V(sg * (skin(-6.95, .45) + .05), -6.95, .45)], X * sg)
 beam(F, OA, a, b - d * 1.8, .10, .10)
 beam(F, OA, b - d * 1.9, b, .06, .44)
@@ -536,7 +531,11 @@ box(F, WS, WC + Z * .26, (.86, 1.22, .46), RX)
 
 real_check = A.check
 A.check = lambda c, *r: real_check({**c, "sizes": [(n, e.replace("CFG_W", repr(CFG_W)), w, t) for n, e, w, t in c["sizes"]]}, *r)
-pieces = {"black-sail-ship": (B, (0, 0, 0)), **oars, "steer": (ST_, tuple(PV)), "sail-black": (SB, (0, yy, YZ)), "sail-white": (SW, tuple(WC))}
+LID = Part("lid")                                                    # never drawn: the game writes only its depth, so no sea shows inside her (docs/js/vehicleform.js)
+ls = [-8.4, -7.6, -6.6, -5.4, -3.6, -1.7, 0, 1.7, 3.6, 5.4, 6.6, 7.6, 8.4]
+for a_, b_ in zip(ls, ls[1:]):
+    quad(LID, IN, [V(inner(a_), a_, rail_z(a_) - .03), V(inner(b_), b_, rail_z(b_) - .03), V(-inner(b_), b_, rail_z(b_) - .03), V(-inner(a_), a_, rail_z(a_) - .03)], Z)
+pieces = {"black-sail-ship": (B, (0, 0, 0)), **oars, "steer": (ST_, tuple(PV)), "sail-black": (SB, (0, yy, YZ)), "sail-white": (SW, tuple(WC)), "lid": (LID, (0, 0, 0))}
 empties = {"helm": (.36, 6.62, STERN_Z(6.62)), "steer-axis": tuple(a), "gangway": (1.45, 5.6, rail_z(5.6)), "bow": tuple(post_b[11]), "stern": tuple(post_s[9])}
 if __name__ == "__main__":
     sys.exit(0 if S.end(CFG, pieces, empties, F) else 1)

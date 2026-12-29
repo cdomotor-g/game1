@@ -2015,6 +2015,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const whose = (i) => (i === seat ? 'Your' : `${t.seats[i].name}'s`);
     /** The sculpted boat a way of carrying on the water wears, or null (components.json vehicleModel.heroes). */
     const hullOf = (spec) => { const h = TRF.onWater(spec) && global.VehicleForm ? global.VehicleForm.wears(spec) : null; return h ? h.spec : null; };
+    const longOf = (spec) => { const h = hullOf(spec); return h ? h.lengthM : spec.lengthM; }, beamOf = (spec) => { const h = hullOf(spec); return (h && h.beamM) || longOf(spec) * 0.3; };
     /** A boat or an airship on the stage with its name over it: { group } facing +z. */
     function craft(i, spec, label, opts) {
       const g = new THREE.Group(), v = TRF.vehicle(THREE, spec, opts);
@@ -2038,6 +2039,18 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const tw = me() && me().town;
       return tw && tw.effort > 0 ? Math.max(0, Math.min(1, tw.effortSpent / tw.effort)) : 0;
     }
+    /**
+     * Where the Labyrinth's black-sailed ship lies (components.json world.labyrinth.ship): the nearest open water to the gate, clear of the towns' own
+     * boats; where the gate has none in reach, the town's own shore. Null with no maze, or no water at this place wide enough for her.
+     */
+    let blackAt = null;
+    const onBlack = (x, z, r) => !!blackAt && fouls(blackAt, blackAt.yaw, blackAt.lengthM, beamOf(w.labyrinth.ship.look), [{ x, z, r }]) > 0;
+    function mazeShip(berths, keep) {
+      if (!mazeAt || !global.Labyrinth.shipOn(w.labyrinth)) return null;
+      const S = w.labyrinth.ship, L = longOf(S.look), beam = beamOf(S.look), town = spots.has(seat) ? spots.get(seat).c : centreOf(null);
+      const p = afloat(mazeAt, S.reach[0], S.reach[1], 0, L, berths, beam) || afloat(town, S.shore[0], S.shore[1], 0, L, berths, beam), at = p && lies(p, L, beam, keep);
+      return p && at.cost <= S.dryMost ? { ...p, yaw: at.y, lengthM: L } : null;
+    }
     function placeTraffic() {
       if (!TRF) return;
       const want = new Map(), rt = route(), K = D.raw.components.townLife.traffic, reach = R * w.trader.roadReach;
@@ -2053,7 +2066,6 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         return null;
       };
       const water = (out, lengthM, others, beamM) => afloat(spots.has(seat) ? spots.get(seat).c : centreOf(null), 0.4, w.walkRadii + 0.6, out, lengthM, others, beamM);
-      const longOf = (spec) => { const h = hullOf(spec); return h ? h.lengthM : spec.lengthM; }, beamOf = (spec) => { const h = hullOf(spec); return (h && h.beamM) || longOf(spec) * 0.3; };
       /* a berth for every ship and barge the towns here own, kept while she is away, so no two lie in one place and none is shuffled when another sails */
       const berths = [], keep = standing();
       for (const x of TRF.moored(D, t, at, true)) {
@@ -2068,6 +2080,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         }
         if (p) berths.push({ ...p, yaw, lengthM: L, boat: x });
       }
+      blackAt = mazeShip(berths, keep);
       for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null, dayShare())) {
         const i = x.seat, mode = x.mode.name.toLowerCase();
         const label = x.where === 'stall' ? `${whose(i)} trader, at ${placeName(at)}`
@@ -2085,7 +2098,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         }
         if (rail && station && x.where !== 'far') { pos = { x: railX, z: 0 }; noseZ = x.where === 'stall' ? headOut(0) : x.coming ? headIn(x.d) : headOut(x.d); }
         else if (x.where === 'stall') pos = { x: rail ? railX : stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
-        else if (boat) { pos = water(x.d * reach, hullOf(x.spec) ? longOf(x.spec) : 0, berths.filter((b) => !(b.boat.seat === i && b.boat.mode.id === x.mode.id)), beamOf(x.spec));
+        else if (boat) { const past = berths.filter((b) => !(b.boat.seat === i && b.boat.mode.id === x.mode.id)), sail = (others) => water(x.d * reach, hullOf(x.spec) ? longOf(x.spec) : 0, others, beamOf(x.spec));
+          pos = sail(blackAt ? [...past, blackAt] : past);
+          /* where the water will not hold them both, the black-sailed ship is the one that gives way */
+          if (!pos && blackAt && (pos = sail(past))) blackAt = null;
           /* no room for her in the water at this place: while you take her yourself the trip places her (docs/js/rove.js), so she is stood all the same */
           if (!pos && along && along.rove && i === seat) pos = { x: 0, z: -R * 1.1, a: -Math.PI / 2 };
           if (!pos) continue; yaw = Math.atan2(Math.cos(pos.a), Math.sin(pos.a)) + (x.coming ? Math.PI : 0); }
@@ -2101,6 +2117,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`;
         want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: lbl, sig: `${lbl}|${x.spec.hero || ''}`, look: x.look, pos: { x: wt.x, z: wt.z }, yaw: wt.yaw, spec: x.spec, boat: true, craft: true, still: true });
       }
+      if (blackAt) { const S = w.labyrinth.ship; want.set('black-sail', { i: null, label: S.name, sig: S.name, look: 'black-sail', pos: { x: blackAt.x, z: blackAt.z }, yaw: blackAt.yaw, spec: S.look, boat: true, craft: true, still: true }); }
       /* the airships home between journeys: at their own mast, in the hangar when a visitor has the mast, or over the town that has no room for a field */
       if (airfield) for (const x of TRF.idleAirships(D, t, at)) {
         const sp = spots.get(x.seat); if (!sp) continue;
@@ -2487,7 +2504,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!ground || !global.Fishing) return null;
       const near = spots.has(seat) ? spots.get(seat).c : centreOf(null);
       /* off the landing, the building sites and the rest that stand in the shallows, where there is water enough without them */
-      const keep = standing().filter((q) => !q.way), wet = (x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z), off = (x, z) => wet(x, z) && !keep.some((q) => Math.hypot(q.x - x, q.z - z) < (q.r || 4));
+      const keep = standing().filter((q) => !q.way), wet = (x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z), off = (x, z) => wet(x, z) && !onBlack(x, z, 3) && !keep.some((q) => Math.hypot(q.x - x, q.z - z) < (q.r || 4));
       return global.Fishing.berth(off, ground.half, near, w.fish) || global.Fishing.berth(wet, ground.half, near, w.fish);
     }
     function fishStart(o) {
@@ -2500,7 +2517,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const was = { x: you.x, z: you.z, yaw: you.yaw, pitch: you.pitch };
       outing = global.Fishing.stage({
         THREE, spec: w.fish, you, fig: g, vehicle: v, driver: driverFigure(), gear: { id: w.fish.gear.model, base: D.raw.components.vehicleModel.heroes.base || 'models/vehicles/' }, load: (h, cb) => global.VehicleForm.load(THREE, h, cb),
-        level: HA, wet: (x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z), half: ground.half, start, wind: { x: windDir.x, z: windDir.y }, weather: wx,
+        level: HA, wet: (x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z) && !onBlack(x, z, 0.8), half: ground.half, start, wind: { x: windDir.x, z: windDir.y }, weather: wx,
         casts: o && o.casts !== undefined ? o.casts : D.raw.sea.catch.byHand.casts, seed: (o && o.seed) || `${at}|${t.round}|${seat}`, onMark: o && o.onMark, kind: o && o.kind, gull: { spanM: G.spanM, col: ink(G.colour), wing: ink(G.wing) },
         hand: D.raw.components.personModel.heroes.handBone, sound: (id, x) => { if (ws) ws.play(id, x); },
       });

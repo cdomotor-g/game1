@@ -33754,6 +33754,34 @@ window.GAME_DATA = {
             ],
             "$note": "VEH-21 Old Tunny, the fishing boat (docs/art/sheets/old-tunny.md); its size is the model's own, tools/blender/boats/build_old_tunny.py. Origin on the waterline amidships, bow forward. `with`: worn only when components.json world.fish is on. `lid`: a sheet under the rail that keeps the sea out of her (docs/js/vehicleform.js wearBoat)."
           },
+          "black-sail-ship": {
+            "lengthM": 18.15,
+            "heightM": 11.9,
+            "beamM": 3,
+            "lid": "lid",
+            "sleep": [
+              "oars-left",
+              "oars-right"
+            ],
+            "pieces": [
+              "black-sail-ship",
+              "black-sail-ship-far",
+              "oars-left",
+              "oars-right",
+              "steer",
+              "sail-black",
+              "sail-white",
+              "lid"
+            ],
+            "marks": [
+              "bow",
+              "gangway",
+              "helm",
+              "steer-axis",
+              "stern"
+            ],
+            "$note": "The Labyrinth's black-sailed ship (docs/art/sheets/black-sail-ship.md, tools/blender/black-sail-ship). Approved by the designer on 29 Dec 2026, and moored to be looked at by world.labyrinth.ship; nobody owns or sails her. `beamM` is her hull; with her oars out she is 9.2 m across, so they are shipped (`sleep`) while she lies at rest. The white sail lies folded on her stern deck."
+          },
           "carriage": {
             "lengthM": 8,
             "frontM": 0,
@@ -35942,6 +35970,27 @@ window.GAME_DATA = {
         "minotaur": {
           "live": false,
           "$note": "The Minotaur at home in the round chamber (P-125, PROPOSED; words and gates in data/labyrinth.json minotaur; docs/js/hero.js, docs/js/quests.js). Built 28 Dec 2026 and switched off: `live` true sets every new game on the 3D page that has the maze with him. ?minotaur=on tries it in one new game now, and ?minotaur=off starts one without him. A game kept from before plays on as it was."
+        },
+        "ship": {
+          "live": true,
+          "name": "The black-sailed ship",
+          "look": {
+            "shape": "hull",
+            "lengthM": 16,
+            "colour": "#2B2420",
+            "sail": "#17151A",
+            "hero": "black-sail-ship"
+          },
+          "reach": [
+            0.55,
+            2.7
+          ],
+          "shore": [
+            0.4,
+            4
+          ],
+          "dryMost": 4,
+          "$note": "The ship the story came in, moored on the nearest open water to the gate, `reach` hex radii out from it, or on the town's own shore (`shore`, from its middle) where the gate has none (docs/js/world.js mazeShip; the designer, 29 Dec 2026). To look at only: nobody owns, boards or sails her and no rule knows of her, so any game with the maze has her, kept games too, and a place with no water wide enough for her (`dryMost`, how much of her may lie out of it) goes without. `live` false, or ?blacksail=off, puts her away."
         },
         "site": {
           "padHalfM": 14,

@@ -4,7 +4,7 @@
 
 Drawn 26 Dec 2026 with Krea 3 (ElevenLabs), from a written spec, with the Concordia's sheet as the style and layout reference. First drawing. She is the ship of the Labyrinth's story, sent out under a black sail; no card yet.
 
-**Status: approved by the designer, 26 Dec 2026.** Modelled 29 Dec 2026 and **switched off**: nothing in the game loads her until the designer says so.
+**Status: approved by the designer, 26 Dec 2026.** Modelled 29 Dec 2026, and **in the 3D game since that day**, moored on the shore nearest the Labyrinth's gate, to look at and not to sail (`components.json world.labyrinth.ship`; `?blacksail=off` puts her away).
 
 ## Spec
 
@@ -20,10 +20,10 @@ The spec wins over the sheet.
 | Stern | Curls up and inward. One steering oar, on the left. |
 | Sail | One mast, one wide square sail. Black going out. The white one lies folded on the stern deck, forgotten. |
 | Age | Age: established. She has made this crossing before and will be sent again. Sun-greyed rails, benches and decks, hand-worn oar grips, chips in the red line, one new plank, one patch on the black sail, tar rubbed off under the keel. |
-| Moving pieces | `oars-left`, `oars-right` (each side rows, or backs water, by itself), `steer`, `sail-black`, `sail-white`. Empties: `helm`, `steer-axis` (with `steer` it gives the line the steering oar turns about), `gangway`, `bow`, `stern`. |
+| Moving pieces | `oars-left`, `oars-right` (each side rows, or backs water, by itself), `steer`, `sail-black`, `sail-white`. `lid` is no part of her: an unseen sheet under the rail that keeps the sea out of the picture inside her. Empties: `helm`, `steer-axis` (with `steer` it gives the line the steering oar turns about), `gangway`, `bow`, `stern`. |
 | Colours | Timber #8E6E44, tar #2E2A28, rust #8C4A36, sail black #232122, sail white #DDD3BE. |
 | Not | No shields, fan, towers or awning. |
-| Weight | Near: 14,000 triangles at most and 1.25 MB, one 1024 px atlas. Far: a copy under 1,500 triangles on the same atlas. |
+| Weight | Near: 14,000 triangles at most and 1.25 MB, one 1024 px atlas. Far: a copy under 1,500 triangles on the same atlas, oars shipped. |
 | Print | 4.175 mm to the metre, as the ships: 82 mm with its base. |
 
 ## Slips in the drawing (the spec wins)

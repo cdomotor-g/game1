@@ -26,7 +26,7 @@ s, c = np.sin(np.radians(TURN)), np.cos(np.radians(TURN))
 YARD = [(k * 4.35 * s, .04 + k * 4.35 * c, 9.5) for k in (-1, 1)]
 
 KINDS = {"black-sail-ship": dict(
-    label=["THE BLACK-SAILED SHIP"], v=.10, tris=90000, half=(4.95, -9.75, 9.75), drop=("black-sail-ship-far", "oars-*"),
+    label=["THE BLACK-SAILED SHIP"], v=.10, tris=90000, half=(4.95, -9.75, 9.75), drop=("black-sail-ship-far", "lid", "oars-*"),
     rig=[dict(pieces=("sail-black",), y=(-9, 9), at=(0, .04), turn=TURN, thick=.13, squash=.3)],
     masts=[((0, .04, .2), (0, .04, 11.6), .27)],
     rods=[((0, -8.44, -.4), (0, -8.40, 1.2), .24), ((0, -8.40, 1.1), (0, -8.36, 3.7), .23), (YARD[0], YARD[1], .17), ((.92, 6.25, 2.40), (1.50, 8.70, -.9), .18)],

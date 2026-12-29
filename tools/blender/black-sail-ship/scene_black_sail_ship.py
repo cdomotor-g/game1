@@ -139,6 +139,7 @@ X0 = .60                                                             # how far o
 
 def build(sc, shot=None):
     P, _ = G.load(os.path.join(HERE, "staged", "black-sail-ship.glb"))
+    P["lid"].hide_render = True  # the game's own: it only keeps the sea out of the picture inside her
     if shot == "dry":
         return lambda sec: None
     if shot == "beside":
