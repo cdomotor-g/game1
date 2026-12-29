@@ -176,6 +176,7 @@
   /* a sheet's own button styles (every look restyles .panel button) must not reach a card */
   button.cv-thumb { background: none !important; border: 0 !important; padding: 0 !important; min-height: 0 !important; min-width: 0 !important; height: auto !important; border-radius: 5px !important; color: inherit !important; font: inherit; }
   .row.cv-row > span { flex: 1 1 auto; }
+  .cv-row .cv-name { display: none !important; }
   .cv-thumb:hover { transform: translateY(-2px) rotate(-1deg); box-shadow: 0 5px 12px rgba(26,23,20,.4); }
   .cv-thumb:focus-visible { outline: 2px solid var(--ochre, #c4882b); outline-offset: 3px; }
   .cv-thumb .cv-face, .cv-thumb object { width: 100%; height: 100%; display: block; border-radius: 5px; pointer-events: none; background: var(--fox, #d9cbaf); }
