@@ -151,6 +151,10 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   }
   check('far off, every body surface averages to within 24/255 of the grey it is drawn in', far.length === 0, far.join(', '));
 }
+{ // a `$note` in data/ is written for whoever builds the game: no panel or view reads one out to a player
+  const seen = ['docs/world/index.html', ...readdirSync(join(ROOT, 'docs/js')).filter((f) => f.endsWith('.js')).map((f) => `docs/js/${f}`)].filter((f) => /\w\.\$note\b/.test(readFileSync(join(ROOT, f), 'utf8')));
+  check('no page shows a player a $note', seen.length === 0, seen.join(', '));
+}
 { // the sculpted bodies cost no more than they must: one skeleton a body, and a ball round each skin the renderer can leave out by (docs/js/bodyform.js)
   const m = { exports: {} }; new Function('module', 'exports', readFileSync(join(ROOT, 'docs/world/vendor/three.min.js'), 'utf8')).call(globalThis, m, m.exports);
   const T = m.exports.Scene ? m.exports : globalThis.THREE, box = {}; new Function('window', readFileSync(join(ROOT, 'docs/js/bodyform.js'), 'utf8'))(box);

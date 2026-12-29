@@ -1023,11 +1023,11 @@
         `<h3>See it, name it, go deeper</h3><p>${esc(lsn.seeIt)}</p><p><b>${esc(lsn.nameIt)}</b></p><p class="key">${esc(lsn.goDeeper)}</p>`;
     } else if (what.kind === 'assembly') {
       /* The morning assembly (P-112, data/clock.json assembly): every worker set to a job in one go, and a feast called (P-111) */
-      const s0 = t.seats[me], AS = D.raw.clock.assembly, left = E.remainingEffort(tw), share = Clock.idleShare(tw.unrest), last = s0.assembly || [];
+      const s0 = t.seats[me], left = E.remainingEffort(tw), share = Clock.idleShare(tw.unrest), last = s0.assembly || [];
       const cnt = (id) => { const x = last.find((y) => y.id === id); return x ? (x.n || 1) : 0; };
       const can = E.jobs(tw).filter((j) => j.runnable && !(j.recipe.site && j.recipe.site.constructionSite));
       const fe = E.feastTonight(tw);
-      html += `<h2>The morning assembly</h2><p class="key">${esc(AS.$note)}</p>` +
+      html += `<h2>The morning assembly</h2>` +
         `<p><b>${left}h</b> of work left today, from ${UI.plural(tw.workers, 'worker')}. Unrest ${tw.unrest}: hours you leave unset ${share >= 1 ? 'all find their own work tonight' : share > 0 ? 'find their own work, but only half of them' : 'are lost, as nobody bothers'}.</p>` +
         `<h3>Jobs, and how many times</h3>` +
         (can.length ? can.map((j) => `<div class="row"><span>${esc(j.recipe.name)} <span class="key">${j.hours}h</span></span><input type="number" min="0" step="1" data-asm="${esc(j.recipe.id)}" value="${cnt(j.recipe.id)}" aria-label="${esc(j.recipe.name)}: times"></div>`).join('') : `<p class="key">No job can run with the hours and goods you have.</p>`) +
