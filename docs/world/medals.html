@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Medal Case</title>
+<link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="screens.css">
+<style>
+  /* The medals (docs/js/medals.js, P-126) on their own, with no 3D: the card that says one is earned, the case, and one medal close up, each on a phone's screen.
+     A town is really played behind them, with the game's own rules, and what it earns is what shows. Nothing here is kept: your own case is not touched.
+     ?one=pop | case | <a medal's id> is a single screen; sizes= picks the wall's. */
+  html, body { margin: 0; min-height: 100%; }
+  body.wall { background: #e9e2d2; font: 15px/1.4 Georgia, serif; color: #2b2620; padding: 14px; box-sizing: border-box; }
+  body.wall h1 { font-size: 1.2em; margin: 0 0 4px; } body.wall p { margin: 0 0 12px; }
+  .screens { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; padding: 6px; }
+  .screens iframe { border: 0; border-radius: 26px; box-shadow: 0 0 0 6px #1a1714; background: #34493c; display: block; }
+</style>
+</head>
+<body>
+<script>
+  /* a store that lasts as long as this page, so a look at the case never writes into the one you play with */
+  { const kept = {}; Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => { kept[k] = String(v); }, removeItem: (k) => { delete kept[k]; } } }); }
+</script>
+<script src="../js/worldlooks.js"></script>
+<script src="../data/bundle.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/hud.js"></script>
+<script src="../js/framing.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/decks.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/tableevents.js"></script>
+<script src="../js/clock.js"></script>
+<script src="../js/table.js"></script>
+<script src="../js/digs.js"></script>
+<script src="../js/keep.js"></script>
+<script src="../js/flora.js"></script>
+<script src="../js/botany.js"></script>
+<script src="../js/residency.js"></script>
+<script src="../js/easy.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/pet.js"></script>
+<script src="../js/battle.js"></script>
+<script src="../js/arcana.js"></script>
+<script src="../js/atlas.js"></script>
+<script src="../js/voyage.js"></script>
+<script src="../js/campaign.js"></script>
+<script src="../js/quests.js"></script>
+<script src="../js/bots.js"></script>
+<script src="../js/worldgame.js"></script>
+<script src="../js/labyrinth.js"></script>
+<script src="../js/castle.js"></script>
+<script src="../js/library.js"></script>
+<script src="../js/medals.js"></script>
+<script>
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search), one = q.get('one');
+  if (!one) {
+    document.body.className = 'wall';
+    document.body.innerHTML = '<h1>The medals</h1><p>A town has just been played through, and this is what it earned: the card that comes up, the case, and one medal close up. Press anything.</p><div class="screens"></div>';
+    for (const s of (q.get('sizes') || '390x844').split(',')) for (const v of ['pop', 'case', 'heart-of-the-maze']) { const f = document.createElement('iframe'), [w, h] = s.split('x'); f.width = w; f.height = h; f.title = v; f.src = `medals.html?one=${v}`; document.querySelector('.screens').appendChild(f); }
+    return;
+  }
+  const D = window.GameData, T = window.Table, book = D.raw.library.books[0].id;
+  document.documentElement.style.background = document.body.style.background = 'radial-gradient(120% 60% at 50% 20%, #7d9a86, #34493c)';
+  if (one === 'pop') D.raw.medals.pop.seconds = 600;   // it stays up to be looked at
+  /* a town on its own by the castle: fed every night, its finds looked for, its beacon lit, three mazes walked, a neighbour traded with */
+  const t = T.newTable({ seed: 41, heroes: true, quests: true, castle: true, books: true, transport: true, seats: ['Ada', 'Bo'].map((name) => ({ peopleId: 'human', name, place: 'vale' })) });
+  const start = JSON.parse(JSON.stringify(t.seats[0])); let moves = 0;
+  const act = (a, i = 0) => { moves++; return T.act(t, i, a).ok; };
+  const rich = (i) => { const w = t.seats[i].town; w.coin = 90000; w.workers = 14; for (const c of D.raw.commodities.commodities) w.stock[c.id] = 90; w.effort = 1000; w.effortSpent = 0; w.spent = 0; t.holds = []; if (t.lairs) t.lairs = []; };
+  const medals = window.Medals.mount(D, { base: 'medals/', files: '../models/medals/', now: () => ({ T, t, i: 0, start, key: 'look', moves, town: true, counts: true }) });
+  const look = (o) => medals.keeper.look({ T, t, i: 0, start, key: 'look', ...o });
+  for (let d = 0; d < 11; d++) {
+    rich(0); rich(1);
+    if (d < 6) { act({ kind: 'castle', do: 'search', spot: D.raw.castle.spots[d].id }); look(); }
+    if (d === 1) { act({ kind: 'castle', do: 'wait' }); act({ kind: 'castle', do: 'beacon' }); look(); }
+    if (d === 2 && act({ kind: 'offer', to: 1, give: { grain: 1 }, get: { coin: 5 } })) { act({ kind: 'accept', offer: t.offers[t.offers.length - 1].id }, 1); look(); }
+    if (d > 2 && d < 9) { const w = t.seats[0].town; for (const b of D.raw.buildings.buildings) if (w.sites.length < 1 && !w.buildings.some((x) => x.id === b.id)) act({ kind: 'found', id: b.id }); for (const x of w.sites.slice()) for (let h = 0; h < 12 && w.sites.includes(x); h++) { rich(0); act({ kind: 'work', site: x.uid, hours: 8 }); } look(); }
+    for (const [i, s] of t.seats.entries()) if (!s.done && t.phase === 'actions') act({ kind: 'pass' }, i);
+    look();
+  }
+  for (const m of ['7', '14', '21']) look({ maze: [m] });
+  act({ kind: 'castle', do: 'read', book });
+  if (one !== 'pop') look();
+  medals.tick();   // as the page asks four times a second: the last page has just been read
+  if (one === 'case') medals.open(); else if (one !== 'pop') medals.open(one);
+  if (window.Hud && window.Hud.tidy) window.Hud.tidy();
+})();
+</script>
+</body>
+</html>
