@@ -121,7 +121,7 @@
     /** A kit card's picture, small, beside its name (docs/js/catalogue.js), when the plate is drawn. */
     const kitPic = (it) => { if (global.CardView) return global.CardView.thumb(D, 'item', it.id, { size: 40, cls: 'hc-kitcard' }); const C = global.Catalogue, deck = C && C.deckFor(D, it.id); const r = deck && C.cardsOf(D, deck).find((x) => x.id === it.id); const src = r && C.src(D, deck, r); return src ? `<img class="hc-kitpic" src="${esc(src)}" alt="">` : ''; };
 
-    /* A dog of your own (docs/js/pet.js, P-124, proposed): what is typed and picked is kept here, because the sheet is redrawn often */
+    /* A dog of your own (docs/js/pet.js, P-124): what is typed and picked is kept here, because the sheet is redrawn often */
     const pup = { name: '', coat: '' };
     function dogHtml(tb, i, h) {
       const P = global.Pet;

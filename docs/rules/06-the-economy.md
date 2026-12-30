@@ -103,7 +103,7 @@ A recipe names one of six kinds of site:
 | Feral horse | Horse | {{husbandry.kinds[id=feral-horse].wildness}} | {{husbandry.kinds[id=feral-horse].tameNights}} |
 | Feral cattle | Cattle | {{husbandry.kinds[id=feral-cattle].wildness}} | {{husbandry.kinds[id=feral-cattle].tameNights}} |
 
-**Two kinds of livestock work rather than yield.** A **donkey** is the pack animal: led beside a porter it carries {{kg:transport.modes[id=porter].upgrade.addsKg}} of its own, and it costs much less than a horse and breeds on half the grain. A **dog** is the herder's: while your town keeps one, every catch it makes alive adds {{husbandry.catch.dog.adds}} to the blue dice. Neither is ridden, milked or shorn, and like any head each takes a place in the pasture.
+**Two kinds of livestock work rather than yield.** A **donkey** is the pack animal: led beside a porter it carries {{kg:transport.modes[id=porter].upgrade.addsKg}} of its own, and it costs much less than a horse and breeds on half the grain. A **dog** is the herder's: while your town keeps one, every catch it makes alive adds {{husbandry.catch.dog.adds}} to the blue dice. A hero's own dog does the same while it is at home, and the two together add no more than one. Neither is ridden, milked or shorn, and like any head each takes a place in the pasture.
 
 Keep a head's nights fed on its livestock token laid face down in its pasture slot with a pip for each night, turned face up when it is tame, and keep a feral herd's count beside the game column. The herder's code says what a player is held to by hand, as the hunter's code does for a hunt.
 

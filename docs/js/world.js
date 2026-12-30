@@ -3335,7 +3335,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     build();
     loadGround(at, () => build());
 
-    /* A dog of your own (docs/js/pet.js, data/pet.json; P-124, proposed), at your side while you are your hero, and by your hero's figure while they are away.
+    /* A dog of your own (docs/js/pet.js, data/pet.json; P-124), at your side while you are your hero, and by your hero's figure while they are away.
        At a door, in the castle, on a horse's or a cart's road and up in the air it is `waits`, or gone with the hero. Looks only. */
     let pet = null, petKey = '', petAt = null, petBarks = null;
     const petRay = new THREE.Raycaster(), petLast = { x: 0, z: 0, speed: 0 };

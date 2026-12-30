@@ -1345,7 +1345,7 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **Not adopted.** Theseus failing for good: he pays in health, hours and thread.
 
-**Left for later.** The Minotaur in his chamber (written and built as P-125, and switched off; he lives in a cave until then, P-122), what a length of thread costs, and how often the round chamber, three rooms wide, finds no room on the table.
+**Left for later.** What a length of thread costs, and how often the round chamber, three rooms wide, finds no room on the table.
 
 **Played.** The gate and the maze have been in the 3D game since 27 December 2026 (`docs/js/labyrinth.js`; `components.json world.labyrinth.live`). Every new game on the 3D page has them, `?labyrinth=off` starts one without them, and a game kept from before plays on as it was. `tools/check-labyrinth.mjs` checks the deal and the walking. The tile rule is not in the game. The tiles and the gate can be printed (`docs/models/labyrinth/`); nobody has yet.
 
@@ -1379,7 +1379,7 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **What it leaves alone.** Every other quest, the cave table and the discovery roll. R-112 stands for a hero who falls anywhere else (P-48).
 
-**The designer's.** The name, the story, the task and the pay were shown to the designer and approved: *Put the quest in*. The wording of the rule was not, and neither was the nursing. The Minotaur's card says he is shut in a maze; he lives in a cave until the Labyrinth is built (P-120). The rule that takes him home is P-125.
+**The designer's.** The name, the story, the task and the pay were shown to the designer and approved: *Put the quest in*. The wording of the rule was not, and neither was the nursing. The Minotaur's card says he is shut in a maze; he lives in a cave in a game without the Labyrinth (P-120), and at home in a game with it (P-125).
 
 **Played.** In the 3D game since 27 December 2026 (`docs/js/quests.js`, `docs/js/hero.js`, `docs/js/battle.js`). Every new game has the card in its deck, and a game kept from before deals the deck it had. The computer players are never dealt it. `tools/check-quests.mjs` checks each part of the rule; it has not been watched on the page or played through by people. A trader's discovery roll could turn up a unique monster, against P-94: it no longer turns up the Minotaur.
 
@@ -1405,9 +1405,9 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **The data.** `data/library.json` holds the book's words, the place it is read, and the card; the sixteen drawn pages are `docs/world/books/cyclops/`, and the reader is `docs/js/library.js`. The card stays out of `quests.json` until this is adopted, so the printed deck does not change.
 
-### P-124 · A dog of your own — a new law 14.1.3; amends Laws 6.3.3.1DA (Catching) and 12.1.5.1 (Fleeing) · proposed
+### P-124 · A dog of your own — a new law 14.1.3; amends Laws 6.3.3.1DA (Catching) and 12.1.5.1 (Fleeing) · adopted 2026-12-31
 
-**The rule, as it would be printed (14.1.3).**
+**The rule, as Law 14 now prints it.**
 
 1. Each player may have one dog, a pup given free by their home town. Take it at setup, or later whenever your hero is at home. Name it, and choose its coat: grey-brown or red-brown. The name and the coat change nothing else.
 2. The dog goes where your hero goes, at your hero's pace. It takes no kit slot and no Burden, and needs no food or water from you. It rides aboard a vehicle or a ship beside you, and waits outside a cave.
@@ -1427,13 +1427,13 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **Left for later.** A dog for the computer players, who take none. Teaching it anything, and a card for the table with no screen.
 
-**Played.** Built and **switched off** (`components.json world.pet.live`): no game has it until the designer says so. `?dog=on` starts a new game with it, or carries a kept game on with it. A kept game may then take a pup too. The rule is `docs/js/pet.js`, called from `docs/js/hero.js`, `docs/js/battle.js` and `docs/js/engine.js`; the pup is offered on the hero's sheet (`docs/js/herocard.js`) and walks beside you in the 3D world (`docs/js/world.js stepPet`). `tools/check-dog.mjs` plays every part of it, replays six kept games of 1,342 moves with it off, on and taken away, and walks the dog behind you. Watched on the page on 29 December 2026: a pup named and taken from the hero's sheet, standing and walking beside you in the town. The bark and the catch have not been watched there.
+**Played.** In the 3D game since 31 December 2026, on the designer's word (`components.json world.pet.live`). Every new game has it, a kept game may take a pup too, and `?dog=off` starts or carries on a game without it. The rule is `docs/js/pet.js`, called from `docs/js/hero.js`, `docs/js/battle.js` and `docs/js/engine.js`; the pup is offered on the hero's sheet (`docs/js/herocard.js`) and walks beside you in the 3D world (`docs/js/world.js stepPet`). `tools/check-dog.mjs` plays every part of it, replays six kept games of 1,342 moves with it off, on and taken away, and walks the dog behind you. Watched on the page on 29 December 2026: a pup named and taken from the hero's sheet, standing and walking beside you in the town. The bark and the catch have not been watched there.
 
-**The data.** `data/pet.json`; its bark is in `data/sound.json pet`. Its two bodies are the farm dog's with a longer, looser coat and a friendlier face (`docs/world/models/animals/pet-dog.glb`, `pet-dog-red.glb`). When it is adopted, the rule goes into chapters 6, 12 and 14 with the switch.
+**The data.** `data/pet.json`; its bark is in `data/sound.json pet`. Its two bodies are the farm dog's with a longer, looser coat and a friendlier face (`docs/world/models/animals/pet-dog.glb`, `pet-dog-red.glb`). The rule is in chapters 6, 12 and 14.
 
-### P-125 · The Minotaur at home: he waits in the Labyrinth's round chamber — amends Laws 11.2.5 (Discovery) and 15.1 (Quests) · proposed
+### P-125 · The Minotaur at home: he waits in the Labyrinth's round chamber — amends Laws 11.2.5 (Discovery) and 15.1 (Quests) · adopted 2026-12-31
 
-**The rule, as it would be printed (15.1.7C).** In a game with the Labyrinth, the Minotaur stands in the round chamber from the first day. He never leaves it.
+**The rule, as printed (15.1.7C).** In a game with the Labyrinth, the Minotaur stands in the round chamber from the first day. He never leaves it.
 
 1. *Looking is free.* Anybody may walk in, look at him and walk out again. It costs no hours, and he does not strike first.
 2. *Fighting is your choice.* Your hero must be at home and not in another fight. Any level will do, and no quest card or torch is needed. It is an ordinary battle: one round a day, the first on the day you begin.
@@ -1451,9 +1451,9 @@ A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
 
 **The designer's.** That he is always home, in every new game with a maze; that you may turn back before the fight; that the quest pays for beating him; and the rule and the words above, as written. Chosen by Claude and approved with them: he stays dead, the card pays afterwards, no level for the fight, one try a day, the nursing, and that pace 5 can run.
 
-**Played.** Built and **switched off** (`components.json world.labyrinth.minotaur.live`): no new game has it until the designer says so, and `?minotaur=on` sets one new game with it. The rule is in `docs/js/hero.js` (`mazeView`, `enterMaze`), `docs/js/battle.js` and `docs/js/quests.js`; the figure in the chamber is `docs/js/world.js stepBull`. `tools/check-quests.mjs` plays the looking, the fight, running, falling, winning and the card, and `tools/check-labyrinth.mjs` walks round him. Walked through on the page in Chrome on 29 December 2026: looking at him, turning back, a second visit, a fight, his fall and the empty chamber after, and a plain game with nobody in it. Nobody has played a whole game with it yet.
+**Played.** In the 3D game since 31 December 2026, on the designer's word (`components.json world.labyrinth.minotaur.live`): every new game on the 3D page that has the maze has him, `?minotaur=off` starts one without him, and a game kept from before plays on as it was. The rule is in `docs/js/hero.js` (`mazeView`, `enterMaze`), `docs/js/battle.js` and `docs/js/quests.js`; the figure in the chamber is `docs/js/world.js stepBull`. `tools/check-quests.mjs` plays the looking, the fight, running, falling, winning and the card, and `tools/check-labyrinth.mjs` walks round him. Walked through on the page in Chrome on 29 December 2026: looking at him, turning back, a second visit, a fight, his fall and the empty chamber after, and a plain game with nobody in it. Nobody has played a whole game with it yet.
 
-**The data.** `data/labyrinth.json minotaur`. When it is adopted, the rule goes into chapters 11 and 15 with the switch.
+**The data.** `data/labyrinth.json minotaur`. The rule is in chapters 11 and 15.
 
 ### P-126 · Medals: a keepsake for things well done — changes no law · proposed
 
@@ -1473,7 +1473,7 @@ A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
 
 **Not adopted.** Medals that score. Ideas the game could not tell apart from ordinary play were changed for ones it can.
 
-**Waiting on something else.** *The bull in the dark* needs the Minotaur at home (P-125), which is switched off. Until he is switched on that medal is left out of the case, and there are twenty-three.
+**Waiting on nothing now.** *The bull in the dark* needs the Minotaur at home (P-125). He was switched on on 31 December 2026, so that medal is in the case and there are twenty-four.
 
 **Played.** Built and **live** since 30 December 2026 on the designer's word, *"Put them live"* (`components.json world.medals.live`; `?medals=off` hides them on one screen). `tools/check-medals.mjs` earns every medal at its top metal through played moves, but for two things it is handed: the sights already found through the telescope, and word that the maze's heart was reached. It checks that a hungry night breaks the run, that two tabs do not lose each other's medals, that a spoilt case starts afresh, and that every print file is a closed solid with a flat back and nothing hanging over. Nobody has earned all of them in one long run of ordinary play, and nobody has printed one.
 

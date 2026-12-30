@@ -1565,7 +1565,7 @@ Hermes leads the suitors' souls down to the asphodel meadow, where Agamemnon hea
 
 Played on **The Wine-Dark Sea** (`data/maps/earth-wine-dark-sea.json`), 1-5 players, 24 rounds. Chapter 12 is turned and finished: the fourteen are home and no more will ever be sent - within rules.json victory.gameLengthRounds rounds. The table wins together.
 
-**Cast:** Theseus (CHR-23). **Monsters:** .
+**Cast:** Theseus (CHR-23), Ariadne (CHR-24). **Monsters:** .
 
 **Act I - The Stranger** (books Plutarch 3-14, chapters 1-4). Troezen to Marathon. A boy nobody knows finds out who he is, walks the dangerous road, and is known by his father at the last moment.
 

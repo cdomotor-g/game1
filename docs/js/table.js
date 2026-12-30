@@ -162,14 +162,14 @@
     if (o.books && o.castle) t.books = true;
     /* The Labyrinth (docs/js/labyrinth.js, P-120, proposed): its gate beside your own place, its maze dealt from the table's seed. */
     if (o.labyrinth) t.labyrinth = true;
-    /* The Minotaur at home in its round chamber (P-125, proposed; docs/js/hero.js mazeView): only a table set with him, so a game kept before him replays as it was. */
+    /* The Minotaur at home in its round chamber (P-125; Law 15.1.7C; docs/js/hero.js mazeView): only a table set with him, so a game kept before him replays as it was. */
     if (o.labyrinth && o.minotaur) t.minotaur = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     /* How many character cards there were to deal from (characters.json $heroDeckNote): a game kept before it says nothing, and is dealt off the older deck. */
     if (o.heroDeck) t.heroDeck = o.heroDeck;
     if (t.heroes) global.Heroes.deal(t, list, (seat, kind, text) => gap(t, seat, kind, text));
-    /* A dog of your own (docs/js/pet.js, P-124, proposed). Setting it changes nothing until somebody takes a pup, so a kept game may be carried on with it. */
+    /* A dog of your own (docs/js/pet.js, P-124). Setting it changes nothing until somebody takes a pup, so a kept game may be carried on with it. */
     if (o.dogs && t.heroes && global.Pet) { t.dogs = true; t.seats.forEach((s, i) => { s.town.heroDog = () => global.Pet.helps(t, i); }); }
     if (o.campaign) global.Campaigns.setUp(t, o.campaign, (seat, kind, text) => gap(t, seat, kind, text), o.from);
     newWild(t);

@@ -3,7 +3,7 @@
   "status": "PROPOSED",
   "words": { "enter": "The Labyrinth. Your thread runs out behind you: follow it back to the gate.", "chamber": "The round chamber. Nobody is here." },
   "minotaur": {
-    "$comment": "The Minotaur at home (P-125, PROPOSED): in a game set with him he stands in the round chamber until he is slain. Only at a table set with `minotaur` (components.json world.labyrinth.minotaur). `noGate` is where the gate finds no room, by how many towns stand beside yours, at a table with the castle and at one without; `*` is every place not named. The rules read it, because the 3D view finds the gate's place after the cards are dealt; tools/check-labyrinth.mjs works it out again from the ground itself.",
+    "$comment": "The Minotaur at home (P-125; Law 15.1.7C): in a game set with him he stands in the round chamber until he is slain. Only at a table set with `minotaur` (components.json world.labyrinth.minotaur). `noGate` is where the gate finds no room, by how many towns stand beside yours, at a table with the castle and at one without; `*` is every place not named. The rules read it, because the 3D view finds the gate's place after the cards are dealt; tools/check-labyrinth.mjs works it out again from the ground itself.",
     "monster": "minotaur",
     "bodyM": 0.75,
     "noGate": {

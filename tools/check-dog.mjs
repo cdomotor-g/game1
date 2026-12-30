@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * A dog of your own (P-124, PROPOSED and switched off; ?dog=on starts or carries on a 3D game with it), checked
+ * A dog of your own (P-124, live; ?dog=off starts or carries on a 3D game without it), checked
  * against data/pet.json, docs/js/pet.js and the places it reaches into (hero.js, battle.js, engine.js, table.js):
  *
  *   - one pup each, taken at home, named, in one of the coats there are; never a computer player
@@ -115,8 +115,8 @@ const quiet = () => {};
 
 /* ------------------------------------------------------------ switched off */
 {
-  check('it is off for players until the designer says so, and ?dog=on and ?dog=off choose', SW.live === false && !Pet.on(SW));
-  shim.location.search = '?dog=on'; check('?dog=on', Pet.on(SW)); shim.location.search = '?dog=off'; check('?dog=off', !Pet.on({ live: true })); shim.location.search = '';
+  check('it is on for players, on the designer\'s word, and ?dog=on and ?dog=off choose', SW.live === true && Pet.on(SW));
+  shim.location.search = '?dog=on'; check('?dog=on', Pet.on({ live: false })); shim.location.search = '?dog=off'; check('?dog=off', !Pet.on({ live: true })); shim.location.search = '';
   const t = table({ dogs: undefined });
   check('a table without dogs refuses the move and keeps no trace', !pup(t) && !('dogs' in t) && !('dog' in t.seats[0].hero) && !/P-124|pup/.test(last(t)), last(t).slice(0, 40));
   check('nor is there one without heroes', !('dogs' in table({ heroes: false })));
