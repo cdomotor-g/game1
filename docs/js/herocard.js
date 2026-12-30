@@ -155,6 +155,7 @@
         `<p>Purse: <b>${money(h.purse)}</b>${Object.keys(h.pack).length ? ` · pack: ${Object.entries(h.pack).map(([k, n]) => `${n} ${esc(D.name('commodity', k))}`).join(', ')}` : ''}${home ? ' <span class="key">(at home the town\'s coin is the purse)</span>' : ''}</p>` + dogHtml(tb, i, h);
 
       /* a battle (docs/js/battlescene.js): the scene holds its moves */
+      if (h.hail && ctx.openBattle) html += `<h3>${esc(global.Pirates.word('head'))}</h3><p>${esc(global.Pirates.view(tb, i).ask)} <button class="go" data-hbattle>${esc(global.Pirates.word('answer'))}</button></p>`;
       if (h.battle && ctx.openBattle) html += `<h3>A battle</h3><p>Against the <b>${esc(h.battle.name)}</b>, ${h.battle.exchanges} exchange${h.battle.exchanges === 1 ? '' : 's'} so far. <button class="go" data-hbattle title="The monster's plate, both boards, the dice and your moves">To the battle</button></p>`;
       /* moving: one day leg a round on the card's pace (Law 8.4) */
       html += '<h3>The road</h3>';

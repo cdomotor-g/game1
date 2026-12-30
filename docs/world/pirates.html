@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pirates Alongside, On Their Own</title>
+<link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="screens.css">
+<style>
+  /* The meeting with pirates (docs/js/boarding.js) with no world behind it: the real rules hail your ship, and every button works.
+     Nothing is kept, so your own game is not touched, and it plays whether or not the switch in components.json (world.pirates.live) is on.
+     ?ship=gullwing picks the ship you sail (merchantman: a passage on somebody else's), &strength=9 how well you fight, &look=brass, table or pop,
+     &sizes=390x844,1280x800 shows it on several screens at once. */
+  html, body { margin: 0; min-height: 100%; }
+  body.wall { background: #e9e2d2; padding: 14px; box-sizing: border-box; }
+  .screens { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; padding: 6px; }
+  .screens iframe { border: 0; border-radius: 26px; box-shadow: 0 0 0 6px #1a1714; display: block; }
+  #again { min-height: 100vh; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; align-content: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+  #again p { flex-basis: 100%; text-align: center; margin: 0 0 6px; font: 17px/1.4 Georgia, serif; color: #f3ead6; }
+  #boarding .bd-night { position: absolute; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<script>
+  /* a store that lasts as long as this page, so a look here never writes into the game you play */
+  { const kept = {}; Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => { kept[k] = String(v); }, removeItem: (k) => { delete kept[k]; } } }); }
+</script>
+<script src="../js/worldlooks.js"></script>
+<script src="../data/bundle.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/framing.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/tableevents.js"></script>
+<script src="../js/clock.js"></script>
+<script src="../js/table.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/battle.js"></script>
+<script src="../js/pirates.js"></script>
+<script src="../js/arcana.js"></script>
+<script src="../js/atlas.js"></script>
+<script src="../js/voyage.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/gltf-loader.js"></script>
+<script src="../js/bodyform.js"></script>
+<script src="../js/townlife.js"></script>
+<script src="../js/vehicleform.js"></script>
+<script src="../js/formchange.js"></script>
+<script src="../js/boarding.js"></script>
+<script>
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search), D = window.GameData, T = window.Table, V = window.Voyages;
+  if (q.get('sizes')) {
+    document.body.className = 'wall';
+    document.body.innerHTML = '<div class="screens"></div>';
+    const sizes = q.get('sizes'); q.delete('sizes');
+    for (const s of sizes.split(',')) { const f = document.createElement('iframe'), [w, h] = s.split('x'); f.width = w; f.height = h; f.title = s; f.src = `pirates.html?${q}`; document.querySelector('.screens').appendChild(f); }
+    return;
+  }
+  document.documentElement.style.background = document.body.style.background = 'radial-gradient(120% 60% at 50% 20%, #6d8f98, #22343c)';
+  window.Looks.apply(q.get('look') || undefined);
+  const ships = Object.keys(D.raw.components.world.pirates.scene.decks).filter((id) => D.raw.vehicles.vehicles.some((v) => v.id === id));
+  let t = null;
+  /** A table with your hero two hexes out, a little coin and cargo aboard, and a black flag astern. */
+  function meet(ship) {
+    t = T.newTable({ seed: Number(q.get('seed')) || Date.now() % 100000, heroes: true, pirates: true, seats: [{ peopleId: 'human', name: 'You', place: 'vale' }] });
+    const h = t.seats[0].hero, card = D.raw.vehicles.vehicles.find((v) => v.id === ship), goods = D.commodities.filter((c) => c.baseValue > 0).slice(0, 2);
+    h.ship = card ? { id: card.id, name: card.name, cardCode: card.cardCode, hull: card.hull, hullBox: card.hull, pace: card.start.pace, cargoKg: card.cargoCapacity, quirk: '', hold: { [goods[0].id]: 6, [goods[1].id]: 4 }, lies: null }
+      : { passage: true, id: null, name: 'a merchantman', cardCode: null, hull: null, hullBox: null, pace: 6, cargoKg: 0, quirk: '', hold: {}, lies: null };
+    const from = V.destOf('vale'), far = V.destinations(from).find((d) => d.rounds >= 6), p = V.plan(from, far);
+    h.sea = { from: { kind: from.kind, id: from.id, name: from.name }, to: { kind: far.kind, id: far.id, name: far.name }, hexes: p.hexes, steps: p.steps, next: 2, made: p.steps[0] + p.steps[1], spent: p.steps[0] + p.steps[1], at: p.hexes[2], rounds: p.rounds, cost: p.cost, set: t.round };
+    h.at = null; h.purse = 120; if (q.get('strength')) h.strength = Number(q.get('strength'));
+    window.Pirates.sight(t, 0); screen.render(); screen.open(); night.style.display = '';
+  }
+  const act = (a) => { const r = T.act(t, 0, a); return r; };
+  const screen = window.Boarding.mount(D, { table: () => t, me: () => 0, act, onClose: () => { night.style.display = 'none'; } });
+  /* one exchange a day (Law 12.2.1): here the next day is a button, where the game has a night between */
+  const night = document.createElement('button'); night.className = 'bd-night'; night.textContent = 'Next day';
+  night.onclick = () => { const h = t.seats[0].hero; if (h.battle) { t.round += 1; h.battle.last = null; } screen.render(); }; screen.el.appendChild(night);
+  const list = document.createElement('div'); list.id = 'again'; list.innerHTML = '<p>Pirates astern. Which ship are you sailing?</p>';
+  for (const id of [...ships, 'merchantman']) { const b = document.createElement('button'), v = D.raw.vehicles.vehicles.find((x) => x.id === id); b.textContent = v ? v.name : 'A passage on a merchantman'; b.onclick = () => meet(id); list.appendChild(b); }
+  document.body.appendChild(list);
+  if (q.get('ship')) meet(q.get('ship'));
+})();
+</script>
+</body>
+</html>

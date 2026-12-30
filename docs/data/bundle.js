@@ -418,6 +418,11 @@ window.GAME_DATA = {
         "summary": "A dog of your own (P-124, Law 14): the two coats a pup comes in, what its bark adds to a running pace and what it adds to a catch at home, how it keeps to your side in the 3D world, and its words."
       },
       {
+        "key": "pirates",
+        "file": "pirates.json",
+        "summary": "Pirates met at sea, played (P-07, P-57 and P-72, PROPOSED and switched off - no chapter prints them yet): what the crew stands at, the share they ask of the goods and the coin aboard, what running costs, whose ship comes, and the words. Nothing multiplies but the toll's share and the slowed leg."
+      },
+      {
         "key": "labyrinth",
         "file": "labyrinth.json",
         "summary": "The Labyrinth (draft rule P-120, PROPOSED - no chapter prints it yet, but every new 3D game has it): the deck of room pieces, how they are dealt afresh from each game's seed so that the way to the round chamber winds, and what may stand in a room. Nothing multiplies."
@@ -38167,6 +38172,178 @@ window.GAME_DATA = {
         "live": true,
         "$note": "P-124, Law 14: a dog of your own, given free by your town, that walks with your hero, barks before a monster is on you and helps with a catch at home. data/pet.json is its words and numbers, docs/js/pet.js plays it. `live` sets every new game on the 3D page with it, and a kept game may take a pup too when it is carried on (the designer, 31 Dec 2026); ?dog=off starts or carries on a game without it."
       },
+      "pirates": {
+        "live": false,
+        "$note": "PROPOSED and switched off (P-07, P-57, P-72; the designer's boarding fights, 31 Dec 2026): pirates who hail a hero's ship at sea and must be fought, paid or run from, with the chase, the ships alongside and the sword fight on deck in 3D (docs/js/pirates.js, docs/js/boarding.js; data/pirates.json). `live` true sets every new game on the 3D page with them; ?pirates=on starts one with them while it is off. A game kept from before plays on as it was. docs/world/pirates.html shows the meeting without a game. `scene` is what boarding.js draws, metres and degrees in a ship's own frame (+z her bow): `decks` says where on each ship's deck two people have room to fight (`duel` x, z) what is left off her model for it (`hide`) and which sails come down for it (`lower`); `rail` and `gate` where the pirates stand along their own rail and where they jump from; `fight` how far apart two swords meet and how long after one blow starts the other answers, measured off the moves (tools/moves).",
+        "scene": {
+          "sky": "#C3D0D1",
+          "sea": "#3F6A70",
+          "seaFar": "#6F9095",
+          "foam": "#E9EEE6",
+          "over": "#E8F0F2",
+          "under": "#8C8474",
+          "sunTint": "#FFF3DC",
+          "hemi": 0.72,
+          "sun": 1.05,
+          "sunAt": [
+            9,
+            15,
+            7
+          ],
+          "fog": [
+            45,
+            125
+          ],
+          "goods": [
+            "#8A6A42",
+            "#6E5236",
+            "#A98F5F"
+          ],
+          "waves": {
+            "wideM": 200,
+            "cells": 84,
+            "of": [
+              [
+                0.11,
+                0.35,
+                0.22,
+                0.9
+              ],
+              [
+                0.07,
+                -0.21,
+                0.55,
+                1.3
+              ],
+              [
+                0.035,
+                0.9,
+                0.7,
+                1.9
+              ]
+            ]
+          },
+          "bob": {
+            "rollDeg": 1.3,
+            "rollW": 0.8,
+            "nodDeg": 0.7,
+            "nodW": 1.05
+          },
+          "fov": 40,
+          "wideAt": 1.35,
+          "cameraRate": 2.6,
+          "gapM": 0.6,
+          "deckY": [
+            0.35,
+            2.7
+          ],
+          "headroomM": 1.9,
+          "bumpDeg": 1.6,
+          "leapM": 0.8,
+          "walkMps": 1.5,
+          "sharp": 2,
+          "merchant": "saltreach-pride",
+          "chase": {
+            "x": -7.2,
+            "fromM": 78,
+            "holdM": 24,
+            "s": 7,
+            "speed": 5
+          },
+          "closeS": 4.6,
+          "gate": [
+            1.35,
+            -0.6
+          ],
+          "rail": [
+            1,
+            -2.1,
+            1.75,
+            -2.9,
+            3,
+            -3.7,
+            3.8,
+            -6.6
+          ],
+          "railM": 1.45,
+          "fight": {
+            "lungeM": 1.97,
+            "stepM": 0.3,
+            "stepS": 0.5,
+            "parryS": 0.24,
+            "hitS": 0.36,
+            "beatenS": 0.42,
+            "kneelS": 0.55,
+            "fadeS": 0.1,
+            "backS": 0.22
+          },
+          "decks": {
+            "any": {
+              "duel": [
+                -1,
+                -1
+              ]
+            },
+            "saltreach-pride": {
+              "duel": [
+                -1,
+                -3
+              ],
+              "hide": [
+                "cargo",
+                "hoist-crate"
+              ]
+            },
+            "carrion-queen": {
+              "duel": [
+                -1,
+                2.4
+              ],
+              "hide": [
+                "cargo"
+              ]
+            },
+            "gullwing": {
+              "duel": [
+                -0.6,
+                -5
+              ],
+              "hide": [
+                "cargo"
+              ],
+              "lower": [
+                "sail-main",
+                "staysail"
+              ]
+            },
+            "ember-coast-trader": {
+              "duel": [
+                -0.6,
+                -2.9
+              ],
+              "hide": [
+                "cargo",
+                "washing",
+                "goat"
+              ]
+            },
+            "red-lantern": {
+              "duel": [
+                -1,
+                1.3
+              ],
+              "hide": [
+                "cargo"
+              ]
+            },
+            "black-sail-ship": {
+              "hide": [
+                "sail-white"
+              ]
+            }
+          }
+        }
+      },
       "medals": {
         "live": true,
         "$note": "PROPOSED (P-126): medals to earn, a case to keep them in and a file to 3D print each. data/medals.json is the list and its words, docs/js/medals.js reads the game, keeps what is earned on this device and draws the pop-up and the case. For show only: it never makes a move or touches a score. Live on the designer's word (30 Dec 2026, 'Put them live'). ?medals=off hides it on one screen; set `live` to false and the page is as it was."
@@ -73393,6 +73570,106 @@ window.GAME_DATA = {
       "hasOne": "One dog each, and you have {dog}.",
       "noName": "Give your dog a name.",
       "noCoat": "Choose its coat: {coats}."
+    }
+  },
+  "pirates": {
+    "$comment": "Pirates met at sea (Law 11.2.10), played: draft rules P-07 (what they stand at), P-57 (the toll falls on goods and coin alike, and running costs half the next leg) and P-72 (a fight at sea is fought from the deck, and the hull takes the wounds first). PROPOSED and switched off: components.json world.pirates.live, ?pirates=on tries it. A table set without it passes pirates by, as before. docs/js/pirates.js plays the rules, docs/js/boarding.js draws the meeting, and docs/world/pirates.html shows it without a game. `foe` is P-07's five numbers; `toll` is the share of what the hero carries aboard; `run.paceNextRound` multiplies the next leg. `vessels` are read in order: the first whose ship card no player owns is the one that comes.",
+    "version": 1,
+    "proposals": [
+      "P-07",
+      "P-57",
+      "P-72"
+    ],
+    "foe": {
+      "name": "pirate crew",
+      "health": 8,
+      "strength": 3,
+      "armour": 1,
+      "pace": 5
+    },
+    "toll": 0.3,
+    "tollOf": [
+      "goods",
+      "coin"
+    ],
+    "run": {
+      "paceNextRound": 0.5
+    },
+    "vessels": [
+      {
+        "id": "carrion-queen",
+        "card": "carrion-queen",
+        "name": "the Carrion Queen",
+        "hero": "carrion-queen"
+      },
+      {
+        "id": "black-sail",
+        "card": null,
+        "name": "a black-sailed raider",
+        "hero": "black-sail-ship"
+      }
+    ],
+    "crew": [
+      "lookout",
+      "powder",
+      "gunner",
+      "cutthroat",
+      "old",
+      "boarder",
+      "mate",
+      "captain"
+    ],
+    "$crewNote": "The eight pirates in the order they fall, one for each health the crew loses (`foe.health` is as many), the captain last. Each is personModel's extra-pirate-<name>.",
+    "words": {
+      "sight": "A black flag astern: {vessel} is running {ship} down, and will be alongside by nightfall. Fight, pay or run.",
+      "ask": "{vessel} wants 30% of all you carry aboard.",
+      "head": "Pirates!",
+      "chase": "She is coming up fast. What will you do?",
+      "unanswered": "Leave it, and at nightfall {hero} will {answer}.",
+      "fight": "Fight",
+      "fightCost": "Eight of them, strength {strength} and armour {armour}. Your hull takes the blows; at 0 she sinks.",
+      "fightCostYou": "Eight of them, strength {strength} and armour {armour}. The ship is not yours, so you take the blows.",
+      "pay": "Pay",
+      "payCost": "They take {toll}, and go.",
+      "payNothing": "You carry nothing they want. They let you by.",
+      "run": "Run",
+      "runCost": "You get away. The next leg goes at half pace.",
+      "fought": "{hero} will not pay. {vessel} comes alongside, and the pirates jump the rail.",
+      "paid": "{vessel} comes alongside and takes {toll}, then lets {ship} go.",
+      "paidNothing": "The pirates find nothing aboard worth taking, and let {ship} go.",
+      "ran": "{ship} runs before {vessel} and gets clear. The next leg goes at half pace.",
+      "slow": "Run off her course by pirates, {ship} makes half her way tonight.",
+      "beaten": "The last of them goes down, and {vessel} sheers off.",
+      "away": "You break off, and {ship} outsails them.",
+      "sunk": "Your ship is lost under you.",
+      "notNow": "No pirates are asking.",
+      "close": "Back to the world",
+      "crew": "Pirates standing",
+      "hull": "Your hull",
+      "health": "Your health",
+      "yours": "You",
+      "theirs": "They",
+      "oneBeaten": "One of them is beaten.",
+      "manyBeaten": "{n} of them are beaten.",
+      "hurtHull": "A blow gets past your guard, and your hull takes {n}.",
+      "hurtYou": "A blow gets past your guard: you take {n}.",
+      "even": "Blade on blade: nobody is hurt.",
+      "turned": "Your magic turns the blow: nobody is hurt.",
+      "sum": "strength {strength}, gear {gear}, dice {dice}",
+      "nightly": "One exchange a day. Leave it, and it goes on at nightfall.",
+      "fightOn": "Fight on",
+      "breakOff": "Break off",
+      "skip": "Skip",
+      "answer": "Answer them",
+      "won": "The pirates are beaten off.",
+      "wonBounty": "Beating them is worth {n} renown.",
+      "gotAway": "You got away.",
+      "lost": "Carried off the sea.",
+      "downHead": "{hero} is down.",
+      "down": "The pirates go, and leave {hero} where the last blow landed.",
+      "leftHead": "The fight is broken off.",
+      "left": "The pirates are gone.",
+      "paidHead": "They have what they came for."
     }
   },
   "labyrinth": {

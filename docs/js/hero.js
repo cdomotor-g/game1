@@ -292,6 +292,8 @@
     if (h.party && global.Campaigns) { const c = global.Campaigns.heroAct(t, i, a); if (c !== undefined) return c; }
     const m = global.Arcana ? global.Arcana.act(t, i, a, gap) : undefined;
     if (m !== undefined) return m;
+    /* Hailed by pirates (docs/js/pirates.js, P-57): fight, pay or run, before a battle is looked for. */
+    if (t.pirates && global.Pirates) { const p = global.Pirates.act(t, i, a, gap); if (p !== undefined) return p; }
     /* A battle (docs/js/battle.js, Law 12): while one stands the hero fights, flees or befriends, and nothing else. */
     const b = global.Battles ? global.Battles.act(t, i, a, gap) : undefined;
     if (b !== undefined) return b;

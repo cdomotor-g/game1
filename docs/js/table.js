@@ -164,6 +164,8 @@
     if (o.labyrinth) t.labyrinth = true;
     /* The Minotaur at home in its round chamber (P-125; Law 15.1.7C; docs/js/hero.js mazeView): only a table set with him, so a game kept before him replays as it was. */
     if (o.labyrinth && o.minotaur) t.minotaur = true;
+    /* Pirates who hail a ship at sea (docs/js/pirates.js; P-07, P-57, P-72, proposed): a table set without them passes them by, so a game kept before them replays as it was. */
+    if (o.pirates) t.pirates = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     /* How many character cards there were to deal from (characters.json $heroDeckNote): a game kept before it says nothing, and is dealt off the older deck. */

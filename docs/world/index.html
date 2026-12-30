@@ -106,6 +106,7 @@
 <script src="../js/easy.js"></script>
 <script src="../js/hero.js"></script>
 <script src="../js/battle.js"></script>
+<script src="../js/pirates.js"></script>
 <script src="../js/arcana.js"></script>
 <script src="../js/bots.js"></script>
 <script src="../js/worldgame.js"></script>
@@ -176,6 +177,7 @@
 <script src="../js/herocard.js"></script>
 <script src="../js/atlassheet.js"></script>
 <script src="../js/battlescene.js"></script>
+<script src="../js/boarding.js"></script>
 <script src="../js/storyscreen.js"></script>
 <script src="../js/questsheet.js"></script>
 <script src="../js/words.js"></script>
@@ -223,7 +225,9 @@
   /* ---- the Atlas (docs/js/atlassheet.js, ADVENTURE.md step 6): THE map as the game's board, your ship on it; every order a hero move through act() */
   const atlasSheet = AtlasSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), placeName, busy: () => dayOver || $('night').style.display === 'flex', onOpen: () => { hide(); heroCard.close(); }, onArrive: (id) => toast(`Your ship makes ${(Voyages.portOf(id) || {}).name || id}: the quay's market is open.`) });
   /* ---- a battle (docs/js/battlescene.js, ADVENTURE.md step 8): the monster's plate, both boards, the dice and the sum; every move a hero move through act() */
-  const battleScene = BattleScene.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); } });
+  const battleScene = BattleScene.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); }, elsewhere: () => boarding });
+  /* ---- pirates (docs/js/boarding.js, P-07, P-57, P-72): the chase, fight or pay or run, and the fight on your own deck, in 3D over the whole page; every button a hero move through act() */
+  const boarding = Boarding.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); battleScene.close(); } });
   /* ---- a campaign (docs/js/storyscreen.js, ADVENTURE.md step 10): each chapter card, what it asks, the party on the campaign's own board; every button a story move through act() */
   /* a story quest (Law 15.1, docs/js/quests.js) is the same screen on the story's own one-seat table, which is yours */
   const storyMine = () => !!(t && !t.campaign && t.quests && t.quests.story && !t.quests.story.given && t.quests.story.seat === me);
@@ -402,7 +406,7 @@
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
   /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off, and the Minotaur at home in it (P-125, world.labyrinth.minotaur.live, off; ?minotaur=on tries it). So does a dog of your own (P-124, world.pet.live), unless ?dog=off. The quest deck holds the card that shuts a monster in a cave (P-122). */
-  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), ...(window.Pet && Pet.on(D.raw.components.world.pet) ? { dogs: true } : {}), caveQuests: true, heroDeck: D.raw.characters.characters.length }; }
+  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), ...(window.Pet && Pet.on(D.raw.components.world.pet) ? { dogs: true } : {}), ...(window.Pirates && Pirates.on(D.raw.components.world.pirates) ? { pirates: true } : {}), caveQuests: true, heroDeck: D.raw.characters.characters.length }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
@@ -793,6 +797,7 @@
     boards.refresh();
     atlasSheet.render();
     battleScene.render();
+    boarding.render();
     storyScreen.render();
     questSheet.refresh();
     { const nw = !game.watch && questSheet.news(); if (nw) toast(nw); }
@@ -1814,7 +1819,7 @@
   setInterval(compassTick, (D.raw.components.world.compass || { updateMs: 150 }).updateMs);
 
   /* For a proof or a playtest driven from outside (tools, a headless browser): the same moves the buttons make. */
-  window.WorldPage = { rideAlong, rideSkip, rideAlongWhy, riding: () => riding, walkStart, walkCamp, walkWhy, walking: () => onFoot, story: () => storyScreen, battle: () => battleScene, atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
+  window.WorldPage = { rideAlong, rideSkip, rideAlongWhy, riding: () => riding, walkStart, walkCamp, walkWhy, walking: () => onFoot, story: () => storyScreen, battle: () => battleScene, boarding: () => boarding, atlas: () => atlasSheet, hero: () => heroCard, music: () => music, net: () => net, me: () => me, table: () => t, game: () => game, act, endDay, goAway, show, hide, finishBots, botsTick, tutorial: tut, talk, huntWhy: (id) => huntWhy(id), visit: (v) => visit(v), loose: () => loose(), catchWhy: (id, mode) => catchWhy(id, mode), lasso: (mode) => lasso(mode), dress: () => dress(), loseWounded: (w) => loseWounded(w) };
 
   /** The sky, and the same word on <body>, so a look can dress the dusk and the night. */
   function sky(p) { view.sky(p); document.body.dataset.sky = p; }
@@ -1989,7 +1994,7 @@
     if (cab && !e.ctrlKey && !e.metaKey && !e.altKey && cab.key(e, true)) { e.preventDefault(); return; }
     if (t && t.easy && !(e.target.closest && e.target.closest('button') && k === 'enter')) { if (e.ctrlKey || e.metaKey || e.altKey) return; if (k === 'escape' && menuOpen) menu(false); else if (riding || fishing) { if (riding && k === RAK().skipKey) rideSkip(); } else if (k === 'e' || k === 'enter') { if (!easy.isOpen()) use(); e.preventDefault(); } else if (!easy.key(k) && !easy.isOpen()) view.you.keys.add(k); return; }
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (questSheet.isOpen()) questSheet.close(); else if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (boards.isOpen()) boards.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
+    if (k === 'escape') { if (questSheet.isOpen()) questSheet.close(); else if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (boards.isOpen()) boards.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (boarding.isOpen()) boarding.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
     if (k === boards.key && t) { boards.toggle(); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }

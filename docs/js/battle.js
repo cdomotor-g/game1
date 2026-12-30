@@ -74,11 +74,11 @@
     const m = foe.card;
     const sc = D.raw.score.monster;
     return {
-      health: foe.health, healthBox: m ? m.health : null,
+      health: foe.health, healthBox: m ? m.health : foe.healthBox ?? null,
       strength: foe.strength, pace: foe.pace ?? null,
       mana: m && m.start ? m.start.mana || 0 : 0,
       armour: foe.armour || 0,
-      bounty: m ? (m.strength + m.health) * sc.per : sc.eventBeastPerStrength * (foe.strength || 0),
+      bounty: m || foe.healthBox ? ((m || foe).strength + (m ? m.health : foe.healthBox)) * sc.per : sc.eventBeastPerStrength * (foe.strength || 0),
       wounds: 0,
     };
   }
@@ -102,7 +102,7 @@
     h.battle = {
       monster: foe.card ? foe.card.id : null, name: foe.name, ...board,
       lair: lair ? lair.id : null, runBy: runner(t, i), site,
-      began: t.round, last: null, exchanges: 0, tried: null, ...(foe.shut ? { shut: true } : {}),
+      began: t.round, last: null, exchanges: 0, tried: null, ...(foe.shut ? { shut: true } : {}), ...(foe.crew ? { crew: foe.crew, vessel: foe.vessel, boat: h.ship ? h.ship.id : null } : {}),
     };
     const m = foe.card;
     say(town, t, `${h.name} and the ${foe.name} face each other: its board reads H${board.health ?? '-'} S${board.strength} A${board.armour} P${board.pace ?? '-'}, bounty ${board.bounty}, run by ${t.seats[h.battle.runBy].name || `seat ${h.battle.runBy + 1}`} (Law 11.3.1.3).`, 'bad');
@@ -186,7 +186,7 @@
    */
   function ended(t, i, how) {
     const h = t.seats[i].hero, b = h.battle;
-    h.fought = { monster: b.monster, name: b.name, how, round: t.round, exchanges: b.exchanges, bounty: b.bounty, wounds: b.wounds, health: b.health, healthBox: b.healthBox, roll: b.roll || null, site: b.site.kind };
+    h.fought = { monster: b.monster, name: b.name, how, round: t.round, exchanges: b.exchanges, bounty: b.bounty, wounds: b.wounds, health: b.health, healthBox: b.healthBox, roll: b.roll || null, site: b.site.kind, ...(b.crew ? { crew: b.crew, vessel: b.vessel, began: b.began, boat: b.boat } : {}) };
   }
 
   const inMaze = (b) => b.site.kind === 'maze';
@@ -204,7 +204,8 @@
     ended(t, i, how);
     h.battle = null;
     if (inMaze(b) && how === 'fled') say(s.town, t, mazeWord('run', h), 'bad');
-    say(s.town, t, `${text}${b.health !== null ? `; its board is cleared and it heals to ${fullHealth(b)}` : ''}.`, 'bad');
+    /* pirates (P-07, docs/js/pirates.js) are a crew and not a beast: they lie on no hex, and are gone when the fight is */
+    say(s.town, t, `${text}${b.crew ? '' : b.health !== null ? `; its board is cleared and it heals to ${fullHealth(b)}` : ''}.`, 'bad');
     return true;
   }
 
@@ -235,7 +236,7 @@
     if (inMaze(b)) say(town, t, mazeWord('win', h), 'good');
     if (global.Quests) global.Quests.slain(t, i, b.monster, fell);
     h.battle = null;
-    E.addPoints(town, b.bounty, 'renown', `the ${b.name.replace(/^The /, '')} slain by ${h.name}`);
+    E.addPoints(town, b.bounty, 'renown', `the ${b.name.replace(/^The /, '')} ${b.crew ? 'beaten' : 'slain'} by ${h.name}`);
     let mana = '';
     if (m) {
       /* One kind of mana, whatever the monster's element (Law 13.1.1.3); what will not fit on the M track blows away tonight (13.1.1.2). */
@@ -244,7 +245,7 @@
       const top = Ar ? Ar.room(t, h) : h.box.mana;
       mana = got ? `; ${got} mana${h.mana > top ? `, and only ${top} can be held: the rest blows away tonight` : ''}` : '';
     }
-    return say(town, t, `${h.name} slays the ${b.name}: ${b.bounty} renown${mana}.`, 'good');
+    return say(town, t, `${h.name} ${b.crew ? 'beats' : 'slays'} the ${b.name}: ${b.bounty} renown${mana}.`, 'good');
   }
 
   /**
@@ -283,7 +284,7 @@
     const running = runningPace(t, i, gap);
     if (!E.canFlee(running, { pace: b.pace ?? 0 })) return bad(town, t, `${h.name} runs at ${running}, no faster than the ${b.name}'s ${b.pace ?? 0}, and may not run (Law 12.1.5.1).`);
     const site = b.site;
-    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away; the ${b.name} stays ${b.shut || inMaze(b) ? stands(b) : 'on its hex, a lair'}`, gap, 'fled');
+    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away${b.crew ? '' : `; the ${b.name} stays ${b.shut || inMaze(b) ? stands(b) : 'on its hex, a lair'}`}`, gap, 'fled');
     if (site.kind === 'sea') V().seaSite(t, i, gap).flee();
     else if (!site.cave && site.kind !== 'maze') H().flee(t, i);
     return true;
@@ -422,8 +423,8 @@
     };
     return {
       board: { health: b.health, healthBox: b.healthBox, strength: b.strength, armour: b.armour, pace: b.pace, mana: b.mana, bounty: b.bounty, wounds: b.wounds },
-      monster: m ? { id: m.id, name: m.name, cardCode: m.cardCode, element: m.element, plate: `monster-${m.id}`, gift: m.gift || '', special: m.special || '', unique: !!m.unique } : { id: null, name: b.name, plate: null },
-      name: b.name, runBy: runBy ? (runBy.name || `seat ${b.runBy + 1}`) : '', began: b.began, exchanges: b.exchanges, roll: b.roll || null, site: b.site.kind,
+      monster: m ? { id: m.id, name: m.name, cardCode: m.cardCode, element: m.element, plate: `monster-${m.id}`, gift: m.gift || '', special: m.special || '', unique: !!m.unique } : { id: null, name: b.name, plate: b.crew ? 'event-piracy' : null },
+      name: b.name, runBy: runBy ? (runBy.name || `seat ${b.runBy + 1}`) : '', began: b.began, exchanges: b.exchanges, roll: b.roll || null, site: b.site.kind, ...(b.crew ? { crew: b.crew, vessel: b.vessel } : {}),
       running, fought, offered,
       gift: gift ? gift.map((x) => ({ id: x.id, qty: x.qty, name: D.name('commodity', x.id) })) : null,
       befriendNeed: R.charisma.befriend.threshold, beatBy: options().thrall.beatBy,

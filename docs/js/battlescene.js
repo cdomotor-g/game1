@@ -189,7 +189,7 @@
     /** Called whenever the table may have moved (the page's hud): a new battle, a new roll or an ending opens the scene. */
     function render() {
       const h = hero();
-      if (!h) { if (isOpen) close(); return; }
+      if (!h || aside()) { if (isOpen) close(); return; }
       const k = key(h);
       /* the first look at the table: a battle standing opens the scene, an old ending does not */
       if (!primed) { primed = true; if (!h.battle) seen = k; }
@@ -200,7 +200,9 @@
     }
 
     function close() { isOpen = false; sheet.style.display = 'none'; }
-    function open() { const h = hero(); if (!h || (!h.battle && !h.fought)) return; if (ctx.onOpen) ctx.onOpen(); isOpen = true; sheet.style.display = 'block'; draw(); }
+    /** A crew that boards you at sea has a scene of its own (docs/js/boarding.js), which this one leaves it to. */
+    const aside = () => { const o = ctx.elsewhere && ctx.elsewhere(); return o && o.handles() ? o : null; };
+    function open() { const h = hero(), o = aside(); if (o) return o.open(); if (!h || (!h.battle && !h.fought)) return; if (ctx.onOpen) ctx.onOpen(); isOpen = true; sheet.style.display = 'block'; draw(); }
     function toggle() { if (isOpen) close(); else open(); }
 
     return { render, open, close, toggle, isOpen: () => isOpen, el: sheet, inBattle: () => { const h = hero(); return !!(h && h.battle); } };

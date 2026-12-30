@@ -380,6 +380,9 @@
       h.purse -= paid;
       if (paid < up) gap(i, 'voyage-upkeep', `${h.ship.name}'s upkeep is ${up}${sym()} a round (Law 9.7.3) and the purse held ${paid}${sym()}; Book I does not say what an unpaid crew does, so she sails on (R-137).`);
     }
+    /* Pirates who hailed her and were not answered by day get the hero's standing answer (docs/js/pirates.js). */
+    if (h.hail && global.Pirates) global.Pirates.night(t, i, gap);
+    if (!h.sea) return;
     /* A ship whose hero is in a battle lies where it is fought (docs/js/battle.js): she makes no way until it is over. */
     if (h.battle) return say(town, t, `${h.ship.name} lies to while ${h.name} fights the ${h.battle.name}, and makes no way tonight.`, 'bad');
     const stop = TE.stoppedBy(t, 'ship', seaRoute(code));
@@ -391,7 +394,7 @@
     const pace = TE.paceTonight(t, 'ship', seaRoute(code), i) + (global.Arcana ? global.Arcana.seaBoost(t, h) : 0);
     /* Within reach of the town's own lit lighthouse she sails on through the night: twice the way (Law 8, Night legs). */
     const lit = nearLight(t, i, v.at);
-    v.made += at.moves * pace * (lit ? 2 : 1);
+    v.made += at.moves * pace * (lit ? 2 : 1) * (v.slowed && global.Pirates ? global.Pirates.pace(t, i) : 1);
     if (lit) say(town, t, `The lighthouse is lit: ${h.ship.name} sails on through the night.`, 'good');
     const start = v.next;
     while (v.next < v.steps.length && v.spent + v.steps[v.next] <= v.made + 1e-9) { v.spent += v.steps[v.next]; v.next += 1; }
@@ -482,6 +485,9 @@
         if (t.quests && global.Quests) return global.Quests.omen(t, i);
         gap(i, 'hero-omen', 'An omen draws the top of the quest deck (Law 11.2.8), and the table deals no quest deck yet (ADVENTURE.md step 9): the card goes to the bottom unseen.');
         return true;
+      /* A black flag (P-07, P-57, P-72, proposed): only at a table set with pirates. */
+      case 'pirates': if (t.pirates && global.Pirates) return global.Pirates.sight(t, i);
+      /* falls through: at a table without them they are passed by */
       default:
         gap(i, `hero-${result}`, `${Hr.resultOf(result).name}: Law ${({ hazard: '11.2.9', pirates: '11.2.10', flotsam: '11.2.11' })[result] || '11.2'} prints its numbers only in words, which the twin cannot read, so ${h.ship.name} passes it by (R-123).`);
         return true;
