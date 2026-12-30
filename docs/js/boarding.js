@@ -106,7 +106,7 @@
     const spot = { x: -apart, z: lane[1] - K.gate[1] };   // where she lies when she is alongside: her gate abreast of the fight
 
     /* ---------------------------------------------------------- the people and their moves */
-    let moves = null; { const got = want(); new THREE.GLTFLoader().load(`${base}models/moves/boarding.glb`, (g) => { const m = g.scene.getObjectByName('moves'), by = {}; for (const c of g.animations) by[c.name] = c; moves = { by, hipY: m.userData.hipY, hilts: m.userData.hilts, cutlass: m.getObjectByName('cutlass'), sword: m.getObjectByName('sword') }; got(); }); }
+    let moves = null; { const got = want(); new THREE.GLTFLoader().load(`${base}models/moves/boarding.glb`, (g) => { const m = g.scene.getObjectByName('moves'), by = {}; for (const c of g.animations) by[c.name] = c; moves = { by, hipY: m.userData.hipY, hilts: m.userData.hilts, cutlass: m.getObjectByName('cutlass'), sword: m.getObjectByName('sword'), hook: m.getObjectByName('hook'), coil: m.getObjectByName('coil'), thrown: m.userData.thrown, hewn: m.userData.hewn, shank: m.userData.shank }; got(); }); }
 
     /** Cloth that would hang through the boards when somebody kneels lies on them instead: what is under the deck is laid just over it. One small push in the vertex shader, on this one person's own copy of the cloth. */
     function drape(mat, U) {
@@ -134,7 +134,7 @@
       for (const [name, c] of Object.entries(moves.by)) {
         if (!name.startsWith(`${set}|`)) continue; const own = c.clone(); own.tracks = own.tracks.filter((t) => B[t.name.split('.')[0]]);
         for (const t of own.tracks) if (t.name === 'pelvis.position') t.values = t.values.map((v) => v * k);
-        const act = a.hero.mixer.clipAction(own), n = name.split('|')[1]; if (n !== 'guard') { act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; } a.acts[n] = act;
+        const act = a.hero.mixer.clipAction(own), n = name.split('|')[1]; if (!['guard', 'swing', 'haul'].includes(n)) { act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; } a.acts[n] = act;
       }
       for (const n of ['idle', 'walk', 'run']) if (a.hero.act[n]) a.acts[n] = a.hero.act[n];
       const cuts = moves.hilts[a.model] || [];
@@ -170,8 +170,82 @@
       for (const a of [hero, ...crew]) dress(a);
       line(); crew.forEach((a, i) => { const p = places[i % places.length]; stand(a, theirs, p.x, p.z, 90 + (i % 3 - 1) * 14); a.pivot.visible = true; });
       stand(hero, mine, lane[0], lane[1] - F.lungeM / 2, 180); hero.pivot.visible = true; arm(hero, false);
-      sails(theirs, true); sails(mine, false); pick(); chaseFrom(0); step(0);
+      sails(theirs, true); sails(mine, false); pick(); rig(); chaseFrom(0); step(0);
     }
+
+    /* ---------------------------------------------------------- the grapnels: a hook, its line, and who has hold of it */
+    const G = K.hooks, PALM = V3(-0.03, 0.088, 0.006), UP = V3(0, 1, 0), hooks = [], tv = V3(0, 0, 0), tu = V3(0, 0, 0), tw = V3(0, 0, 0);
+    /** A laid line drawn through points in the world: `set([[point, sag of the piece after it], ...])`. */
+    function cord() {
+      const n = 26, m = 6, g = new THREE.BufferGeometry(), P1 = new Float32Array(n * m * 3), N1 = new Float32Array(n * m * 3), C1 = new Float32Array(n * m * 3), idx = [], a1 = hue(G.line), b1 = hue(G.lineDark), pts = Array.from({ length: n }, () => V3(0, 0, 0));
+      for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const c = (i + k) % 3 ? a1 : b1; C1.set([c.r, c.g, c.b], (i * m + k) * 3); if (i < n - 1) { const l = (k + 1) % m, q = i * m; idx.push(q + k, q + l, q + m + l, q + k, q + m + l, q + m + k); } }
+      for (const [k, A] of [['position', P1], ['normal', N1], ['color', C1]]) g.setAttribute(k, new THREE.BufferAttribute(A, 3)); g.setIndex(idx);
+      const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, side: THREE.DoubleSide })); mesh.frustumCulled = false; mesh.castShadow = true; mesh.visible = false; mesh.name = 'line'; mesh.userData.own = true; scene.add(mesh);
+      return { mesh, set(way) {
+        const legs = way.length - 1; for (let i = 0; i < n; i++) { const f = i / (n - 1) * legs, j = Math.min(legs - 1, Math.floor(f)), k = f - j; pts[i].lerpVectors(way[j][0], way[j + 1][0], k).y -= (way[j][1] || 0) * 4 * k * (1 - k); }
+        for (let i = 0; i < n; i++) { tv.subVectors(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)]); if (tv.lengthSq() < 1e-10) tv.set(0, 1, 0); tv.normalize(); tu.set(0.31, 0.2, 0.93).addScaledVector(tv, -tu.dot(tv)).normalize(); tw.crossVectors(tv, tu);
+          for (let k = 0; k < m; k++) { const t = k / m * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), q = (i * m + k) * 3; for (let x = 0; x < 3; x++) { const o1 = c * tu.getComponent(x) + s * tw.getComponent(x); N1[q + x] = o1; P1[q + x] = pts[i].getComponent(x) + o1 * G.lineR; } } }
+        g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; mesh.visible = true;
+      } };
+    }
+    /** The top of a ship's rail at `z`, on her `side`: going out from the deck, the first thing that stands up at her edge, as high as it goes, and its inner and outer edges. */
+    function railAt(v, side, z) {
+      const y0 = deck(v, side * (v.B / 2 - 1), z), T = solid(v), base1 = y0 === null ? 1 : y0, tops = []; let rise = null;
+      for (let x = v.B / 2 - 0.95; x < v.B / 2 + 0.25 && (rise === null || x < rise + 0.3); x += 0.03) {
+        const px = side * x; let y = -9; for (let i = 0; i < T.length; i += 9) {
+          const ax = T[i], az = T[i + 2], bx = T[i + 3], bz = T[i + 5], cx = T[i + 6], cz = T[i + 8]; if ((ax < px && bx < px && cx < px) || (ax > px && bx > px && cx > px) || (az < z && bz < z && cz < z) || (az > z && bz > z && cz > z)) continue;
+          const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(d) < 1e-9) continue; const u = ((bz - cz) * (px - cx) + (cx - bx) * (z - cz)) / d, w = ((cz - az) * (px - cx) + (ax - cx) * (z - cz)) / d; if (u < 0 || w < 0 || u + w > 1) continue;
+          const h = u * T[i + 1] + w * T[i + 4] + (1 - u - w) * T[i + 7]; if (h > y && h < base1 + G.railUpM[1] && h > base1 + G.railUpM[0]) y = h;
+        }
+        if (y > -9) { if (rise === null) rise = x; tops.push([x, y]); } else if (rise !== null) break;
+      }
+      if (!tops.length) return null;
+      const y = Math.max(...tops.map((q) => q[1])), on = tops.filter((q) => q[1] > y - 0.05).map((q) => q[0]); return { x: side * Math.min(...on), out: side * Math.max(...on), y, z };
+    }
+    /** The rail about there: of a few looks along it, the one of middling height, so that a post, a cleat or a shroud is not taken for it. */
+    function rail1(v, side, z) { const all = [0, 0.14, -0.14, 0.27, -0.27, 0.4, -0.4, 0.6, -0.6].map((s) => railAt(v, side, z + s)).filter(Boolean).sort((p, q) => p.y - q.y); return all[(all.length - 1) >> 1] || null; }
+    /** Who throws, and what each hook will bite: the pirate at her rail nearest to each of `hooks.at`, and your rail straight across. */
+    function rig() {
+      const free = crew.map((a, i) => i); const dye = (c) => new THREE.MeshStandardMaterial({ vertexColors: true, metalness: c ? 0.3 : 0, roughness: c ? 0.78 : 0.96 }), iron = dye(1), hemp = dye(0);
+      for (const d of (K.decks[o.ship] || {}).hooks || G.at) {
+        const by = free.filter((i) => Math.abs(places[i].z + spot.z - lane[1]) > G.clearM).sort((p, q) => Math.abs(places[p].z + spot.z - lane[1] - d) - Math.abs(places[q].z + spot.z - lane[1] - d))[0]; if (by === undefined) continue; free.splice(free.indexOf(by), 1);
+        const z = places[by].z + spot.z; let bite = rail1(mine, -1, z), post = rail1(theirs, 1, places[by].z); if (!bite) continue; if (!post) post = { x: theirs.B / 2 - 0.1, out: theirs.B / 2, y: (deck(theirs, places[by].x, places[by].z) || 1) + 0.9, z: places[by].z };
+        const iron1 = moves.hook.clone(), coil1 = moves.coil.clone(); iron1.material = iron; coil1.material = hemp; iron1.castShadow = coil1.castShadow = true; iron1.name = 'hook'; iron1.visible = coil1.visible = false; scene.add(iron1); crew[by].bones.hand_l.add(coil1);
+        hooks.push({ by, a: crew[by], bite, post, iron: iron1, coil: coil1, line: cord(), end: cord(), how: 'away', t0: 0, spin: by * 1.3, p: V3(0, 0, 0), from: V3(0, 0, 0) });
+      }
+      hooks.sort((p, q) => p.bite.z - q.bite.z);
+    }
+    const inW = (v, p, dx = 0, dy = 0, dz = 0) => v.hull.localToWorld(V3(p.x + dx, p.y + dy, p.z + dz)), palm = (a, s) => a.bones[`hand_${s}`].localToWorld(PALM.clone());
+    /** The hook turned so its ring points along `to`, rolled so that one point is under it. */
+    function aim(h, to, roll = 0) { tv.copy(to).normalize(); tu.copy(UP).addScaledVector(tv, -tv.y); if (tu.lengthSq() < 1e-6) tu.set(1, 0, 0); tu.normalize(); tw.crossVectors(tu, tv); h.iron.matrixWorld.makeBasis(tw, tu, tv); h.iron.quaternion.setFromRotationMatrix(h.iron.matrixWorld); if (roll) h.iron.rotateZ(roll); }
+    const ringOf = (h) => { h.iron.updateMatrixWorld(true); return h.iron.localToWorld(V3(0, 0, moves.shank + 0.14)); }, hang = (h, how) => { h.how = how; h.t0 = now; };
+    /** Where every hook and line is this instant, from what is being done with it. */
+    function lines() {
+      for (const h of hooks) {
+        const a = h.a, t = now - h.t0, how = h.how; if (how === 'away') { h.iron.visible = h.coil.visible = h.line.mesh.visible = h.end.mesh.visible = false; continue; }
+        a.pivot.updateWorldMatrix(true, true); h.iron.visible = true; h.coil.visible = how === 'whirl' || how === 'fly'; h.end.mesh.visible = false;
+        if (how === 'whirl') {
+          const r = palm(a, 'r'), k = clamp(t / 0.35, 0, 1), w = h.spin + t * G.whirlRps * 2 * Math.PI, f = a.yaw * D2R, R = G.whirlR * k; h.p.set(r.x + R * Math.cos(w), r.y + 0.05 - (1 - k) * 0.35 + R * 0.34 * Math.sin(w - f), r.z - R * Math.sin(w));
+          aim(h, tv.subVectors(r, h.p)); h.iron.position.copy(h.p); h.line.set([[ringOf(h), 0], [r, 0.12], [palm(a, 'l'), 0]]); h.from.copy(h.p);
+        } else if (how === 'fly') {
+          const k = clamp(t / G.flyS, 0, 1), to = inW(mine, h.bite, G.overM, 0.12); h.p.lerpVectors(h.from, to, k); h.p.y += G.arcM * 4 * k * (1 - k); const l = palm(a, 'l'); aim(h, tv.subVectors(l, h.p), t * 9 * (1 - k)); h.iron.position.copy(h.p); h.line.set([[ringOf(h), 0.35 + 0.5 * k], [l, 0]]);
+        } else {
+          /* bitten: dragged back to the rail, its points down behind it, and held from their side: by hands, then made fast */
+          const k = how === 'drag' ? ease(clamp(t / G.biteS, 0, 1)) : 1, at1 = inW(mine, h.bite, mix(G.overM, G.insideM, k), mix(0.12, G.aboveM, k)); h.iron.position.copy(at1);
+          const post = inW(theirs, h.post, 0, 0.03), far1 = how === 'drag' || how === 'haul' ? palm(a, 'r') : post; aim(h, tv.subVectors(far1, at1)); const ring1 = ringOf(h);
+          if (how === 'drag') h.line.set([[ring1, mix(0.8, 0.05, k)], [palm(a, 'r'), 0], [palm(a, 'l'), 0]]);
+          else if (how === 'haul') { const l = palm(a, 'l'), r = palm(a, 'r'), near1 = tu.copy(l).distanceTo(ring1) < r.distanceTo(ring1), f = near1 ? l : r, b = near1 ? r : l; h.line.set([[ring1, 0.03], [f, 0], [b, 0], [V3(b.x - 0.12, b.y - 0.75, b.z + 0.1), 0]]); }
+          else if (how === 'fast') h.line.set([[ring1, 0.05 + 0.03 * Math.sin(now * 1.3 + h.by)], [post, 0]]);
+          else {
+            /* parted: `cut` on your rail, `cast` off from theirs; each end falls to hang from what still holds it */
+            const c = how === 'cut' ? G.stubM : 1, q = clamp(t / 0.55, 0, 1), e = q * q, m1 = h.at1, side = inW(mine, h.bite, h.bite.out - h.bite.x - 0.06, -(how === 'cut' ? 0.28 : 1.35)), lip = inW(mine, h.bite, h.bite.out - h.bite.x - 0.03, 0.04);
+            h.line.set([[ring1, 0], [lip, 0], [tw.copy(m1).lerp(side, e).clone(), 0]]); if (c < 1) h.end.set([[post, 0], [inW(theirs, h.post, 0.12, -0.1), 0], [tw.copy(m1).lerp(inW(theirs, h.post, 0.2, -1.5), e).clone(), 0]]);
+          }
+        }
+      }
+    }
+    /** The line parted, or let go: where it breaks is where its two ends start to fall from. */
+    function part(h, how) { if (h.how === 'away' || h.how === 'cut' || h.how === 'cast') return; const r = inW(mine, h.bite, G.insideM, G.aboveM), p = inW(theirs, h.post, 0, 0.03); h.at1 = r.lerp(p, how === 'cut' ? 0.4 : 0.98); hang(h, how); }
 
     /* ---------------------------------------------------------- the clock */
     let queue = [], order = 0;
@@ -188,6 +262,11 @@
       rail: () => { const y = D0(); return { at: [lane[0] + seat.x + 0.2, y + 2.4, lane[1] + seat.z + 1], to: [lane[0] - 2.2, y + 0.85, lane[1] - 0.2], near: seat.near }; },
       duel: () => { const y = D0(); return { at: [lane[0] + seat.x, y + 1.6, lane[1] + seat.z + Math.sin(now * 0.21) * 0.3], to: [lane[0] - 0.4, y + 0.9, lane[1]], near: seat.near }; },
     };
+
+    /** The hooks: `hooks` across your own rail to the pirates who whirl and throw them, `bite` along the rail as they come over it and the lines draw tight. */
+    const midZ = (k) => (hooks.length ? hooks.reduce((n, h) => n + h[k].z, 0) / hooks.length + (k === 'post' ? spot.z : 0) : lane[1] + 1);
+    SHOT.hooks = () => { const y = D0(), z = midZ('bite'); return { at: [-mine.B / 2 + 1.15, y + 2.1, z + 1.7], to: [-mine.B / 2 - G.offM, y + 1.15, z - 0.1], near: G.pastM }; };
+    SHOT.bite = () => { const y = D0(), z = hooks.length ? hooks[hooks.length - 1].bite.z : lane[1] + 3; return { at: [-mine.B / 2 + 1.7, y + 2.0, z + 2.3], to: [-mine.B / 2 - 0.5, y + 0.8, midZ('bite') - 0.4], near: 0.1 }; };
 
     /** Where to watch the fight from: the first seat on the starboard side that no mast, boom or rope stands in front of, or the one with the least. */
     function pick() {
@@ -230,7 +309,7 @@
         if (q.d === undefined) { queue.splice(queue.indexOf(q), 1); const real = now; now = q.t; q.fn(); now = real; } else q.live = true;
       }
       for (const q of queue.slice()) if (q.live) { const a = clamp((now - q.t) / q.d, 0, 1); q.fn(a); if (a >= 1) queue.splice(queue.indexOf(q), 1); }
-      wet(); pose(mine, dt); pose(theirs, dt); people(dt);
+      wet(); pose(mine, dt); pose(theirs, dt); people(dt); if (hooks.length) { scene.updateMatrixWorld(true); lines(); }
       sun.position.set(...K.sunAt).add(pv.set(lane[0], 0, lane[1])); sun.target.position.set(lane[0], 1, lane[1]);
       if (shot) { const s = shot(); const k = cut ? 1 : 1 - Math.exp(-dt * K.cameraRate); eye.lerp(pv.set(...s.at), k); look.lerp(nv.set(...s.to), k); cut = false; camera.position.copy(eye); camera.position.y += Math.sin(now * 0.9) * 0.03; camera.lookAt(look); const n = s.near || 0.1; if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } }
       scene.updateMatrixWorld(true);
@@ -244,23 +323,31 @@
     /** Everybody where the fight has them, nothing moving: a fight come back to. */
     function lie(gone) {
       queue = []; fallen = gone; foe = null; Object.assign(theirs.g.position, { x: spot.x, z: spot.z }); speed = 0.6; mine.way = theirs.way = 0; sails(mine, false); arm(hero, true); stand(hero, mine, lane[0], lane[1] - F.lungeM / 2, 0); play(hero, 'guard', { fade: 0 });
-      crew.forEach((a, i) => { const p = places[i % places.length]; stand(a, theirs, p.x, p.z, 90 + (i % 3 - 1) * 14); a.pivot.visible = i >= gone; arm(a, true); play(a, 'guard', { fade: 0 }); a.hero.mixer.update(a.seed); }); film(SHOT.rail, true);
+      crew.forEach((a, i) => { const p = places[i % places.length]; stand(a, theirs, p.x, p.z, 90 + (i % 3 - 1) * 14); a.pivot.visible = i >= gone; arm(a, true); play(a, 'guard', { fade: 0 }); a.hero.mixer.update(a.seed); }); for (const h of hooks) hang(h, 'fast'); film(SHOT.rail, true);
     }
+    /** She draws level a little way off, the hooks come over and bite, and she is hauled in till the hulls touch. Returns when. */
     function closeIn(t) {
-      glide(t, K.closeS * 0.62, theirs.g.position, { z: spot.z, x: spot.x - 2.6 }); glide(t + K.closeS * 0.62, K.closeS * 0.38, theirs.g.position, { x: spot.x });
-      over(t, K.closeS, (a) => { mine.way = theirs.way = 1 - a; speed = mix(K.chase.speed, 0.6, a); }); at(t + K.closeS * 0.45, () => sails(mine, false));
-      at(t + K.closeS, () => { mine.heel = -K.bumpDeg; glide(0, 0.9, mine, { heel: 0 }); }); at(t + K.closeS * 0.25, () => film(SHOT.wide)); return t + K.closeS;
+      glide(t, G.nearS, theirs.g.position, { z: spot.z, x: spot.x - G.offM }); over(t, G.nearS, (a) => { mine.way = theirs.way = 1 - a; speed = mix(K.chase.speed, 0.6, a); }); at(t + G.nearS * 0.6, () => sails(mine, false));
+      const go = t + G.nearS - 0.7, loose = go + G.whirlS; at(go, () => { film(SHOT.hooks, true); hero.yaw = -90; for (const h of hooks) { arm(h.a, false); h.a.yaw = 90; } });
+      hooks.forEach((h, n) => {
+        const t1 = loose + ((n * 2) % 3) * G.gapS; at(go, () => { play(h.a, 'swing', { fade: 0, rate: 0.94 + n * 0.05 }); hang(h, 'whirl'); }); at(t1, () => play(h.a, 'throw', { fade: 0.08 })); at(t1 + moves.thrown, () => hang(h, 'fly'));
+        at(t1 + moves.thrown + G.flyS, () => hang(h, 'drag')); at(t1 + moves.thrown + G.flyS + G.biteS, () => { hang(h, 'haul'); play(h.a, 'haul', { fade: 0.2, rate: 1 + n * 0.04 }); });
+      });
+      at(loose + moves.thrown + G.gapS + G.flyS * 0.45, () => film(SHOT.bite, true));
+      const pull = loose + 2 * G.gapS + moves.thrown + G.flyS + G.biteS + 0.15, x0 = spot.x - G.offM, down = pull + G.haulS;
+      over(pull, G.haulS, (a) => { const q = a * G.heaves, n = Math.min(G.heaves - 1, Math.floor(q)); theirs.g.position.x = mix(x0, spot.x, (n + ease(clamp((q - n) / 0.7, 0, 1))) / G.heaves); mine.heel = G.heelDeg * Math.sin(clamp(q - n, 0, 1) * Math.PI); });
+      at(down, () => { mine.heel = -K.bumpDeg; glide(0, 0.9, mine, { heel: 0 }); for (const h of hooks) { hang(h, 'fast'); arm(h.a, true); play(h.a, 'guard', { fade: 0.3 }); } }); return down;
     }
     /** She lays herself along your side, and you draw. */
-    function alongside(cb) { queue = []; const t = closeIn(0); at(t - 1.2, () => { arm(hero, true); hero.yaw = -90; play(hero, 'guard', { fade: 0.3 }); film(SHOT.rail); }); end(t + 0.6, cb); }
+    function alongside(cb) { queue = []; const t = closeIn(0); at(t - G.haulS, () => { arm(hero, true); play(hero, 'guard', { fade: 0.3 }); }); at(t - 0.2, () => film(SHOT.rail)); end(t + 0.6, cb); }
 
-    /** One of them walks to the gate in her rail, jumps to your deck, and turns to you. Returns when their guard is up. */
-    function over1(a, t, waits = false) {
+    /** One of them walks to the gate in her rail, jumps to your deck, and turns to you. Returns when their guard is up. `busy`: you have your back to them, and nobody looks round. */
+    function over1(a, t, waits = false, busy = false) {
       const g = { x: Math.min(K.gate[0], theirs.B / 2 - 0.45), z: K.gate[1] }, far = Math.hypot(a.at.x - g.x, a.at.z - g.z), walk = far / K.walkMps, land = { x: lane[0], z: lane[1] + F.lungeM / 2 }; let t1 = t;
       if (waits) t -= walk;   /* come to the gate while the one before was still fighting */
       if (far > 0.15) { const in1 = { x: g.x - 0.62, z: a.at.z }; at(t, () => { a.yaw = Math.atan2(g.x - in1.x, g.z - a.at.z) * 180 / Math.PI; play(a, a.acts.walk ? 'walk' : 'guard'); }); glide(t, walk, a.at, { x: g.x, z: g.z }); if (!waits) t1 += walk; }
       at(t1, () => { a.yaw = 90; play(a, 'board'); }); at(t1 + 0.4, () => leap(a, mine, land, 0)); const down = t1 + 0.96;
-      at(down + 0.12, () => { const d = hero.at.z < a.at.z ? 180 : 0; glide(0, 0.42, a, { yaw: d }); glide(0, 0.42, hero, { yaw: 0 }); }); at(t1 + 1.3, () => play(a, 'guard', { fade: F.backS })); at(t1 + 0.2, () => film(SHOT.duel)); return t1 + 1.6;
+      at(down + 0.12, () => { const d = hero.at.z < a.at.z ? 180 : 0; glide(0, 0.42, a, { yaw: d }); if (!busy) glide(0, 0.42, hero, { yaw: 0 }); }); at(t1 + 1.3, () => play(a, 'guard', { fade: F.backS })); if (!busy) at(t1 + 0.2, () => film(SHOT.duel)); return t1 + 1.6;
     }
     /** From one deck to another through the air, rising over both rails. */
     function leap(a, ship, to, t) {
@@ -301,9 +388,33 @@
       }
       end(t, cb);
     }
+    /**
+     * You turn from them to their ropes, and hew them through one after another. `roll` is the swing they get at you while your back
+     * is turned (null when your ship is the faster, and there is none); `free` whether you were always going to outrun them; `short` when that swing is the end of you or your ship, and only one rope is cut.
+     */
+    function sever(roll, free, short, cb) {
+      const mates = hooks.filter((h) => h.how === 'fast'), z0 = hero.at.z; let t = 0.35; at(0, () => { film(SHOT.bite, true); arm(hero, true); });
+      /* with nobody on your deck, the next of them jumps the rail for that swing while you are at the first rope */
+      let landed = 0; if (roll && !foe) { foe = crew[Math.min(fallen, crew.length - 1)]; landed = over1(foe, 0.1, true, true); } const by = foe;
+      /* the rope nearest first, so that he starts beside it, then along the rail */
+      const order1 = mates.slice().sort((p, q) => Math.abs(p.bite.z - z0) - Math.abs(q.bite.z - z0)); let here = { x: hero.at.x, z: hero.at.z };
+      const hewn = (h) => {
+        let x = h.bite.x + G.reachM; for (let k = 0; k < 6 && deck(mine, x, h.bite.z) === null; k++) x += 0.12; const to = { x, z: h.bite.z + G.besideM }, d = Math.hypot(to.x - here.x, to.z - here.z), go = Math.max(0.18, d / G.runMps);
+        if (d > 0.12) { const y = Math.atan2(to.x - here.x, to.z - here.z) / D2R; at(t, () => { hero.yaw = y; play(hero, d > 0.9 && hero.acts.run ? 'run' : 'advance', { fade: 0.1 }); }); glide(t, go, hero.at, to); t += go; }
+        at(t, () => { play(hero, 'hew', { fade: 0.1 }); glide(0, 0.16, hero, { yaw: -90 }); }); at(t + moves.hewn, () => part(h, 'cut')); t += moves.hewn + 0.34; here = to;
+      };
+      order1.forEach((h, n) => {
+        if (n && short) return; hewn(h); if (n) return; t = Math.max(t, landed);
+        if (by && roll) {   /* their one free swing */
+          at(t, () => { glide(0, 0.2, hero, { yaw: Math.atan2(by.at.x - hero.at.x, by.at.z - hero.at.z) / D2R }); by.yaw = Math.atan2(hero.at.x - by.at.x, hero.at.z - by.at.z) / D2R; play(by, 'cut'); }); const hurt = roll.wounded === 'you'; at(t + (hurt ? F.hitS : F.parryS), () => { play(hero, hurt ? 'hit' : 'parry'); if (hurt) { mine.heel = K.bumpDeg * 1.4; glide(0, 0.9, mine, { heel: 0 }); } });
+          t += 1.3; }
+        if (by && !short) { at(t, () => { glide(0, 0.3, by, { yaw: -90 }); play(by, 'board'); }); at(t + 0.4, () => leap(by, theirs, { x: Math.min(K.gate[0], theirs.B / 2 - 0.45) - 0.35, z: K.gate[1] - 0.2 }, 0)); at(t + 1.4, () => play(by, 'guard', { fade: 0.25 })); foe = null; t += 0.75; }
+      });
+      if (short) return end(t, cb); if (free) glide(t - 0.2, 3.2, theirs.g.position, { x: spot.x - 3.4 }); at(t, () => { play(hero, 'guard', { fade: 0.25 }); hero.yaw = -90; }); end(t + 0.5, cb);
+    }
     /** What they take, carried over the rail: a box or a sack for each `n`, up to five. */
     function pay(n, cb) {
-      queue = []; let t = closeIn(0) + 0.3; at(t - 1.6, () => { film(SHOT.rail); hero.yaw = -90; }); const k = clamp(n, 1, 5);
+      queue = []; let t = closeIn(0) + 0.3; at(t - 0.2, () => film(SHOT.rail)); const k = clamp(n, 1, 5);
       for (let i = 0; i < k; i++) {
         const w = 0.34 + (i % 2) * 0.08, b = new THREE.Mesh(i % 2 ? new THREE.BoxGeometry(w, w * 0.8, w) : new THREE.CylinderGeometry(w * 0.42, w * 0.46, w * 1.2, 12), new THREE.MeshStandardMaterial({ color: hue(K.goods[i % K.goods.length]), roughness: 0.9 })); b.castShadow = b.receiveShadow = true; b.name = 'goods'; b.userData.own = true;
         const z = lane[1] + 0.35 + i * 0.42, y = (deck(mine, lane[0] - 0.2, z) || 1) + 0.24, to = { x: spot.x + 0.7, z: spot.z + K.gate[1] + 0.2 + i * 0.42 }, y2 = (deck(theirs, 0.7, K.gate[1] + 0.2 + i * 0.42) || 1) + 0.24; b.position.set(lane[0] - 0.2, y, z); mine.hull.add(b);
@@ -312,14 +423,14 @@
       t += k * 0.55 + 0.9; at(t, () => sheer(0)); end(t + 2.6, cb);
     }
     /** She sheers off and drops astern. */
-    function sheer(t) { at(t, () => { film(SHOT.chase); sails(mine, true); }); over(t, 4, (a) => { theirs.way = mine.way = Math.max(mine.way, a); speed = mix(0.6, K.chase.speed, a); }); glide(t, 7, theirs.g.position, { x: spot.x - 24, z: spot.z - 34 }); }
+    function sheer(t) { at(t, () => { for (const h of hooks) part(h, 'cast'); }); over(t, 4, (a) => { theirs.way = mine.way = Math.max(mine.way, a); speed = mix(0.6, K.chase.speed, a); }); glide(t, 7, theirs.g.position, { x: spot.x - 24, z: spot.z - 34 }); at(t + 0.9, () => { film(SHOT.chase, true); sails(mine, true); for (const h of hooks) hang(h, 'away'); }); }
     function run(cb) { queue = []; sails(mine, true); film(SHOT.chase); glide(0, 7, theirs.g.position, { z: -K.fog[1] - 20, x: K.chase.x - 14 }); over(0, 2.5, (a) => { speed = mix(K.chase.speed, K.chase.speed * 1.7, a); mine.heel = -4 * a; }); end(4.2, cb); }
     /** How it ends: `slain` she sheers off, `fled` you do, `wrecked` your ship goes under, `down` you kneel and they go. */
     function leave(how, cb) {
       if (how === 'wrecked') { at(0, () => { film(SHOT.wide); hero.pivot.visible = false; if (foe) foe.pivot.visible = false; }); over(0.4, 6, (a) => { mine.sink = ease(a) * 5.2; mine.heel = ease(a) * 24; }); glide(1.5, 6, theirs.g.position, { x: spot.x - 16, z: spot.z + 6 }); return end(4.6, cb); }
-      if (how === 'down') at(0, () => play(hero, 'beaten')); else at(0.2, () => play(hero, how === 'fled' ? 'guard' : 'idle', { fade: 0.4 }));
+      if (how === 'down') at(0, () => play(hero, 'beaten')); else at(0.2, () => play(hero, how === 'cut' ? 'guard' : 'idle', { fade: 0.4 }));
       if (foe) home(foe, 0.3), foe = null; if (how === 'slain') at(0.4, () => arm(hero, false));
-      sheer(1.6); return end(5, cb);
+      const t = how === 'cut' ? 0 : 1.6; sheer(t); return end(t + 3.4, cb);
     }
     /** To the end of whatever is playing, and of what that sets off, at once. */
     let skipping = false;
@@ -333,7 +444,7 @@
       dead = true; queue = []; waiting = []; const mine1 = new Set([water, far.geometry, mine.foam.geometry, theirs.foam.geometry]); for (const a of [hero, ...crew]) if (a.drawn) mine1.add(a.drawn);
       scene.traverse((m) => { if (!m.isMesh) return; if (m.userData.own) mine1.add(m.geometry); for (const x of [].concat(m.material)) if (x && x.userData.drape) x.dispose(); }); for (const g of mine1) g.dispose(); sun.shadow.dispose && sun.shadow.dispose();
     }
-    const api = { scene, camera, step, size, skip, dispose, chase, alongside, lie, exchange, pay, run, leave, deck, mine, theirs, hero, crew, seat: () => seat, onFall: null, fallen: 0, busy: () => queue.length > 0, ready: (cb) => { if (left) waiting.push(cb); else cb(); }, isReady: () => !left, now: () => now };
+    const api = { scene, camera, step, size, skip, dispose, chase, alongside, lie, exchange, sever, pay, run, leave, hooks, deck, mine, theirs, hero, crew, seat: () => seat, onFall: null, fallen: 0, busy: () => queue.length > 0, ready: (cb) => { if (left) waiting.push(cb); else cb(); }, isReady: () => !left, now: () => now };
     return api;
   }
   const LAY = '0.03';   // metres off the boards, for cloth laid on them
@@ -412,6 +523,9 @@
       const fresh = m.b.exchanges > shown.n, gone = fresh ? before(m.b) : after(m.b);
       if (at === 'hail') { at = 'fight'; standing = C; return plays((done) => s.alongside(done)); }
       if (at === 'none' || (at === 'fight' && s.fallen !== gone)) { at = 'fight'; standing = C - gone; s.lie(gone); }
+      /* the ropes: their free swing, if they get one, and the cutting are one scene; the ending that follows only has to part the ships */
+      const cutting = m.kind === 'fought' && at === 'fight' && (m.b.how === 'cut' || (fresh && m.b.roll && m.b.roll.cut));
+      if (cutting) { const r = fresh && m.b.roll && m.b.roll.cut ? m.b.roll : null, how = m.b.how; at = 'over'; return plays((done) => s.sever(r, how === 'cut' && !r, how !== 'cut', () => { shown.n = m.b.exchanges; s.leave(how, done); })); }
       if (fresh && m.b.roll) return plays((done) => s.exchange(m.b.roll, C - after(m.b), () => { shown.n = m.b.exchanges; standing = C - after(m.b); done(); }));
       if (m.kind === 'fought' && at !== 'over') { at = 'over'; return plays((done) => s.leave(m.b.how, done)); }
       draw();
@@ -427,12 +541,12 @@
       const side = (who, x, total, colour) => `<div style="--bd-ink:${colour}">${esc(who)} <b>${total}</b><div style="margin:3px 0">${x.dice.map((d, k) => `<span class="bd-die${k >= x.kept ? ' dropped' : ''}">${d}</span>`).join('')}</div>${esc(word('sum', { strength: x.strength, gear: x.gear, dice: x.dice.slice(0, x.kept).reduce((a, d) => a + d, 0) }))}</div>`;
       return `<div class="bd-roll">${side(word('yours'), r.blue, r.yours, ink.blue)}${side(word('theirs'), r.red, r.theirs, ink.red)}</div>`;
     }
-    const verdict = (r) => (r.wounded === 'them' ? word(r.damage === 1 ? 'oneBeaten' : 'manyBeaten', { n: Math.min(r.damage, P().crew.length) }) : r.wounded === 'you' ? word(r.atSea && !r.passenger ? 'hurtHull' : 'hurtYou', { n: r.damage }) : word(r.turned ? 'turned' : 'even'));
+    const verdict = (r) => (r.cut ? (r.wounded === 'you' ? word(r.atSea && !r.passenger ? 'cutHurtHull' : 'cutHurtYou', { n: r.damage }) : word(r.turned ? 'turned' : 'cutUnhurt')) : r.wounded === 'them' ? word(r.damage === 1 ? 'oneBeaten' : 'manyBeaten', { n: Math.min(r.damage, P().crew.length) }) : r.wounded === 'you' ? word(r.atSea && !r.passenger ? 'hurtHull' : 'hurtYou', { n: r.damage }) : word(r.turned ? 'turned' : 'even'));
     const button = (id, label, cost, o = {}) => `<div><button class="${o.go ? 'go' : ''}" data-bd="${id}"${o.no ? ' disabled' : ''}>${esc(label)}</button>${cost ? `<div class="bd-cost">${esc(cost)}</div>` : ''}</div>`;
     function ending(m, h) {
       const o = { vessel: Pi.vesselOf(m.vessel).name, ship: (h.ship && h.ship.name) || 'your ship', hero: h.name };
       if (m.kind === 'hailed') return m.how === 'paid' ? [word('paidHead'), m.toll.goods.length || m.toll.coin ? word('paid', { ...o, toll: Pi.tollText(m.toll) }) : word('paidNothing', o)] : [word('gotAway'), word('ran', o)];
-      const how = m.b.how; return how === 'slain' ? [word('won'), `${word('beaten', o)} ${word('wonBounty', { n: m.b.bounty })}`] : how === 'fled' ? [word('gotAway'), word('away', o)] : how === 'wrecked' ? [word('lost'), word('sunk', o)] : how === 'down' ? [word('downHead', o), word('down', o)] : [word('leftHead'), word('left', o)];
+      const how = m.b.how; return how === 'slain' ? [word('won'), `${word('beaten', o)} ${word('wonBounty', { n: m.b.bounty })}`] : how === 'cut' ? [word('gotAway'), m.b.roll && m.b.roll.cut ? `${verdict(m.b.roll)} ${word('loosed', o)}` : word('loosedFree', o)] : how === 'wrecked' ? [word('lost'), word('sunk', o)] : how === 'down' ? [word('downHead', o), word('down', o)] : [word('leftHead'), word('left', o)];
     }
     function draw() {
       const h = hero(), m = now(h); if (!isOpen || !m) return; const foot = part('foot'), v = Pi.vesselOf(m.vessel); let html = '';
@@ -440,8 +554,8 @@
       if (m.kind === 'hail') {
         const q = Pi.view(table(), ctx.me()); if (!q) return; html = `<h2>${esc(word('head'))}</h2><p>${esc(q.ask)} ${esc(word('chase'))}</p><div class="bd-moves three">${button('fight', word('fight'), q.costs.fight, { go: true })}${button('pay', word('pay'), q.costs.pay)}${button('run', word('run'), q.costs.run)}</div><p class="key" style="margin:8px 0 0">${esc(q.unanswered)}</p>`;
       } else if (m.kind === 'fight') {
-        const x = global.Battles.view(table(), ctx.me()); if (!x) return; html = `${m.b.roll ? `<h2>${esc(verdict(m.b.roll))}</h2>${dice(m.b.roll)}` : `<h2>${esc(v.name)}</h2>`}<div class="bd-moves">${button('fight', word('fightOn'), x.can.fight ? '' : x.why.fight, { go: true, no: !x.can.fight })}${button('flee', word('breakOff'), x.can.flee ? '' : x.why.flee, { no: !x.can.flee })}</div><p class="key" style="margin:8px 0 0">${esc(word('nightly'))}</p>`;
-      } else { const [head, body] = ending(m, h); html = `<h2>${esc(head)}</h2><p>${esc(body)}</p>${m.b && m.b.roll ? dice(m.b.roll) : ''}<button class="go" data-bd="close">${esc(word('close'))}</button>`; }
+        const x = global.Battles.view(table(), ctx.me()); if (!x) return; html = `${m.b.roll ? `<h2>${esc(verdict(m.b.roll))}</h2>${dice(m.b.roll)}` : `<h2>${esc(v.name)}</h2>`}<div class="bd-moves">${button('fight', word('fightOn'), x.can.fight ? '' : x.why.fight, { go: true, no: !x.can.fight })}${button('cut', word('cut'), word(x.ropes.free ? 'cutFree' : 'cutCost', { ship: (h.ship && h.ship.name) || 'your ship' }))}</div><p class="key" style="margin:8px 0 0">${esc(word('nightly'))}</p>`;
+      } else { const [head, body] = ending(m, h); html = `<h2>${esc(head)}</h2><p>${esc(body)}</p>${m.b && m.b.roll && (m.b.how !== 'cut' || m.b.roll.cut) ? dice(m.b.roll) : ''}<button class="go" data-bd="close">${esc(word('close'))}</button>`; }
       foot.classList.toggle('quiet', busy); if (foot.innerHTML !== html) foot.innerHTML = html;
     }
     box.addEventListener('click', (e) => {

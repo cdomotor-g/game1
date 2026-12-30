@@ -1478,3 +1478,26 @@ A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
 **Played.** Built and **live** since 30 December 2026 on the designer's word, *"Put them live"* (`components.json world.medals.live`; `?medals=off` hides them on one screen). `tools/check-medals.mjs` earns every medal at its top metal through played moves, but for two things it is handed: the sights already found through the telescope, and word that the maze's heart was reached. It checks that a hungry night breaks the run, that two tabs do not lose each other's medals, that a spoilt case starts afresh, and that every print file is a closed solid with a flat back and nothing hanging over. Nobody has earned all of them in one long run of ordinary play, and nobody has printed one.
 
 **The data.** `data/medals.json`. The rule is `docs/js/medals.js`; the pictures are in `docs/world/medals/` and the print files in `docs/models/medals/`, both made by `tools/medals/` from one height map each.
+
+### P-127 · Cut the ropes: getting away from pirates once they are alongside — amends Laws 11.2.10 and 12.1.5.1 · proposed
+
+**The rule, as it would be printed.** Pirates who fight you hold your ship with grapnels, and nobody sails away from a ship they are tied to. While the fight lasts you may **cut the ropes**, on any day, whether or not that day's exchange has been fought.
+
+1. *It always works.* No roll is made to see whether the ropes part.
+2. *They get one free swing.* Your back is to them while you cut. Roll one exchange as usual, gear, armour and magic and all, but if you win it you wound nobody. If they win it your hull takes the wounds, as in P-72, or you take them yourself aboard a ship that is not yours.
+3. *Then you are clear.* If your ship is still afloat, and you are still standing, the fight is over. You win nothing and lose none of your cargo, and your next leg is sailed at half pace, exactly as if you had run (P-57).
+4. *A faster ship goes free.* If your ship's running pace (Law 12.1.5.1) beats the pirates' 5, there is no swing and no half pace. Today that is only the Gullwing, and only in deep water.
+
+**Why.** A fight at sea could be broken off for nothing between exchanges, which made the first day of every fight free to try. With hooks in the rail that also looks wrong. The price is not a new one: P-59 already says that anybody may run from a fight for one free exchange, and that whoever is faster goes free, and P-57 already sets half pace for running from pirates. So the only thing added is that both prices are paid, because you ran late.
+
+**What it changes.** Law 11.2.10 gains one sentence: *Once a fight with pirates has begun, a ship leaves it only by cutting the ropes.* Law 12.1.5.1 gains: *Aboard ship, against pirates, this is cutting the ropes (11.2.10).* Running before the fight begins, paying, and running from anything that is not a pirate crew stay as they are.
+
+**What the swing costs, worked out over every roll.** With no gear, a hero of strength 1 is hit 76 times in 100 and loses 4.4 on average when hit; strength 3, 56 in 100 and 3.5; strength 6, 24 in 100 and 2.5; strength 10, 3 in 100. Hulls run from 8 to 12, so a sound ship is seldom lost to it and a battered one can be.
+
+**The designer's.** That she comes alongside on grapnel hooks; that the crew are seen swinging, throwing and hauling them; and that the player can cut the ropes to get away. Chosen by Claude: that it always works, the free swing, the half pace after it, and that a faster ship goes free.
+
+**Not adopted.** Having to win a roll to cut free. A hero of strength 1 would have got clear 24 times in 100, which leaves a new player tied to a fight they cannot win. Cutting for nothing. A knife or an axe that has to be bought first.
+
+**Played.** Built with the boarding fights, and **switched off** with them (`components.json world.pirates.live` is `false`; `?pirates=on` shows it on one screen). `docs/js/battle.js cut` and `docs/js/pirates.js` hold the rule, and `docs/js/boarding.js` acts it out. `tools/check-pirates.mjs` plays the swing, the half pace, the faster ship in deep and shallow water, a ship sunk while cutting and a passenger wounded. Drawn frame by frame outside a browser; nobody has watched it on a real screen yet.
+
+**The data.** `data/pirates.json cut`.

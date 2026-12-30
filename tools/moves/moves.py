@@ -54,6 +54,32 @@ board=Move('board',[(0,{}),
  (.96,dict(hip=[0,-.36,.10],hipr=[-14,20,0],chest=[-12,34,0],head=[0,2,0],hr=[-.42,1.24,.46],blade=[.05,.55,.83],edge=[0,-.83,.55],hl=[.52,.98,.10],lfing=[.5,-.2,.7],lback=[.4,.8,0],el=[.7,0,-.7],fr=[-.13,0,.44],frr=[-6,0],fl=[.16,0,-.10],flr=[30,12],kl=[.5,0,1])),
  (1.10,dict(hip=[0,-.33,.08],chest=[-20,28,0])),
  (1.36,G)],G)
+# the grapnel: whirled overhead on a short line, let go, and the line hauled in hand over hand; and a rope hewn through on a rail.
+# The game hangs the hook and the rope from the hands (docs/js/boarding.js); THROWN is when the hook leaves the hand, HEWN when the edge meets the rope.
+THROWN,HEWN=.40,.44
+PAY=dict(hip=[0,-.12,-.03],hipr=[-20,2,0],chest=[-24,-2,0],head=[0,-4,0],fr=[-.12,0,-.24],frr=[-40,8],fl=[.11,0,.32],flr=[8,0],kr=[-.6,0,.9],kl=[.25,0,1],
+ hr=[-.22,1.90,.06],blade=[.05,.95,-.3],edge=[0,.3,.95],er=[-1,-.1,.1],hl=[.26,1.14,.34],lfing=[-.55,.1,.8],lback=[.6,.7,.3],el=[.7,-.8,-.2],fist=[.8])
+swing=Move('swing',[(0,{}),(.14,dict(hr=[-.15,1.92,.12],hip=[.012,-.125,-.02],chest=[-20,-2,1])),(.28,dict(hr=[-.21,1.90,.18],hip=[0,-.13,-.01],chest=[-18,-1,0])),(.42,dict(hr=[-.29,1.88,.12],hip=[-.012,-.125,-.02],chest=[-22,-2,-1])),(.56,PAY)],PAY,True)
+throw=Move('throw',[(0,{}),
+ (.18,dict(hip=[0,-.15,-.14],hipr=[-34,-4,0],chest=[-48,-10,4],head=[0,-6,0],hr=[-.42,1.78,-.28],blade=[-.1,.45,-.9],edge=[0,.9,.45],er=[-1,.1,-.1],hl=[.30,1.32,.44],lfing=[-.2,.3,.95])),
+ (.40,dict(hip=[0,-.15,.12],hipr=[-6,6,0],chest=[6,16,-3],head=[0,2,0],hr=[-.20,1.72,.62],blade=[0,.45,.9],edge=[0,-.9,.45],er=[-.8,-.6,-.1],hl=[.34,1.05,.30],lfing=[-.2,0,1],fist=[.3],frr=[-30,26])),
+ (.56,dict(hip=[0,-.19,.19],hipr=[6,10,0],chest=[24,26,-4],head=[0,2,0],hr=[-.02,1.24,.70],blade=[.2,-.2,.95],edge=[.1,-.95,-.2],hl=[.38,1.00,.20],frr=[-26,34])),
+ (.80,dict(hip=[0,-.15,.08],hipr=[-8,6,0],chest=[4,14,0],hr=[-.16,1.16,.54],blade=[0,.5,.85],edge=[0,-.85,.5],hl=[.26,1.08,.36],lfing=[-.5,.1,.85],fist=[.8],frr=[-34,14])),
+ (.95,dict(hip=[0,-.15,.02],hipr=[-14,4,0],chest=[-8,8,0],hr=[-.12,1.16,.52],hl=[.12,1.10,.34],frr=[-38,8]))],PAY)
+LINE=dict(hip=[0,-.21,-.12],hipr=[-14,-4,0],chest=[-10,-8,0],head=[0,4,0],fr=[-.14,0,-.30],frr=[-44,6],fl=[.12,0,.34],flr=[8,0],kr=[-.6,0,.9],kl=[.25,0,1],
+ blade=[-.95,.1,.3],edge=[0,-1,.1],er=[-.9,-.7,-.3],lfing=[-.8,.1,.55],lback=[.5,.6,.6],el=[.9,-.7,-.3],fist=[.95])
+haul=Move('haul',[(0,dict(hr=[-.05,1.14,.60],hl=[.10,1.06,.16],hip=[0,-.17,.02],chest=[-2,8,0])),
+ (.26,dict(hr=[-.07,1.10,.36],hl=[.12,1.10,.30],hip=[0,-.23,-.10],chest=[-16,-6,0])),
+ (.50,dict(hr=[-.10,1.04,.13],hl=[.05,1.14,.60],hip=[0,-.18,.0],chest=[-22,6,0])),
+ (.76,dict(hr=[-.12,1.10,.28],hl=[.07,1.10,.36],hip=[0,-.24,-.11],chest=[-10,-7,0])),
+ (1.0,dict(hr=[-.05,1.14,.60],hl=[.10,1.06,.16],hip=[0,-.17,.02],chest=[-2,8,0]))],{**PAY,**LINE},True)
+hew=Move('hew',[(0,{}),
+ (.24,dict(hip=[.0,-.09,-.08],hipr=[-34,-4,0],chest=[-40,-8,3],hr=[-.26,1.86,-.06],blade=[.1,.40,-.91],edge=[0,.91,.40],er=[-1,.1,-.1],hl=[.34,1.18,.30],lfing=[-.1,.2,.95],lback=[.5,.8,0],el=[.8,-.7,0])),
+ (.36,dict(hip=[0,-.15,.08],hipr=[-22,8,0],chest=[-22,14,0],hr=[-.24,1.62,.46],blade=[-.05,.75,.66],edge=[0,-.66,.75],fr=[-.10,.04,.50],frr=[-4,-6])),
+ (.44,dict(hip=[0,-.23,.16],hipr=[-14,14,0],chest=[-8,30,-2],head=[0,20,0],hr=[-.18,1.18,.62],blade=[.05,-.10,1],edge=[0,-1,-.10],er=[-.8,-.7,-.1],hl=[.44,1.06,-.12],fr=[-.10,0,.54],frr=[-4,0],flr=[52,18])),
+ (.62,dict(hip=[0,-.235,.16],chest=[-6,32,-2],hr=[-.18,1.14,.60],blade=[.05,-.16,1])),
+ (.86,dict(hip=[0,-.16,.03],hipr=[-24,6,0],chest=[-26,14,0],head=[0,8,0],hr=[-.24,1.16,.50],blade=[.08,.6,.75],edge=G['edge'],hl=G['hl'],lfing=G['lfing'],lback=G['lback'],el=G['el'],fr=[-.10,0,.40],frr=[-6,0])),
+ (1.0,G)],G)
 def rise(t): 
     a=(t-.40)/(.96-.40); return 0 if a<=0 or a>=1 else 4*a*(1-a)
 def sm(f): f=min(max(f,0),1); return f*f*(3-2*f)
@@ -64,7 +90,7 @@ class Step:
     def at(s,t):
         f=t/s.len; d=s.d; P={k:np.array(v,float) for k,v in guard.at(0).items()}; body=d*sm(f); lead,trail=('fr','fl') if d>0 else('fl','fr'); a,b=sm(f/.55),sm((f-.42)/.58)
         P[lead][2]+=d*a-body; P[lead][1]+=.07*np.sin(np.pi*min(1,max(0,f/.55))); P[trail][2]+=d*b-body; P[trail][1]+=.05*np.sin(np.pi*min(1,max(0,(f-.42)/.58))); P['hip'][1]+=.02*np.sin(np.pi*min(1,f)); return P
-MOVES=dict(beaten=beaten,board=board,guard=guard,cut=cut,parry=parry,lunge=lunge,hit=hit)
+MOVES=dict(beaten=beaten,board=board,guard=guard,cut=cut,parry=parry,lunge=lunge,hit=hit,swing=swing,throw=throw,haul=haul,hew=hew)
 
 import elbow
 elbow.settle(MOVES)

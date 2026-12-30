@@ -38174,7 +38174,7 @@ window.GAME_DATA = {
       },
       "pirates": {
         "live": false,
-        "$note": "PROPOSED and switched off (P-07, P-57, P-72; the designer's boarding fights, 31 Dec 2026): pirates who hail a hero's ship at sea and must be fought, paid or run from, with the chase, the ships alongside and the sword fight on deck in 3D (docs/js/pirates.js, docs/js/boarding.js; data/pirates.json). `live` true sets every new game on the 3D page with them; ?pirates=on starts one with them while it is off. A game kept from before plays on as it was. docs/world/pirates.html shows the meeting without a game. `scene` is what boarding.js draws, metres and degrees in a ship's own frame (+z her bow): `decks` says where on each ship's deck two people have room to fight (`duel` x, z) what is left off her model for it (`hide`) and which sails come down for it (`lower`); `rail` and `gate` where the pirates stand along their own rail and where they jump from; `fight` how far apart two swords meet and how long after one blow starts the other answers, measured off the moves (tools/moves).",
+        "$note": "PROPOSED and switched off (P-07, P-57, P-72, P-127; the designer's boarding fights, 31 Dec 2026): pirates who hail a hero's ship at sea and must be fought, paid or run from, with the chase, the ships alongside and the sword fight on deck in 3D (docs/js/pirates.js, docs/js/boarding.js; data/pirates.json). `live` true sets every new game on the 3D page with them; ?pirates=on starts one with them while it is off. A game kept from before plays on as it was. docs/world/pirates.html shows the meeting without a game. `scene` is what boarding.js draws, metres and degrees in a ship's own frame (+z her bow): `decks` says where on each ship's deck two people have room to fight (`duel` x, z) what is left off her model for it (`hide`) and which sails come down for it (`lower`); `rail` and `gate` where the pirates stand along their own rail and where they jump from; `fight` how far apart two swords meet and how long after one blow starts the other answers, measured off the moves (tools/moves); `hooks` the grapnels: `at` where along the lane they bite (a ship whose own rail is broken there gives its own `hooks` under `decks`), how far off and how soon before she touches they are thrown, the whirl, the flight and the haul, and the colour of the rope.",
         "scene": {
           "sky": "#C3D0D1",
           "sea": "#3F6A70",
@@ -38250,7 +38250,41 @@ window.GAME_DATA = {
             "s": 7,
             "speed": 5
           },
-          "closeS": 4.6,
+          "hooks": {
+            "at": [
+              -1.5,
+              1.6,
+              3.6
+            ],
+            "clearM": 0.7,
+            "offM": 3.4,
+            "nearS": 3.2,
+            "whirlS": 1.25,
+            "whirlRps": 1.7,
+            "whirlR": 0.46,
+            "gapS": 0.28,
+            "flyS": 0.62,
+            "arcM": 0.7,
+            "overM": 0.55,
+            "insideM": 0.03,
+            "aboveM": 0.03,
+            "biteS": 0.26,
+            "haulS": 2.4,
+            "heaves": 3,
+            "heelDeg": 0.7,
+            "reachM": 0.75,
+            "besideM": -0.25,
+            "runMps": 3.2,
+            "stubM": 0.4,
+            "railUpM": [
+              0.25,
+              1.6
+            ],
+            "lineR": 0.016,
+            "pastM": 1.75,
+            "line": "#8B7A5C",
+            "lineDark": "#5E5140"
+          },
           "gate": [
             1.35,
             -0.6
@@ -38299,6 +38333,11 @@ window.GAME_DATA = {
                 -1,
                 2.4
               ],
+              "hooks": [
+                -3.1,
+                -1.5,
+                1.6
+              ],
               "hide": [
                 "cargo"
               ]
@@ -38331,6 +38370,11 @@ window.GAME_DATA = {
               "duel": [
                 -1,
                 1.3
+              ],
+              "hooks": [
+                -3.1,
+                -1.5,
+                1.6
               ],
               "hide": [
                 "cargo"
@@ -73573,12 +73617,13 @@ window.GAME_DATA = {
     }
   },
   "pirates": {
-    "$comment": "Pirates met at sea (Law 11.2.10), played: draft rules P-07 (what they stand at), P-57 (the toll falls on goods and coin alike, and running costs half the next leg) and P-72 (a fight at sea is fought from the deck, and the hull takes the wounds first). PROPOSED and switched off: components.json world.pirates.live, ?pirates=on tries it. A table set without it passes pirates by, as before. docs/js/pirates.js plays the rules, docs/js/boarding.js draws the meeting, and docs/world/pirates.html shows it without a game. `foe` is P-07's five numbers; `toll` is the share of what the hero carries aboard; `run.paceNextRound` multiplies the next leg. `vessels` are read in order: the first whose ship card no player owns is the one that comes.",
+    "$comment": "Pirates met at sea (Law 11.2.10), played: draft rules P-07 (what they stand at), P-57 (the toll falls on goods and coin alike, and running costs half the next leg), P-72 (a fight at sea is fought from the deck, and the hull takes the wounds first) and P-127 (their grapnels hold the ships together, and cutting the ropes gets you away at the price of one free swing and half the next leg). PROPOSED and switched off: components.json world.pirates.live, ?pirates=on tries it. A table set without it passes pirates by, as before. docs/js/pirates.js plays the rules, docs/js/boarding.js draws the meeting, and docs/world/pirates.html shows it without a game. `foe` is P-07's five numbers; `toll` is the share of what the hero carries aboard; `run.paceNextRound` multiplies the next leg. `cut` is P-127: how many free exchanges they get as you cut, what the next leg is multiplied by, and whether a ship with a running pace above `foe.pace` pays neither. `vessels` are read in order: the first whose ship card no player owns is the one that comes.",
     "version": 1,
     "proposals": [
       "P-07",
       "P-57",
-      "P-72"
+      "P-72",
+      "P-127"
     ],
     "foe": {
       "name": "pirate crew",
@@ -73594,6 +73639,11 @@ window.GAME_DATA = {
     ],
     "run": {
       "paceNextRound": 0.5
+    },
+    "cut": {
+      "freeExchanges": 1,
+      "paceNextRound": 0.5,
+      "freeIfFaster": true
     },
     "vessels": [
       {
@@ -73634,13 +73684,15 @@ window.GAME_DATA = {
       "payNothing": "You carry nothing they want. They let you by.",
       "run": "Run",
       "runCost": "You get away. The next leg goes at half pace.",
-      "fought": "{hero} will not pay. {vessel} comes alongside, and the pirates jump the rail.",
+      "fought": "{hero} will not pay. {vessel} comes alongside, her hooks bite, and the pirates jump the rail.",
       "paid": "{vessel} comes alongside and takes {toll}, then lets {ship} go.",
       "paidNothing": "The pirates find nothing aboard worth taking, and let {ship} go.",
       "ran": "{ship} runs before {vessel} and gets clear. The next leg goes at half pace.",
       "slow": "Run off her course by pirates, {ship} makes half her way tonight.",
       "beaten": "The last of them goes down, and {vessel} sheers off.",
-      "away": "You break off, and {ship} outsails them.",
+      "loosed": "{hero} cuts the ropes, and {ship} drifts clear of {vessel}. The next leg goes at half pace.",
+      "loosedFree": "{hero} cuts the ropes, and {ship} outsails {vessel}.",
+      "swing": "{hero} turns to the ropes, and the pirates get one free swing.",
       "sunk": "Your ship is lost under you.",
       "notNow": "No pirates are asking.",
       "close": "Back to the world",
@@ -73658,7 +73710,12 @@ window.GAME_DATA = {
       "sum": "strength {strength}, gear {gear}, dice {dice}",
       "nightly": "One exchange a day. Leave it, and it goes on at nightfall.",
       "fightOn": "Fight on",
-      "breakOff": "Break off",
+      "cut": "Cut the ropes",
+      "cutCost": "They get one free swing at you. Then you are away, and the next leg goes at half pace.",
+      "cutFree": "{ship} is faster than they are: you are away at once, and lose no time.",
+      "cutHurtHull": "One last blow lands, and your hull takes {n}.",
+      "cutHurtYou": "One last blow lands: you take {n}.",
+      "cutUnhurt": "Their last swing misses.",
       "skip": "Skip",
       "answer": "Answer them",
       "won": "The pirates are beaten off.",

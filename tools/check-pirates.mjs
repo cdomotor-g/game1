@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Pirates at sea (draft rules P-07, P-57, P-72; switched off), checked against
+ * Pirates at sea (draft rules P-07, P-57, P-72, P-127; switched off), checked against
  * data/pirates.json and docs/js/pirates.js, and against a table without them:
  * the hail, each of the three answers, the answer nobody gave, the fight on the
- * deck to each of its endings, a kept game replayed, and that a table set
+ * deck to each of its endings, the ropes cut, a kept game replayed, and that a table set
  * without pirates plays exactly as it did before there were any.
  *
  *   node tools/check-pirates.mjs
@@ -96,10 +96,30 @@ const base = (id) => D.byId.commodity.get(id).baseValue;
   check('beaten: renown for it, no mana, and it says they are beaten', act(t, { do: 'fight' }).ok && !h.battle && h.fought.how === 'slain' && h.fought.crew === 'pirates' && /beats the pirate crew: \d+ renown\./.test(said(t)) && h.mana === mana && pts !== undefined);
   const w = atSea(), g = hero(w); Pi.sight(w, 0); act(w, { do: 'fight' }); if (g.battle) { g.battle.health = 99; g.battle.last = 0; g.battle.strength = 60; g.ship.hull = 1; act(w, { do: 'fight' }); }
   check('the hull at 0: she is wrecked, as by any fight at sea', !g.ship && !g.battle && g.fought.how === 'wrecked');
-  const f = atSea({ ship: 'gullwing' }), q = hero(f); Pi.sight(f, 0); act(f, { do: 'fight' });
-  if (q.battle) { q.battle.health = 50; const can = B.view(f, 0).can.flee; const ok = act(f, { do: 'flee' }).ok; check('breaking off goes by a ship\'s running pace, as from a monster', ok === can && (!ok || (q.fought.how === 'fled' && !(f.lairs || []).length && !/lair|heals/.test(said(f).split('\n').slice(-2).join(' ')))), said(f).split('\n').pop()); }
+  const again = atSea(); Pi.sight(again, 0); act(again, { do: 'fight' }); check('...one exchange a day, and the ropes may still be cut after it', !hero(again).battle || (!act(again, { do: 'fight' }).ok && B.view(again, 0).can.flee));
   const p = atSea({ ship: null }), z = hero(p); Pi.sight(p, 0); act(p, { do: 'fight' }); let k = 0; const full = z.health; while (z.battle && z.health === full && k++ < 40) { z.battle.last = 0; z.battle.health = 8; z.strength = 1; act(p, { do: 'fight' }); }
   check('on a merchantman, with no hull to take it, the hero takes the wound', z.health < full);
+}
+{ // cutting the ropes (P-127)
+  const open = (o = {}) => { const t = atSea(o), h = hero(t), V = globalThis.Voyages; if (o.water) { const from = V.destOf('vale'), found = V.destinations(from).some((d) => { const p = V.plan(from, d); return p && p.hexes.some((x, n) => { Object.assign(h.sea, { hexes: p.hexes, steps: p.steps, at: x, next: n }); return n > 0 && n < p.hexes.length - 1 && V.seaSite(t, 0, quiet).cost === o.water; }); }); if (!found) throw new Error('no such water'); } Pi.sight(t, 0); act(t, { do: 'fight' }); if (h.battle) { h.battle.health = 50; h.battle.strength = o.foe ?? h.battle.strength; } return t; };
+  let wrong = '', clean = 0, struck = 0;
+  for (let seed = 1; seed <= 80; seed++) {
+    const t = open({ seed }), h = hero(t); if (!h.battle) continue; const hull = h.ship.hull, health = h.health, left = h.battle.health, x = h.battle.exchanges, at = h.sea.at.join(), v = B.view(t, 0), lines = said(t).length, lairs = (t.lairs || []).length;
+    if (!v.ropes || v.ropes.free || !v.can.flee) wrong = 'the screen is not told'; const ok = act(t, { do: seed % 2 ? 'cut' : 'flee' }).ok, f = h.fought;
+    if (!h.ship) { if (f.how !== 'wrecked') wrong = 'wrecked, and not said so'; continue; }
+    const r = f.roll, took = hull - h.ship.hull; if (!ok || h.battle || f.how !== 'cut' || f.exchanges !== x + 1 || !r.cut || f.health !== left || r.wounded === 'them') wrong = `seed ${seed}: ${f.how}, ${f.health} of ${left}`;
+    if (took !== (r.wounded === 'you' ? r.damage : 0) || h.health !== health || h.sea.at.join() !== at || h.sea.slowed !== P.cut.paceNextRound || (t.lairs || []).length !== lairs || /renown/.test(said(t).slice(lines))) wrong = `seed ${seed}: hull ${took} by ${r.wounded} ${r.damage}, slowed ${h.sea.slowed}, health ${h.health} of ${health}: ${said(t).split('\n').slice(-4).join(' / ')}`;
+    if (took) struck++; else clean++;
+  }
+  check('cut: one free swing for them, which nobody answers, and she is away where she lies, with no bounty and no lair', !wrong && clean > 5 && struck > 5, wrong || `${clean} clean, ${struck} struck`);
+  const slow = open({ seed: 3 }), plain = atSea({ seed: 3 }); act(slow, { do: 'cut' }); const m0 = hero(slow).sea.made, m1 = hero(plain).sea.made; night(slow); night(plain);
+  check('...and makes half her way on the next leg, once', hero(slow).sea && Math.abs((hero(slow).sea.made - m0) - (hero(plain).sea.made - m1) * P.cut.paceNextRound) < 1e-9 && !hero(slow).sea.slowed);
+  const g = open({ ship: 'gullwing', water: 1 }), q = hero(g), was = q.ship.hull, xs = q.battle && q.battle.exchanges;
+  check('a ship that outruns theirs is away at once: no swing, and no way lost', q.battle && B.view(g, 0).ropes.free && act(g, { do: 'cut' }).ok && !q.battle && q.fought.how === 'cut' && q.fought.exchanges === xs && !(q.fought.roll && q.fought.roll.cut) && q.ship.hull === was && !q.sea.slowed);
+  const c = open({ ship: 'gullwing', water: 2 }); check('...but not where the water slows her to their pace (Law 12.1.5.1)', hero(c).battle && !B.view(c, 0).ropes.free);
+  const w = open({ foe: 60 }), s = hero(w); if (s.battle) { s.ship.hull = 1; act(w, { do: 'cut' }); } check('the free swing can still sink her', !s.ship && !s.battle && s.fought.how === 'wrecked' && s.fought.roll.cut);
+  const m = open({ ship: null, foe: 60 }), z = hero(m); if (z.battle) act(m, { do: 'cut' }); check('...and on a merchantman it is the hero it lands on', z.fought && z.fought.roll.cut && z.health < z.box.health);
+  check('no ropes to cut but in a fight with pirates', !act(atSea(), { do: 'cut' }).ok);
 }
 { // a table without them, and a kept game
   const cat = (t) => t.gaps.map((g) => g.kind);
@@ -118,9 +138,9 @@ const base = (id) => D.byId.commodity.get(id).baseValue;
   const rules = ['Engine.', 'Table.', 'Heroes.', 'baseValue', 'Math.random', '.purse'].filter((x) => src.includes(x));
   const S = D.raw.components.world.pirates.scene, own = D.raw.vehicles.vehicles.filter((v) => v.mode === 'ship' && !v.campaign).map((v) => v.id);
   check('every ship a hero can buy, and every ship that comes, has its deck set for the fight', [...own, ...P.vessels.map((v) => v.hero), S.merchant].every((id) => S.decks[id]), own.join(', '));
-  const glb = readFileSync(join(ROOT, 'docs/world/models/moves/boarding.glb')), names = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).animations.map((a) => a.name), moves = ['guard', 'cut', 'parry', 'lunge', 'hit', 'beaten', 'board', 'advance', 'retreat'];
-  check('the eight moves are there for both builds of figure', ['mixed', 'given'].every((k) => names.filter((n) => n.startsWith(`${k}|`)).length === names.length / 2) && moves.filter((m) => names.some((n) => n.endsWith(`|${m}`))).length >= 8, names.join(', '));
-  const used = [...src.matchAll(/word\('([a-zA-Z]+)'/g)].map((x) => x[1]).concat(['oneBeaten', 'manyBeaten', 'hurtHull', 'hurtYou', 'turned', 'even', 'hull', 'health']);
+  const glb = readFileSync(join(ROOT, 'docs/world/models/moves/boarding.glb')), names = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).animations.map((a) => a.name), moves = ['guard', 'cut', 'parry', 'lunge', 'hit', 'beaten', 'board', 'advance', 'retreat', 'swing', 'throw', 'haul', 'hew'], nodes = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString()).nodes;
+  check('the moves are there for both builds of figure, and the hook and its coil of line beside them', ['mixed', 'given'].every((k) => names.filter((n) => n.startsWith(`${k}|`)).length === names.length / 2) && moves.filter((m) => names.some((n) => n.endsWith(`|${m}`))).length === moves.length && ['hook', 'coil', 'cutlass', 'sword'].every((n) => nodes.some((x) => x.name === n)), names.join(', '));
+  const used = [...src.matchAll(/word\('([a-zA-Z]+)'/g)].map((x) => x[1]).concat(['cutFree', 'cutCost', 'cutHurtHull', 'cutHurtYou', 'cutUnhurt', 'loosed', 'loosedFree', 'swing', 'oneBeaten', 'manyBeaten', 'hurtHull', 'hurtYou', 'turned', 'even', 'hull', 'health']);
   check('every word it says is in data/pirates.json', used.every((w) => P.words[w]), used.filter((w) => !P.words[w]).join(', '));
   check('the 3D meeting reads the table and plays only hero moves', !rules.length && /kind: 'hero'/.test(src), rules.join(', '));
   check('the page sets new games with them only by the switch', /Pirates\.on\(D\.raw\.components\.world\.pirates\) \? \{ pirates: true \}/.test(page));

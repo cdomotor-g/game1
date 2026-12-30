@@ -1,6 +1,6 @@
 /*
  * game1 pirates - a black flag at sea, played (Law 11.2.10; draft rules P-07,
- * P-57 and P-72, PROPOSED and switched off: components.json world.pirates).
+ * P-57, P-72 and P-127, PROPOSED and switched off: components.json world.pirates).
  *
  * A discovery roll at sea has always been able to turn up pirates, and the twin
  * has always passed them by, because the law printed their numbers only in words
@@ -11,6 +11,10 @@
  *           wounds first (P-72)
  *   pay     a share of the goods aboard at base value, and of the coin (P-57)
  *   run     clear away, at half pace on the next leg
+ *
+ * Fought, they hold the ship with grapnels, and `cut` is the way out of the fight
+ * (P-127, played by battle.js): one free swing for them, then away at half pace
+ * on the next leg; a ship that outruns theirs pays neither.
  *
  * The hail is met in the night, where a leg ends, and answered by day. One left
  * unanswered is answered at nightfall by the hero's standing answer ("hero
@@ -132,6 +136,16 @@
     if (h.answer === 'fight') stand(t, i, gap); else run(t, i);
   }
 
+  /** Whether cutting the ropes costs nothing (P-127): a ship with a running pace above theirs. */
+  const outruns = (running) => P().cut.freeIfFaster && global.Engine.canFlee(running, { pace: P().foe.pace });
+
+  /** The ropes are cut and she is clear (P-127, docs/js/battle.js cut): what it does to the next leg, and the line that says so. */
+  function loosed(t, i, free) {
+    const h = t.seats[i].hero;
+    if (!free && h.sea) h.sea.slowed = P().cut.paceNextRound;
+    return word(free ? 'loosedFree' : 'loosed', { hero: h.name, ship: h.ship.name, vessel: vesselOf(h.battle.vessel).name });
+  }
+
   /** The way a leg makes after a run, once: 1 when nobody chased her. */
   function pace(t, i) {
     const s = t.seats[i], v = s.hero.sea;
@@ -155,5 +169,5 @@
     };
   }
 
-  global.Pirates = { on, sight, act, night, pace, toll, tollText, view, word, vesselOf, vesselFor, VERBS };
+  global.Pirates = { on, sight, act, night, pace, outruns, loosed, toll, tollText, view, word, vesselOf, vesselFor, VERBS };
 })(typeof window !== 'undefined' ? window : globalThis);

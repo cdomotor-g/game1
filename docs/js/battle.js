@@ -15,6 +15,7 @@
  *                 blue against red (Engine.battle, rules.json conflict.battle)
  *   Law 12.2.4    wear on every weapon swung and piece worn
  *   Law 12.2.6    you may withdraw after an exchange; a monster stays (P-87)
+ *   P-127         a pirate crew's grapnels, cut: one free swing for them, then away (proposed)
  *   Law 12.2.7    what is left waits on its hex, healed when its board is cleared (P-88)
  *   Law 12.3.1    a hero at 0 falls (hero.js fall, at night)
  *   Law 12.4      bounty and mana for whoever slays it
@@ -51,7 +52,7 @@
   const monsterOf = (id) => (id ? D.raw.monsters.monsters.find((m) => m.id === id) || null : null);
   const options = () => D.raw.monsters.encounterOptions;
   const sym = () => R.currency.symbol;
-  const VERBS = ['fight', 'flee', 'befriend', 'battle'];
+  const VERBS = ['fight', 'flee', 'befriend', 'battle', 'cut'];
   /* The kinds of card rule (monsters.json encounterOptions.cardRules, P-92) a battle plays itself. */
   const PLAYED = ['flees', 'range'];
 
@@ -141,10 +142,12 @@
     const res = E.battle({ rng: () => H().unit(t) }, { strength: h.strength, items: thrown ? [] : h.kit.map((k) => k.id), extraDice: magic ? magic.extraDice : 0 }, { strength: b.strength, armour: b.armour });
     if (thrown) say(town, t, `The ${b.name} throws from the cliff: this exchange is at range, and ${h.name}'s gear does not count (its card).`, 'bad');
     if (thrown) gap(i, 'battle-range-armour', `The ${b.name}'s card says "nobody's gear counts on either side"; a monster's armour is its hide, not gear (Law 11.3.1.2), so the twin keeps its A and drops only the hero's items (R-165).`);
+    /* Your back is to them while you hew at their ropes (P-127): your blow lands on nobody. */
+    if (opts.cut && res.wounded === 'them') { res.wounded = null; res.damage = 0; }
     const was = res.damage;
     if (magic) magic.after(res, foe);
     /* The roll as plain data, for a screen to show the dice and the sum (docs/js/battlescene.js); no rule reads it. */
-    b.roll = { round: t.round, by: opts.night ? 'night' : 'day', enslave: !!opts.enslave, blue: res.blue, red: res.red, yours: res.yours, theirs: res.theirs, wounded: res.wounded, damage: res.damage, turned: was - res.damage, atSea: b.site.kind === 'sea', passenger: !!(h.ship && h.ship.passage) };
+    b.roll = { round: t.round, by: opts.night ? 'night' : 'day', enslave: !!opts.enslave, blue: res.blue, red: res.red, yours: res.yours, theirs: res.theirs, wounded: res.wounded, damage: res.damage, turned: was - res.damage, atSea: b.site.kind === 'sea', passenger: !!(h.ship && h.ship.passage), ...(opts.cut ? { cut: true } : {}) };
     for (const card of h.kit.slice()) if (['weapon', 'armour'].includes((H().itemOf(card.id) || {}).class)) H().wearDown(t, i, card);
     b.last = t.round; b.exchanges += 1;
     const sea = b.site.kind === 'sea' ? V().seaSite(t, i, gap) : null;
@@ -278,6 +281,22 @@
     return H().runningAt(t, i, b.site.route, b.site.hex) + (b.site.warned || 0);
   }
 
+  /**
+   * "hero cut" (P-127, proposed): the way out of a fight with a crew whose
+   * grapnels hold the ship. They get a free swing at a hero who is busy with the
+   * ropes, day's exchange or no; whoever is still afloat after it is away. A ship
+   * that outruns theirs is away at once.
+   */
+  function cut(t, i, gap) {
+    const h = t.seats[i].hero, Pi = global.Pirates, free = Pi.outruns(runningPace(t, i, gap));
+    for (let n = free ? 0 : D.raw.pirates.cut.freeExchanges; n > 0 && h.battle; n--) {
+      say(t.seats[i].town, t, Pi.word('swing', { hero: h.name }), 'bad');
+      exchange(t, i, gap, { cut: true });
+    }
+    if (!h.battle) return true;
+    return leave(t, i, Pi.loosed(t, i, free).replace(/\.$/, ''), gap, 'cut');
+  }
+
   /** "hero flee": withdraw the way you came, if your running pace beats its P (Law 12.1.5, 12.2.6). */
   function flee(t, i, gap) {
     const s = t.seats[i], h = s.hero, town = s.town, b = h.battle;
@@ -357,7 +376,7 @@
   /** "hero battle": where the battle stands. */
   function show(t, i) {
     const s = t.seats[i], h = s.hero, b = h.battle;
-    const can = ['fight', allows(b, 'enslave') ? 'fight enslave' : '', allows(b, 'befriend') ? 'befriend' : '', 'flee (if faster)'].filter(Boolean);
+    const can = ['fight', allows(b, 'enslave') ? 'fight enslave' : '', allows(b, 'befriend') ? 'befriend' : '', b.crew ? 'cut' : 'flee (if faster)'].filter(Boolean);
     return say(s.town, t, `${h.name} against the ${b.name}: H${b.health ?? '-'} S${b.strength} A${b.armour} P${b.pace ?? '-'}, bounty ${b.bounty}, ${b.exchanges} exchange${b.exchanges === 1 ? '' : 's'} since round ${b.began}. Moves: ${can.join(', ')}.`);
   }
 
@@ -376,11 +395,12 @@
         if (h.battle.last === t.round) return bad(town, t, `${h.name} and the ${h.battle.name} have had this round's exchange (Law 12.2.1).`);
         if (a.enslave && !allows(h.battle, 'enslave')) return bad(town, t, `The ${h.battle.name}'s card does not allow enslaving (Law 12.1.2).`);
         return exchange(t, i, gap, { enslave: !!a.enslave });
-      case 'flee': return flee(t, i, gap);
+      case 'cut': if (!h.battle.crew) return bad(town, t, `The ${h.battle.name} holds nobody by a rope.`); return cut(t, i, gap);
+      case 'flee': return h.battle.crew ? cut(t, i, gap) : flee(t, i, gap);
       case 'befriend': return befriend(t, i, gap);
       case 'battle': return show(t, i);
       case 'answer': case 'rise': case 'drop': return undefined;
-      default: return bad(town, t, `${h.name} is in a battle with the ${h.battle.name}. Moves: fight (enslave), flee, befriend, battle; cast and quaff too.`);
+      default: return bad(town, t, `${h.name} is in a battle with the ${h.battle.name}. Moves: ${h.battle.crew ? 'fight, cut' : 'fight (enslave), flee, befriend'}, battle; cast and quaff too.`);
     }
   }
 
@@ -418,13 +438,13 @@
     const why = {
       fight: h.fallen ? 'Your hero is down.' : fought ? 'This round\'s exchange has been fought (Law 12.2.1).' : '',
       enslave: !allows(b, 'enslave') ? 'The card does not allow enslaving (Law 12.1.2).' : fought ? 'This round\'s exchange has been fought (Law 12.2.1).' : '',
-      flee: E.canFlee(running, { pace }) ? '' : `You run at ${running}, no faster than its ${pace}: equal is not greater (Law 12.1.5.1).`,
+      flee: b.crew || E.canFlee(running, { pace }) ? '' : `You run at ${running}, no faster than its ${pace}: equal is not greater (Law 12.1.5.1).`,
       befriend: !allows(b, 'befriend') ? 'The card does not allow befriending (Law 12.1.2).' : !m.giftTakes ? 'Its gift is not written as data yet (R-162).' : offered ? 'One offer a round.' : !gift ? `You do not carry its gift: ${m.gift}.` : '',
     };
     return {
       board: { health: b.health, healthBox: b.healthBox, strength: b.strength, armour: b.armour, pace: b.pace, mana: b.mana, bounty: b.bounty, wounds: b.wounds },
       monster: m ? { id: m.id, name: m.name, cardCode: m.cardCode, element: m.element, plate: `monster-${m.id}`, gift: m.gift || '', special: m.special || '', unique: !!m.unique } : { id: null, name: b.name, plate: b.crew ? 'event-piracy' : null },
-      name: b.name, runBy: runBy ? (runBy.name || `seat ${b.runBy + 1}`) : '', began: b.began, exchanges: b.exchanges, roll: b.roll || null, site: b.site.kind, ...(b.crew ? { crew: b.crew, vessel: b.vessel } : {}),
+      name: b.name, runBy: runBy ? (runBy.name || `seat ${b.runBy + 1}`) : '', began: b.began, exchanges: b.exchanges, roll: b.roll || null, site: b.site.kind, ...(b.crew ? { crew: b.crew, vessel: b.vessel, ropes: { free: global.Pirates.outruns(running) } } : {}),
       running, fought, offered,
       gift: gift ? gift.map((x) => ({ id: x.id, qty: x.qty, name: D.name('commodity', x.id) })) : null,
       befriendNeed: R.charisma.befriend.threshold, beatBy: options().thrall.beatBy,
