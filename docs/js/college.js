@@ -281,7 +281,14 @@
       g.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(of) : of(o.material); });
     }
     function folk(peopleId) {
-      for (const q of H.people) { if (people[q.id]) { holder.remove(people[q.id]); delete people[q.id]; } try { const g = opts.TownLife.person(THREE, { people: peopleId, role: q.role, seed: q.seed, built: true }); g.position.set(...q.at); g.rotation.y = q.yaw * D2R; g.userData.room = q.room; indoorCloth(g); holder.add(g); people[q.id] = g; } catch (e) { /* nobody in today */ } }
+      const X = opts.TownLife.extras && opts.TownLife.extras();   // the finished people of a crowd (components.json personModel.heroes.extras), or null while they are off
+      for (const q of H.people) {
+        if (people[q.id]) { holder.remove(people[q.id]); delete people[q.id]; }
+        try {
+          const real = X ? { dress: X.people.includes(peopleId) && X.named[q.id] ? { model: X.named[q.id] } : null, onHero: (root) => { for (const c of [...root.parent.children]) if (c.isMesh) root.parent.remove(c); } } : { built: true };   // no team's ring in here
+          const g = opts.TownLife.person(THREE, { people: peopleId, role: q.role, seed: q.seed, ...real }); g.position.set(...q.at); g.rotation.y = q.yaw * D2R; g.userData.room = q.room; if (!g.userData.hero) indoorCloth(g); holder.add(g); people[q.id] = g;
+        } catch (e) { /* nobody in today */ }
+      }
       for (const g of crowd.splice(0)) { holder.remove(g); g.traverse((o) => { if (o.isMesh && o.geometry.type === 'BufferGeometry') o.geometry.dispose(); }); }
       st.make = folkAt.length ? global.Crowd.maker(THREE, { TownLife: opts.TownLife, BodyForm: global.BodyForm, crowd: C.crowd, shade: disc([[0, 'rgba(12,7,3,.62)'], [0.45, 'rgba(12,7,3,.4)'], [1, 'rgba(12,7,3,0)']]), people: peopleId, peoples: opts.raw.peoples.peoples }) : null;
       show(st.room);

@@ -8,6 +8,9 @@
  *
  * `build` makes one: the town's own person (docs/js/townlife.js), bent at the knees and elbows into a pose, then joined
  * into a few pieces so that a full room is quick to draw. Only the head moves afterwards. Looks and words only.
+ *
+ * With the extras on (components.json personModel.heroes.extras, TownLife.extras) they are sculpted people instead: `pose`
+ * bends the model's own bones into the same poses, and the code-drawn one stands in only where a file is late.
  */
 (function (global) {
   'use strict';
@@ -109,6 +112,48 @@
     }
   }
 
+  /* ------------------------------------------------------------ one of them, sculpted */
+
+  /** The bones a pose moves, by the skeleton's own names. */
+  const BONES = ['pelvis', 'spine_02', 'neck_01', 'Head', ...['l', 'r'].flatMap((s) => ['upperarm', 'lowerarm', 'hand', 'thigh', 'calf', 'foot', 'ball', 'index_01', 'index_02', 'index_03'].map((b) => `${b}_${s}`))];
+  /**
+   * Bend a sculpted person into pose `P` (data/college.json crowd.poses) for the place `f`. `g`: the person, standing at rest and
+   * unturned; every angle means what it means for the code-drawn figure. Returns { neck, spine, hands, up }.
+   */
+  function pose(THREE, g, root, P, f) {
+    const V3 = THREE.Vector3, Q4 = THREE.Quaternion, B = {}, at = (b) => b.getWorldPosition(new V3()), turned = (b) => b.getWorldQuaternion(new Q4());
+    root.traverse((o) => { if (o.isBone && BONES.includes(o.name)) B[o.name] = o; }); g.updateMatrixWorld(true);
+    /* turn a bone, in the figure's own frame, by q */
+    const turn = (b, q) => { const up = turned(b.parent); b.quaternion.copy(up.clone().invert().multiply(q).multiply(up).multiply(b.quaternion)); b.updateMatrixWorld(true); };
+    const aim = (b, to, dir) => turn(b, new Q4().setFromUnitVectors(at(to).sub(at(b)).normalize(), dir.clone().normalize()));
+    const X = new V3(1, 0, 0), about = (axis, deg) => new Q4().setFromAxisAngle(axis, deg * D2R);
+    turn(B.spine_02, about(X, P.lean || 0));
+    for (const n of ['l', 'r']) {
+      const arm = B[`upperarm_${n}`], low = B[`lowerarm_${n}`], hand = B[`hand_${n}`], s = at(arm).x > 0 ? 1 : -1, [fwd, out, bend, turnIn] = P.arms[s > 0 ? 1 : 0], down = new V3(0, -1, 0);
+      const q = new Q4().setFromEuler(new THREE.Euler(-fwd * D2R, -s * turnIn * D2R, s * out * D2R)), palm = turned(low).invert().multiply(turned(hand));
+      aim(arm, low, down.clone().applyQuaternion(q)); aim(low, hand, down.clone().applyQuaternion(new Q4().setFromEuler(new THREE.Euler(-bend * D2R, 0, 0))).applyQuaternion(q)); hand.quaternion.copy(palm); hand.updateMatrixWorld(true);
+      if (f.do === 'point' && s > 0) for (const k of ['01', '02', '03']) { const b = B[`index_${k}_${n}`]; if (b && b.children[0]) aim(b, b.children[0], at(hand).sub(at(low))); }
+    }
+    let up = 0;
+    if (f.seat) {
+      const hipY = (at(B.thigh_l).y + at(B.thigh_r).y) / 2, floor = at(B.foot_l).y, thigh = at(B.calf_l).distanceTo(at(B.thigh_l)), shin = at(B.foot_l).distanceTo(at(B.calf_l)), hip = f.seat + thigh * 0.24, small = shin < 0.27 && f.seat < 0.3, low = small || f.seat < (thigh + shin) * 0.35;   // small: a little one on a cushion wider than their thighs
+      up = hip - hipY;
+      for (const n of ['l', 'r']) {
+        const a = B[`thigh_${n}`], k = B[`calf_${n}`], t = B[`foot_${n}`], s = at(a).x > 0 ? 1 : -1, sole = turned(t), c = clamp((hip - shin - floor) / thigh, -0.25, 0.7);
+        const go = low ? new V3(s * 0.42, 0.12, 1).normalize() : new V3(s * 0.1, -c, Math.sqrt(1 - c * c)).normalize(); aim(a, k, go);
+        const fall = low ? clamp((hip + go.y * thigh - floor * 1.2 - 0.04) / shin, -1, small ? 0.55 : 0.86) : 1;   // a foot clears the soft shade on the floor (0.03)
+        aim(k, t, low ? new V3(-s * 0.35, -fall, Math.sqrt(Math.max(0.01, 1 - fall * fall))) : new V3(0, -1, 0.02));
+        const was = turned(t); turn(t, sole.multiply(was.invert())); if (low) turn(t, about(X, -35));
+      }
+    }
+    g.updateMatrixWorld(true);
+    const still = (b) => ({ b, q: b.quaternion.clone(), up: turned(b.parent) });
+    return { neck: [still(B.neck_01), still(B.Head)], spine: still(B.spine_02), hands: [at(B.hand_l), at(B.hand_r)], face: at(B.Head), up };
+  }
+  const _q = [], _e = [];
+  /** Turn a bone kept by `pose` by (x, y, z), in the figure's own frame, from how the pose left it. */
+  function sway(THREE, k, x, y, z) { const q = _q[0] || (_q[0] = new THREE.Quaternion()), e = _e[0] || (_e[0] = new THREE.Euler()); q.setFromEuler(e.set(x, y, z, 'YXZ')); k.b.quaternion.copy(k.up).invert().multiply(q).multiply(k.up).multiply(k.q); }
+
   /** A maker of people for one house. `opts`: { TownLife, BodyForm, crowd (the data), shade (a soft dark spot, painted), people (whose town it is), peoples (data/peoples.json) } */
   function maker(THREE, opts) {
     const S = opts.crowd, BF = opts.BodyForm, mats = new Map(), geos = new Map();
@@ -126,11 +171,40 @@
       g.scale.setScalar(size); return g;
     }
 
-    /** The one who stands at `f` (place). `seed`: which of them. */
-    return function build(f, seed) {
-      const any = (list, k) => list[Math.floor(((Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1 * list.length)], P = S.poses[f.do] || {};
-      /* two in three are the town's own people; the rest have come from further off, since the doors are open to all */
-      const others = opts.peoples.map((q) => q.id).filter((p) => p !== opts.people), who = seed % 3 === 2 && f.small === 1 ? others[Math.floor(seed / 3) % others.length] : opts.people, human = who === 'human';
+    const pick = (seed, k, list) => list[Math.floor(((Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1 * list.length)];
+    /* two in three are the town's own people; the rest have come from further off, since the doors are open to all */
+    const whose = (f, seed) => { const others = opts.peoples.map((q) => q.id).filter((p) => p !== opts.people); return seed % 3 === 2 && f.small === 1 ? others[Math.floor(seed / 3) % others.length] : opts.people; };
+    const X = opts.TownLife.extras && opts.TownLife.extras(), met = { rooms: 0, children: 0 }, order = {}; let first = null;
+    /** Which extra: the people of the rooms first and then those of the street, each list from a place of this house's own, so that nobody is in it twice while there are enough. */
+    const extra = (f, seed) => {
+      if (first === null) first = seed; const from = (list) => list.map((_, i) => list[(first + i) % list.length]), kind = f.small < 1 ? 'children' : 'rooms';
+      if (!order[kind]) order[kind] = kind === 'children' ? from(X.children) : [...from(X.rooms.filter((x) => !Object.values(X.named).includes(x))), ...from(X.streets.filter((x) => !X.rooms.includes(x)))];
+      return order[kind][met[kind]++ % order[kind].length];
+    };
+
+    /** A sculpted one at `f`. Their file is asked for when their room is first seen; the code-drawn one stands in after `lateS` seconds without it. */
+    function real(f, seed) {
+      const P = S.poses[f.do] || S.poses.stand, who = whose(f, seed), one = new THREE.Group(), id = X.people.includes(who) ? extra(f, seed) : null;
+      one.position.set(f.x, f.y, f.z); one.rotation.y = f.yaw * D2R; one.userData.room = f.room;
+      const q = one.userData.folk = { f, seed, nod: (P.head || 0) * D2R, turn: 0, dip: (P.head || 0) * D2R, headY: f.y + (f.seat ? f.seat + 0.65 : 1.5) * (f.small < 1 ? 0.75 : 1), age: 0 };
+      q.ask = () => {
+        q.ask = null; const T = opts.TownLife.person(THREE, { people: who, role: 'worker', seed, dress: id ? { model: id } : null, onHero: (root) => {
+          const g = root.parent, h = g.userData.person.hero, body = new THREE.Group(), H = g.userData.person.H; for (const c of [...g.children]) if (c !== root) g.remove(c);
+          h.act.idle.play(); h.mixer.update((seed * 0.37) % 1); g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); if (g.parent) g.parent.remove(g);
+          const R = pose(THREE, g, root, P, f), stuff = new THREE.Group(); g.position.y = R.up; body.add(g);
+          if (P.book) { const at = R.hands[0].clone().add(R.hands[1]).multiplyScalar(0.5), b = book(H * P.book, pick(seed, 10, S.covers)); at.y += R.up + H * 0.035; at.z += H * 0.05; b.position.copy(at); stuff.add(b); b.lookAt(R.face.x, R.face.y + R.up, R.face.z - H * 0.02); stuff.updateMatrixWorld(true); weld(THREE, stuff, body, null, mats, (o) => o); }
+          if (q.late) { one.remove(q.late); q.late = null; }
+          if (shade) { const o = new THREE.Mesh(shade.g, shade.m); o.position.set(0, 0.03, f.seat ? H * 0.08 : 0); o.scale.setScalar(H * 0.62); o.renderOrder = 1; body.add(o); }
+          one.add(body); q.R = R; q.headY = f.y + R.up + R.face.y; q.THREE = THREE;
+        } }); q.waiting = T;
+      };
+      q.drawn = () => { const o = drawn(f, seed); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); one.add(o); return o; };
+      return one;
+    }
+    /** The one who stands at `f` (place), drawn by the code. `seed`: which of them. */
+    const build = X ? real : drawn; return build;
+    function drawn(f, seed) {
+      const any = (list, k) => pick(seed, k, list), P = S.poses[f.do] || {}, who = whose(f, seed), human = who === 'human';
       const skin = any(S.skins, 1), hairs = S.skins.indexOf(skin) >= S.skins.length - 2 ? S.hairs.slice(0, 2) : f.small < 1 ? S.hairs.slice(0, -1) : S.hairs;
       const form = { ...(human ? { skin, hair: any(hairs, 2), beard: f.small === 1 && any([false, false, false, true], 3) } : {}) }, tall = any(S.tall, 4) * f.small, tunic = any(S.tunics, 5);
       const g = opts.TownLife.person(THREE, { people: who, role: 'worker', seed, built: true, dress: { tunic, trousers: any(S.trousers, 6), form } }), p = g.userData.person, H = p.H;
@@ -160,14 +234,18 @@
       one.scale.setScalar(tall); one.position.set(f.x, f.y, f.z); one.rotation.y = f.yaw * D2R; one.userData.room = f.room;
       one.userData.folk = { f, neck, sway, seed, nod: (P.head || 0) * D2R, turn: 0, dip: (P.head || 0) * D2R, headY: neck.position.y * tall + f.y };
       return one;
-    };
+    }
   }
 
   /** One frame of one of them: the head goes slowly about, and comes round to you when you are near. `me` in the house's frame. */
   function live(one, me, t, dt) {
-    const q = one.userData.folk, f = q.f, dx = me.x - f.x, dz = me.z - f.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz) - f.yaw * D2R, to = Math.atan2(Math.sin(a), Math.cos(a)), you = d < 1.7 && Math.abs(me.y - q.headY) < 1.2 && Math.abs(to) < 1.9;
+    const q = one.userData.folk, f = q.f; if (q.ask) q.ask();
+    if (q.drawn && !q.R) { q.age += dt; if (!q.late && q.age > 4) q.late = q.drawn(); if (q.late) live(q.late, me, t, dt); return; }
+    const dx = me.x - f.x, dz = me.z - f.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz) - f.yaw * D2R, to = Math.atan2(Math.sin(a), Math.cos(a)), you = d < 1.7 && Math.abs(me.y - q.headY) < 1.2 && Math.abs(to) < 1.9;
     const turn = you ? clamp(to, -1.1, 1.1) : Math.sin(t * 0.31 + q.seed * 2.1) * 0.13 + Math.sin(t * 0.83 + q.seed) * 0.05, dip = you ? clamp(Math.atan2(q.headY + 0.1 - me.y, d), -0.45, 0.3) : q.nod + Math.sin(t * 0.47 + q.seed * 1.3) * 0.035, k = Math.min(1, dt * 3);
-    q.turn += (turn - q.turn) * k; q.dip += (dip - q.dip) * k; q.neck.rotation.set(q.dip, q.turn, 0, 'YXZ'); if (!f.seat) q.sway.rotation.z = Math.sin(t * 0.6 + q.seed * 1.9) * 0.008;
+    q.turn += (turn - q.turn) * k; q.dip += (dip - q.dip) * k;
+    if (q.R) { const T = q.THREE; sway(T, q.R.spine, Math.sin(t * 1.5 + q.seed) * 0.007, 0, f.seat ? 0 : Math.sin(t * 0.6 + q.seed * 1.9) * 0.01); for (const n of q.R.neck) sway(T, n, q.dip * 0.5, q.turn * 0.5, 0); return; }   // breath, neck and head
+    q.neck.rotation.set(q.dip, q.turn, 0, 'YXZ'); if (!f.seat) q.sway.rotation.z = Math.sin(t * 0.6 + q.seed * 1.9) * 0.008;
   }
 
   /** Something to talk to for each of them, as the rooms' own spots are. */
@@ -175,6 +253,6 @@
   /** Where on a spot you are looking from `c` along `look`: a thing is one point, a person is a height, so you need not look down at somebody sitting. */
   const aim = (x, c, look) => (x.tall ? [x.at[0], Math.min(x.tall[1], Math.max(x.tall[0], c[1] + look[1] / (Math.hypot(look[0], look[2]) || 1e-6) * Math.hypot(x.at[0] - c[0], x.at[2] - c[2]))), x.at[2]] : x.at);
 
-  global.Crowd = { on, spots, aim, floor, place, blocks, maker, live };
+  global.Crowd = { on, spots, aim, floor, place, blocks, maker, live, pose };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.Crowd;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1472,7 +1472,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const back = at === sp.hall || at === stallAt ? 4.5 : 2.6, side = (k - ((n || 1) - 1) / 2) * 1.1;
         return { x: at.x + (dx / d) * back + (-dz / d) * side, z: at.z + (dz / d) * back + (dx / d) * side };
       };
-      return { hall: sp.hall, stall: stallAt, stand, spotOf: (a) => spotOf(i, a), pileOf: (id) => (sp.pile ? sp.pile(id) : sp.hall) };
+      /** Is the straight way from one place to another clear of the town's buildings, sites and crops? */
+      const clear = (from, to) => !sp.taken.some((o) => {
+        const dx = to.x - from.x, dz = to.z - from.z, l = dx * dx + dz * dz, k = l ? Math.max(0, Math.min(1, ((o.x - from.x) * dx + (o.z - from.z) * dz) / l)) : 0;
+        return Math.hypot(from.x + dx * k - o.x, from.z + dz * k - o.z) < Math.max(o.r, o.corner || 0);
+      });
+      return { hall: sp.hall, middle: sp.c, clear, stall: stallAt, stand, spotOf: (a) => spotOf(i, a), pileOf: (id) => (sp.pile ? sp.pile(id) : sp.hall) };
     }
 
     /**

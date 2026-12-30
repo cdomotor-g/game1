@@ -4,6 +4,7 @@ How a person (a hero, a villager, anybody who walks) gets their own model in the
 25 Dec 2026, the day Corin Vale went in after eight rounds. Most of those rounds were spent on things this page now
 says up front. The aim is **right in one or two rounds**. Every person follows this page; the other guides point here.
 
+A crowd (townspeople, students, readers, children) is mixed from the finished people instead, with no sheet: `../extras/README.md`.
 A building is `../GUIDE.md`, a creature `../monsters/README.md`, a vehicle `../vehicles/README.md`.
 
 **Clothes and gear show their age** unless the spec says they are new (`../WEATHERING.md`); skin and faces follow the sheet.
