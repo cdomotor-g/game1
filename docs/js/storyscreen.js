@@ -73,6 +73,8 @@
   #storyscreen .st-die.fresh { animation: st-tumble var(--st-ms) ease-out; }
   @keyframes st-tumble { 0% { transform: rotate(-200deg) scale(.4); opacity: 0; } 70% { transform: rotate(12deg) scale(1.08); opacity: 1; } 100% { transform: none; } }
   @media (prefers-reduced-motion: reduce) { #storyscreen .st-die.fresh { animation: none; } }
+  #storyscreen .st-words { margin: 8px 0; padding: 2px 12px; border-left: 3px solid currentColor; font-style: italic; line-height: 1.45; }
+  #storyscreen .st-words p { margin: 7px 0; }
   #storyscreen .st-end { font-size: 22px; font-weight: 700; margin: 6px 0; }
   #storyscreen .st-done { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
   #storyscreen .st-done span { font: 600 11px/1 'Oswald', sans-serif; padding: 3px 5px; border-radius: 3px; border: 1px solid currentColor; opacity: .55; }
@@ -168,10 +170,10 @@
         ? `<div class="st-ask"><b class="verb">${VERB[a.move]}</b> ${esc(a.text)}${a.who.length ? `<div class="key">${a.move === 'say' ? 'To speak' : a.move === 'fight' ? 'Fighting' : a.move === 'choose' ? 'Whose choice' : 'To roll'}: ${esc(a.who.join(', '))}</div>` : ''}</div>`
         : `<div class="st-ask" style="--st-ask:currentColor;opacity:.85"><b class="verb">At nightfall</b> ${esc(a.text)}. <span class="key">End the day and the night plays it.</span></div>`;
       return `<div class="st-card">${cardPicture(o, v)}<div>` +
-        `<div class="st-kicker">${esc(o.cardCode)} · chapter ${o.chapter} · Book${/-|,| /.test(o.books) ? 's' : ''} ${esc(o.books)} · ${esc(o.site)}</div>` +
+        `<div class="st-kicker">${esc(o.cardCode)} · chapter ${o.chapter} · ${esc(o.from)} · ${esc(o.site)}</div>` +
         `<h2>${esc(o.name)}</h2>${steps(o)}${o.replayed ? `<div class="key">Replayed ${o.replayed} time${o.replayed === 1 ? '' : 's'} from its first line (Law 15.2.3.4).</div>` : ''}</div></div>` +
         `<details${o.step <= 1 ? ' open' : ''}><summary>Read aloud</summary><div class="st-told">${esc(o.told)}</div></details>` +
-        `<div class="st-play"><b>Play.</b> ${esc(o.play)}</div>${ask}`;
+        `<div class="st-play"><b>Play.</b> ${esc(o.play)}</div>${o.words.length ? `<div class="st-words">${o.words.map((w) => `<p>${esc(w)}</p>`).join('')}</div>` : ''}${ask}`;
     }
 
     function readyHtml(r) {
@@ -222,13 +224,13 @@
       const figs = v.figures.map((f) => {
         const state = [f.pig ? 'a pig' : '', f.held ? 'held' : '', f.with === 'household' ? 'with the household' : ''].filter(Boolean).join(', ');
         return `<div class="st-fig${f.mine ? ' mine' : ''}${f.pig || f.held || f.health <= 0 ? ' down' : ''}" title="${esc(`${f.name}: health ${f.health} of ${f.healthBox}, strength ${f.strength}; run by ${f.heldBy}`)}"><div class="st-face" style="${bg(f.plate)}"></div><b>${esc(f.name)}</b>` +
-          `${track(Math.max(0, f.health), f.healthBox)}<div class="st-nums">${num('H', 'Health: at 0 a companion falls; Odysseus at 0 replays the chapter (Law 15.2.3.4)', `${f.health}/${f.healthBox}`)}${num('S', 'Strength', f.strength)}</div>` +
+          `${track(Math.max(0, f.health), f.healthBox)}<div class="st-nums">${num('H', `Health: at 0 a companion ${v.ownHeroes ? 'goes home to rest' : 'falls'}; ${v.lead} at 0 replays the chapter (Law 15.2.3.4)`, `${f.health}/${f.healthBox}`)}${num('S', 'Strength', f.strength)}</div>` +
           `<div class="key">${f.mine ? 'yours to move' : `run by ${esc(f.heldBy)}`}${state ? ` · ${esc(state)}` : ''}</div></div>`;
       }).join('');
-      return `<h3>The party</h3>${fleet}<div class="key">The hold: ${hold}</div>${stores}${enc}<div class="st-party">${figs}</div>`;
+      return `<h3>The party</h3>${fleet}${v.ownHeroes ? '' : `<div class="key">The hold: ${hold}</div>`}${stores}${enc}<div class="st-party">${figs}</div>`;
     }
 
-    const fold = () => `<details style="margin-top:10px"><summary>What the words mean</summary><p class="key"><b>A chapter card</b> is turned when the story reaches it, read aloud, then played step by step. <b>The fleet board</b>: H counts the ships, P the rowers, and P is how far the fleet rows a leg. <b>The one voice</b> is whoever holds Odysseus: they move every figure nobody holds. <b>A roll</b>: the dice decide the price, never the outcome (Law 15.2.3.3). <b>A battle</b>: each who fights makes one exchange a round, blue dice against red, the lower total losing the difference in health. <b>Replayed</b>: a chapter that goes wrong, with Odysseus at 0, starts again from its first line, keeping what was lost (Law 15.2.3.4). <b>The encounter board</b>: the monsters and people a chapter deals, run by the player to the left of the one voice.</p></details>`;
+    const fold = (v) => `<details style="margin-top:10px"><summary>What the words mean</summary><p class="key"><b>A chapter card</b> is turned when the story reaches it, read aloud, then played step by step. <b>The fleet board</b>: H counts the ships, P the rowers, and P is how far the fleet rows a leg. <b>The one voice</b> is whoever holds ${esc(v.lead)}: they move every figure nobody holds. <b>A roll</b>: the dice decide the price, never the outcome (Law 15.2.3.3). <b>A battle</b>: each who fights makes one exchange a round, blue dice against red, the lower total losing the difference in health. <b>Replayed</b>: a chapter that goes wrong, with ${esc(v.lead)} at 0, starts again from its first line${v.ownHeroes ? '' : ', keeping what was lost'} (Law 15.2.3.4). <b>The encounter board</b>: the monsters and people a chapter deals, run by the player to the left of the one voice.</p></details>`;
 
     function draw() {
       const tb = t();
@@ -237,12 +239,12 @@
       const close1 = `<button class="close" id="st-close" title="Close (Esc)" aria-label="Close">${global.Looks ? global.Looks.icon('close') : '×'}</button>`;
       const doneList = `<div class="st-done" title="The chapter cards: done, open now, and still in the stack">${(D.raw.campaigns.cards.filter((k) => k.campaign === campaignOf(v).id).sort((a, b) => a.chapter - b.chapter)).map((k) => `<span class="${v.open.some((o) => o.chapter === k.chapter) ? 'open' : ''}" style="${v.told.includes(k.chapter) ? 'opacity:1' : ''}" title="${esc(`Chapter ${k.chapter}, ${k.name}: ${v.told.includes(k.chapter) ? 'done' : v.open.some((o) => o.chapter === k.chapter) ? 'open' : 'still in the stack'}`)}">${k.chapter}${v.told.includes(k.chapter) ? ' ✓' : ''}</span>`).join('')}</div>`;
       const end = v.won ? `<div class="st-end">The story is brought home in round ${v.won}.</div><p>The last card is turned and finished inside the game's ${v.rounds} rounds: the table wins together (Law 15.2.4.1).</p>`
-        : v.lost ? `<div class="st-end">The story was not brought home.</div><p>The rounds ran out in round ${v.lost} with cards unturned or unfinished (Law 15.2.4.1). <span class="key">As printed the Odyssey cannot be finished in ${v.rounds} rounds (finding R-177, proposal P-95).</span></p>` : '';
+        : v.lost ? `<div class="st-end">The story was not brought home.</div><p>The rounds ran out in round ${v.lost} with cards unturned or unfinished (Law 15.2.4.1). ${v.ownHeroes ? '' : `<span class="key">As printed the Odyssey cannot be finished in ${v.rounds} rounds (finding R-177, proposal P-95).</span>`}</p>` : '';
       const cards = v.open.map((o) => cardHtml(o, v)).join('') + (v.ready ? readyHtml(v.ready) : '');
       sheet.innerHTML = `${close1}<div class="pbody">` +
         `<div class="st-kicker">${esc(v.campaign)} · ${esc(v.act || '')} · round ${tb.round} of ${v.rounds}${v.replays ? ` · ${v.replays} replay${v.replays === 1 ? '' : 's'}` : ''}</div>` + doneList + end +
         `<div class="st-wrap"><div>${cards || (end ? '' : '<p class="key">No card is open; the story waits for the night.</p>')}${movesHtml(v)}</div>` +
-        `<div>${boardHtml(v)}${battleHtml(v)}${partyHtml(v)}</div></div>${fold()}</div>`;
+        `<div>${boardHtml(v)}${battleHtml(v)}${partyHtml(v)}</div></div>${fold(v)}</div>`;
       sheet.querySelector('#st-close').onclick = close;
       for (const b of sheet.querySelectorAll('[data-st]')) b.onclick = () => act(v.moves[Number(b.dataset.st)]);
     }

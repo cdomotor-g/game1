@@ -32,6 +32,12 @@
  * companion with one player at the table, a household with fewer players than
  * cards - is run by the player who holds Odysseus, "the one voice at the table".
  *
+ * A campaign whose cast names one `hero` (The Labyrinth: Theseus) deals only that
+ * one. Every other player brings a hero of their own from free play, a companion
+ * out of health goes home and its player brings another on the next card, and the
+ * cards say what the Odyssey's leave open. `ownHeroes` is that difference, and
+ * nothing here names one campaign's figures but the poem's own rules.
+ *
  * Where the cards leave something unsaid, the twin does the least it can and
  * writes it down in `gaps` (R-167 to R-184 in docs/review/06-playtest.md).
  * `view` is a reader for a screen (ADVENTURE.md step 10): it changes nothing.
@@ -162,11 +168,26 @@
    * first seat, one companion to each of the others in deck order (cast.companions).
    * A seat's own pick is overruled: the campaign deals its cast.
    */
+  /** The hero the story is about, always a player's: the Odyssey's cast says `odysseus`, a campaign written since says `hero`. */
+  const heroId = (c) => c.cast.hero || c.cast.odysseus;
+  /**
+   * Whether the other players bring heroes of their own (cast.companions): a
+   * campaign whose cast names a `hero` deals only that one, and each other seat
+   * keeps the hero it chose from free play. The Odyssey deals the whole crew.
+   */
+  const ownHeroes = (c) => !!c.cast.hero;
+  /** The heroes a seat brings when it named none: the free-play deck, less every campaign's own cast. */
+  const brought = () => D.raw.characters.characters.filter((x) => !x.campaign).map((x) => x.id);
   function seatList(id, list) {
     const c = campaignOf(id);
     if (!c) throw new Error(`no such campaign: ${id}`);
     const seats = list && list.length ? list : [{}];
     if (seats.length < c.players.min || seats.length > c.players.max) throw new Error(`${c.name} is for ${c.players.min} to ${c.players.max} players`);
+    if (ownHeroes(c)) {
+      const taken = new Set([heroId(c), ...(c.cast.hosts || [])]);
+      const theirs = seats.map((s, i) => { const x = i && s.character && charOf(s.character) && !taken.has(s.character) ? s.character : null; if (x) taken.add(x); return x; });
+      return seats.map((s, i) => { const x = i === 0 ? heroId(c) : theirs[i] || brought().find((y) => !taken.has(y)); taken.add(x); return { ...s, character: x }; });
+    }
     const deck = c.cast.heroes.wanderings.filter((x) => x !== c.cast.odysseus);
     return seats.map((s, i) => ({ ...s, character: i === 0 ? c.cast.odysseus : deck[i - 1] }));
   }
@@ -189,14 +210,15 @@
       if (m) for (const part of m[1].split(',')) { const [n, g] = part.trim().split(/\s+/); st[g] = Number(n); }
     }
     t.campaign = {
-      id, map: c.map, act: 'wanderings', deck: cardsOf(id).map((k) => k.chapter), open: [], ready: null,
-      at: siteHex(map, { place: 'troy' }), fleet: { ships: 0, rowers: 0 }, hold: {}, raft: null,
+      id, map: c.map, act: ownHeroes(c) ? c.acts[0].id : 'wanderings', deck: cardsOf(id).map((k) => k.chapter), open: [], ready: null,
+      at: siteHex(map, ownHeroes(c) ? cardsOf(id)[0].site : { place: 'troy' }), fleet: { ships: 0, rowers: 0 }, hold: {}, raft: null,
       figures: {}, marks: {}, stores: st, board: [], foe: null, told: [], won: null, lost: null, replays: 0,
     };
     const ca = t.campaign;
     t.seats.forEach((s, i) => { figure(t, s.hero.id, i); s.hero.party = true; });
-    gap(null, 'campaign-towns', 'Law 15.2.2.4 sets "everything else" up as in free play, so every player has a town; the Odyssey never goes to one. The twin holds every town still for the whole campaign: no labour, no feeding, no events (R-167).');
-    gap(null, 'campaign-food', 'The Odyssey prints no food for the party except on the Cattle of the Sun, and a hero away from home goes hungry every night (Law 8.6.1.1); the twin feeds the party, and asks for food only where a card does (R-168).');
+    gap(null, 'campaign-towns', `Law 15.2.2.4 sets "everything else" up as in free play, so every player has a town; ${ownHeroes(c) ? c.name : 'the Odyssey'} never goes to one. The twin holds every town still for the whole campaign: no labour, no feeding, no events (R-167).`);
+    gap(null, 'campaign-food', ownHeroes(c) ? `${c.name} prints no food for the party, and a hero away from home goes hungry every night (Law 8.6.1.1); the twin feeds the party (R-168).`
+      : 'The Odyssey prints no food for the party except on the Cattle of the Sun, and a hero away from home goes hungry every night (Law 8.6.1.1); the twin feeds the party, and asks for food only where a card does (R-168).');
     tell(t, `${c.name}: ${c.subtitle}. The cards are stacked by chapter, chapter 1 on top (Law 15.2.2.3).`, 'head');
     if (from && from > 1) skipTo(t, from, gap);
     ca.ready = ca.deck[0];
@@ -212,11 +234,16 @@
     return (ca.figures[id] = { id, name: hero.name, seat, hero, out: false, held: 0, pig: false, with: 'party' });
   }
   const live = (ca) => Object.values(ca.figures).filter((f) => !f.out);
-  const companions = (t) => { const c = campaignOf(t.campaign.id); return c.cast.heroes.wanderings.filter((x) => x !== c.cast.odysseus); };
+  const companions = (t) => { const c = campaignOf(t.campaign.id); return ownHeroes(c) ? [] : c.cast.heroes.wanderings.filter((x) => x !== c.cast.odysseus); };
   /** The seat that runs a figure: its own, or the one voice (whoever holds Odysseus). */
-  const voice = (t) => { const f = t.campaign.figures[campaignOf(t.campaign.id).cast.odysseus]; return f && f.seat != null ? f.seat : 0; };
+  const voice = (t) => { const f = t.campaign.figures[heroId(campaignOf(t.campaign.id))]; return f && f.seat != null ? f.seat : 0; };
   const runs = (t, i, f) => f.seat === i || (f.seat == null && i === voice(t));
-  const odysseus = (t) => t.campaign.figures[campaignOf(t.campaign.id).cast.odysseus];
+  /** The lead: Odysseus, or whoever the campaign is about (heroId). */
+  const odysseus = (t) => t.campaign.figures[heroId(campaignOf(t.campaign.id))];
+
+  const own = (t) => ownHeroes(campaignOf(t.campaign.id));
+  /** The act a chapter is in, where the campaign's acts say which chapters are theirs. */
+  function actFor(t, n) { const a = campaignOf(t.campaign.id).acts.find((x) => x.chapters && n >= x.chapters[0] && n <= x.chapters[1]); if (own(t) && a) t.campaign.act = a.id; }
 
   /** A playtest scenario: begin at chapter `from`, the cards before it taken as the poem took them, with nothing rolled. */
   function skipTo(t, from, gap) {
@@ -230,7 +257,8 @@
     /* the party stands where the chapter begins: every card before it ended there */
     const first = cards.find((k) => k.chapter === from);
     if (first && first.site) ca.at = siteHex(boardOf(campaignOf(ca.id)), first.site);
-    tell(t, `A playtest scenario: the story begins at chapter ${from}, everything before it as the poem had it.`, 'bad');
+    actFor(t, from);
+    tell(t, `A playtest scenario: the story begins at chapter ${from}, everything before it as the ${own(t) ? 'story' : 'poem'} had it.`, 'bad');
   }
   /** What a step leaves behind when it is taken as the poem took it, with nothing rolled (skipTo). */
   function quick(t, s, gap) {
@@ -242,7 +270,8 @@
       case 'put-away': return putAway(t, s.who, gap, true);
       case 'mark': if (s.clear) delete ca.marks[s.flag]; else ca.marks[s.flag] = true; return null;
       case 'carried': case 'stand': ca.at = siteHex(map, s.to || s.at); return null;
-      case 'sail': if (s.to && s.to !== 'next') ca.at = siteHex(map, s.to); return null;
+      case 'sail': if (own(t)) hostsAshore(ca); if (s.to && s.to !== 'next') ca.at = siteHex(map, s.to); return null;
+      case 'deal': return own(t) ? deal(t, s) : null;
       case 'end-act': ca.act = 'household'; return null;
       case 'join': for (const f of live(ca)) f.with = 'party'; return null;
       case 'item': return item(t, s);
@@ -263,9 +292,32 @@
     ca.deck = ca.deck.filter((x) => x !== n);
     ca.open.push({ chapter: n, at: 0, steps: k.does.slice(), wait: null, began: t.round });
     if (ca.ready === n) ca.ready = null;
-    tell(t, `Chapter ${n}, ${k.name} (${k.cardCode}, Book${/-|,| /.test(k.books) ? 's' : ''} ${k.books}). Read aloud: ${k.told}`, 'head');
-    tell(t, `Play: ${k.play}`);
+    if (own(t)) { actFor(t, n); bringAnother(t); }
+    tell(t, `Chapter ${n}, ${k.name} (${k.cardCode}, ${bookWords(t, k)}). Read aloud: ${k.told}`, 'head');
+    tell(t, `Play: ${(k.onScreen || {}).play || k.play}`);
     return run(t, gap);
+  }
+
+  /** Who may take a battle no one is named for: one try between them, or everybody's until one is won. */
+  const anyHero = (s) => (s.mustWin ? 'Every hero may try, until an exchange is won.' : 'Any one hero fights.');
+  /** Where a card's story is told: the Odyssey's cards number its books, a later campaign's name theirs. */
+  const bookWords = (t, k) => (own(t) ? k.books : `Book${/-|,| /.test(k.books) ? 's' : ''} ${k.books}`);
+  /**
+   * A companion whose health ran out went home to rest, and its player brings
+   * another hero on the next card (cast.companions): the next free-play hero not
+   * yet in the story, or, with none left, one who has had the rest.
+   */
+  function bringAnother(t) {
+    const ca = t.campaign;
+    t.seats.forEach((s, i) => {
+      if (Object.values(ca.figures).some((f) => f.seat === i && !f.out)) return;
+      const id = brought().find((x) => !ca.figures[x]) || Object.values(ca.figures).find((f) => f.out && f.id !== odysseus(t).id)?.id;
+      if (!id) return;
+      const f = figure(t, id, null);
+      if (f.out) { f.out = false; f.hero.out = false; f.hero.health = f.hero.box.health; }
+      f.seat = i; s.hero = f.hero; f.hero.party = true;
+      tell(t, `${s.name} brings another hero: ${f.name}.`, 'good');
+    });
   }
 
   /**
@@ -304,9 +356,9 @@
     switch (s.kind) {
       case 'deal-cast': return dealCast(t, s, gap);
       case 'stand': ca.at = siteHex(map, s.at); return tell(t, `The party stands at ${siteName(map, s.at)}.`);
-      case 'fleet': { fleet(t, s); tell(t, `The fleet board: H ${ca.fleet.ships} ships, P ${ca.fleet.rowers} rowers.`, s.set && s.set.ships === 0 ? 'bad' : ''); if (s.aboard === 'lost') gap(null, 'campaign-aboard', 'The Laestrygonians sink eleven ships "with every companion aboard them" and the card does not say who sailed in which; the twin has every named companion aboard Odysseus\'s ship, because the later cards name them (R-169).'); return true; }
+      case 'fleet': { fleet(t, s); tell(t, `The fleet board: H ${ca.fleet.ships} ship${own(t) && ca.fleet.ships === 1 ? '' : 's'}, P ${ca.fleet.rowers} rowers.`, s.set && s.set.ships === 0 ? 'bad' : ''); if (s.aboard === 'lost') gap(null, 'campaign-aboard', 'The Laestrygonians sink eleven ships "with every companion aboard them" and the card does not say who sailed in which; the twin has every named companion aboard Odysseus\'s ship, because the later cards name them (R-169).'); return true; }
       case 'hold': return hold(t, s, gap);
-      case 'note': return tell(t, s.text);
+      case 'note': return (s.words || [s.text]).map((x) => tell(t, x)).length > 0;
       case 'mark':
         if (s.clear) delete ca.marks[s.flag]; else ca.marks[s.flag] = t.round;
         return tell(t, s.text || `${s.flag}.`);
@@ -359,7 +411,13 @@
       case 'toll': return toll(t, s);
       case 'whirl': return whirl(t, o, s, gap);
       case 'wreck': ca.raft = null; return tell(t, 'Poseidon\'s storm: the raft is wrecked.', 'bad');
-      case 'tell': o.wait = { kind: 'say', who: 'each', left: t.seats.map((_, i) => i), step: s }; return tell(t, `Each player names ${s.what}, in order.`) && false;
+      case 'tell': {
+        /* "each of the other players": everybody but whoever holds the lead, and a table of one says nothing */
+        const left = t.seats.map((_, i) => i).filter((i) => s.each !== 'others' || odysseus(t).seat !== i);
+        if (!left.length) return true;
+        o.wait = { kind: 'say', who: 'each', left, step: s };
+        return tell(t, own(t) ? `Each ${s.each === 'others' ? 'other player' : 'player'} in turn says ${s.what}.` : `Each player names ${s.what}, in order.`) && false;
+      }
       case 'say': o.wait = { kind: 'say', who: s.who, step: s }; return tell(t, `${who(t, s.who)} says ${s.what}.`) && false;
       case 'voyage': return voyage(t, o, s, gap);
       default: gap(null, 'campaign-step', `A step of kind "${s.kind}" has no player yet.`); return true;
@@ -369,7 +427,7 @@
   function waitText(t, s) {
     switch (s.kind) {
       case 'wait': return s.text || `The party spends ${s.rounds} round${s.rounds === 1 ? '' : 's'} here.`;
-      case 'rest': return `The party rests ${s.rounds} round${s.rounds === 1 ? '' : 's'} at its host's table${s.free ? ', free' : ''}${s.health === 'full' ? ', all health back' : ''}${s.leave === false ? ', and may not leave' : ''}.`;
+      case 'rest': return `The party rests ${s.rounds} round${s.rounds === 1 ? '' : 's'}${own(t) ? '' : ' at its host\'s table'}${s.free ? ', free' : ''}${s.health === 'full' ? ', all health back' : ''}${s.leave === false ? ', and may not leave' : ''}.`;
       case 'swim': return `${odysseus(t).name} swims ${s.rounds} rounds, losing ${-s.health} health each${s.drowns === false ? '; Ino\'s veil keeps him from drowning' : ''}.`;
       case 'raft': return `${odysseus(t).name} builds a raft in ${s.rounds} round, run as a ${s.as} with hull ${s.hull}.`;
       case 'host': return `${who(t, s.by)} keeps the party: ${s.mend} health a round, free.`;
@@ -491,8 +549,10 @@
   function item(t, s, gap) {
     const f = t.campaign.figures[s.who], it = H().itemOf(s.give);
     if (!it) return true;
-    if (f.hero.kit.length >= H().kitSlots()) f.hero.kit.shift();
-    f.hero.kit.push({ id: it.id, wear: it.wear === undefined ? null : it.wear, uses: it.uses === undefined ? null : it.uses });
+    /* a hero who started with one (Theseus and the sword) has the one, not two */
+    const has = own(t) && f.hero.kit.some((k) => k.id === it.id);
+    if (!has && f.hero.kit.length >= H().kitSlots()) f.hero.kit.shift();
+    if (!has) f.hero.kit.push({ id: it.id, wear: it.wear === undefined ? null : it.wear, uses: it.uses === undefined ? null : it.uses });
     return gap ? tell(t, `${f.name} takes up the ${it.name.toLowerCase()} (${it.class}, battle ${it.battle ?? 0}).`, 'good') : true;
   }
 
@@ -508,13 +568,15 @@
   /** The party's pace at sea: the fleet's rowers (campaigns.json fleet), or the raft's own vehicle. */
   const pace = (t) => (t.campaign.raft ? (D.raw.travel.modes.list.find((m) => m.id === t.campaign.raft.as) || { pace: 0 }).pace : t.campaign.fleet.rowers);
 
+  /** A host stays behind when the party leaves, unless a card has marked them aboard (Ariadne, "ariadne-aboard"). */
+  function hostsAshore(ca) { ca.board = ca.board.filter((b) => b.kind !== 'host' || ca.marks[`${b.id}-aboard`]); }
   function sail(t, o, s, gap) {
     const ca = t.campaign, map = boardOf(campaignOf(ca.id));
     const next = cardAt(t, nextCard(t) || -1);
     const site = s.to === 'next' ? (next ? next.site : null) : (s.to || s.toward);
     if (!site) return true;
     /* the party leaves its host's table behind it */
-    ca.board = ca.board.filter((b) => b.kind !== 'host');
+    hostsAshore(ca);
     let goal = siteHex(map, site);
     if (s.legs) {
       o.wait = { kind: 'nights', left: s.legs, step: s, goal, site };
@@ -656,10 +718,12 @@
       range: m && m.specialDoes && m.specialDoes.kind === 'range' ? m.specialDoes.exchanges : 0,
       contest: s.kind === 'contest', loseDie: s.loseDie || null, once: s.once ? { ...s.once, used: false } : null, then: s.then || null, chapter: o.chapter,
     };
+    /* a campaign whose heroes are the players' own says both of these on its cards: how long, and who may try */
+    if (own(t)) gap = () => {};
     if (foe.health === null && !s.exchanges && s.kind !== 'contest') gap(null, 'campaign-no-health', `${foe.name} has no health on the card; the twin fights ${s.mustWin ? 'until the party wins an exchange' : 'one exchange'} (R-184).`);
     if (!s.inTurn && !s.who) gap(null, 'campaign-party-battle', 'Book I fights a monster hero by hero (Law 12.2.1) and never says how a party of several fights one board together; the twin lets each figure in the party make one exchange a round against it (R-184).');
     o.wait = { kind: 'fight' };
-    return tell(t, `A battle: ${foe.name}, S${foe.strength} A${foe.armour}${foe.health != null ? ` H${foe.health}` : ''}${foe.extraDie ? ', a third red die' : ''}, run by ${t.seats[ca.foe.runBy].name}. ${s.inTurn ? `${s.inTurn.filter((w) => !(ca.figures[w] || {}).out).map((w) => who(t, w)).join(', ')} fight in turn.` : s.who ? `${ca.figures[s.who].name} fights.` : 'The party fights.'}`, 'bad') && false;
+    return tell(t, `A battle: ${foe.name}, S${foe.strength} A${foe.armour}${foe.health != null ? ` H${foe.health}` : ''}${foe.extraDie ? ', a third red die' : ''}, run by ${t.seats[ca.foe.runBy].name}. ${s.inTurn ? `${s.inTurn.filter((w) => !(ca.figures[w] || {}).out).map((w) => who(t, w)).join(', ')} fight in turn.` : s.who ? `${ca.figures[s.who].name} fights.` : own(t) ? anyHero(s) : 'The party fights.'}`, 'bad') && false;
   }
 
   /** Whose exchange is next, where the card fights in turn. */
@@ -694,7 +758,7 @@
     else if (res.wounded === 'them') {
       if (b.health !== null) b.health -= res.damage;
       b.won = true;
-      tell(t, `${said}: ${b.name} ${b.health !== null ? `takes ${res.damage}, ${Math.max(0, b.health)} left` : 'is beaten'}.`, 'good');
+      tell(t, `${said}: ${b.name} ${b.health !== null ? `takes ${res.damage}, ${Math.max(0, b.health)} left` : own(t) ? 'gives ground' : 'is beaten'}.`, 'good');
     } else tell(t, `${said}: nobody is hurt (Law 12.2.1.3).`);
     const o = ca.open.find((x) => x.chapter === b.chapter);
     if (falls(t, f, gap, o)) return true;
@@ -719,6 +783,12 @@
   function falls(t, f, gap, o) {
     if (f.hero.health > 0) return false;
     const ca = t.campaign;
+    if (f.id !== odysseus(t).id && own(t)) {
+      f.out = true; f.hero.out = true;
+      const i = f.seat; f.seat = null;
+      tell(t, `${f.name} is out of health and goes home to rest.${i == null ? '' : ` ${t.seats[i].name} brings another hero on the next card.`}`, 'bad');
+      return false;
+    }
     if (f.id !== odysseus(t).id) { tell(t, `${f.name} falls.`, 'bad'); putAway(t, [f.id], gap); gap(null, 'campaign-fall', 'A companion at 0 health is not "the hero" whose fall replays a chapter (Law 15.2.3.4), and Book I carries a fallen hero to a settlement (14.3.1); the twin puts him away, as the poem does its dead (R-174).'); return false; }
     if (!o) return false;
     o.replayed = (o.replayed || 0) + 1;
@@ -726,7 +796,7 @@
     ca.replays += 1;
     f.hero.health = Math.ceil(f.hero.box.health / 2);
     ca.foe = null; o.wait = null; o.at = 0; o.steps = cardAt(t, o.chapter).does.slice();
-    tell(t, `${f.name} is at 0 health with the story unfinished: chapter ${o.chapter} is replayed from its first line, keeping the figures the party has lost (Law 15.2.3.4). He stands again at half his health, ${f.hero.health}, and the foes stand again whole.`, 'bad');
+    tell(t, `${f.name} is at 0 health with the story unfinished: chapter ${o.chapter} is ${own(t) ? 'played again from its first line' : 'replayed from its first line, keeping the figures the party has lost'} (Law 15.2.3.4). He stands again at half his health, ${f.hero.health}, and the foes stand again whole.`, 'bad');
     return true;
   }
 
@@ -892,7 +962,7 @@
     const s = o.wait.step;
     if (o.wait.who === 'each') {
       o.wait.left = o.wait.left.filter((x) => x !== i);
-      tell(t, `${t.seats[i].name} names ${text || 'a card of Act I'}.`);
+      tell(t, own(t) ? `${t.seats[i].name}${text ? `: ${text}` : ` says ${o.wait.step.what}`}.` : `${t.seats[i].name} names ${text || 'a card of Act I'}.`);
       if (o.wait.left.length) return true;
     } else {
       tell(t, `${f.name} says ${text || s.what}.`);
@@ -997,12 +1067,14 @@
     return { settlement: settled, terrain: ter, code };
   }
 
+  /** Between two places, in words: on the road where the hex is land, at sea where a ship could be. */
+  const onTheWay = (map, at) => { const r = map.regions.find((x) => x.id === regionAt(map, ...at)), sea = shipCost(map, ...at) != null; return `${sea ? 'at sea' : 'on the road'}${r ? `${sea ? ', off' : ' in'} ${r.name}` : ''}`; };
   function whereText(t, i) {
     const ca = t.campaign, map = boardOf(campaignOf(ca.id));
     const h = t.seats[i].hero;
     if (h.out) return 'put away';
     const s = (map.settlements || []).find((x) => x.col === ca.at[0] && x.row === ca.at[1]);
-    return `with the party ${s ? `at ${s.name}` : `at sea, ${ca.at.join(',')}, off ${(map.regions.find((r) => r.id === regionAt(map, ...ca.at)) || { name: '' }).name}`}`;
+    return `with the party ${s ? `at ${s.name}` : own(t) ? onTheWay(map, ca.at) : `at sea, ${ca.at.join(',')}, off ${(map.regions.find((r) => r.id === regionAt(map, ...ca.at)) || { name: '' }).name}`}`;
   }
 
   /* ------------------------------------------------------------ reading it */
@@ -1011,7 +1083,7 @@
   function show(t, i) {
     const v = view(t, i);
     const lines = [
-      `${v.campaign}, ${v.act}: round ${t.round} of ${v.rounds}. The party is ${v.where}. Fleet H ${v.fleet.ships} P ${v.fleet.rowers}; hold ${v.hold.map((x) => `${x.qty} ${x.name}`).join(', ') || 'empty'}.`,
+      `${v.campaign}, ${v.act}: round ${t.round} of ${v.rounds}. The party is ${v.where}. ${own(t) && !v.fleet.ships ? 'No ship yet.' : `Fleet H ${v.fleet.ships} P ${v.fleet.rowers}; hold ${v.hold.map((x) => `${x.qty} ${x.name}`).join(', ') || 'empty'}.`}`,
       ...v.open.map((o) => `Chapter ${o.chapter}, ${o.name}: ${o.waiting}`),
       v.ready ? `Chapter ${v.ready.chapter}, ${v.ready.name}, is ready to turn.` : '',
       v.foe ? `Battle: ${v.foe.name} H${v.foe.health ?? '-'} S${v.foe.strength} A${v.foe.armour}${v.foe.extraDie ? ' +red die' : ''}.` : '',
@@ -1051,7 +1123,8 @@
       fleet: { ...ca.fleet }, raft: ca.raft ? { ...ca.raft } : null,
       hold: Object.entries(ca.hold).map(([id, qty]) => ({ id, qty, name: D.name('commodity', id) })),
       stores: { ...ca.stores }, marks: Object.keys(ca.marks),
-      open: ca.open.map((o) => ({ chapter: o.chapter, name: k(o.chapter).name, cardCode: k(o.chapter).cardCode, plate: `campaign-${k(o.chapter).id}`, books: k(o.chapter).books, told: k(o.chapter).told, play: k(o.chapter).play, site: siteName(map, k(o.chapter).site), step: o.at, of: o.steps.length, waiting: waiting(o), wait: o.wait ? o.wait.kind : null, asks: asks(t, o), replayed: o.replayed || 0,
+      lead: odysseus(t).name, ownHeroes: ownHeroes(c),
+      open: ca.open.map((o) => ({ chapter: o.chapter, name: k(o.chapter).name, cardCode: k(o.chapter).cardCode, plate: `campaign-${k(o.chapter).id}`, books: k(o.chapter).books, from: bookWords(t, k(o.chapter)), told: k(o.chapter).told, play: (k(o.chapter).onScreen || {}).play || k(o.chapter).play, words: k(o.chapter).does.flatMap((s) => s.words || []), site: siteName(map, k(o.chapter).site), step: o.at, of: o.steps.length, waiting: waiting(o), wait: o.wait ? o.wait.kind : null, asks: asks(t, o), replayed: o.replayed || 0,
         course: o.wait && o.wait.kind === 'sail' ? o.wait.path.map(([c, r]) => [c, r]) : null, goal: o.wait && o.wait.goal ? o.wait.goal.slice() : null })),
       ready: ca.ready ? { chapter: ca.ready, name: k(ca.ready).name, cardCode: k(ca.ready).cardCode, site: siteName(map, k(ca.ready).site) } : null,
       told: ca.told.slice(), left: ca.deck.length,
@@ -1082,7 +1155,7 @@
     }
     if (w.kind === 'choose') return { move: 'choose', who: [odysseus(t).name], options: w.options.slice(), story: w.step.story, text: `a choice: ${w.options.join(' or ')}; the poem took ${w.step.story}` };
     if (w.kind === 'say') return w.who === 'each'
-      ? { move: 'say', who: w.left.map((s) => t.seats[s].name), text: `each player names ${w.step.what}, in order` }
+      ? { move: 'say', who: w.left.map((s) => t.seats[s].name), text: own(t) ? `each ${w.step.each === 'others' ? 'other player' : 'player'} says ${w.step.what}` : `each player names ${w.step.what}, in order` }
       : { move: 'say', who: [who(t, w.who)], text: `${who(t, w.who)} says ${w.step.what}` };
     return { move: null, who: [], text: waitWords(t, o) };
   }
@@ -1090,7 +1163,7 @@
   function waitWords(t, o) {
     const ca = t.campaign, map = boardOf(campaignOf(ca.id)), w = o.wait;
     if (w.kind === 'sail') return `the party sails for ${siteName(map, w.site)} at nightfall, a leg a night`;
-    if (w.kind === 'nights' && w.step.kind === 'sail' && w.site) return `the party sails for ${siteName(map, w.site)}: ${w.left} leg${w.left === 1 ? '' : 's'} to go, as the card counts them (Law 15.2.3.1)`;
+    if (w.kind === 'nights' && w.step.kind === 'sail' && w.site) return `the party ${own(t) && !ca.fleet.ships ? 'walks to' : 'sails for'} ${siteName(map, w.site)}: ${w.left} leg${w.left === 1 ? '' : 's'} to go, as the card counts them (Law 15.2.3.1)`;
     if (w.kind === 'nights') return `${waitText(t, w.step) || 'The party waits.'} ${w.left} round${w.left === 1 ? '' : 's'} to go, at nightfall`;
     if (w.kind === 'event') return `the story waits until the ${w.event}`;
     return w.kind;
@@ -1125,7 +1198,7 @@
       }
       if (w.kind === 'choose') { const f = odysseus(t); for (const pick of w.options) add({ do: 'choose', pick, ...(mine(f) ? { as: f.id } : {}) }, `Choose ${pick}${pick === w.step.story ? ', as the poem did' : ''}`, mine(f) ? f : null); }
       if (w.kind === 'say') {
-        if (w.who === 'each') add({ do: 'say' }, `Name ${w.step.what}`);
+        if (w.who === 'each') add({ do: 'say' }, own(t) ? `Say it aloud: ${w.step.what}` : `Name ${w.step.what}`);
         else { const f = ca.figures[w.who]; if (mine(f)) add({ do: 'say', as: f.id }, `${f.name} says ${w.step.what}`, f); }
       }
     }

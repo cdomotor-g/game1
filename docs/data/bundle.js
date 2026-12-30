@@ -24427,7 +24427,8 @@ window.GAME_DATA = {
         "people": "human",
         "calling": "Princess of Crete",
         "temperament": "steady",
-        "$note": "In the game since 29 Dec 2026 on the designer's word (\"Put her in the game\"), before her story: a hero for free play, in no campaign, with her numbers, traits and story line a first draft. Her plate (docs/art/prompts/characters.md) is not drawn. The Labyrinth's story cards, when they come, tag her with their campaign. The thread in her hand is a look, not an item she owns.",
+        "campaign": "the-labyrinth",
+        "$note": "In the game since 29 Dec 2026 on the designer's word (\"Put her in the game\"), before her story: a hero for free play, with her numbers, traits and story line a first draft. Her plate (docs/art/prompts/characters.md) is not drawn. Her story is the Labyrinth's twelve cards: she is its host at Knossos. The thread in her hand is a look, not an item she owns.",
         "strength": 2,
         "health": 9,
         "startingGold": 80,
@@ -62910,7 +62911,7 @@ window.GAME_DATA = {
           "homer": "The old writers tell it in this order, but for one thing: Apollodorus puts the Bull of Marathon before the poisoned cup, and Plutarch after it.",
           "deck": "The deck follows Plutarch, with Bacchylides' dive between Athens and Crete."
         },
-        "freePlay": "Theseus is in the character deck and the Minotaur in the monster deck, and both stay there for free play. Ariadne joins them once her card is made. Only the order is the campaign's."
+        "freePlay": "Theseus and Ariadne are in the character deck and the Minotaur in the monster deck, and all three stay there for free play. Only the order is the campaign's."
       }
     ],
     "steps": {
@@ -62926,7 +62927,7 @@ window.GAME_DATA = {
       "ashore": "`count` companions go ashore; each makes the `roll`; one that fails is `held` that many rounds.",
       "wait": "The party spends `rounds` rounds.",
       "rest": "The party rests `rounds` rounds at a host's table: `health` back (`full`, or `null` where the card does not say), `free`, and `leave` false if it may not go.",
-      "note": "Something the card says that no track counts: read it out.",
+      "note": "Something the card says that no track counts: read it out. `words` is what the screen tells in its place, line by line, where the table would lay something out (the Labyrinth's maze); a card's `onScreen.play` is its Play for a screen, for the same reason.",
       "deal": "Deal a `monster`, or a `character` `as` a host or an adversary, onto the encounter board.",
       "put-away": "Put figures away: named characters, `choice` (one more, of the monster's choosing), or `companions` (every one).",
       "sleep": "Put a monster to sleep `on` goods from the hold (its card's `specialDoes`).",
@@ -62953,7 +62954,7 @@ window.GAME_DATA = {
       "swim": "`rounds` rounds in the water, `health` each round; `drowns` false.",
       "strip": "`who` loses everything carried.",
       "heal": "`who` (a figure, or every figure at a place) back `to` full health.",
-      "tell": "Each `each` names `what`, in order.",
+      "tell": "Each `each` names `what`, in order: every `player`, or the `others` (all but the one who holds the campaign's hero).",
       "coin": "`who` takes `add` coin.",
       "host": "A host keeps the party: `mend` health a round, free, while it stays.",
       "join": "The household players join Odysseus's party.",
@@ -64526,6 +64527,9 @@ window.GAME_DATA = {
         },
         "told": "Years ago the son of King Minos of Crete was killed near Athens. Minos made war, and the gods sent hunger and sickness, until Athens agreed to pay. Every nine years seven boys and seven girls are sent to Crete, to the Labyrinth and what lives in it. This is the third time. Parents stand in the square while the lots are drawn, and they look at the king, whose own son is safe. Theseus stands up and says that he will go, without a lot. The ship has a black sail. Aegeus gives the pilot a white one as well. \"If my son is alive,\" he says, \"put up the white.\"",
         "play": "Each player in turn names one of the fourteen and says one thing about them. Theseus goes with no lot drawn. Put the white sail somewhere you will not forget it. Set the ship: 1 ship, 6 rowers. Sail out: 1 leg, no discovery roll.",
+        "onScreen": {
+          "play": "Each player in turn names one of the fourteen and says one thing about them. Theseus goes with no lot drawn. The black sail goes up, and the white one is folded away on board. Set the ship: 1 ship, 6 rowers. Sail out: 1 leg, no discovery roll."
+        },
         "does": [
           {
             "kind": "tell",
@@ -64586,7 +64590,7 @@ window.GAME_DATA = {
           },
           {
             "kind": "tell",
-            "each": "player",
+            "each": "others",
             "what": "what they shout when he comes up"
           },
           {
@@ -64671,10 +64675,23 @@ window.GAME_DATA = {
         },
         "told": "The door is behind them, and the thread is tied to it. Inside there are only turnings. Every passage looks like the last one, and some of them stop. When one stops, Theseus winds the thread back to the last corner and tries the other way. The others keep close and keep quiet. It is dark, and it smells of cattle. The ball in his hand gets smaller and smaller. Then the walls open out into a round room, and something in the middle of it is breathing.",
         "play": "Lay the maze by its own rule: fifteen tiles, twelve lengths of thread. The players take turns to turn up a room. It takes 1 round to find the round chamber. If the thread runs out first, wind it all back and start again: 1 round more. Nobody is lost while the thread holds. The next card is in the chamber: no legs.",
+        "onScreen": {
+          "play": "On the screen the maze is told in words, below: nobody lays the tiles. It takes the day, 1 round. Nobody is lost while the thread holds. At nightfall they are in the round chamber, and the next card is there: no legs."
+        },
         "does": [
           {
             "kind": "note",
-            "text": "Lay the maze: fifteen tiles, twelve lengths of thread. If the thread runs out, wind it back and spend another round."
+            "text": "Lay the maze: fifteen tiles, twelve lengths of thread. If the thread runs out, wind it back and spend another round.",
+            "words": [
+              "The thread is tied to the door, and they go in.",
+              "The first length of thread goes out along a straight wall. Behind them the doorway shrinks until it is as small as a coin.",
+              "Left, and left again, and a wall. They wind the thread back to the corner and take the other way.",
+              "Here is a room with names scratched on the wall, low down. They stop and read every one of them aloud.",
+              "Something red lies across the floor. It is their own thread. They have been here before, so they take the turning they did not take.",
+              "Half the ball is gone. Somebody at the front starts to hum, so that the ones at the back will know where the front is.",
+              "The stones are worn smooth now, at the height of a big shoulder, and the air is warm.",
+              "One length left. The passage opens, and there are no more turnings."
+            ]
           },
           {
             "kind": "wait",
@@ -64862,6 +64879,9 @@ window.GAME_DATA = {
         },
         "told": "Nobody has thought about the sail. They are so glad, and so sad, and so nearly home, that not one of them looks up. The old king has watched the sea every day. He sees the ship at last, and the sail is black. He believes that his son is dead. It breaks his heart, and he dies before the ship comes in. So the fourteen run ashore to their mothers and fathers, and Theseus runs to find his, and both things happen on the same day. Athens never sends anyone to Crete again. An old story says the sea was named after the king: the Aegean.",
         "play": "The voyage is over: no legs, and no roll. Nothing you did could have changed this, and nobody at the table did it wrong. Look for the white sail, and lay it on the board. Each player says what happens to the one of the fourteen that they named on card 5. The story is finished, and the table has won it together.",
+        "onScreen": {
+          "play": "The voyage is over: no legs, and no roll. Nothing you did could have changed this, and nobody at the table did it wrong. The white sail is still folded away on board. Each player says what happens to the one of the fourteen that they named on card 5. The story is finished, and the table has won it together."
+        },
         "does": [
           {
             "kind": "mark",

@@ -457,7 +457,7 @@ function campaignChapters(camp, ordinal) {
   const acts = camp.acts ?? [];
   const cast = camp.cast ?? {};
   /* the cast in a row under the head - the hero, the hosts, the adversaries, the monsters - whoever is drawn */
-  const castRefs = [cast.odysseus, ...Object.values(cast.heroes ?? {}).flat(), ...(cast.hosts ?? []), ...(cast.adversaries ?? [])]
+  const castRefs = [cast.hero ?? cast.odysseus, ...Object.values(cast.heroes ?? {}).flat(), ...(cast.hosts ?? []), ...(cast.adversaries ?? [])]
     .filter((id, i, a) => id && a.indexOf(id) === i).map((id) => `character:${id}`)
     .concat((camp.monsters ?? []).map((id) => `monster:${id}`))
     .filter((r) => art.resolve(r)?.what === 'plate');
@@ -478,7 +478,7 @@ function campaignChapters(camp, ordinal) {
       ])}`
       + (acts.length ? `<h3>The acts</h3>${table(['Act', 'Books', 'Chapters', 'What happens'], acts.map((a) => [esc(a.name), esc(a.books), `${a.chapters[0]}–${a.chapters[1]}`, inline(a.summary)]))}` : '')
       + `<h3>The cast</h3>${P(cast.$comment)}${list([
-        cast.odysseus ? `<strong>Always a player:</strong> ${cname(cast.odysseus)}.` : null,
+        cast.hero ?? cast.odysseus ? `<strong>Always a player:</strong> ${cname(cast.hero ?? cast.odysseus)}.` : null,
         ...Object.entries(cast.heroes ?? {}).map(([act, ids]) => `<strong>${esc(acts.find((a) => a.id === act)?.name ?? act)}:</strong> ${ids.map(cname).join(', ')}.`),
         cast.hosts?.length ? `<strong>Hosts, dealt onto the encounter board when a card says so:</strong> ${cast.hosts.map(cname).join(', ')}.` : null,
         cast.adversaries?.length ? `<strong>Adversaries:</strong> ${cast.adversaries.map(cname).join(', ')}.` : null,
@@ -598,7 +598,8 @@ sections.push({
 
 let annexNo = 3;
 data.campaigns.campaigns.forEach((camp, i) => {
-  const hero = camp.cast?.odysseus ? data.characters.characters.find((c) => c.id === camp.cast.odysseus) : null;
+  const lead = camp.cast?.hero ?? camp.cast?.odysseus;
+  const hero = lead ? data.characters.characters.find((c) => c.id === lead) : null;
   const plate = hero ? `character-${hero.cardCode.toLowerCase()}` : null;
   sections.push({
     id: `annex-${annexNo}`, label: `Annex ${roman(annexNo)} · Campaign ${roman(i + 1)}`, title: camp.name,

@@ -493,7 +493,7 @@
   function startStory(t, i, q, gap) {
     const C = global.Campaigns, s = t.seats[i];
     const c = D.raw.campaigns.campaigns.find((x) => x.id === q.goal.campaign);
-    const lead = D.raw.characters.characters.find((x) => x.id === c.cast.odysseus);
+    const lead = D.raw.characters.characters.find((x) => x.id === (c.cast.hero || c.cast.odysseus));
     t.quests.story = { seat: i, id: q.id, campaign: c.id, vseat: { name: s.name, place: s.place, town: s.town, hero: null, done: false }, view: null, over: false, chapters: 0 };
     const v = storyTable(t);
     t.quests.story.vseat.hero = global.Heroes.newHero(v, t.quests.story.vseat, lead, null, { quiet: true });

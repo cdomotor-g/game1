@@ -144,6 +144,13 @@ jobs:
       # table size from 1 to 5, every move a Table.act move.
       - name: Check the Odyssey
         run: node tools/check-odyssey.mjs
+
+      # The Labyrinth as a story (Law 15.2): twelve cards at 1 to 5 players, by
+      # the moves the story screen offers, Theseus dealt to the first player and
+      # everybody else bringing a hero of their own; card 8 tells the maze in words.
+      - name: Check the Labyrinth's story
+        run: node tools/check-labyrinth-story.mjs
+
       # The quest deck in free play (Law 15.1): notices, answering, deliveries, limits,
       # rewards and deeds, computer players' own deck, and the Odyssey as a story quest.
       - name: Check the quest deck

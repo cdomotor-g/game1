@@ -1684,7 +1684,7 @@ console.log(`\n${counts}`);
        deals had better say it belongs to the campaign - that tag is what the
        explorer and the annex read to say where a card came from. */
     const tagged = new Set((datasets.characters?.characters ?? []).filter((x) => x.campaign === camp.id).map((x) => x.id));
-    const cast = new Set([camp.cast?.odysseus, ...Object.values(camp.cast?.heroes ?? {}).flat(), ...(camp.cast?.hosts ?? []), ...(camp.cast?.adversaries ?? [])].filter(Boolean));
+    const cast = new Set([camp.cast?.odysseus, camp.cast?.hero, ...Object.values(camp.cast?.heroes ?? {}).flat(), ...(camp.cast?.hosts ?? []), ...(camp.cast?.adversaries ?? [])].filter(Boolean));
     for (const id of cast) if (!tagged.has(id)) errors.push(`campaigns: "${camp.id}" deals "${id}", who is not tagged campaign "${camp.id}" in characters.json`);
     for (const id of tagged) if (!cast.has(id)) warnings.push(`campaigns: "${id}" is tagged campaign "${camp.id}" but the campaign never deals them`);
     const mtagged = new Set((datasets.monsters?.monsters ?? []).filter((x) => x.campaign === camp.id).map((x) => x.id));

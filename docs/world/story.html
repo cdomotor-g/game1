@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Campaign's Story, With No 3D</title>
+<link rel="stylesheet" href="looks.css">
+<link rel="stylesheet" href="screens.css">
+<style>
+  /* A campaign told on the game's own story screen (docs/js/storyscreen.js), with no 3D behind it: the real rules play the story up to a card, and from there
+     every button works. Nothing is kept, so your own game is not touched.
+     ?story=the-labyrinth picks the campaign; &card=8 the card it is open at, &done=1 goes on until that card's dice, notes and choices are done, &sizes=390x844,1280x800
+     shows it on several screens at once. */
+  html, body { margin: 0; min-height: 100%; }
+  body.wall { background: #e9e2d2; font: 15px/1.4 Georgia, serif; color: #2b2620; padding: 14px; box-sizing: border-box; }
+  .screens { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; padding: 6px; }
+  .screens iframe { border: 0; border-radius: 26px; box-shadow: 0 0 0 6px #1a1714; background: #34493c; display: block; }
+  #day { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 90; font: 15px Georgia, serif; padding: 9px 18px; border-radius: 9px; border: 1px solid #2b2620; background: #f0e6cd; color: #2b2620; }
+</style>
+</head>
+<body>
+<script>
+  /* a store that lasts as long as this page, so a look here never writes into the game you play */
+  { const kept = {}; Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: (k) => (k in kept ? kept[k] : null), setItem: (k, v) => { kept[k] = String(v); }, removeItem: (k) => { delete kept[k]; } } }); }
+</script>
+<script src="../js/worldlooks.js"></script>
+<script src="../data/bundle.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/framing.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/tableevents.js"></script>
+<script src="../js/clock.js"></script>
+<script src="../js/table.js"></script>
+<script src="../js/hero.js"></script>
+<script src="../js/battle.js"></script>
+<script src="../js/arcana.js"></script>
+<script src="../js/atlas.js"></script>
+<script src="../js/voyage.js"></script>
+<script src="../js/campaign.js"></script>
+<script src="../js/storyscreen.js"></script>
+<script>
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search), D = window.GameData, T = window.Table, C = window.Campaigns;
+  if (q.get('sizes')) {
+    document.body.className = 'wall';
+    document.body.innerHTML = '<div class="screens"></div>';
+    const sizes = q.get('sizes'); q.delete('sizes');
+    for (const s of sizes.split(',')) { const f = document.createElement('iframe'), [w, h] = s.split('x'); f.width = w; f.height = h; f.title = s; f.src = `story.html?${q}`; document.querySelector('.screens').appendChild(f); }
+    return;
+  }
+  document.documentElement.style.background = document.body.style.background = 'radial-gradient(120% 60% at 50% 20%, #7d9a86, #34493c)';
+  const id = q.get('story') || 'the-labyrinth', upTo = Number(q.get('card')) || 1, done = q.get('done') === '1';
+  const t = T.newTable({ seed: Number(q.get('seed')) || 3, campaign: id, seats: [{ peopleId: 'human', name: 'You' }] });
+  const chapter = () => (t.campaign.open[0] || {}).chapter || 0;
+  /* play on by the moves the screen itself offers, until the card asked for is face up */
+  for (let g = 0; g < 900 && !t.campaign.won && !t.campaign.lost; g++) {
+    const here = chapter() === upTo;
+    if (here && !done) break;
+    const m = C.view(t, 0).moves.find((x) => x.can);
+    if (m) { T.act(t, 0, m.act); continue; }
+    if (here) break;
+    T.act(t, 0, { kind: 'pass' });
+  }
+  const screen = window.StoryScreen.mount(D, { table: () => t, me: () => 0, act: (a) => { const r = T.act(t, 0, a); screen.render(); return r; } });
+  const day = document.createElement('button');
+  day.id = 'day'; day.textContent = 'End the day'; day.title = 'The bar\'s own button in the game: the night falls, and the story moves on';
+  day.onclick = () => { T.act(t, 0, { kind: 'pass' }); screen.render(); };
+  document.body.appendChild(day);
+  screen.open();
+})();
+</script>
+</body>
+</html>
