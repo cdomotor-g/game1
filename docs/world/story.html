@@ -9,7 +9,7 @@
 <style>
   /* A campaign told on the game's own story screen (docs/js/storyscreen.js), with no 3D behind it: the real rules play the story up to a card, and from there
      every button works. Nothing is kept, so your own game is not touched.
-     ?story=the-labyrinth picks the campaign; &card=8 the card it is open at, &done=1 goes on until that card's dice, notes and choices are done, &sizes=390x844,1280x800
+     ?story=the-labyrinth picks the campaign; &card=8 the card it is open at, &done=1 goes on until that card's own moves are made, &look=brass, table or pop, &sizes=390x844,1280x800
      shows it on several screens at once. */
   html, body { margin: 0; min-height: 100%; }
   body.wall { background: #e9e2d2; font: 15px/1.4 Georgia, serif; color: #2b2620; padding: 14px; box-sizing: border-box; }
@@ -51,6 +51,7 @@
     return;
   }
   document.documentElement.style.background = document.body.style.background = 'radial-gradient(120% 60% at 50% 20%, #7d9a86, #34493c)';
+  window.Looks.apply(q.get('look') || undefined);
   const id = q.get('story') || 'the-labyrinth', upTo = Number(q.get('card')) || 1, done = q.get('done') === '1';
   const t = T.newTable({ seed: Number(q.get('seed')) || 3, campaign: id, seats: [{ peopleId: 'human', name: 'You' }] });
   const chapter = () => (t.campaign.open[0] || {}).chapter || 0;

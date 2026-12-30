@@ -54,7 +54,7 @@
   #storyscreen .st-fig { border-radius: 6px; padding: 6px 8px; border: 1px solid rgba(0,0,0,.25); font-size: 13px; }
   #storyscreen .st-fig.mine { border: 2px solid var(--st-ask); }
   #storyscreen .st-fig.down { opacity: .55; }
-  #storyscreen .st-face { float: right; width: 38px; height: 38px; border-radius: 50%; background: #2a2622 center/cover no-repeat; margin-left: 6px; }
+  #storyscreen .st-face { float: right; width: 38px; height: 38px; border-radius: 50%; background: #2a2622 center/cover no-repeat; margin-left: 6px; color: #f3ead6; display: grid; place-items: center; font: 600 18px/1 'Oswald', sans-serif; }
   #storyscreen .st-track { display: flex; gap: 2px; margin: 3px 0; flex-wrap: wrap; }
   #storyscreen .st-track i { width: 8px; height: 12px; border-radius: 2px; border: 1px solid currentColor; }
   #storyscreen .st-track i.on { background: currentColor; }
@@ -62,7 +62,7 @@
   #storyscreen .st-nums abbr { text-decoration: none; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: .06em; opacity: .75; margin-right: 3px; }
   #storyscreen .st-enc { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
   #storyscreen .st-enc div { width: 96px; font-size: 11px; line-height: 1.25; }
-  #storyscreen .st-enc .st-mini { width: 96px; aspect-ratio: 453 / 640; border-radius: 4px; background: #2a2622 center/cover no-repeat; }
+  #storyscreen .st-enc .st-mini { width: 96px; aspect-ratio: 453 / 640; border-radius: 4px; background: #2a2622 center/cover no-repeat; color: #f3ead6; display: grid; place-items: center; font: 600 34px/1 'Oswald', sans-serif; }
   #storyscreen .st-battle { border: 2px solid var(--st-red); border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
   #storyscreen .st-roll { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
   #storyscreen .st-sum { font-size: 12px; line-height: 1.5; }
@@ -217,13 +217,13 @@
     }
 
     function partyHtml(v) {
-      const fleet = v.fleet.ships || v.fleet.rowers ? `<div class="st-nums" style="margin:4px 0">${num('H', 'The fleet board: H counts the ships', `${v.fleet.ships} ships`)}${num('P', 'The fleet board: P counts the rowers, the pace a leg', `${v.fleet.rowers} rowers`)}${v.raft ? num('', `The raft, run as a ${v.raft.as}`, `a raft, hull ${v.raft.hull}`) : ''}</div>` : '';
+      const fleet = v.fleet.ships || v.fleet.rowers ? `<div class="st-nums" style="margin:4px 0">${num('H', 'The fleet board: H counts the ships', `${v.fleet.ships} ship${v.fleet.ships === 1 ? '' : 's'}`)}${num('P', 'The fleet board: P counts the rowers, the pace a leg', `${v.fleet.rowers} rowers`)}${v.raft ? num('', `The raft, run as a ${v.raft.as}`, `a raft, hull ${v.raft.hull}`) : ''}</div>` : '';
       const hold = v.hold.length ? v.hold.map((x) => `${x.qty} ${esc(x.name)}`).join(', ') : 'empty';
       const stores = Object.keys(v.stores).length && v.act !== (campaignOf(v).acts || [])[0]?.name ? `<div class="key">Ithaca's stores: ${Object.entries(v.stores).map(([g, n]) => `${n} ${esc(D.name('commodity', g))}`).join(', ')}</div>` : '';
-      const enc = v.board.length ? `<h3>The encounter board <span class="key">run by the player to the left of the one voice (Law 11.3.1.3)</span></h3><div class="st-enc">${v.board.map((b) => `<div title="${esc(`${b.name}: H ${b.health ?? '-'} S ${b.strength} A ${b.armour}${b.asleep ? ', asleep' : ''}${b.blind ? ', blinded' : ''}`)}"><div class="st-mini" style="${bg(b.plate)}"></div>${esc(b.name)}${b.asleep ? ' · asleep' : ''}${b.blind ? ' · blinded' : ''}${b.kind === 'host' ? ' · host' : ''}</div>`).join('')}</div>` : '';
+      const enc = v.board.length ? `<h3>The encounter board <span class="key">run by the player to the left of the one voice (Law 11.3.1.3)</span></h3><div class="st-enc">${v.board.map((b) => `<div title="${esc(`${b.name}: H ${b.health ?? '-'} S ${b.strength} A ${b.armour}${b.asleep ? ', asleep' : ''}${b.blind ? ', blinded' : ''}`)}"><div class="st-mini" style="${bg(b.plate)}">${plateSrc(b.plate) ? '' : esc(b.name[0])}</div>${esc(b.name)}${b.asleep ? ' · asleep' : ''}${b.blind ? ' · blinded' : ''}${b.kind === 'host' ? ' · host' : ''}</div>`).join('')}</div>` : '';
       const figs = v.figures.map((f) => {
         const state = [f.pig ? 'a pig' : '', f.held ? 'held' : '', f.with === 'household' ? 'with the household' : ''].filter(Boolean).join(', ');
-        return `<div class="st-fig${f.mine ? ' mine' : ''}${f.pig || f.held || f.health <= 0 ? ' down' : ''}" title="${esc(`${f.name}: health ${f.health} of ${f.healthBox}, strength ${f.strength}; run by ${f.heldBy}`)}"><div class="st-face" style="${bg(f.plate)}"></div><b>${esc(f.name)}</b>` +
+        return `<div class="st-fig${f.mine ? ' mine' : ''}${f.pig || f.held || f.health <= 0 ? ' down' : ''}" title="${esc(`${f.name}: health ${f.health} of ${f.healthBox}, strength ${f.strength}; run by ${f.heldBy}`)}"><div class="st-face" style="${bg(f.plate)}">${plateSrc(f.plate) ? '' : esc(f.name[0])}</div><b>${esc(f.name)}</b>` +
           `${track(Math.max(0, f.health), f.healthBox)}<div class="st-nums">${num('H', `Health: at 0 a companion ${v.ownHeroes ? 'goes home to rest' : 'falls'}; ${v.lead} at 0 replays the chapter (Law 15.2.3.4)`, `${f.health}/${f.healthBox}`)}${num('S', 'Strength', f.strength)}</div>` +
           `<div class="key">${f.mine ? 'yours to move' : `run by ${esc(f.heldBy)}`}${state ? ` · ${esc(state)}` : ''}</div></div>`;
       }).join('');
