@@ -984,7 +984,7 @@ Every worker, and every player's figure, wears an animated, realistically propor
 **A crowd is mixed, not modelled.** The *extras* (`components.json personModel.heroes.extras`) are ordinary people put together
 from the finished ones by `tools/blender/extras/` (its README is the guide): human workers, the children, and everyone in the
 University and the Library. Written by hand: `recipes.json`. The files are `assets/models/extras/`, never edited; `enlist.py` fills
-the lists in `components.json`. **Switched off until the designer says yes** (`extras.live`; `?extras=on` / `off` for one screen), and
+the lists in `components.json`. **Live since 30 Dec 2026** (`extras.live`; `?extras=on` / `off` for one screen);
 off, nothing of theirs is fetched and every figure is as it was. `tools/nobrowser/extras-proof.cjs` photographs the rooms and the town.
 
 ## A plant is grown once and worn by many species

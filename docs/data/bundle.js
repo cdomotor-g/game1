@@ -34306,7 +34306,7 @@ window.GAME_DATA = {
         ],
         "$pickNote": "A worker's model is the list's entry for their seed (a people with a `beard` is given the bearded model whenever the list has one: heroes.bearded); a leader (a player, or their trader) wears the hooded ranger's outfit, picked by seat, so a town's leader is never mistaken for one of its hands.",
         "extras": {
-          "live": false,
+          "live": true,
           "people": [
             "human"
           ],
@@ -34349,7 +34349,7 @@ window.GAME_DATA = {
             "runAt": 0.35,
             "wanderM": 7
           },
-          "$note": "The extras: ordinary people mixed out of the finished ones (tools/blender/extras/README.md), so that a crowd is not three bodies over and over. SWITCHED OFF for players until the designer says yes; ?extras=on shows them on one screen and ?extras=off hides them. When on, the people of `people` draw their workers from `streets`, the University and the Library draw theirs from `rooms` (then `streets`; nobody twice in one house while there are enough) and pose the real skeleton instead of the code-drawn figure (docs/js/crowd.js), `named` are the two at their desks by data/college.json's ids, and every other people wears in the rooms what it wears out of doors. `children` sit in the Library, and play near the hall: one for every `perWorkers` workers at home, at most `most`, within `wanderM` of it, running `runAt` of the time. They are nobody's workers and no rule counts them. The three lists and the `extra-` models are written by tools/blender/extras/enlist.py from recipes.json, never by hand."
+          "$note": "The extras: ordinary people mixed out of the finished ones (tools/blender/extras/README.md), so that a crowd is not three bodies over and over. On for everybody since 30 Dec 2026 (`live`; the designer: \"Put them in\"); ?extras=off hides them on one screen. The people of `people` draw their workers from `streets`, the University and the Library draw theirs from `rooms` (then `streets`; nobody twice in one house while there are enough) and pose the real skeleton instead of the code-drawn figure (docs/js/crowd.js), `named` are the two at their desks by data/college.json's ids, and every other people wears in the rooms what it wears out of doors. `children` sit in the Library, and play near the hall: one for every `perWorkers` workers at home, at most `most`, within `wanderM` of it, running `runAt` of the time. They are nobody's workers and no rule counts them. The three lists and the `extra-` models are written by tools/blender/extras/enlist.py from recipes.json, never by hand."
         },
         "bearded": {
           "peasant-man": "peasant-man-bearded",
