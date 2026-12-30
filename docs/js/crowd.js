@@ -253,6 +253,6 @@
   /** Where on a spot you are looking from `c` along `look`: a thing is one point, a person is a height, so you need not look down at somebody sitting. */
   const aim = (x, c, look) => (x.tall ? [x.at[0], Math.min(x.tall[1], Math.max(x.tall[0], c[1] + look[1] / (Math.hypot(look[0], look[2]) || 1e-6) * Math.hypot(x.at[0] - c[0], x.at[2] - c[2]))), x.at[2]] : x.at);
 
-  global.Crowd = { on, spots, aim, floor, place, blocks, maker, live, pose };
+  global.Crowd = { on, spots, aim, floor, place, blocks, maker, live, pose, sway };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.Crowd;
 })(typeof window !== 'undefined' ? window : globalThis);

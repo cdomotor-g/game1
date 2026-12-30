@@ -27,14 +27,18 @@ Look at the back, and at a walk and a sit, before keeping anybody. A new face sh
 
 | Word | Says |
 | --- | --- |
-| `where` | `rooms`, `streets` or both. A child goes on the children's list whatever this says |
+| `where` | `rooms`, `streets` or both. A child goes on the children's list whatever this says. `ships`, `pirates` and `places` are the crews below: they are never drawn for a street or a room |
 | `sex`, `child`, `years`, `height` | the body: `m` or `w`; a child is built to a child's proportions for its years, not shrunk; `height` 1 is the finished body's |
 | `build` | `stout`, `belly`, `bust`, `limbs`, `shoulders`: 0 is the finished body, 1 a lot more, -1 a lot less |
 | `skin`, `eyes`, `hairColour`, `beardColour`, `grey` (0 to 1) | colours |
 | `face` | moves, mostly -1 to 1: `noseLong`, `noseWide`, `noseOut`, `noseHook`, `cheek`, `bones`, `broad`, `long`, `jaw`, `throat`, `lips`, `mouthWide`, `smile`, `brow`, `browUp`, `browThick`, `freckles`, `blush`. `mix` borrows a little of a finished face: past 0.4 it starts to be that hero |
 | `lines` | 0 to 1, how lined |
-| `hair`, `hairShape`, `beard`, `hat` | `hairs.py` STYLES; `short`, `full`, `long`, `tash`; `straw`, `kerchief`, `cap` |
-| `wears`, `colours` | `wardrobe.py` GARMENTS, inside to outside, and a colour for each slot they name |
+| `hair`, `hairShape`, `beard`, `hat` | `hairs.py` STYLES; `short`, `full`, `long`, `tash`; `straw`, `kerchief`, `cap`, and `sew.py`'s `tricorn`, `peaked`, `kettle` |
+| `wears`, `colours` | `wardrobe.py` GARMENTS, inside to outside, and a colour for each slot they name. `weskit`, `jacket`, `coat`, `tabard`, `msash`, `mapron` and `cutlass` are the crews', cut for a man |
+| `coat` | `hem` (metres off the ground), `gap` (how far it stands open in front, degrees), `full` (how wide it falls) |
+| `stripes` | `to` a colour, `wide` metres apart, `thin` 0 to 1 |
+| `facing`, `buttons`, `buttoned` | a coat's turned-back edge in a colour; its buttons; a shirt closed to the neck, in the colour of the slot named |
+| `soot`, `patch` | 0 to 1, for a stoker; `l` or `r`, a patch over that eye |
 | `seed` | the small unevenness: two people with one seed fade alike |
 
 **Age: Established** for every one of them (`../WEATHERING.md`): faded, dusty at the hem, patched, painted and never shaped. Skin is left alone.
@@ -51,6 +55,8 @@ the game leaves its colours as painted.
 | `kit.py` | reads the finished people, cuts and thins a part, packs the picture, writes the file |
 | `heads.py`, `hairs.py` | faces; hair and beards |
 | `wardrobe.py` | which parts of whose clothes are whole enough to lend, and what may be dyed |
+| `sew.py` | what no finished person wears: long sleeves, coat tails, a collar, three hats, an eye patch, a cutlass |
+| `low.py` | the light copy of everybody who works aboard or keeps a place, all in one file |
 | `mix.py`, `chance.py` | puts one together; draws a recipe by lot |
 | `enlist.py`, `lineup.py` | the game's lists; a picture of several |
 
@@ -61,6 +67,25 @@ the game leaves its colours as painted.
   `data/college.json crowd.poses` and only the neck and a breath move after. The scholar and the copyist (`extras.named`) stand and breathe.
 - A file is asked for when its room is first seen. If it is late, or never comes, the code-drawn figure stands in.
 - Dwarves, elves, halflings and orcs wear the body they wear out of doors.
+
+## The crews: sailors, pirates and the people of a place
+
+Twenty-four more, made the same way: eight sailors (`crew-…`), eight pirates (`pirate-…`) and eight who keep a place (`folk-…`).
+`data/components.json personModel.crews` holds the switch (`live`; `?crews=on` / `off` for one screen), where each one stands and how,
+and its `$note` explains every word. `docs/js/crews.js` puts them there. They are looks only: no rule reads them.
+
+```bash
+$P/mix.py -- --only crew-bosun && $P/low.py --                # the full one, then everybody's light copies
+python3 tools/blender/extras/enlist.py && node tools/build-people.mjs && node tools/build-data.mjs
+xvfb-run -a node tools/nobrowser/crews-look.cjs /tmp/p carrion-queen            # one vessel or place in plain light; it warns of feet in the air and people in the gear
+xvfb-run -a node tools/nobrowser/crews-proof.cjs /tmp/p ship:carrion-queen      # the same in the running game; also castle, cathedral, observatory, airfield, station; add off
+```
+
+- **Aboard**: `vessels.<model id>`, a list. `Crews.board` is called where a vessel puts its model on (`docs/js/vehicleform.js`), so a new model needs only its list.
+- **Ashore**: `places.<name>`, stood by `Crews.place(THREE, parent, name)` in the parent's own frame.
+- **Near** (`nearM`) they are the full people, never more than `most` at once; farther off a whole company is one mesh and one draw; past `lowM` nobody.
+- Whoever stands where the player steers from is marked `helm: true` and steps back while they drive.
+- A pirate anywhere else is one more list: `Crews.stand(THREE, parent, [{ who: 'extra-pirate-captain', at: [0, 0, 0], yaw: 0, do: 'fold' }], { key: 'a name of its own' })`.
 
 ## Traps
 

@@ -27,6 +27,13 @@ GARMENTS = {
     "cowl": (M, [("telemachus", "Telemachus_Cowl", 800, "H")]),
     "scarf": (M, [("athena-mentor", "Mentor_Neckerchief", 640, "S")]),
     "cloak": (M, [("corin-vale", "Corin_Cloak", 1100, "K"), ("corin-vale", "Corin_Hood", 900, "K")]),
+    "jacket": (M, [("over", "Waistcoat", 0, "K", {"off": 0.012, "mask": "coat"}), ("sewn", "sleeves", 0, "K", {"cuff": 0.0}), ("sewn", "tails", 0, "K", {"hem": 0.86, "full": 0.35}), ("sewn", "collar", 0, "K")]),
+    "coat": (M, [("over", "Waistcoat", 0, "K", {"off": 0.012, "mask": "coat"}), ("sewn", "sleeves", 0, "K", {"cuff": 0.11}), ("sewn", "tails", 0, "K", {"hem": 0.46}), ("sewn", "collar", 0, "K")]),
+    "weskit": (M, [("over", "Waistcoat", 0, "V", {"off": 0.010, "mask": "weskit"})]),
+    "tabard": (M, [("sewn", "sleeves", 0, "H"), ("over", "Waistcoat", 0, "V", {"off": 0.014, "mask": "tabard"}), ("sewn", "tails", 0, "V", {"hem": 0.60, "gap": 5, "full": 0.6}), ("sewn", "collar", 0, "H", {"gap": 8})]),
+    "msash": (M, [("ariadne", "Ariadne_Sash", 520, "S", {"gap": 0.014}), ("ariadne", "Ariadne_SashEnd0", 130, "S"), ("ariadne", "Ariadne_SashEnd1", 130, "S")]),
+    "mapron": (M, [("penelope", "Penelope_Apron", 900, "P"), ("penelope", "Penelope_Cord", 420, "P")]),
+    "cutlass": (None, [("sewn", "cutlass0", 0, "L"), ("sewn", "cutlass1", 0, "M"), ("sewn", "cutlass2", 0, "M")]),
     # ---- men: legs
     "breeches": (M, [("telemachus", "Telemachus_Breeches", 760, "C"), ("telemachus", "Telemachus_Shins", 400, "D"), ("telemachus", "Telemachus_Shafts", 700, "L"), ("telemachus", "Telemachus_Boots", 720, "L")]),
     "barefoot": (M, [("odysseus", "Odysseus_Breeches", 700, "C"), ("odysseus", "Odysseus_Cuffs", 320, "C"), ("odysseus", "Odysseus_Shins", 1300, "skin")]),

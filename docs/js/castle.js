@@ -118,6 +118,9 @@
     const fires = [];
     const fire = (into, x, y, z, big, room) => { const f = { room, seed: fires.length * 1.7, big, s: sprite(flame, x, y + big * 0.3, z, big * 0.62, big), g: sprite(glow, x, y + big * 0.25, z, big * 3.2) }; into.add(f.g); into.add(f.s); fires.push(f); return f; };
 
+    /** Sculpted people where the data has them (docs/js/crews.js), or null: then the plain ones stand there. */
+    const folk = (into, id, here) => (global.Crews && opts.people === 'human' ? global.Crews.place(THREE, into, `castle-${id}`, { here }) : null);
+
     /* ---- out of doors */
     function dressOut(root) {
       if (global.GroundForm && S.earth) { st.wear = global.GroundForm.earth(THREE, root, S.earth); st.wear(st.land); }
@@ -129,7 +132,7 @@
       const pane = new THREE.PlaneGeometry(0.26, 1.7);                     // the slits, lit from inside after dark
       st.lit = new THREE.MeshBasicMaterial({ color: LS.outside.colour, transparent: true, opacity: 0, fog: false });
       st.warm = S.outside.map(([x, y, z, yaw]) => { const m = new THREE.Mesh(pane, st.lit), n = [Math.sin(yaw * D2R), Math.cos(yaw * D2R)]; m.position.set(x + n[0] * 0.12, y, z + n[1] * 0.12); m.rotation.y = yaw * D2R; const g = sprite(glow, x + n[0] * 0.4, y, z + n[1] * 0.4, LS.outside.glowM); g.material.opacity = 0; group.add(m); group.add(g); return { m, g }; });
-      try {
+      if (!folk(group, 'gate')) try {
         const g = opts.TownLife.person(THREE, { people: opts.people, role: 'worker', seed: 71, built: true });
         g.position.set(...S.people.guard.at); g.rotation.y = S.people.guard.yaw * D2R; group.add(g); st.guard = g;
       } catch (e) { /* nobody at the gate */ }
@@ -179,7 +182,7 @@
       holder.add(root);
       for (const f of opts.furniture || []) { N[f.name] = f.make(THREE); N[f.name].userData.rooms = f.rooms; holder.add(N[f.name]); }   // what else stands in a room: the library's reading stand (P-123)
       const stand = (key, role) => { const q = S.people[key]; try { const g = opts.TownLife.person(THREE, { people: opts.people, role, seed: q.seed, built: true, ...(q.dress ? { dress: q.dress } : {}) }); g.position.set(...q.at); g.rotation.y = q.yaw * D2R; g.userData.rooms = q.rooms; indoorCloth(g); if (q.scale) g.scale.multiplyScalar(q.scale); holder.add(g); N[`who_${key}`] = g; } catch (e) { /* an empty room */ } };
-      stand('lord', 'leader'); stand('cook', 'worker');
+      for (const [id, key, role] of [['hall', 'lord', 'leader'], ['kitchen', 'cook', 'worker']]) if (!folk(holder, id, () => st.at && !st.at.out && S.people[key].rooms.some((x) => st.seen.has(x)))) stand(key, role);
       show('hall');
     }
     /** People are painted for the open world's light; in here the light is worked out the long way, so their colours are turned to match. */

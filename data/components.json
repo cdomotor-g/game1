@@ -1422,7 +1422,7 @@
           "kind": "observatory", "model": "observatory-interior",
           "needs": ["vendor/astronomy.min.js", "sky/stars.js", "../js/nightsky.js", "../js/skydraw.js", "../js/stargaze.js"], "faint": "sky/faint.js", "elsewhere": "brisbane",
           "enterAt": [0, 5.5], "doorZ": 6.9, "exit": { "zAbove": 6.3, "halfWidth": 1.2 },
-          "walk": { "$note": "Inside the wall's radius or in the way in [x0, x1, z0, z1], less marginM, and clear of the round things [x, z, r], the desk's curve and the telescope's step, whose box turns with it.", "marginM": 0.25, "radius": 4.15, "way": [-1.2, 1.2, 3.2, 6.8],
+          "walk": { "$note": "Inside the wall's radius or in the way in [x0, x1, z0, z1], less marginM, and clear of the round things [x, z, r], the desk's curve and the telescope's step, whose box turns with it. personM: how wide the astronomer is to walk round, when the crews are on.", "marginM": 0.25, "personM": 0.36, "radius": 4.15, "way": [-1.2, 1.2, 3.2, 6.8],
             "round": [[0, 0, 1.38], [3.01, -1.34, 0.42], [2.96, 0.91, 0.42], [3.44, -0.24, 0.3], [2.71, 0.19, 0.24]], "desk": { "from": 150, "to": 214, "inner": 3.32 }, "step": [-0.49, 0.49, 1.3, 2.42] },
           "reach": { "$note": "How near you stand (m) and how close to the middle of the view a thing is (degrees) before E uses it.", "gaze": { "m": 3.8, "deg": 34 }, "book": { "m": 2.3, "deg": 24 }, "swing": { "m": 1.9, "deg": 20 } },
           "swing": { "$note": "The wheels swing the telescope to the next of the `of` best things up now: at most so fast, gathering way over easeS. wheel: turns of a wheel to one of the telescope. cord: how long the clock weight's cord is (m) when it is wound up and when it is run down.", "of": 7, "tiltDegPerS": 9, "turnDegPerS": 17, "easeS": 0.6, "pull": 2.2, "wheel": 6, "orreryDegPerS": 2, "cord": [0.5, 1.15] },
@@ -1478,15 +1478,15 @@
             "torchY": 2.6, "lamp": [-3.55, 2.4, 12.2]
           },
           "organ": {
-            "$note": "The two organs play the piece the music is playing (data/music.json, an organ- track): docs/world/music/organ/<slug>-notes.json lists its notes in the recording's own seconds. A note sounds on the transept organ when it says organ: transept, else on the great organ. Its pipe is chosen by pitch: the highest note the piece gives that organ sounds the shortest rank of pipes, the lowest the longest. A sounding pipe glows at its mouth; the bellows breathe with how much is sounding.",
+            "$note": "`keys` and `lever` are where the sculpted people's hands go (metres of this model, left then right on the lever). The two organs play the piece the music is playing (data/music.json, an organ- track): docs/world/music/organ/<slug>-notes.json lists its notes in the recording's own seconds. A note sounds on the transept organ when it says organ: transept, else on the great organ. Its pipe is chosen by pitch: the highest note the piece gives that organ sounds the shortest rank of pipes, the lowest the longest. A sounding pipe glows at its mouth; the bellows breathe with how much is sounding.",
             "notes": "music/organ/<slug>-notes.json",
             "glow": { "colour": "#ffb566", "emissive": 1.4, "attackS": 0.03, "releaseS": 0.16, "halo": 0.45, "back": 0.35 },
             "bellows": { "liftRad": 0.17, "rest": 0.3, "breathS": [2.6, 1.1] },
             "organists": [
-              { "organ": "great", "seat": "seat_great", "faceDeg": 0, "keysZ": 0.9 },
-              { "organ": "transept", "at": [4.95, 3.1, -3.75], "faceDeg": 180, "keysZ": 0.6, "bench": true, "$note": "Sits on the gallery side of the transept console: the model put its bench inside the case, behind the pipes (a fix for tools/blender/build_cathedral_interior.py)." }
+              { "organ": "great", "seat": "seat_great", "faceDeg": 0, "keysZ": 0.9, "keys": [0, 7.31, 10.72], "slide": { "box": [[-0.8, 6.38, 9.2], [0.8, 7.95, 10.95]], "by": [0, 0, 0.68], "$note": "With the sculpted organist: everything of the model whole within the box moves so far, console and bench. The model hangs the bench outside the gallery (a fix for tools/blender/build_cathedral_interior.py)." } },
+              { "organ": "transept", "at": [4.95, 3.1, -3.75], "faceDeg": 180, "keysZ": 0.6, "bench": true, "keys": [4.95, 3.62, -4.36], "$note": "Sits on the gallery side of the transept console: the model put its bench inside the case, behind the pipes (a fix for tools/blender/build_cathedral_interior.py)." }
             ],
-            "pumper": { "node": "pumper_bellows", "faceDeg": -90, "motion": "craft" }
+            "pumper": { "node": "pumper_bellows", "faceDeg": -90, "motion": "craft", "lever": [[-3.45, 1.19, 11.40], [-3.45, 1.19, 11.24]] }
           }
         } },
       "watchtower-stone": { "ownLook": true, "script": "tools/blender/build_watchtower.py", "walls": [4.0, 4.0], "doorAt": 0 },
@@ -1816,6 +1816,30 @@
         "extra-boy-curls": { "source": "boy-curls.glb", "dir": "extras", "hair": "man", "heightM": 1.26 },
         "extra-boy-small": { "source": "boy-small.glb", "dir": "extras", "hair": "man", "heightM": 1.03 },
         "extra-girl-bob": { "source": "girl-bob.glb", "dir": "extras", "hair": "woman", "heightM": 1.05 },
+        "extra-crew-captain": { "source": "crew-captain.glb", "dir": "extras", "hair": "man", "heightM": 1.76 },
+        "extra-crew-bosun": { "source": "crew-bosun.glb", "dir": "extras", "hair": "man", "heightM": 1.71 },
+        "extra-crew-helmsman": { "source": "crew-helmsman.glb", "dir": "extras", "hair": "man", "heightM": 1.69 },
+        "extra-crew-deckhand": { "source": "crew-deckhand.glb", "dir": "extras", "hair": "man", "heightM": 1.70 },
+        "extra-crew-rigger": { "source": "crew-rigger.glb", "dir": "extras", "hair": "woman", "heightM": 1.71 },
+        "extra-crew-stoker": { "source": "crew-stoker.glb", "dir": "extras", "hair": "man", "heightM": 1.77 },
+        "extra-crew-mate": { "source": "crew-mate.glb", "dir": "extras", "hair": "woman", "heightM": 1.71 },
+        "extra-crew-oarsman": { "source": "crew-oarsman.glb", "dir": "extras", "hair": "man", "heightM": 1.79 },
+        "extra-pirate-captain": { "source": "pirate-captain.glb", "dir": "extras", "hair": "man", "heightM": 1.82 },
+        "extra-pirate-mate": { "source": "pirate-mate.glb", "dir": "extras", "hair": "woman", "heightM": 1.72 },
+        "extra-pirate-gunner": { "source": "pirate-gunner.glb", "dir": "extras", "hair": "man", "heightM": 1.70 },
+        "extra-pirate-cutthroat": { "source": "pirate-cutthroat.glb", "dir": "extras", "hair": "man", "heightM": 1.78 },
+        "extra-pirate-lookout": { "source": "pirate-lookout.glb", "dir": "extras", "hair": "woman", "heightM": 1.61 },
+        "extra-pirate-old": { "source": "pirate-old.glb", "dir": "extras", "hair": "man", "heightM": 1.62 },
+        "extra-pirate-boarder": { "source": "pirate-boarder.glb", "dir": "extras", "hair": "man", "heightM": 1.82 },
+        "extra-pirate-powder": { "source": "pirate-powder.glb", "dir": "extras", "hair": "man", "heightM": 1.64 },
+        "extra-folk-stationmaster": { "source": "folk-stationmaster.glb", "dir": "extras", "hair": "man", "heightM": 1.71 },
+        "extra-folk-porter": { "source": "folk-porter.glb", "dir": "extras", "hair": "man", "heightM": 1.78 },
+        "extra-folk-guard": { "source": "folk-guard.glb", "dir": "extras", "hair": "man", "heightM": 1.84 },
+        "extra-folk-lord": { "source": "folk-lord.glb", "dir": "extras", "hair": "man", "heightM": 1.79 },
+        "extra-folk-cook": { "source": "folk-cook.glb", "dir": "extras", "hair": "woman", "heightM": 1.62 },
+        "extra-folk-organist": { "source": "folk-organist.glb", "dir": "extras", "hair": "man", "heightM": 1.68 },
+        "extra-folk-chorister": { "source": "folk-chorister.glb", "dir": "extras", "hair": "woman", "heightM": 1.65 },
+        "extra-folk-astronomer": { "source": "folk-astronomer.glb", "dir": "extras", "hair": "man", "heightM": 1.73 },
         "peasant-man":         { "source": "peasant-man.glb",         "hair": "man" },
         "peasant-man-bearded": { "source": "peasant-man-bearded.glb", "hair": "man" },
         "peasant-woman":       { "source": "peasant-woman.glb",       "hair": "woman" },
@@ -1884,6 +1908,173 @@
       "$gaitNote": "runAboveMps: a figure moving faster than this runs. The walk (run) clip plays at its own pace when the figure moves at walkClipAtMps (runClipAtMps) and faster or slower in proportion, so feet do not skate. fadeS is the cross-fade between clips."
     },
     "tag": { "aboveHeadM": 0.45, "widthM": 0.9, "heightM": 0.3 },
+    "crews": {
+      "live": false,
+      "file": "models/crews/low.glb",
+      "rope": "#5e4e35", "iron": "#4b4a48", "nearM": 16, "lowM": 170, "most": 14, "forgetS": 30,
+      "ships": ["extra-crew-captain", "extra-crew-bosun", "extra-crew-helmsman", "extra-crew-deckhand", "extra-crew-rigger", "extra-crew-stoker", "extra-crew-mate", "extra-crew-oarsman"],
+      "pirates": ["extra-pirate-captain", "extra-pirate-mate", "extra-pirate-gunner", "extra-pirate-cutthroat", "extra-pirate-lookout", "extra-pirate-old", "extra-pirate-boarder", "extra-pirate-powder"],
+      "staff": ["extra-folk-stationmaster", "extra-folk-porter", "extra-folk-guard", "extra-folk-lord", "extra-folk-cook", "extra-folk-organist", "extra-folk-chorister", "extra-folk-astronomer"],
+      "poses": {
+        "stand": {"arms": [[3, 6, 14, 8], [3, 6, 14, 8]], "head": 4},
+        "fold": {"arms": [[16, 4, 96, 74], [22, 4, 96, 74]], "hands": {"l": [-0.1, 0.625, 0.095], "r": [0.115, 0.615, 0.12]}, "head": 2, "lean": -2},
+        "hips": {"arms": [[-22, 36, 96, 70], [-22, 36, 96, 70]], "hands": {"l": [0.135, 0.585, 0.0], "r": [-0.135, 0.585, 0.0]}, "head": 2},
+        "wheel": {"arms": [[46, 12, 50, 6], [46, 12, 50, 6]], "head": 4, "lean": 3},
+        "tiller": {"arms": [[14, 12, 46, 14], [14, 12, 46, 14]], "head": 2},
+        "lever": {"arms": [[38, 8, 62, 10], [12, 8, 30, 8]], "head": 4, "lean": 4},
+        "rail": {"arms": [[34, 16, 34, 0], [34, 16, 34, 0]], "head": 6, "lean": 12, "look": 0.4},
+        "haul": {"arms": [[64, -4, 38, 12], [48, -2, 70, 12]], "head": -8, "lean": -7, "work": {"s": 2.6, "deg": 5}},
+        "lookout": {"arms": [[6, 8, 20, 8], [82, 24, 128, 34]], "hands": {"l": [0.075, 0.965, 0.1]}, "head": -2, "look": 0.3},
+        "point": {"arms": [[-20, 34, 94, 70], [84, 10, 8, 0]], "hands": {"r": [-0.135, 0.585, 0.0]}, "head": 0},
+        "oar": {"arms": [[60, 6, 34, 4], [60, 6, 34, 4]], "head": 4, "lean": 10, "work": {"s": 3.2, "deg": 9}},
+        "drum": {"arms": [[30, 12, 74, 14], [44, 12, 62, 14]], "hands": {"l": [0.08, 0.43, 0.25], "r": [-0.08, 0.47, 0.25]}, "head": 8, "lean": 6, "work": {"s": 1.6, "deg": 3}},
+        "crank": {"arms": [[48, 2, 44, 16], [48, 2, 44, 16]], "head": 10, "lean": 12, "work": {"s": 2.0, "deg": 5}},
+        "pump": {"arms": [[56, 2, 30, 6], [56, 2, 30, 6]], "head": 6, "lean": 10, "work": {"s": 2.6, "deg": 9}},
+        "play": {"arms": [[50, 4, 60, 10], [50, 4, 60, 10]], "head": 8, "lean": 5},
+        "throne": {"arms": [[30, 10, 60, 0], [30, 10, 60, 0]], "head": 2, "look": 0.35},
+        "read": {"arms": [[38, 10, 58, 18], [38, 10, 58, 18]], "head": 16, "lean": 9, "look": 0.3},
+        "cook": {"arms": [[40, 8, 54, 18], [40, 8, 54, 18]], "head": 14, "lean": 9, "work": {"s": 2.2, "deg": 4}},
+        "sing": {"arms": [[30, 8, 74, 40], [30, 8, 74, 40]], "hands": {"l": [0.035, 0.62, 0.17], "r": [-0.035, 0.62, 0.17]}, "head": -3},
+        "spear": {"arms": [[24, 14, 70, 0], [2, 7, 8, 6]], "tool": "spear", "hands": {"r": [-0.17, 0.6, 0.13]}, "head": 0, "look": 0.5},
+        "shovel": {"arms": [[42, 4, 34, 26], [24, 8, 66, 40]], "tool": "shovel", "hands": {"l": [0.07, 0.6, 0.13], "r": [-0.05, 0.44, 0.29]}, "head": 12, "lean": 18, "work": {"s": 2.4, "deg": 8, "along": 0.13}}
+      },
+      "vessels": {
+        "saltreach-pride": [
+          {"who": "extra-crew-helmsman", "at": [0, 2.3, -7.95], "yaw": 0, "do": "wheel", "helm": true, "hold": {"l": [0.46, 3.1100000000000003, -7.35], "r": [-0.46, 3.1100000000000003, -7.35]}},
+          {"who": "extra-crew-captain", "at": [1.15, 2.1, -5.9], "yaw": -12, "do": "fold"},
+          {"who": "extra-crew-bosun", "at": [-1.45, 1.25, -0.2], "yaw": 150, "do": "point"},
+          {"who": "extra-crew-deckhand", "at": [1.57, 1.29, -2.7], "yaw": -151, "do": "haul", "rope": [0.15, 7.4, -5.3]},
+          {"who": "extra-crew-oarsman", "at": [-1.7, 1.39, 3.1], "yaw": 34, "do": "haul", "rope": [-0.15, 7.6, 5.4]},
+          {"who": "extra-crew-mate", "at": [1.77, 1.37, 2.9], "yaw": 165, "do": "hips"},
+          {"who": "extra-crew-rigger", "at": [0.57, 2.12, 6.95], "yaw": 20, "do": "lookout"}
+        ],
+        "carrion-queen": [
+          {"who": "extra-pirate-mate", "at": [0, 1.74, -8.05], "yaw": 0, "do": "wheel", "helm": true, "hold": {"l": [0.46, 2.64, -7.45], "r": [-0.46, 2.64, -7.45]}},
+          {"who": "extra-pirate-captain", "at": [1.05, 1.35, -6.1], "yaw": -10, "do": "hips"},
+          {"who": "extra-pirate-gunner", "at": [0.8, 1.34, 6.6], "yaw": 10, "do": "fold"},
+          {"who": "extra-pirate-lookout", "at": [-0.95, 1.27, 6.0], "yaw": -35, "do": "lookout"},
+          {"who": "extra-pirate-old", "at": [1.35, 1.05, 1.9], "yaw": 165, "do": "stand"},
+          {"who": "extra-pirate-boarder", "at": [-1.35, 1.05, 2.9], "yaw": 142, "do": "haul", "rope": [-0.15, 7.2, 1.35]},
+          {"who": "extra-pirate-powder", "at": [1.3, 1.05, -3.2], "yaw": 90, "do": "rail"},
+          {"who": "extra-pirate-cutthroat", "at": [-1.3, 1.05, -2.75], "yaw": 20, "do": "fold"}
+        ],
+        "red-lantern": [
+          {"who": "extra-crew-mate", "at": [0.55, 3.1, -7.75], "yaw": -20, "do": "tiller", "helm": true, "hold": {"r": [0.05, 3.86, -7.5]}},
+          {"who": "extra-crew-captain", "at": [-1.0, 3.1, -6.0], "yaw": 15, "do": "fold"},
+          {"who": "extra-crew-stoker", "at": [1.55, 0.49, -0.67], "yaw": -150, "do": "fold"},
+          {"who": "extra-crew-oarsman", "at": [-1.65, 0.75, 3.2], "yaw": 155, "do": "haul", "rope": [-0.15, 7, 0.0]},
+          {"who": "extra-crew-bosun", "at": [1.65, 0.77, 3.35], "yaw": 200, "do": "hips"},
+          {"who": "extra-crew-rigger", "at": [-0.3, 1.6, 7.23], "yaw": -15, "do": "lookout"}
+        ],
+        "gullwing": [
+          {"who": "extra-crew-helmsman", "at": [-0.5, 0.45, -4.6], "yaw": 15, "do": "tiller", "helm": true, "hold": {"l": [-0.02, 1.8, -4.55]}},
+          {"who": "extra-crew-rigger", "at": [0.95, 0.34, -1.2], "yaw": -152, "do": "haul", "rope": [0.15, 6.6, -2.7]},
+          {"who": "extra-crew-deckhand", "at": [-1.0, 0.42, 1.9], "yaw": -90, "do": "rail"},
+          {"who": "extra-crew-mate", "at": [-0.06, 0.73, 4.83], "yaw": 10, "do": "lookout"}
+        ],
+        "ember-coast-trader": [
+          {"who": "extra-crew-oarsman", "at": [0.42, 0.88, -4.5], "yaw": -20, "do": "tiller", "helm": true, "hold": {"r": [0.03, 1.78, -4.45]}},
+          {"who": "extra-crew-bosun", "at": [1.35, 0.5, -1.2], "yaw": -60, "do": "hips"},
+          {"who": "extra-crew-deckhand", "at": [-0.42, 1.12, 4.72], "yaw": -10, "do": "lookout"}
+        ],
+        "reed-duchess": [
+          {"who": "extra-crew-captain", "at": [0.87, 0.62, 2.38], "yaw": 25, "do": "fold"},
+          {"who": "extra-crew-stoker", "at": [1.07, 1.11, -4.2], "yaw": 75, "do": "hips"},
+          {"who": "extra-crew-mate", "at": [-0.95, 0.58, 2.5], "yaw": -70, "do": "rail"},
+          {"who": "extra-crew-oarsman", "at": [0.1, 0.92, 5.8], "yaw": 10, "do": "lookout"}
+        ],
+        "concordia": [
+          {"who": "extra-crew-helmsman", "at": [0, 1.25, -6.1], "yaw": 0, "do": "hips", "helm": true},
+          {"who": "extra-crew-oarsman", "at": [0, 0.95, -4.35], "yaw": 0, "do": "drum"},
+          {"who": "extra-crew-captain", "at": [1.05, 0.95, -2.7], "yaw": -10, "do": "fold"},
+          {"who": "extra-crew-deckhand", "at": [-1.2, 0.95, 2.0], "yaw": 142, "do": "haul", "rope": [-0.12, 6.4, 0.6]},
+          {"who": "extra-crew-bosun", "at": [1.2, 0.95, 3.0], "yaw": 175, "do": "point"},
+          {"who": "extra-crew-rigger", "at": [0.3, 1.15, 7.0], "yaw": 10, "do": "lookout"}
+        ],
+        "drebbels-folly": [
+          {"who": "extra-crew-stoker", "at": [0, 2.06, 0.1], "yaw": 160, "do": "fold", "helm": true}
+        ],
+        "lantern-fish": [
+          {"who": "extra-crew-captain", "at": [0, 1.66, 1.16], "yaw": 0, "do": "rail", "helm": true, "hold": {"l": [0.36, 2.72, 1.42], "r": [-0.36, 2.72, 1.42]}},
+          {"who": "extra-crew-rigger", "at": [0, 1.55, 3.0], "yaw": 20, "do": "lookout", "helm": true}
+        ],
+        "old-tunny": [
+          {"who": "extra-fisher", "at": [-0.1, -0.2, -2.02], "yaw": 0, "do": "tiller", "helm": true},
+          {"who": "extra-crew-deckhand", "at": [0.3, -0.2, -0.05], "yaw": -12, "do": "haul", "rope": [0.05, 4.2, 1.15], "helm": true}
+        ],
+        "black-sail-ship": [
+          {"who": "extra-crew-helmsman", "at": [0.36, 1.11, -6.62], "yaw": 0, "do": "tiller", "helm": true},
+          {"who": "extra-crew-oarsman", "at": [0, 0.8, 2.2], "yaw": 0, "do": "stand"},
+          {"who": "extra-crew-deckhand", "at": [0, 0.8, -2.4], "yaw": 175, "do": "hips"},
+          {"who": "extra-crew-rigger", "at": [0, 0.95, 6.7], "yaw": 0, "do": "lookout"}
+        ],
+        "river-barge": [
+          {"who": "extra-crew-oarsman", "at": [0.42, 1.0, -3.86], "yaw": 0, "do": "tiller", "helm": true},
+          {"who": "extra-crew-deckhand", "at": [-0.6, 1.0, 4.6], "yaw": -30, "do": "hips"}
+        ],
+        "pilgrims-patience": [
+          {"who": "extra-crew-helmsman", "at": [0, 0.7, 3.95], "yaw": 0, "do": "wheel", "helm": true, "hold": {"l": [0.35, 1.79, 4.66], "r": [-0.35, 1.79, 4.66]}},
+          {"who": "extra-crew-captain", "at": [0.45, 0.7, 0.5], "yaw": 60, "do": "rail"},
+          {"who": "extra-crew-rigger", "at": [-0.45, 0.7, -0.2], "yaw": -80, "do": "lookout"}
+        ],
+        "sweep-of-vossgard": [
+          {"who": "extra-crew-mate", "at": [-0.36, 1.48, -3.95], "yaw": 0, "do": "tiller", "helm": true, "hold": {"l": [-0.03, 2.5, -3.75]}},
+          {"who": "extra-crew-oarsman", "at": [0.25, 0.92, 3.4899999999999998], "yaw": 180, "do": "oar", "hold": {"l": [0.68, 2.22, 3.05], "r": [0.8, 2.11, 3.05]}, "grip": {"l": ["oar-l1", -0.66, 0.32, 0], "r": ["oar-l1", -0.44, 0.21, 0]}},
+          {"who": "extra-crew-deckhand", "at": [-0.25, 0.92, 3.4899999999999998], "yaw": 180, "do": "oar", "hold": {"r": [-0.68, 2.22, 3.05], "l": [-0.8, 2.11, 3.05]}, "grip": {"r": ["oar-r1", 0.66, 0.32, 0], "l": ["oar-r1", 0.44, 0.21, 0]}},
+          {"who": "extra-crew-helmsman", "at": [0.63, 0.88, 1.74], "yaw": 180, "do": "oar", "hold": {"l": [0.68, 2.22, 1.3], "r": [0.9, 2.11, 1.3]}, "grip": {"l": ["oar-l2", -0.66, 0.32, 0], "r": ["oar-l2", -0.44, 0.21, 0]}},
+          {"who": "extra-smith", "at": [-0.63, 0.88, 1.74], "yaw": 180, "do": "oar", "hold": {"r": [-0.68, 2.22, 1.3], "l": [-0.9, 2.11, 1.3]}, "grip": {"r": ["oar-r2", 0.66, 0.32, 0], "l": ["oar-r2", 0.44, 0.21, 0]}},
+          {"who": "extra-crew-rigger", "at": [0.63, 0.88, -0.010000000000000009], "yaw": 180, "do": "oar", "hold": {"l": [0.68, 2.22, -0.45], "r": [0.9, 2.11, -0.45]}, "grip": {"l": ["oar-l3", -0.66, 0.32, 0], "r": ["oar-l3", -0.44, 0.21, 0]}},
+          {"who": "extra-crew-stoker", "at": [-0.63, 0.88, -0.010000000000000009], "yaw": 180, "do": "oar", "hold": {"r": [-0.68, 2.22, -0.45], "l": [-0.9, 2.11, -0.45]}, "grip": {"r": ["oar-r3", 0.66, 0.32, 0], "l": ["oar-r3", 0.44, 0.21, 0]}},
+          {"who": "extra-carter", "at": [0.63, 0.88, -1.7600000000000002], "yaw": 180, "do": "oar", "hold": {"l": [0.68, 2.22, -2.2], "r": [0.9, 2.11, -2.2]}, "grip": {"l": ["oar-l4", -0.66, 0.32, 0], "r": ["oar-l4", -0.44, 0.21, 0]}},
+          {"who": "extra-farmer", "at": [-0.63, 0.88, -1.7600000000000002], "yaw": 180, "do": "oar", "hold": {"r": [-0.68, 2.22, -2.2], "l": [-0.9, 2.11, -2.2]}, "grip": {"r": ["oar-r4", 0.66, 0.32, 0], "l": ["oar-r4", 0.44, 0.21, 0]}}
+        ],
+        "old-smoke": [
+          {"who": "extra-smith", "at": [-0.5, 1.03, -5.15], "yaw": 0, "do": "lever", "helm": true},
+          {"who": "extra-crew-stoker", "at": [0.45, 1.03, -5.3], "yaw": 20, "do": "shovel", "helm": true}
+        ],
+        "reach-flyer": [
+          {"who": "extra-carter", "at": [-0.7, 1.15, -7.6], "yaw": 0, "do": "lever", "helm": true},
+          {"who": "extra-crew-stoker", "at": [0.35, 1.15, -7.9], "yaw": 20, "do": "shovel", "helm": true}
+        ],
+        "steppe-hauler": [
+          {"who": "extra-smith", "at": [-0.74, 1.35, -10.3], "yaw": 0, "do": "lever", "helm": true},
+          {"who": "extra-crew-stoker", "at": [0.8, 1.35, -10.4], "yaw": 20, "do": "shovel", "helm": true}
+        ]
+      },
+      "places": {
+        "station": [
+          {"who": "extra-folk-stationmaster", "at": [-2.62, 0.59, 1.45], "yaw": -100, "do": "fold"},
+          {"who": "extra-folk-porter", "at": [-2.95, 0.59, -1.7], "yaw": -60, "do": "hips"}
+        ],
+        "mast": [
+          {"who": "extra-smith", "at": [0.8, 0, 0.7], "yaw": 0, "do": "crank", "hold": {"l": [0.84, 1.09, 1.25], "r": [0.68, 1.09, 1.25]}},
+          {"who": "extra-crew-oarsman", "at": [-3.0, 0, 0.2], "yaw": 25, "do": "lookout"}
+        ],
+        "hangar": [
+          {"who": "extra-crew-stoker", "at": [2.7, 0, 11.3], "yaw": -15, "do": "hips"},
+          {"who": "extra-smith", "at": [-2.9, 0, 10.4], "yaw": 40, "do": "fold"}
+        ],
+        "observatory": [
+          {"who": "extra-folk-astronomer", "at": [-2.93, 0, 0.74], "yaw": -76, "do": "read", "hold": {"l": [-3.42, 0.9, 0.5], "r": [-3.36, 0.9, 1.02]}}
+        ],
+        "castle-gate": [
+          {"who": "extra-folk-guard", "at": [1.28, 0, 15.2], "yaw": -30, "do": "spear"}
+        ],
+        "castle-hall": [
+          {"who": "extra-folk-lord", "at": [8.46, 0.32, -11.2], "yaw": -90, "do": "throne", "seat": 0.54, "hold": {"l": [8.12, 1.1, -10.8], "r": [8.12, 1.1, -11.6]}}
+        ],
+        "castle-kitchen": [
+          {"who": "extra-folk-cook", "at": [12.6, 0, 2.98], "yaw": 180, "do": "cook", "hold": {"l": [12.42, 0.91, 2.52], "r": [12.78, 0.91, 2.5]}}
+        ],
+        "cathedral": [
+          {"who": "extra-folk-organist", "at": [0, 6.4, 10.18], "yaw": 0, "do": "play", "seat": 0.5, "grip": {"l": ["keys_great_l", 0, 0, 0], "r": ["keys_great_r", 0, 0, 0]}},
+          {"who": "extra-folk-chorister", "at": [1.2, 6.4, 10.75], "yaw": -125, "do": "sing"},
+          {"who": "extra-folk-organist", "at": [4.95, 2.6, -3.75], "yaw": 180, "do": "play", "seat": 0.5, "grip": {"l": ["keys_transept_l", 0, 0, 0], "r": ["keys_transept_r", 0, 0, 0]}},
+          {"who": "extra-farmer", "at": [-3.45, 0.1, 10.86], "yaw": 0, "do": "pump", "grip": {"l": ["lever_l", 0, 0, 0], "r": ["lever_r", 0, 0, 0]}}
+        ]
+      },
+      "$note": "Who works aboard and who keeps a place (docs/js/crews.js), looks only. `live` turns them on for everybody; until then ?crews=on in the address shows them. `ships`, `pirates` and `staff` are the ids of the people made for each (tools/blender/extras/enlist.py writes them from recipes.json `where`): none of them is ever drawn from for a street or a room. `vessels` stands them on a model by its id and `places` in a place by its name, `at` in the model's own metres (z towards the bow), `yaw` degrees with 0 looking forward, `do` a pose; `seat` is how high the seat is above `at`; `hold` is where the hands are, l and r, `grip` the same on a piece of the model that moves, `rope` a line hauled on and where it is made fast; `helm: true` steps back while somebody drives. `poses`: arms [forward, out, elbow, turned in] right then left, `hands` for one held to the body itself (across, up, forward, as shares of the person's height), head and lean in degrees, `work` a slow bend of the back every `s` seconds, `tool` a shovel or a spear. Within `nearM` they are the full people, at most `most` at once; past that one light mesh a company, from `file`; past `lowM` nobody."
+    },
     "mood": { "slumpDeg": 18, "idleWanderM": 3.5, "riotShake": 0.6 },
     "$moodNote": "An idle worker (hours left, nothing to do) wanders slowly near the town hall; a worker in a town with unrest above none, or short of tonight's food, stands slumped slumpDeg with arms folded and does not wander; at the riot line (rules.json population.starvation.unrestToRiot) they shake a fist."
   },

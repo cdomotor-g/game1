@@ -987,6 +987,12 @@ University and the Library. Written by hand: `recipes.json`. The files are `asse
 the lists in `components.json`. **Live since 30 Dec 2026** (`extras.live`; `?extras=on` / `off` for one screen);
 off, nothing of theirs is fetched and every figure is as it was. `tools/nobrowser/extras-proof.cjs` photographs the rooms and the town.
 
+**A ship has its crew and a place its keepers** (`components.json personModel.crews`, `docs/js/crews.js`): 24 more extras - sailors,
+pirates, and staff for the station, airfield, observatory, castle and cathedral - stood by the data on 17 vessels and in 8 places.
+Looks only: no rule, number or encounter may read them. **Switched off until the designer says yes** (`crews.live`; `?crews=on` shows
+them on one screen); off, nothing of theirs is fetched and the plain figures stand where they did. A vessel's new model needs its own
+list, checked with `tools/nobrowser/crews-look.cjs`; `crews-proof.cjs` photographs them in the running game. The extras README is the guide.
+
 ## A plant is grown once and worn by many species
 
 Every plant is built in the page from one of the `forms` in `components.json world.flora` (`docs/js/flora.js`).

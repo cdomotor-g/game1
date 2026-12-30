@@ -3440,6 +3440,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (global.VehicleForm) for (const f of traders.values()) if ((f.rail || f.air || f.boat) && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, Math.max(1 - dome.light, along && along.drive && along.drive.gloom && along.figs && along.figs.includes(f) ? along.drive.gloom() : 0), camera.position);
       if (magic) magicShake = magic.update(dt).shake;
       look3();
+      if (global.Crews) global.Crews.step(dt, camera);   // the ships' companies and the people of the places (docs/js/crews.js)
       /* and under the water with your submarine, the water's own light (docs/js/undersea.js) */
       if (along && along.drive && along.drive.water) along.drive.water(scene, { hemi, sun, light: dome.light * dome.lightScale, dome: dome.mesh });
       if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }

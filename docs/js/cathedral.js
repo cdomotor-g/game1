@@ -474,9 +474,46 @@
     }
     load();
 
+    /**
+     * The sculpted organists and pumper (docs/js/crews.js), when they are on and the town is a people they were made for. Their
+     * hands go to marks: a pair over each console's keys, which follow the music, and a pair on the bellows' lever.
+     */
+    function sculpted() {
+      if (!global.Crews || !global.Crews.on() || st.people !== 'human') return false;
+      const mark = (name, at) => { const o = new THREE.Object3D(); o.name = name; o.position.set(...at); holder.add(o); return o; };
+      for (const o of OS.organists) if (o.slide) shift(o.slide);
+      st.figures = OS.organists.map((o) => { if (o.bench) bench(new THREE.Vector3(...o.at)); return { organ: o.organ, spec: o, press: [0, 0], keys: ['r', 'l'].map((s) => mark(`keys_${o.organ}_${s}`, o.keys)) }; });
+      OS.pumper.lever.forEach((at, i) => mark(`lever_${'lr'[i]}`, at)); st.figures.push({ pumper: true, still: true });
+      global.Crews.place(THREE, holder, 'cathedral'); return true;
+    }
+    /** Moves the points of the model that lie in a box: a console set wrong. Only whole pieces lie in it: longer ones have their points outside. */
+    function shift(q) {
+      const v = new THREE.Vector3(), into = new THREE.Matrix4(), box = new THREE.Box3(new THREE.Vector3(...q.box[0]), new THREE.Vector3(...q.box[1])), by = new THREE.Vector3(...q.by);
+      holder.updateMatrixWorld(true);
+      holder.traverse((m) => {
+        if (!m.isMesh || !m.geometry.attributes.position) return;
+        into.copy(holder.matrixWorld).invert().multiply(m.matrixWorld); const back = into.clone().invert(), p = m.geometry.attributes.position; let n = 0;
+        for (let i = 0; i < p.count; i++) if (box.containsPoint(v.fromBufferAttribute(p, i).applyMatrix4(into))) { v.add(by).applyMatrix4(back); p.setXYZ(i, v.x, v.y, v.z); n++; }
+        if (n) { p.needsUpdate = true; m.geometry.computeBoundingSphere(); }
+      });
+    }
+    function bench(at) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.38), wood); b.position.set(at.x, at.y - 0.04, at.z); holder.add(b);
+      for (const sx of [-0.5, 0.5]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, at.y - 0.08 - (at.y - 0.5), 0.3), wood); l.position.set(at.x + sx, at.y - 0.29, at.z); holder.add(l); }
+    }
+    /** The marks over the keys: along them by the pitch, up off them when a hand is resting, and down at each new note. */
+    function overKeys(f, dt) {
+      const act = f.now || { on: [0, 0] }, K = f.spec, way = K.faceDeg ? 1 : -1, hand = [act.rh, act.lh];
+      f.keys.forEach((o, i) => {
+        if (act.hit && act.hit[i]) f.press[i] = 1; f.press[i] = Math.max(0, f.press[i] - dt * 6);
+        const along = hand[i] == null ? (i ? -0.16 : 0.16) : Math.max(-0.4, Math.min(0.4, 0.7 * (hand[i] - 0.5) + (i ? -0.07 : 0.07))), go = Math.min(1, dt * 9);
+        o.position.x += (K.keys[0] + way * along - o.position.x) * go; o.position.y += (K.keys[1] + (act.on[i] ? 0.03 : 0.015) - 0.025 * f.press[i] - o.position.y) * Math.min(1, dt * 18);
+      });
+    }
+
     /* the three people: two at the consoles, one at the bellows. Built figures, posed by hand (looks only). */
     function makePeople() {
-      if (st.figures || !TL || !TL.person || !st.ready) return;
+      if (st.figures || !TL || !TL.person || !st.ready || sculpted()) return;
       const mk = (seedN) => { try { return TL.person(THREE, { people: st.people, role: 'worker', seed: seedN, built: true }); } catch (e) { return null; } };
       const figs = [];
       OS.organists.forEach((o, i) => {
@@ -490,10 +527,7 @@
         g.position.set(at.x, at.y - P.legH + 0.03, at.z);
         g.rotation.y = (o.faceDeg * Math.PI) / 180;
         holder.add(g);
-        if (o.bench) {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.38), wood); b.position.set(at.x, at.y - 0.04, at.z); holder.add(b);
-          for (const sx of [-0.5, 0.5]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, at.y - 0.08 - (at.y - 0.5), 0.3), wood); l.position.set(at.x + sx, at.y - 0.29, at.z); holder.add(l); }
-        }
+        if (o.bench) bench(at);
         figs.push({ g, P, organ: o.organ, spec: o, press: [0, 0], pedal: 0 });
       });
       if (pumperNode) {
@@ -624,7 +658,7 @@
       if (ctx.camera) camLocal.copy(ctx.camera.position).applyMatrix4(inv);
       stepFlames(dt, ctx.camera ? camLocal : null);
       stepOrgan(dt, ctx.clock);
-      if (st.figures) for (const f of st.figures) poseFigure(f, dt);
+      if (st.figures) for (const f of st.figures) if (f.keys) overKeys(f, dt); else if (!f.still) poseFigure(f, dt);
     }
     function render(renderer, camera) {
       const tm = renderer.toneMapping, te = renderer.toneMappingExposure;

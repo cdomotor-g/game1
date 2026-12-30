@@ -56,7 +56,7 @@
     const st = { ready: false, failed: false, wait: [], t: 0, alt: 40, az: 0, dome: 0, vAlt: 0, vAz: 0, hold: null, target: null, north: 0, spin: 0, skyAt: -99, swings: 0, gazing: false };
     const night = new THREE.Color(LS.night), dusk = new THREE.Color(LS.dusk), day = new THREE.Color(LS.day);
     scene.background = night.clone();
-    let K = null, SD = null, place = null, stars = null, moon = null, wander = null, N = {}, axes = {}, marks = {};
+    let walls = S.walk, K = null, SD = null, place = null, stars = null, moon = null, wander = null, N = {}, axes = {}, marks = {};
 
     /* ---- the light: a low fill, the two lanterns, and what comes down through the slit */
     holder.add(new THREE.HemisphereLight(LS.hemi.sky, LS.hemi.ground, LS.hemi.at));
@@ -98,6 +98,8 @@
         const t = new THREE.CanvasTexture(cv); t.flipY = house.map.flipY; if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding; house.emissive = new THREE.Color(0xffffff); house.emissiveMap = t; house.emissiveIntensity = LS.glow; house.needsUpdate = true;
       }
       holder.add(root);
+      const deck = global.Crews && opts.people === 'human' ? global.Crews.place(THREE, holder, 'observatory') : null;   // the astronomer, whom you walk round
+      if (deck) walls = { ...S.walk, round: [...S.walk.round, ...deck.all.map((q) => [q.at[0], q.at[2], S.walk.personM])] };
     }
 
     /* ---- the real sky, a long way off outside the slit */
@@ -212,7 +214,7 @@
       get ready() { return st.ready; }, get failed() { return st.failed; },
       onReady(cb) { if (st.ready) cb(); else if (!st.failed) st.wait.push(cb); },
       place(matrix) { holder.matrix.copy(matrix); holder.updateMatrixWorld(true); st.skyAt = -99; if (st.ready) at(opts.place()); },
-      walk(a, b) { const E = S.exit; if (b.z > E.zAbove && Math.abs(b.x) < E.halfWidth) return { x: b.x, z: b.z, exit: true }; return { ...slide(S.walk, a, b, turnOf(st.az)), exit: false }; },
+      walk(a, b) { const E = S.exit; if (b.z > E.zAbove && Math.abs(b.x) < E.halfWidth) return { x: b.x, z: b.z, exit: true }; return { ...slide(walls, a, b, turnOf(st.az)), exit: false }; },
       update, render,
       state: () => ({ kind: 'observatory', ready: st.ready, failed: st.failed, why: st.why, ms: st.ms, place: place && place.name, lat: place && place.lat, alt: st.alt, az: ((st.az % 360) + 360) % 360, dome: ((st.dome % 360) + 360) % 360, north: st.north, target: st.target && st.target.id, moving: st.moving, gazing: st.gazing, dark: st.dark }),
     };

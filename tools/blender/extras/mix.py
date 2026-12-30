@@ -18,6 +18,7 @@ from PIL import Image
 
 import heads
 import kit as K
+import sew
 import wardrobe
 from kit import G, S, hexc, noise
 
@@ -171,6 +172,32 @@ def skin(col, base, tone, p, sd, smooth=0.0):
     return np.clip(tone * r ** 0.9 * (1 + 0.025 * noise(p, 120, sd))[..., None], 0, 1)
 
 
+def trims(c, p, x, q, slots):
+    """what is painted on: stripes, a coat's buttons and facings, soot. p: where each texel lies on the resting body"""
+    name, ax, y, z = x.p.name, np.abs(p[..., 0]), p[..., 1], p[..., 2]
+    lerp = lambda m, k: c * (1 - np.clip(m, 0, 1)[..., None]) + np.asarray(k) * (0.55 + 0.75 * K.lum(c)[..., None] / max(1e-3, float(np.median(K.lum(c))))).clip(0.6, 1.25) * np.clip(m, 0, 1)[..., None]
+    st = q.get("stripes")
+    if st and name.endswith(("Waistcoat", "Sleeves", "SleeveRolls", "Armhole", "Gown", "Bodice")):
+        w = st.get("wide", 0.052)
+        arm = S((ax - 0.165) / 0.004) if not name.endswith("Waistcoat") else 0 * ax
+        u = np.where(arm > 0.5, ax, z + 0.004 * np.sin(p[..., 0] * 30))
+        c = lerp(S(0.5 + (np.cos(2 * math.pi * u / w) - st.get("thin", 0.0)) * 5), hexc(st["to"]))
+    if name == "over_Coat" or name == "Made_Tails":
+        edge = 0.040 + 0.034 * S((z - 1.20) / 0.24)
+        if q.get("facing") and name == "over_Coat":                                      # the turned-back edge, in the second colour
+            c = lerp(S((edge + 0.024 + 0.030 * S((z - 1.22) / 0.2) - ax) / 0.003) * (y < 0.02), hexc(q["facing"]))
+        if q.get("buttons") and name == "over_Coat":
+            b = edge + (0.040 + 0.030 * S((z - 1.22) / 0.2) if q.get("facing") else 0.018)
+            dz = (z - 1.10 + 0.034) % 0.068 - 0.034
+            r = np.hypot(ax - b, dz)
+            c = lerp(S((0.0150 - r) / 0.002) * (y < 0.03) * 0.55, (0.05, 0.04, 0.03))
+            c = lerp(S((0.0112 - r) / 0.002) * (y < 0.03), slots["M"] * 1.1)
+    if q.get("soot") and "hat" not in name:
+        n = K.noise(p, 14, 5) * 0.5 + 0.5
+        c = c * (1 - float(q["soot"]) * 0.45 * S((n - 0.45) / 0.35) * S((1.6 - z) / 0.2))[..., None]
+    return np.clip(c, 0, 1)
+
+
 # ------------------------------------------------------------------ hats and scarves: cloth laid over the hair
 def lathe(rings, n, uvscale=1.0):
     """rings: [(z, rx, ry, cx, cy)] -> points, faces, uv"""
@@ -222,7 +249,7 @@ def mix(q, path, quiet=False):
     tone = hexc(q["skin"])
     hairc = hexc(q["hairColour"])
     beardc = hexc(q.get("beardColour", q["hairColour"]))
-    slots = {"L": "#5b3b24", "M": "#8d8a80", "R": "#8f7a55", "D": "#8a8574", "B": "#4a3a2a"}
+    slots = {"L": "#5b3b24", "M": "#8d8a80", "R": "#8f7a55", "D": "#8a8574", "B": "#4a3a2a", "X": "#1d1a18"}
     slots.update(q["colours"])
     slots = {k: hexc(v) for k, v in slots.items()}
     age = float(q.get("wear", 0.7))
@@ -240,10 +267,31 @@ def mix(q, path, quiet=False):
                 a = np.abs(p.P[:, 0])
                 z = p.P[:, 2]
                 arm = 0.168 - 0.022 * S((z - 1.36) / 0.06) - a                         # inside the armhole
-                open_ = a - (0.012 + 0.060 * S((z - 1.20) / 0.24)) + 1.0 * S((p.P[:, 1] - 0.0) / 0.03)          # and either side of the front opening
+                lap = (0.012, 0.060) if opt["mask"] != "coat" else (0.040, 0.034)
+                open_ = a - (lap[0] + lap[1] * S((z - 1.20) / 0.24)) + 1.0 * S((p.P[:, 1] - 0.0) / 0.03)          # and either side of the front opening
                 p.P = p.P + n * opt["off"]
-                p = K.cut(p, np.minimum(np.minimum(arm, open_), 1.530 - z))
-                p.name = "over"
+                if opt["mask"] != "vest":                                                 # over the shoulder in one piece
+                    arm = (0.176 if opt["mask"] == "coat" else 0.170 if opt["mask"] == "tabard" else 0.158 - 0.010 * S((z - 1.36) / 0.06)) - a
+                p = K.cut(p, np.minimum(np.minimum(arm, open_), (1.530 if opt["mask"] == "vest" else 1.60) - z))
+                p.name = "over" if opt["mask"] not in ("coat", "tabard") else "over_Coat"
+                if p.name == "over_Coat":
+                    sew.wrap(p)
+            elif person == "sewn":                                                    # what sew.py makes
+                if part == "sleeves":
+                    pieces = [x for x in pieces if not x.p.name.endswith(("Sleeves", "SleeveRolls", "Armhole"))]
+                    for x in pieces:                                                    # no arm inside to come through at the elbow
+                        if x.p.name.endswith("Hands"):
+                            x.p, was = K.cut(x.p, np.abs(x.p.P[:, 0]) - 0.592), x.p
+                            x.Q = x.p.P.copy()
+                    p = sew.sleeves(cuff=opt.get("cuff", 0.0))
+                elif part == "tails":
+                    p = sew.tails(next(x.p for x in pieces if x.p.name == "over_Coat"), base, robe=next((x.p for x in pieces if x.p.name == "Made_Skirt"), None), **{k: v for k, v in dict(opt, **q.get("coat", {})).items() if k in ("hem", "gap", "full")})
+                elif part == "collar":
+                    p = sew.collar(opt.get("gap", 38))
+                else:
+                    p = sew.cutlass()[int(part[-1])]
+                if sex == "w":
+                    p = K.retarget(p, K.Person("ranger-man"), base)
             elif person == "made":
                 p = made_skirt(base, **{k: v for k, v in dict(opt, **q.get("skirt", {})).items() if k in ("hem", "pleats", "full")})
                 if sex == "m":
@@ -257,6 +305,8 @@ def mix(q, path, quiet=False):
                     p = K.cut(p, p.P[:, 2] - opt["above"])
                 if "below" in opt:
                     p = K.cut(p, opt["below"] - p.P[:, 2])
+                if q.get("stripes") and part.endswith("Waistcoat"):
+                    sew.wrap(p)
                 if "within" in opt:
                     p = K.cut(p, opt["within"] - np.abs(p.P[:, 0]))
                 if "grow" in opt:
@@ -333,12 +383,21 @@ def mix(q, path, quiet=False):
     P, F, UV = heads.brows(HP, hd.F, face)
     on_head(P, F, np.stack([UV[..., 0] + (0.0 if q.get("grey", 0) < 0.6 else 0.5), UV[..., 1]], -1)[F], pic, "brows", "block", "hair")
     if q.get("hat"):
-        P, F, UV = headwear(q["hat"], HP, hd.F, q)
+        more = []
+        if q["hat"] in ("tricorn", "peaked", "kettle"):
+            (P, F, UV), more = getattr(sew, q["hat"])(hairs.Hair(HP, hd.F, 7).sk.c.y)
+        else:
+            P, F, UV = headwear(q["hat"], HP, hd.F, q)
         a = K.Person("penelope").part("Penelope_Shawl") if q["hat"] != "straw" else K.Person("ariadne").part("Ariadne_Tier_ochre")
         u0, u1 = np.percentile(a.UV.reshape(-1, 2), 25, 0), np.percentile(a.UV.reshape(-1, 2), 70, 0)
         c = K.Part("hat", P, None, F, u0 + (u1 - u0) * UV, a.img, "made")
         on_head(P, F, c.UV, a.img, "hat", "T", "cloth", 1.1)
+        for n, (P, F, UV, slot) in enumerate(more):
+            on_head(P, F, UV, sew.cloth(0.02, 3), "hat%d" % n, slot, "cloth", 1.1)
         slots.setdefault("T", slots["A"])
+    if q.get("patch"):
+        P, F, UV = sew.patch(hairs.Hair(HP, hd.F, 7), q["patch"])
+        on_head(P, F, UV, sew.cloth(0.02, 3), "patch", "X", "cloth", 1.3)
     # the build and the bones
     sc = frame(q, base)
     if q.get("child") and sex == "w":
@@ -398,6 +457,9 @@ def mix(q, path, quiet=False):
             c = np.clip(c * 1.02, 0, 1)
         elif x.how == "skin":
             c = skin(c, x.opt.get("base", tone_ratio(x.p)), tone, p, sd, 0.97 if q.get("child") else 0.35 if sex == "w" else float(q.get("smooth", 0.0)))
+            if q.get("buttoned") and x.p.name.endswith("Chest"):                          # a shirt closed to the neck, where the finished men go bare-chested
+                hid = S((1.500 + 0.012 * S((p[..., 1] - 0.0) / 0.06) - p[..., 2]) / 0.003)[..., None]
+                c = c * (1 - hid) + hid * np.clip(slots[q["buttoned"]] * (0.94 + 0.05 * noise(p, 60, sd) - 0.25 * G(p[..., 0] / 0.0016) + 0.03 * np.sin(p[..., 0] * 260))[..., None], 0, 1)
         else:
             refs = [(hexc(a), b) for a, b in x.how] if isinstance(x.how, list) else [(tone_ratio(x.p) * (1.0 if not x.opt.get("even") else K.lum(im).mean() / K.lum(x.p.img[..., :3]).mean()), x.how)]
             if "flat" in x.opt:
@@ -405,7 +467,8 @@ def mix(q, path, quiet=False):
                 f = x.opt["flat"]
                 k = (u[:, 0] >= f[0]) & (u[:, 0] <= f[2]) & (u[:, 1] >= f[1]) & (u[:, 1] <= f[3])
                 c[k] = refs[0][0] * 0.82
-            c = weather(dye(c, refs, slots), p, age, sd)
+            c = trims(dye(c, refs, slots), p, x, q, slots)
+            c = weather(c, p, age, sd)
         pict[m] = c
     ox, oy = at[0]
     hp = np.asarray(Image.fromarray((pic * 255).astype(np.uint8)).resize((HAIR_PX, HAIR_PX), Image.LANCZOS), np.float64) / 255
@@ -447,7 +510,7 @@ def eyes_follow(P, was, now):
     return out
 
 
-OVER = ("over", "Belt", "Rope", "Pouch", "Hood", "Cowl", "Cloak", "Neckerchief", "Sash", "Girdle", "Shawl", "Knot", "Apron", "Cord")
+OVER = ("over", "Belt", "Rope", "Pouch", "Hood", "Cowl", "Cloak", "Neckerchief", "Sash", "Girdle", "Shawl", "Knot", "Apron", "Cord", "Tails")
 
 
 def layer(pieces, gap=0.007):
@@ -472,7 +535,7 @@ def layer(pieces, gap=0.007):
                 d /= r
                 h = t.ray_cast(Vector(ax[i] + d * 0.45), Vector(-d), 0.45)[0]
                 if h is not None:
-                    go[i] = max(0.0, np.linalg.norm(np.array(h) - ax[i]) + gap - r)
+                    go[i] = max(0.0, np.linalg.norm(np.array(h) - ax[i]) + x.opt.get("gap", gap) - r)
             go = np.where(go > (0.16 if "Cloak" in x.p.name else 0.09), 0, go)
             e = np.concatenate([x.p.F[:, [0, 1]], x.p.F[:, [1, 2]], x.p.F[:, [2, 0]]])
             for _ in range(3):                                                              # and its neighbours come along, so that no spikes stand out

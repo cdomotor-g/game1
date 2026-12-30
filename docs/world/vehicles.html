@@ -56,6 +56,8 @@
 <script src="../js/steam.js"></script>
 <script src="../js/vehicleform.js"></script>
 <script src="../js/runabouts.js"></script>
+<script src="../js/crowd.js"></script>
+<script src="../js/crews.js"></script>
 <script>
 (function () {
   'use strict';
@@ -200,7 +202,7 @@
         camera.position.set(mid.x + Math.sin(yaw) * Math.cos(pitch) * r, mid.y + Math.sin(pitch) * r, mid.z + Math.cos(yaw) * Math.cos(pitch) * r); camera.lookAt(mid);
         for (const c of thing.children) if (c.userData.vehicle) VehicleForm.animate(c, dt, 0);
         sun.position.set(mid.x - 18, 30, mid.z + 14); sun.target.position.copy(mid); sun.shadow.camera.left = -60; sun.shadow.camera.right = 60; sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60; sun.shadow.camera.updateProjectionMatrix();
-        renderer.render(scene, camera); requestAnimationFrame(frame); return;
+        Crews.step(dt, camera); renderer.render(scene, camera); requestAnimationFrame(frame); return;
       }
       const len = thing.userData.vehicle ? thing.userData.vehicle.length : 3, alt = thing.userData.vehicle && thing.userData.vehicle.ship ? thing.userData.vehicle.alt + thing.position.y : 0;
       const mid = new THREE.Vector3(0, alt + (thing.userData.vehicle && thing.userData.vehicle.ship ? 0 : 1), dist - (thing.userData.vehicle && thing.userData.vehicle.kind !== 'airship' ? len / 2 : 0));
@@ -214,7 +216,7 @@
       camera.position.copy(pos); camera.lookAt(mid);
       sun.position.set(mid.x - 18, 30, mid.z + 14); sun.target.position.copy(mid);
     }
-    renderer.render(scene, camera);
+    Crews.step(dt, camera); renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
   show(q.get('all') ? 'all' : q.get('look') ? (choices.find((c) => c.look === q.get('look') && (q.get('card') === null || c.card === q.get('card')) && (q.get('team') === null || String(c.team) === q.get('team'))) || choices.find((c) => c.look === q.get('look')) || choices[0]).id : q.get('ride') ? `ride:${q.get('ride')}` : choices[0].id);

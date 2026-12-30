@@ -10,7 +10,7 @@ import json, re, struct, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-DATA, FILES = ROOT / "data/components.json", ROOT / "assets/models/extras"
+DATA, FILES, LOW = ROOT / "data/components.json", ROOT / "assets/models/extras", ROOT / "docs/world/models/crews/low.glb"
 TALL = 0.94                                      # the kit's people are a little taller than the game's towns are built for
 
 
@@ -39,8 +39,19 @@ def main():
         s, n = re.subn(rf'("extras": \{{(?:(?!\n      \}}).)*?"{k}": )\[[^\]]*\]', lambda m: m.group(1) + json.dumps(v), s, count=1, flags=re.S)
         if not n:
             sys.exit(f"personModel.heroes.extras has no list {k}")
+    # who works aboard and who keeps a place: lists of their own, so none of them is met in a street or a room
+    for k, where in (("ships", "ships"), ("pirates", "pirates"), ("staff", "places")):
+        s, n = re.subn(rf'(\n    "crews": \{{(?:(?!\n    \}}).)*?"{k}": )\[[^\]]*\]', lambda m: m.group(1) + json.dumps(ids(where, False)), s, count=1, flags=re.S)
+        if not n:
+            sys.exit(f"personModel.crews has no list {k}")
     s = head + s
-    json.loads(s)
+    C = json.loads(s)["personModel"]["crews"]
+    used = {q["who"] for p in (C["vessels"], C["places"]) for v in p.values() for q in v}
+    d = LOW.read_bytes() if LOW.exists() else None
+    light = {n.get("name") for n in json.loads(d[20:20 + struct.unpack("<I", d[12:16])[0]])["nodes"]} if d else set()
+    gone = sorted((used | {f"extra-{q['id']}" for q in R if set(q["where"]) & {"ships", "pirates", "places"}}) - light)
+    if gone:
+        sys.exit(f"no light copy of {', '.join(gone)}: run low.py")
     if "--check" in sys.argv:
         sys.exit(0 if s == was else "data/components.json is out of step with the extras: run tools/blender/extras/enlist.py")
     DATA.write_text(s)
