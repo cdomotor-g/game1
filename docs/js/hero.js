@@ -317,7 +317,7 @@
       case 'rise': return rise(t, i, a);
       case 'answer': return answer(t, i, a);
       case 'cave': return enterCave(t, i, gap);
-      /* a pup of your own (docs/js/pet.js, P-124, proposed): only at a table set with dogs */
+      /* a pup of your own (docs/js/pet.js, P-124): only at a table set with dogs */
       case 'dog': if (t.dogs && global.Pet) return global.Pet.take(t, i, a);
       /* falls through: at a table without dogs the move is not one */
       case 'maze': if (t.minotaur) return enterMaze(t, i, gap);   // falls through at a table without him
@@ -860,7 +860,7 @@
       say(town, t, `${who} (${stats}), and under the blood moon ${h.name}'s lantern shows it in time to withdraw.`);
       return true;
     }
-    /* a dog of their own barks before it is on them (docs/js/pet.js, P-124, proposed): faster away for this meeting, and for as long as it lasts */
+    /* a dog of their own barks before it is on them (docs/js/pet.js, P-124): faster away for this meeting, and for as long as it lasts */
     const warned = t.dogs && global.Pet ? global.Pet.warns(t, i, foe, inCave) : 0;
     const running = runningAt(t, i, route.id, hex) + warned;
     /* whoever goes into a quest's cave has gone in to fight (P-122): the standing answer is for what the road turns up */

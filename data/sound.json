@@ -234,7 +234,7 @@
   },
 
   "pet": {
-    "$note": "Your own dog's warning (P-124, proposed; docs/js/pet.js): the bark, `times` over, `gapS` apart, when a monster is met on foot. The rest of the time it is quiet: the town's dogs do the barking at the pasture (livestock).",
+    "$note": "Your own dog's warning (P-124; docs/js/pet.js): the bark, `times` over, `gapS` apart, when a monster is met on foot. The rest of the time it is quiet: the town's dogs do the barking at the pasture (livestock).",
     "voice": "bark", "times": 3, "gapS": 0.42, "pitch": 1
   },
   "ride": {

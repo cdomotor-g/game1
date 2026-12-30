@@ -854,7 +854,7 @@
     const blue = d6(state, H.dice.blue, H.dice.faces), red = d6(state, H.dice.red, H.dice.faces);
     /* the herder's dog (husbandry.json catch.dog): a town that keeps one adds to the blue */
     const kept = H.dog && (state.stock[H.dog.commodity] || 0) > 0 ? H.dog.adds : 0;
-    /* and so does a hero's own at home (docs/js/pet.js, P-124, proposed): one dog works the rope, so the two are never added together */
+    /* and so does a hero's own at home (docs/js/pet.js, P-124): one dog works the rope, so the two are never added together */
     const dog = Math.max(kept, state.heroDog ? state.heroDog() : 0);
     const sb = blue.reduce((a, b) => a + b, 0) + dog, sr = red.reduce((a, b) => a + b, 0), net = sb - sr - t.wildness;
     const nm = kind.name.toLowerCase(), roll = `blue ${blue.join('+')}${dog ? ` and ${dog} for the dog` : ''} against red ${red.join('+')} and ${t.wildness} for its wildness`;

@@ -30,7 +30,7 @@ A monster whose card allows none of the three is fought or fled and nothing else
 
 {{fig:plate:monster-dust-devil|margin|A dust devil's pace: equal is not greater, and it stays with you.}}
 
-You may run only if your party's **running pace** is **greater** than the monster's P. Your running pace is the P on your card — the lowest in a party on foot, the vehicle's if you are aboard one — and not what is left on the track, less 1 for every point the hex you stand on costs above 1. Equal is not greater: a thing that matches you stays with you, and there is no roll to make it otherwise. A party that cannot outpace what it has met may not decline the fight; it may still befriend it, offer it something, or fight.
+You may run only if your party's **running pace** is **greater** than the monster's P. Your running pace is the P on your card — the lowest in a party on foot, the vehicle's if you are aboard one — and not what is left on the track, less 1 for every point the hex you stand on costs above 1. A hero warned by a dog of their own adds {{pet.warns.adds}}. Equal is not greater: a thing that matches you stays with you, and there is no roll to make it otherwise. A party that cannot outpace what it has met may not decline the fight; it may still befriend it, offer it something, or fight.
 
 If you can run: withdraw the way you came, end your movement, make no discovery roll for this leg, and loot nothing. A monster of strength 4 or more gets one free exchange against a fleeing cargo vehicle whatever its pace.
 

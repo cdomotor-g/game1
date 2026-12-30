@@ -1405,9 +1405,9 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **The data.** `data/library.json` holds the book's words, the place it is read, and the card; the sixteen drawn pages are `docs/world/books/cyclops/`, and the reader is `docs/js/library.js`. The card stays out of `quests.json` until this is adopted, so the printed deck does not change.
 
-### P-124 · A dog of your own — a new law 14.1.3; amends Laws 6.3.3.1DA (Catching) and 12.1.5.1 (Fleeing) · proposed
+### P-124 · A dog of your own — a new law 14.1.3; amends Laws 6.3.3.1DA (Catching) and 12.1.5.1 (Fleeing) · adopted 2026-12-31
 
-**The rule, as it would be printed (14.1.3).**
+**The rule, as Law 14 now prints it.**
 
 1. Each player may have one dog, a pup given free by their home town. Take it at setup, or later whenever your hero is at home. Name it, and choose its coat: grey-brown or red-brown. The name and the coat change nothing else.
 2. The dog goes where your hero goes, at your hero's pace. It takes no kit slot and no Burden, and needs no food or water from you. It rides aboard a vehicle or a ship beside you, and waits outside a cave.
@@ -1427,9 +1427,9 @@ A hero of ten health who goes in with no thread leaves about a third of it on th
 
 **Left for later.** A dog for the computer players, who take none. Teaching it anything, and a card for the table with no screen.
 
-**Played.** Built and **switched off** (`components.json world.pet.live`): no game has it until the designer says so. `?dog=on` starts a new game with it, or carries a kept game on with it. A kept game may then take a pup too. The rule is `docs/js/pet.js`, called from `docs/js/hero.js`, `docs/js/battle.js` and `docs/js/engine.js`; the pup is offered on the hero's sheet (`docs/js/herocard.js`) and walks beside you in the 3D world (`docs/js/world.js stepPet`). `tools/check-dog.mjs` plays every part of it, replays six kept games of 1,342 moves with it off, on and taken away, and walks the dog behind you. Watched on the page on 29 December 2026: a pup named and taken from the hero's sheet, standing and walking beside you in the town. The bark and the catch have not been watched there.
+**Played.** In the 3D game since 31 December 2026, on the designer's word (`components.json world.pet.live`). Every new game has it, a kept game may take a pup too, and `?dog=off` starts or carries on a game without it. The rule is `docs/js/pet.js`, called from `docs/js/hero.js`, `docs/js/battle.js` and `docs/js/engine.js`; the pup is offered on the hero's sheet (`docs/js/herocard.js`) and walks beside you in the 3D world (`docs/js/world.js stepPet`). `tools/check-dog.mjs` plays every part of it, replays six kept games of 1,342 moves with it off, on and taken away, and walks the dog behind you. Watched on the page on 29 December 2026: a pup named and taken from the hero's sheet, standing and walking beside you in the town. The bark and the catch have not been watched there.
 
-**The data.** `data/pet.json`; its bark is in `data/sound.json pet`. Its two bodies are the farm dog's with a longer, looser coat and a friendlier face (`docs/world/models/animals/pet-dog.glb`, `pet-dog-red.glb`). When it is adopted, the rule goes into chapters 6, 12 and 14 with the switch.
+**The data.** `data/pet.json`; its bark is in `data/sound.json pet`. Its two bodies are the farm dog's with a longer, looser coat and a friendlier face (`docs/world/models/animals/pet-dog.glb`, `pet-dog-red.glb`). The rule is in chapters 6, 12 and 14.
 
 ### P-125 · The Minotaur at home: he waits in the Labyrinth's round chamber — amends Laws 11.2.5 (Discovery) and 15.1 (Quests) · proposed
 

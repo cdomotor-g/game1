@@ -415,7 +415,7 @@ window.GAME_DATA = {
         "file": "pet.json",
         "collection": "coats",
         "idField": "id",
-        "summary": "A dog of your own (P-124, PROPOSED and switched off - no chapter prints it yet): the two coats a pup comes in, what its bark adds to a running pace and what it adds to a catch at home, how it keeps to your side in the 3D world, and its words."
+        "summary": "A dog of your own (P-124, Law 14): the two coats a pup comes in, what its bark adds to a running pace and what it adds to a catch at home, how it keeps to your side in the 3D world, and its words."
       },
       {
         "key": "labyrinth",
@@ -38160,8 +38160,8 @@ window.GAME_DATA = {
         "$note": "PROPOSED (P-123): the picture books in the castle's library and the one quest reading helps with. data/library.json is their words, docs/js/library.js the reader. `live` sets every new game that has the castle with them (the designer, 27 Dec 2026); a game kept from before plays on without them, ?books=off starts one without them, and docs/world/book.html opens a book on its own."
       },
       "pet": {
-        "live": false,
-        "$note": "PROPOSED (P-124): a dog of your own, given free by your town, that walks with your hero, barks before a monster is on you and helps with a catch at home. data/pet.json is its words and numbers, docs/js/pet.js plays it. Off: no game has it unless it is opened with ?dog=on. `live` true sets every new game on the 3D page with it, and a kept game may take a pup too; ?dog=off then starts one without it. Players see it only on the designer's word."
+        "live": true,
+        "$note": "P-124, Law 14: a dog of your own, given free by your town, that walks with your hero, barks before a monster is on you and helps with a catch at home. data/pet.json is its words and numbers, docs/js/pet.js plays it. `live` sets every new game on the 3D page with it, and a kept game may take a pup too when it is carried on (the designer, 31 Dec 2026); ?dog=off starts or carries on a game without it."
       },
       "medals": {
         "live": true,
@@ -55189,7 +55189,7 @@ window.GAME_DATA = {
       }
     },
     "pet": {
-      "$note": "Your own dog's warning (P-124, proposed; docs/js/pet.js): the bark, `times` over, `gapS` apart, when a monster is met on foot. The rest of the time it is quiet: the town's dogs do the barking at the pasture (livestock).",
+      "$note": "Your own dog's warning (P-124; docs/js/pet.js): the bark, `times` over, `gapS` apart, when a monster is met on foot. The rest of the time it is quiet: the town's dogs do the barking at the pasture (livestock).",
       "voice": "bark",
       "times": 3,
       "gapS": 0.42,
@@ -72589,7 +72589,7 @@ window.GAME_DATA = {
     ]
   },
   "pet": {
-    "$comment": "A dog of your own (P-124, PROPOSED; switched off: components.json world.pet live false, ?dog=on starts or carries on a game with it). Each player may take one pup, free, from their home town: a name and a coat, a bark when a monster is met on foot, and one more on a catch made at home. `coats`: the sculpted body each wears (components.json animalModel.heroes.models). `warns.adds` goes on the running pace for that meeting (Law 12.1.5.1), `catch.adds` on the blue dice of a catch made alive (husbandry.json catch), never on top of the town's own dog. `name.max` is the longest name in letters. `heel` is how the dog keeps by you in the 3D world, in metres and seconds: looks only. docs/js/pet.js plays all of it.",
+    "$comment": "A dog of your own (P-124, Law 14; live: components.json world.pet, ?dog=off starts or carries on a game without it). Each player may take one pup, free, from their home town: a name and a coat, a bark when a monster is met on foot, and one more on a catch made at home. `coats`: the sculpted body each wears (components.json animalModel.heroes.models). `warns.adds` goes on the running pace for that meeting (Law 12.1.5.1), `catch.adds` on the blue dice of a catch made alive (husbandry.json catch), never on top of the town's own dog. `name.max` is the longest name in letters. `heel` is how the dog keeps by you in the 3D world, in metres and seconds: looks only. docs/js/pet.js plays all of it.",
     "version": 1,
     "coats": [
       {

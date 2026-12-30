@@ -12,6 +12,14 @@ Every player has one hero figure, and the character card in the IN PLAY recess i
 
 A hero moves as a figure and travels as a party with whoever goes with it ([The map and travel](08-the-map-and-travel.md)). It rolls no effort: heroes are figures, not workers.
 
+### A dog of your own
+
+1. Each player may have one dog, a pup given free by their home town. Take it at setup, or later whenever your hero is at home. Name it, and choose its coat: grey-brown or red-brown. The name and the coat change nothing else.
+2. The dog goes where your hero goes, at your hero's pace. It takes no kit slot and no Burden, and needs no food or water from you. It rides aboard a vehicle or a ship beside you, and waits outside a cave.
+3. It is a companion and not livestock. It takes no place in the pasture, and is never sold, bred or butchered. It takes no part in a battle and cannot be hurt. If your hero falls, it goes with them to the settlement.
+4. **Warning.** When your hero's own leg on land ends on a monster, the dog barks before the monster reaches you: add {{pet.warns.adds}} to your running pace for that meeting. It does not warn from aboard a vehicle or a ship, or in a cave.
+5. **Catching.** While your hero is at home, the dog adds {{pet.catch.adds}} to the blue dice of every catch your town makes alive. One dog works the rope: if the town keeps a dog too, the two together still add {{pet.catch.adds}}.
+
 ## Burden: what a figure carries
 
 {{fig:plate:item-bag,plate:item-satchel|A bag adds 2 kg to the Burden and a satchel 4; the satchel keeps one named thing}}

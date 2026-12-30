@@ -1,5 +1,5 @@
 /**
- * A dog of your own (P-124, PROPOSED; switched off). Every word and number is
+ * A dog of your own (P-124, Law 14). Every word and number is
  * data/pet.json, and components.json world.pet is the switch (?dog=on|off).
  *
  *   Pet.on(spec)                 whether a new or carried-on game is set with dogs
