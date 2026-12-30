@@ -869,8 +869,11 @@ export function survey(root = HERE) {
           aimExtra: aim.extra,
           unreadable,
           /* An unreadable plate has not arrived. Leaving the subject at DRAW is
-             what puts it back on the artist's worklist, which is where it goes. */
-          step: !hasBrief && !hasPlate ? 'write' : (!hasPlate || unreadable) ? 'draw' : !aim.done ? 'aim' : 'minted',
+             what puts it back on the artist's worklist, which is where it goes.
+             Nor has the painted plate of a record wearing a stand-in cut from
+             its look sheet (tools/standin-plate.py, `plateStandIn`). */
+          standIn: row.subject?.plateStandIn ?? null,
+          step: !hasBrief && (!hasPlate || row.subject?.plateStandIn) ? 'write' : (!hasPlate || unreadable || row.subject?.plateStandIn) ? 'draw' : !aim.done ? 'aim' : 'minted',
         });
       }
 

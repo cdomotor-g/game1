@@ -2687,6 +2687,32 @@
       ],
       "note": "Antinous sprawled in the carved chair at the head of the table, the gold cup halfway to his mouth and the footstool already in his other hand, the sword on the chair-back above him and the wreck of the feast running away to the right. 6.2% is spent off the BOTTOM (y 5.5%-78.8%), taking his boot and the bone on the floor. The box starts at the sword's pommel at 5.5% rather than at his hair, because a sword hung on somebody else's chair in somebody else's hall is the whole character in one object. Focal on the face - he is smiling."
     },
+    "character-chr-23": {
+      "subject": [
+        0.2,
+        0.035,
+        0.62,
+        0.73
+      ],
+      "focal": [
+        0.497,
+        0.135
+      ],
+      "note": "Theseus standing square to the reader: a STAND-IN, the front view of his look sheet (docs/art/sheets/character-theseus.png) cut by tools/standin-plate.py until his plate is painted. The box runs from his curls to the hem of the tunic, so the brooch, the thread and his father's sword are all kept; the knees are what the card window spends. Focal between the eyes."
+    },
+    "character-chr-24": {
+      "subject": [
+        0.2,
+        0.04,
+        0.6,
+        0.73
+      ],
+      "focal": [
+        0.518,
+        0.143
+      ],
+      "note": "Ariadne standing square to the reader: a STAND-IN, the front view of her look sheet (docs/art/sheets/character-ariadne.png) cut by tools/standin-plate.py until her plate is painted. The box runs from the gold band in her hair to below the ball of red thread, which is the whole card; the lower tiers of the skirt are what the card window spends. Focal between the eyes."
+    },
     "event-boar-in-the-fields": {
       "subject": [
         0.164,

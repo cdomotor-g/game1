@@ -19,7 +19,7 @@ catches that in CI.
 
 > **Note.** cards: 46 of 442 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
-> **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 42 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
+> **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 43 of 44 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
 > **Note.** cards: every plate clears the 866 px floor (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi), and 3 of 229 are under the 1299 px this line would want for print — smallest is `PLT-013` at 1280 px. That is an aspiration, not a fault.
 
@@ -48,8 +48,8 @@ These exist in the data with no brief. Write one into `docs/art/prompts/` under 
 
 | Code | Card | Deck | Plate | brief | plate | frame |
 | --- | --- | --- | --- | :-: | :-: | :-: |
-| `CHR-23` | Theseus | Characters | `character-chr-23` | · | · | · |
-| `CHR-24` | Ariadne | Characters | `character-chr-24` | · | · | · |
+| `CHR-23` | Theseus | Characters | `character-chr-23` | · | ✓ | ✓ |
+| `CHR-24` | Ariadne | Characters | `character-chr-24` | · | ✓ | ✓ |
 | `VEH-24` | Hob and Nob | Vehicles | `vehicle-veh-24` | · | · | · |
 | `VEH-25` | The Reed Duchess | Vehicles | `vehicle-veh-25` | · | · | · |
 | `CAM-23` | The Sword under the Stone | Campaign | `campaign-labyrinth-the-sword-under-the-stone` | · | · | · |

@@ -24393,7 +24393,8 @@ window.GAME_DATA = {
         "campaign": "the-labyrinth",
         "calling": "Prince of Athens",
         "temperament": "steady",
-        "$note": "In the game since 29 Dec 2026 on the designer's word (\"Put him in the game\"), before his story: a hero for free play, with his numbers, traits and story line a first draft. His plate (docs/art/prompts/characters.md) is not drawn. The campaign tag came with the Labyrinth's story cards; like every campaign's cast he deals in free play as before.",
+        "plateStandIn": "character-theseus",
+        "$note": "In the game since 29 Dec 2026 on the designer's word (\"Put him in the game\"), before his story: a hero for free play, with his numbers, traits and story line a first draft. The picture on his card is a stand-in: the front view of his look sheet, cut by tools/standin-plate.py on the designer's word (31 Dec 2026). His painted plate is still wanted. The campaign tag came with the Labyrinth's story cards; like every campaign's cast he deals in free play as before.",
         "strength": 4,
         "health": 11,
         "startingGold": 50,
@@ -24428,7 +24429,8 @@ window.GAME_DATA = {
         "calling": "Princess of Crete",
         "temperament": "steady",
         "campaign": "the-labyrinth",
-        "$note": "In the game since 29 Dec 2026 on the designer's word (\"Put her in the game\"), before her story: a hero for free play, with her numbers, traits and story line a first draft. Her plate (docs/art/prompts/characters.md) is not drawn. Her story is the Labyrinth's twelve cards: she is its host at Knossos. The thread in her hand is a look, not an item she owns.",
+        "plateStandIn": "character-ariadne",
+        "$note": "In the game since 29 Dec 2026 on the designer's word (\"Put her in the game\"), before her story: a hero for free play, with her numbers, traits and story line a first draft. The picture on her card is a stand-in: the front view of her look sheet, cut by tools/standin-plate.py on the designer's word (31 Dec 2026). Her painted plate is still wanted. Her story is the Labyrinth's twelve cards: she is its host at Knossos. The thread in her hand is a look, not an item she owns.",
         "strength": 2,
         "health": 9,
         "startingGold": 80,
@@ -87391,6 +87393,36 @@ window.GAME_DATA = {
         "focal": [
           0.375,
           0.2
+        ]
+      },
+      "character-chr-23": {
+        "file": "art/renders/character-chr-23.png",
+        "width": 1054,
+        "height": 1492,
+        "subject": [
+          0.2,
+          0.035,
+          0.62,
+          0.73
+        ],
+        "focal": [
+          0.497,
+          0.135
+        ]
+      },
+      "character-chr-24": {
+        "file": "art/renders/character-chr-24.png",
+        "width": 1054,
+        "height": 1492,
+        "subject": [
+          0.2,
+          0.04,
+          0.6,
+          0.73
+        ],
+        "focal": [
+          0.518,
+          0.143
         ]
       },
       "event-black-sails": {

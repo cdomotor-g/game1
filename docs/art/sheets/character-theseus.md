@@ -7,7 +7,7 @@ reference. First drawing. Left to right: front, left side, back.
 
 **Status: approved by the designer, 26 Dec 2026.** Modelled 29 Dec 2026 ("Just Theseus first") and in
 the game the same day ("Put him in the game"), as CHR-23 in `data/characters.json`: a hero to choose in free play. That is
-before his story: his card's picture is not drawn, his numbers and traits are a first draft, and the ball of thread stays off
+before his story: his card's plate is not painted yet (it shows this sheet's front view as a stand-in, `tools/standin-plate.py`), his numbers and traits are a first draft, and the ball of thread stays off
 him until Ariadne's card can hand it over.
 
 ## Spec

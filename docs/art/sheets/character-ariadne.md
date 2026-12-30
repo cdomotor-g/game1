@@ -7,7 +7,7 @@ reference. First drawing. Left to right: front, right side, back.
 
 **Status: approved by the designer, 26 Dec 2026.** Modelled 29 Dec 2026 ("Build Ariadne") and in
 the game the same day ("Put her in the game"), as CHR-24 in `data/characters.json`: a hero to choose in free play. That is
-before her story: her card's picture is not drawn, and her numbers and traits are a first draft. She holds the ball of thread,
+before her story: her card's plate is not painted yet (it shows this sheet's front view as a stand-in, `tools/standin-plate.py`), and her numbers and traits are a first draft. She holds the ball of thread,
 as drawn; it is a look only, until the Labyrinth's story makes a rule of it.
 
 ## Spec

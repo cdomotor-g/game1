@@ -488,7 +488,7 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <p>Nothing here is tracked by hand. A subject's step is worked out from what is in the repository — the brief, the plate, the entry that ties the two to the data — so this file cannot disagree with the truth, only be out of date, and <code>--check</code> catches that in CI.</p>
 <p><strong>cards 354/442 · maps 1/1 · building tiles 61/63</strong></p>
 <blockquote><p><strong>Note.</strong> cards: 46 of 442 plates are GENERATED, not commissioned - Ports, drawn by <code>node tools/draw-port.mjs</code> from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.</p></blockquote>
-<blockquote><p><strong>Note.</strong> cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 42 are under the 1890 px this line would want for print — smallest is <code>CHR-12</code> at 1488 px. That is an aspiration, not a fault.</p></blockquote>
+<blockquote><p><strong>Note.</strong> cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 43 of 44 are under the 1890 px this line would want for print — smallest is <code>CHR-12</code> at 1488 px. That is an aspiration, not a fault.</p></blockquote>
 <blockquote><p><strong>Note.</strong> cards: every plate clears the 866 px floor (a landscape card window of 55 x 36.7 mm printed at 2 x card size, 200 dpi), and 3 of 229 are under the 1299 px this line would want for print — smallest is <code>PLT-013</code> at 1280 px. That is an aspiration, not a fault.</p></blockquote>
 <blockquote><p><strong>Note.</strong> cards: every plate clears the 866 px floor (a square card window of 55 x 55 mm printed at 2 x card size, 200 dpi), and 83 of 83 are under the 1299 px this line would want for print — smallest is <code>POT-01</code> at 1024 px. That is an aspiration, not a fault.</p></blockquote>
 <blockquote><p><strong>Note.</strong> maps: 1 of 1 plates are under the 4857 px long side this line needs — a 822.5 mm sheet at 150 dpi — smallest is <code>korvane-reach</code> at 1491 px. They render fine on screen and they are the limit on how large the artefact can be printed.</p></blockquote>
@@ -503,8 +503,8 @@ node tools/build-mint.mjs       # the mint page on the site</code></pre>
 <p>These exist in the data with no brief. Write one into <code>docs/art/prompts/</code> under the plate id, following the shared preamble at the top of that file and the contract in <code>docs/art/09-framing-and-composition.md</code>.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Code</th><th>Card</th><th>Deck</th><th>Plate</th><th>brief</th><th>plate</th><th>frame</th></tr></thead>
-<tbody><tr><td><code>CHR-23</code></td><td>Theseus</td><td>Characters</td><td><code>character-chr-23</code></td><td>·</td><td>·</td><td>·</td></tr>
-<tr><td><code>CHR-24</code></td><td>Ariadne</td><td>Characters</td><td><code>character-chr-24</code></td><td>·</td><td>·</td><td>·</td></tr>
+<tbody><tr><td><code>CHR-23</code></td><td>Theseus</td><td>Characters</td><td><code>character-chr-23</code></td><td>·</td><td>✓</td><td>✓</td></tr>
+<tr><td><code>CHR-24</code></td><td>Ariadne</td><td>Characters</td><td><code>character-chr-24</code></td><td>·</td><td>✓</td><td>✓</td></tr>
 <tr><td><code>VEH-24</code></td><td>Hob and Nob</td><td>Vehicles</td><td><code>vehicle-veh-24</code></td><td>·</td><td>·</td><td>·</td></tr>
 <tr><td><code>VEH-25</code></td><td>The Reed Duchess</td><td>Vehicles</td><td><code>vehicle-veh-25</code></td><td>·</td><td>·</td><td>·</td></tr>
 <tr><td><code>CAM-23</code></td><td>The Sword under the Stone</td><td>Campaign</td><td><code>campaign-labyrinth-the-sword-under-the-stone</code></td><td>·</td><td>·</td><td>·</td></tr>

@@ -62,6 +62,7 @@
   #storyscreen .st-nums abbr { text-decoration: none; font: 600 11px/1 'Oswald', sans-serif; letter-spacing: .06em; opacity: .75; margin-right: 3px; }
   #storyscreen .st-enc { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
   #storyscreen .st-enc div { width: 96px; font-size: 11px; line-height: 1.25; }
+  #storyscreen .st-mini { background: #2a2622 center/cover no-repeat; }
   #storyscreen .st-enc .st-mini { width: 96px; aspect-ratio: 453 / 640; border-radius: 4px; background: #2a2622 center/cover no-repeat; color: #f3ead6; display: grid; place-items: center; font: 600 34px/1 'Oswald', sans-serif; }
   #storyscreen .st-battle { border: 2px solid var(--st-red); border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
   #storyscreen .st-roll { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 6px; }
@@ -79,8 +80,13 @@
   #storyscreen .st-done { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
   #storyscreen .st-done span { font: 600 11px/1 'Oswald', sans-serif; padding: 3px 5px; border-radius: 3px; border: 1px solid currentColor; opacity: .55; }
   #storyscreen .st-done span.open { opacity: 1; background: var(--st-ask); color: #f3ead6; border-color: var(--st-ask); }
+  /* the compass rose stands in the heading's own strip, clear of the map below it */
+  .look-brass #storyscreen.panel { background-position: right 30px top 8px, 0 0, 0 0, 0 0; background-size: 56px, 28px 28px, 28px 28px, auto; }
   @media (max-width: 760px) {
-    #storyscreen .pbody > .st-kicker { padding-right: 52px; }
+    /* the close button keeps the corner and the compass rose stands small beneath it, moving with the page, so the heading and the chapter numbers keep clear of both */
+    .look-brass #storyscreen.panel { background-position: right 13px top 55px, 0 0, 0 0, 0 0; background-size: 40px, 28px 28px, 28px 28px, auto; background-attachment: local, scroll, scroll, scroll; }
+    #storyscreen .pbody > .st-kicker, #storyscreen .pbody > .st-done { padding-right: 46px; }
+    #storyscreen .pbody > .st-done { min-height: 54px; align-content: start; }
     #storyscreen.panel { top: 8px; bottom: auto; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 16px); transform: none; }
     #storyscreen .st-wrap { grid-template-columns: 1fr; }
     #storyscreen .st-card { grid-template-columns: 1fr; }
@@ -107,6 +113,13 @@
     /** A drawn plate's small copy (Paper.plate: docs/book/art/<id>-s.jpg), or null while it is not drawn. */
     const plateSrc = (id) => (id && global.Paper ? global.Paper.plate(D, id, `${base}book/art/`) : null);
     const bg = (id) => { const s = plateSrc(id); return s ? `background-image:url(${s})` : ''; };
+    /** The same picture close in on the face, for a small round one: the plate's own focal point, a little above the middle. */
+    const faceBg = (id) => {
+      const p = ((D.raw.art && D.raw.art.renders) || {})[id], s = plateSrc(id);
+      if (!s || !p || !p.focal || !p.height) return bg(id);
+      const w = 0.42, h = (w * p.width) / p.height, at = (o, k) => (Math.min(1 - k, Math.max(0, o)) / (1 - k) * 100).toFixed(1);
+      return `background-image:url(${s});background-size:${(100 / w).toFixed(1)}% ${(100 / h).toFixed(1)}%;background-position:${at(p.focal[0] - w / 2, w)}% ${at(p.focal[1] - h * 0.46, h)}%`;
+    };
     const campaignOf = (v) => (D.raw.campaigns.campaigns.find((c) => c.name === v.campaign) || {});
     /** The campaign's own board (Law 15.2.2.1), by the id the view names. */
     const boardOf = (v) => (D.raw.maps || []).find((m) => m.id === v.map) || null;
@@ -224,7 +237,7 @@
       const enc = v.board.length ? `<h3>The encounter board <span class="key">run by the player to the left of the one voice (Law 11.3.1.3)</span></h3><div class="st-enc">${v.board.map((b) => `<div title="${esc(`${b.name}: H ${b.health ?? '-'} S ${b.strength} A ${b.armour}${b.asleep ? ', asleep' : ''}${b.blind ? ', blinded' : ''}`)}"><div class="st-mini" style="${bg(b.plate)}">${plateSrc(b.plate) ? '' : esc(b.name[0])}</div>${esc(b.name)}${b.asleep ? ' · asleep' : ''}${b.blind ? ' · blinded' : ''}${b.kind === 'host' ? ' · host' : ''}</div>`).join('')}</div>` : '';
       const figs = v.figures.map((f) => {
         const state = [f.pig ? 'a pig' : '', f.held ? 'held' : '', f.with === 'household' ? 'with the household' : ''].filter(Boolean).join(', ');
-        return `<div class="st-fig${f.mine ? ' mine' : ''}${f.pig || f.held || f.health <= 0 ? ' down' : ''}" title="${esc(`${f.name}: health ${f.health} of ${f.healthBox}, strength ${f.strength}; run by ${f.heldBy}`)}"><div class="st-face" style="${bg(f.plate)}">${plateSrc(f.plate) ? '' : esc(f.name[0])}</div><b>${esc(f.name)}</b>` +
+        return `<div class="st-fig${f.mine ? ' mine' : ''}${f.pig || f.held || f.health <= 0 ? ' down' : ''}" title="${esc(`${f.name}: health ${f.health} of ${f.healthBox}, strength ${f.strength}; run by ${f.heldBy}`)}"><div class="st-face" style="${faceBg(f.plate)}">${plateSrc(f.plate) ? '' : esc(f.name[0])}</div><b>${esc(f.name)}</b>` +
           `${track(Math.max(0, f.health), f.healthBox)}<div class="st-nums">${num('H', `Health: at 0 a companion ${v.ownHeroes ? 'goes home to rest' : 'falls'}; ${v.lead} at 0 replays the chapter (Law 15.2.3.4)`, `${f.health}/${f.healthBox}`)}${num('S', 'Strength', f.strength)}</div>` +
           `<div class="key">${f.mine ? 'yours to move' : `run by ${esc(f.heldBy)}`}${state ? ` · ${esc(state)}` : ''}</div></div>`;
       }).join('');
