@@ -1,0 +1,103 @@
+{
+ "watertight": true,
+ "nonManifoldEdges": 0,
+ "openEdges": 0,
+ "pieces": 1,
+ "volumeMm3": 3716.7,
+ "overhangAreaMm2": 0.59,
+ "overhangShare": 0.00036,
+ "worstLeanDeg": 65.5,
+ "overhangSpots": [
+  [
+   [
+    4,
+    2,
+    10
+   ],
+   0.06
+  ],
+  [
+   [
+    -8,
+    2,
+    10
+   ],
+   0.06
+  ],
+  [
+   [
+    4,
+    -2,
+    10
+   ],
+   0.06
+  ],
+  [
+   [
+    -4,
+    6,
+    10
+   ],
+   0.06
+  ],
+  [
+   [
+    -4,
+    -6,
+    10
+   ],
+   0.04
+  ],
+  [
+   [
+    -8,
+    -2,
+    10
+   ],
+   0.04
+  ],
+  [
+   [
+    2,
+    6,
+    10
+   ],
+   0.04
+  ],
+  [
+   [
+    0,
+    8,
+    6
+   ],
+   0.03
+  ]
+ ],
+ "sizeMm": [
+  31.76,
+  32.19,
+  21.98
+ ],
+ "heightMm": 21.98,
+ "minZ": 0.0,
+ "offTilePoints": 0,
+ "maxOverTopMm": 0.031,
+ "triangles": 42818,
+ "ownMmPerM": 2.0875,
+ "voxelMm": 0.1,
+ "thinResidueMm3": 21.59,
+ "thinResidueShare": 0.01206,
+ "midAirLayers": 0,
+ "midAirMm3": 0.0,
+ "midAirAt": [],
+ "bodyMm3": 1790.4,
+ "prunedMm3": 0.0,
+ "seconds": 24.2,
+ "pastBaseTriangles": 0,
+ "pastBaseMaxMm": 0.0,
+ "sheetMm2": 0.0,
+ "fileBadEdges": 0,
+ "file": "docs/models/buildings/library.stl",
+ "bytes": 2140984,
+ "ok": true
+}

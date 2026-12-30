@@ -57,7 +57,9 @@ const VIEWS = {
     end();
   }
   if (part === 'rooms') {
-    const folk = []; C.scene.traverse((o) => { if (o.userData && o.userData.rooms) folk.push(o); }); check('the lord and the cook are in', folk.length === 2, folk.length);
+    const P2 = W.GameData.raw.components.world.castle.people, folk = new Set(); C.scene.traverse((o) => { for (const k of ['lord', 'cook']) if (o.userData && o.userData.rooms === P2[k].rooms) folk.add(k); });   // the built ones
+    if (W.Crews && W.Crews.on()) for (const d of W.Crews.state()) for (const q of d.who) if (/folk-(lord|cook)$/.test(q)) folk.add(q);   // the sculpted ones (docs/js/crews.js)
+    check('the lord and the cook are in', folk.size === 2, [...folk].join(' '));
     const only = opt('only', '').split(',').filter(Boolean);
     for (const [k, v] of Object.entries(VIEWS)) { if (only.length && !only.includes(k)) continue; const q = v || anyView(k); if (/library|secret|vault|passage/.test(k)) C.sync({ bookcase: k !== 'library', tun: k !== 'library', find: {}, searched: [] }); const ok = q && at(k, ...q); check(`into ${k}`, !!ok, q && JSON.stringify(q)); if (!ok) continue; await hold(k === 'vault' ? 14 : 8); still(k); }
     end();

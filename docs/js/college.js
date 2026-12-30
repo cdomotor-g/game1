@@ -1,12 +1,12 @@
 /**
  * The University and the Library: two buildings you walk into, with experiments that work and books to read
- * (docs/art/sheets/university.md, library.md; design note 18). BUILT AND SWITCHED OFF: components.json world.college.live;
- * ?college=on shows them on one screen. Every word, place and figure is data/college.json.
+ * (docs/art/sheets/university.md, library.md; design note 18). LIVE: components.json world.college.live;
+ * ?college=off shuts both insides on one screen. Every word, place and figure is data/college.json.
  *
  * It gives the world page a hall of its own, as docs/js/observatory.js does, and walks it with the castle's walker
- * (docs/js/castle.js), since both have more than one room and the Library has a gallery. While it is on, `join`
- * adds the two building records and their models' places to THIS PAGE'S copy of the data and nowhere else, so
- * nothing printed and nobody's saved game knows of them. Looks and lessons only: no experiment moves a resource.
+ * (docs/js/castle.js), since both have more than one room and the Library has a gallery. The two are building records
+ * like any other (buildings.json), and a model whose `inside` is of kind `college` opens the house it names here.
+ * The students and readers in the rooms are docs/js/crowd.js. Looks and lessons only: no experiment moves a resource.
  */
 (function (global) {
   'use strict';
@@ -16,16 +16,6 @@
   function on(spec) {
     let asked = null; try { asked = new URLSearchParams(global.location.search).get('college'); } catch (e) { /* no address: a test */ }
     return asked === 'on' || (asked !== 'off' && !!(spec && spec.live));
-  }
-
-  /** Add the two buildings to this page's data (docs/js/data.js D). Once. */
-  function join(D) {
-    const C = D.raw.college, M = D.raw.components.buildingModel.heroes.models; if (!C || !D.byId || D.byId.building.get(C.buildings[0].id)) return;
-    for (const [k, v] of Object.entries(C.heroes)) {
-      const id = Object.keys(C.houses).find((h) => C.houses[h].hero === k), h = C.houses[id];
-      M[k] = { ...v, inside: { kind: 'college', house: id, enterAt: h.enterAt, doorZ: h.doorZ } };
-    }
-    for (const b of C.buildings) { D.raw.buildings.buildings.push(b); D.byId.building.set(b.id, b); }
   }
 
   /* ------------------------------------------------------------ the sums, kept apart from the drawing (tools/check-college.mjs) */
@@ -44,12 +34,14 @@
 
   function create(THREE, opts) {
     const C = opts.raw.college, id = opts.spec.house, H = C.houses[id], LS = C.light, WD = C.words, V3 = THREE.Vector3;
-    const W = global.Castle.walker({ rooms: H.rooms, step: C.step, zones: H.zones, blocks: H.blocks, doors: H.doors });
+    /* the people in the rooms (docs/js/crowd.js): you walk round them, and can talk to each */
+    const folkAt = global.Crowd && H.crowd && global.Crowd.on(C.crowd) ? global.Crowd.place(H, C) : [], SPOTS = folkAt.length ? [...H.spots, ...global.Crowd.spots(folkAt, H, C)] : H.spots;
+    const W = global.Castle.walker({ rooms: H.rooms, step: C.step, zones: H.zones, blocks: folkAt.length ? [...H.blocks, ...global.Crowd.blocks(folkAt, C)] : H.blocks, doors: H.doors });
     const rooms = new Map(H.rooms.map((r) => [r.id, r]));
     const scene = new THREE.Scene(), holder = new THREE.Group(), mat = new THREE.Matrix4(), inv = new THREE.Matrix4();
     holder.matrixAutoUpdate = false; scene.add(holder); scene.background = new THREE.Color(LS.night);
     const st = { ready: false, failed: false, wait: [], t: 0, day: 1, at: null, room: H.start, seen: new Set(), card: null, went: null };
-    const N = {}, M = [], fires = [], lamps = [], people = {};
+    const N = {}, M = [], fires = [], lamps = [], people = {}, crowd = [];
     const flick = (t, s) => { const [b, a1, a2, a3] = LS.flicker; return b + a1 * Math.sin(t * 7.3 + s * 3.1) + a2 * Math.sin(t * 17.1 + s * 5.7) + a3 * Math.sin(t * 31.7 + s); };
     const start = () => { const [x, z] = H.enterAt, q = W.stand(x, z, 0, !!rooms.get(H.start).out); return { x, y: q ? q.y : 0, z, out: !!rooms.get(H.start).out, room: H.start }; };
 
@@ -211,13 +203,15 @@
         const stick = () => mesh(cyl(0.006, tall, 8), dark, 0, 0, 0, g), A = stick(), B = stick(), shade = () => { const m = mesh(new THREE.PlaneGeometry(0.014, 1, 1, 10), new THREE.MeshBasicMaterial({ color: 0x17110b, transparent: true, opacity: 0.78, side: THREE.DoubleSide }), 0, 0, 0, g); m.frustumCulled = false; return m; }, sA = shade(), sB = shade();
         const lamp = sprite(glow, 2.47, 2, 1.62, 0.36); g.add(lamp); const ball = mesh(new THREE.SphereGeometry(0.035, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe9a8 }), 0, 0, 0, g);
         const ray = [rod([0, 0, 0], [0, 1, 0], 0.0022, lit('#ffd98a', 0.5), g), rod([0, 0, 0], [0, 1, 0], 0.0022, lit('#ffd98a', 0.5), g)];
+        const post = mesh(cyl(0.014, 1, 10), std('#c99a4a', { metalness: 0.6, roughness: 0.4, envMapIntensity: 0.9 }), 2.47, 1, zA, g);   // the strip is held up here, and lifts as it bends
         const BEND = 40, s = { k: 0, want: 0, time: 0, bend: 0 };   // time -1 morning to 1 evening; bend: degrees between the sticks just now
         /** The strip at z: its height, and how far it leans there. Stick A stands where it is level. */
-        const ground = (z) => { const a = ((z - zA) / (zB - zA)) * BEND * D2R * s.k, R = s.k > 0.01 ? (zB - zA) / (BEND * D2R * s.k) : 0; return s.k > 0.01 ? { z: zA + R * Math.sin(a), y: 1.03 + 0.1 * s.k - R * (1 - Math.cos(a)), a } : { z, y: 1.03, a: 0 }; };
-        const noon = mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x17110b, transparent: true, opacity: 0.5, depthWrite: false }), 0, 0.092, 0.3, g); noon.rotation.order = 'YXZ';
+        const ground = (z) => { const a = ((z - zA) / (zB - zA)) * BEND * D2R * s.k, R = s.k > 0.01 ? (zB - zA) / (BEND * D2R * s.k) : 0; return s.k > 0.01 ? { z: zA + R * Math.sin(a), y: 1.03 + 0.36 * s.k - R * (1 - Math.cos(a)), a } : { z, y: 1.03, a: 0 }; };
+        const noon = mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x17110b, transparent: true, opacity: 0.85, depthWrite: false }), 0, 0.092, 0.3, g); noon.rotation.order = 'YXZ';
         return { s, tick(dt, me, ctx) {
           s.k += (s.want - s.k) * Math.min(1, dt * 3); s.bend = BEND * s.k; const p = geo.attributes.position;
           for (let i = 0; i <= N0; i++) { const q = ground(lerp(1.36, 2.44, i / N0)); p.setXYZ(i * 2, 2.47 - wide / 2, q.y, q.z); p.setXYZ(i * 2 + 1, 2.47 + wide / 2, q.y, q.z); } p.needsUpdate = true; geo.computeVertexNormals();
+          const top = ground(zA).y; post.scale.y = top - 0.94; post.position.y = (top + 0.94) / 2;
           const tilt = s.time * 38, up = new V3(0, Math.cos(tilt * D2R), Math.sin(-tilt * D2R));
           [[A, sA, zA], [B, sB, zB]].forEach(([o, m, z0], i) => {
             const q = ground(z0), n = new V3(0, Math.cos(q.a), Math.sin(q.a)), foot = new V3(2.47, q.y, q.z); o.position.copy(foot).addScaledVector(n, tall / 2); o.quaternion.setFromUnitVectors(new V3(0, 1, 0), n);
@@ -228,7 +222,7 @@
           ball.position.set(2.47, 1.2, 1.9).addScaledVector(up, 0.82); lamp.position.copy(ball.position);
           /* the noon stone: the real sun of the hour, the rod 1.53 m over the stone, its shadow no longer than the ring */
           const d = ctx && ctx.sunDir ? ctx.sunDir.clone().transformDirection(inv) : null; noon.visible = !!d && d.y > 0.05 && st.day > 0.3;
-          if (noon.visible) { const flat = Math.hypot(d.x, d.z), long = Math.min(1.33, 1.5 * flat / d.y), yaw = Math.atan2(-d.x, -d.z); noon.scale.set(0.05, Math.max(0.02, long), 1); noon.rotation.set(-Math.PI / 2, 0, 0); noon.rotation.y = yaw + Math.PI; noon.position.set(Math.sin(yaw) * long / 2, 0.093, 0.3 + Math.cos(yaw) * long / 2); }
+          if (noon.visible) { const flat = Math.hypot(d.x, d.z), long = Math.min(1.33, 1.5 * flat / d.y), yaw = Math.atan2(-d.x, -d.z); noon.scale.set(0.07, Math.max(0.02, long), 1); noon.rotation.set(-Math.PI / 2, 0, 0); noon.rotation.y = yaw + Math.PI; noon.position.set(Math.sin(yaw) * long / 2, 0.093, 0.3 + Math.cos(yaw) * long / 2); }
         } };
       })();
     } else {
@@ -287,8 +281,22 @@
       g.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(of) : of(o.material); });
     }
     function folk(peopleId) {
-      for (const q of H.people) { if (people[q.id]) { holder.remove(people[q.id]); delete people[q.id]; } try { const g = opts.TownLife.person(THREE, { people: peopleId, role: q.role, seed: q.seed, built: true }); g.position.set(...q.at); g.rotation.y = q.yaw * D2R; g.userData.room = q.room; indoorCloth(g); holder.add(g); people[q.id] = g; } catch (e) { /* nobody in today */ } }
+      const X = opts.TownLife.extras && opts.TownLife.extras();   // the finished people of a crowd (components.json personModel.heroes.extras), or null while they are off
+      for (const q of H.people) {
+        if (people[q.id]) { holder.remove(people[q.id]); delete people[q.id]; }
+        try {
+          const real = X ? { dress: X.people.includes(peopleId) && X.named[q.id] ? { model: X.named[q.id] } : null, onHero: (root) => { for (const c of [...root.parent.children]) if (c.isMesh) root.parent.remove(c); } } : { built: true };   // no team's ring in here
+          const g = opts.TownLife.person(THREE, { people: peopleId, role: q.role, seed: q.seed, ...real }); g.position.set(...q.at); g.rotation.y = q.yaw * D2R; g.userData.room = q.room; if (!g.userData.hero) indoorCloth(g); holder.add(g); people[q.id] = g;
+        } catch (e) { /* nobody in today */ }
+      }
+      for (const g of crowd.splice(0)) { holder.remove(g); g.traverse((o) => { if (o.isMesh && o.geometry.type === 'BufferGeometry') o.geometry.dispose(); }); }
+      st.make = folkAt.length ? global.Crowd.maker(THREE, { TownLife: opts.TownLife, BodyForm: global.BodyForm, crowd: C.crowd, shade: disc([[0, 'rgba(12,7,3,.62)'], [0.45, 'rgba(12,7,3,.4)'], [1, 'rgba(12,7,3,0)']]), people: peopleId, peoples: opts.raw.peoples.peoples }) : null;
       show(st.room);
+    }
+    /** The next of the crowd, one a frame so that the page never stops for them all at once. */
+    function nextOne() {
+      const i = crowd.length; if (!st.make || i >= folkAt.length) return;
+      try { const g = st.make(folkAt[i], i + H.crowd.length * 5); g.visible = st.seen.has(folkAt[i].room); holder.add(g); crowd.push(g); } catch (e) { st.make = null; st.crowdWhy = String(e && e.message); }
     }
     /** Only the room you are in and those you can see from it are drawn; the court is seen with the whole outside round it. */
     function show(room) {
@@ -310,7 +318,7 @@
 
     /* ---- the frame */
     function update(dt, ctx) {
-      dt = Math.min(dt, 0.1); st.t += dt; if (!st.ready) return;
+      dt = Math.min(dt, 0.1); st.t += dt; if (!st.ready) return; nextOne();
       const day = st.day = clamp(ctx.light === undefined ? 1 : ctx.light, 0, 1) * (1 - 0.35 * (ctx.overcast || 0)), r = rooms.get(st.room);
       inv.copy(holder.matrix).invert(); const me = ctx.camera.position.clone().applyMatrix4(inv);
       if (r.out) {
@@ -327,6 +335,7 @@
       for (const f of fires) { if (!f.s.visible) continue; const k = flick(st.t, f.seed); f.s.scale.set(f.big * 0.62 * (0.9 + 0.12 * k), f.big * (0.78 + 0.24 * k), 1); f.g.material.opacity = 0.5 * k; }
       for (const x of parts) x.tick(dt, me, ctx);
       for (const g of Object.values(people)) if (g.visible && opts.TownLife.animate) opts.TownLife.animate(g, { walking: false }, dt);
+      for (const g of crowd) if (g.visible) global.Crowd.live(g, me, st.t, dt);
       if (st.card) { const a = st.card.x.at; if (Math.hypot(a[0] - me.x, a[2] - me.z) > (st.card.x.m || C.reach.m) + 1.2) close(); else if (st.card.live) st.card.live(); }
     }
     function render(renderer, camera) {
@@ -349,11 +358,12 @@
       if (!st.ready) return null; if (!st.at) st.at = start(); inv.copy(holder.matrix).invert();
       const c = camera.position.clone().applyMatrix4(inv), look = camera.getWorldDirection(new V3()).transformDirection(inv); let best = null;
       const tryIt = (x, ladder) => {
+        if (st.card && st.card.x === x) return;   // its card is open: no label over the thing you are looking at
         if (x.room !== st.at.room || (x.y !== undefined && Math.abs(x.y - st.at.y) > 1)) return;
-        const d = new V3(...x.at).sub(c), far = Math.hypot(d.x, d.z), off = d.normalize().angleTo(look) / D2R, m = x.m || C.reach.m, deg = x.deg || C.reach.deg, wide = far < 1.4 ? deg * 1.7 : deg;
+        const d = new V3(...(x.tall ? Crowd.aim(x, c.toArray(), look.toArray()) : x.at)).sub(c), far = Math.hypot(d.x, d.z), off = d.normalize().angleTo(look) / D2R, m = x.m || C.reach.m, deg = x.deg || C.reach.deg, wide = far < 1.4 ? deg * 1.7 : deg;
         if (far < m && off < wide && (!best || off / wide + far / m < best.off)) best = { off: off / wide + far / m, x, ladder };
       };
-      for (const x of H.spots) tryIt(x, false); for (const x of H.ladders) tryIt(x, true);
+      for (const x of SPOTS) tryIt(x, false); for (const x of H.ladders) tryIt(x, true);
       return best ? { kind: 'college', do: best.ladder ? 'ladder' : best.x.do, id: best.x.id, name: best.x.name } : null;
     }
 
@@ -366,7 +376,7 @@
     function act(here, page) {
       const P = page || {}, sound = (s) => P.sound && P.sound(s);
       if (here.do === 'ladder') { const j = H.ladders.find((x) => x.id === here.id); close(); go(j.to, j.yaw * D2R); sound('open'); return true; }
-      const x = H.spots.find((q) => q.id === here.id); if (!x) return false;
+      const x = SPOTS.find((q) => q.id === here.id); if (!x) return false;
       if (x.do === 'door') { const d = H.doors.find((q) => q.id === x.to); close(); go(d.inAt, Math.atan2(d.inAt[0] - d.outAt[0], d.inAt[2] - d.outAt[2])); sound('open'); return true; }
       if (x.do === 'read') { close(); if (P.read) P.read(x.book); return true; }
       if (st.card && st.card.x === x) { close(); return true; }
@@ -379,7 +389,7 @@
       if (L) { h.textContent = L.name; read.append(el('p', null, L.see)); let n = 0; const b = el('button', 'college-more', WD.term); b.type = 'button'; read.append(b); b.onclick = () => { sound('click'); n++; b.before(el('p', null, n === 1 ? L.term : L.deeper)); if (n === 1) b.textContent = WD.deeper; else { const c = el('p', 'college-credit', L.credit); if (L.legendNote) c.textContent = `${L.legendNote} ${L.credit}.`; b.replaceWith(c); } }; }
       const T = WD[x.do] || {}, S = X[x.id] && X[x.id].s;
       if (x.do === 'words') tell(x.words);
-      else if (x.do === 'talk') tell(`“${pick(WD[x.id])}”`);
+      else if (x.do === 'talk') tell(`“${x.lines ? x.lines[x.next++ % x.lines.length] : pick(WD[x.id])}”`);
       else if (x.do === 'scroll') tell(''); 
       else if (x.do === 'map') { tell(T.say); if (P.atlas) button(T.open, () => { close(); P.atlas(); }, true); }
       else if (x.do === 'pump') { let used = false; button(T.crank, () => { used = true; S.want = Math.max(0.03, S.want * 0.72); S.spin += Math.PI * 2; }, true); button(T.tap, () => { used = true; S.want = 1; S.tap = 1; }); card.live = () => tell(used ? say(T.left, { n: Math.round(S.air * 100) }) : T.start); }
@@ -403,10 +413,10 @@
       moved() { const m = st.went; st.went = null; return m; },
       onReady(cb) { if (st.ready) cb(); else if (!st.failed) st.wait.push(cb); }, onRoom(cb) { st.onRoom = cb; },
       place(m, peopleId) { mat.copy(m); holder.matrix.copy(m); holder.updateMatrixWorld(true); close(); st.at = start(); show(H.start); if (peopleId && st.who !== peopleId) { st.who = peopleId; if (st.ready) folk(peopleId); } },
-      state: () => ({ kind: 'college', house: id, ready: st.ready, failed: st.failed, why: st.why, at: st.at, room: st.room, day: st.day, card: st.card && st.card.x.id, lights: pool.filter((p) => p.intensity > 0).length, nodes: Object.keys(N).length }),
+      state: () => ({ kind: 'college', house: id, ready: st.ready, failed: st.failed, why: st.why, at: st.at, room: st.room, day: st.day, card: st.card && st.card.x.id, crowd: crowd.length, crowdWhy: st.crowdWhy, lights: pool.filter((p) => p.intensity > 0).length, nodes: Object.keys(N).length }),
     };
   }
 
-  global.College = { on, join, create, sums: { bladder, mercury, bean, shadows, dice } };
+  global.College = { on, create, sums: { bladder, mercury, bean, shadows, dice } };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.College;
 })(typeof window !== 'undefined' ? window : globalThis);

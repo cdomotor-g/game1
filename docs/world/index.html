@@ -49,7 +49,7 @@
   <span class="fd-kicker">A game of towns, trade and the real Earth</span>
   <h1 style="margin:0 0 4px;font-size:24px">Walk your town</h1>
   <p class="fd-tag">Raise a town on one hex of the real world, feed it, trade down the road, and score the most by the last night.</p>
-  <p class="fd-play"><button class="go" id="s-new">Play</button> <button id="s-load" hidden>Carry on</button> <button id="s-easy" hidden>Easy mode</button> <button id="s-cat" title="Every character, item, weapon, armour, tool and talisman, with its picture and what its card prints">The catalogue</button></p>
+  <p class="fd-play"><button class="go" id="s-new">Play</button> <button id="s-load" hidden>Carry on</button> <button id="s-easy" hidden>Easy mode</button> <button id="s-medals" hidden></button> <button id="s-cat" title="Every character, item, weapon, armour, tool and talisman, with its picture and what its card prints">The catalogue</button></p>
   <p class="fd-what key" id="fd-what"></p>
   <div class="fd-music" id="fd-music" aria-hidden="true"><!-- a quiet slot for music (GOOD-TO-GREAT 7.2) --></div>
   <details id="s-more"><summary>More choices</summary>
@@ -132,6 +132,7 @@
 <script src="../js/quests.js"></script>
 <script src="../js/learn.js"></script>
 <script src="../js/journal.js"></script>
+<script src="../js/medals.js"></script>
 <script src="../js/lessonlink.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/gltf-loader.js"></script>
@@ -163,6 +164,8 @@
 <script src="../js/cathedral.js"></script>
 <script src="../js/observatory.js"></script>
 <script src="../js/castle.js"></script>
+<script src="../js/crowd.js"></script>
+<script src="../js/crews.js"></script>
 <script src="../js/college.js"></script>
 <script src="../js/library.js"></script>
 <script src="../js/labyrinth.js"></script>
@@ -190,7 +193,6 @@
 (function () {
   'use strict';
   const D = GameData, E = Engine, T = Table, R = D.rules;
-  if (window.College && College.on(D.raw.components.world.college)) College.join(D);   // the University and the Library, on this page only until they are live
   const $ = (id) => document.getElementById(id);
   /* the printed card of a thing, small, that opens big (docs/js/cardview.js; CLAUDE.md "Every thing with a card shows its card") */
   CardView.use(D);
@@ -258,6 +260,18 @@
   /* ---- the library's picture books (docs/js/library.js, data/library.json; P-123): read to the last page, a book is a move, once */
   const reader = Library.mount(D, { base: 'books/', sound: (s) => Looks.sound(s), finished: (book) => { if (t && t.books && !Keep.hasRead(t, me, book)) act({ kind: 'castle', do: 'read', book }); } });
   const journal = Journal.mount(D, { placeName, round: () => (t ? t.round : null), busy: () => shown('start') || shown('night') || tut.helpOpen() });
+  /* ---- medals (docs/js/medals.js, data/medals.json; P-126, live: components.json world.medals, ?medals=off hides it): it reads the page and never moves the game */
+  let dealt = null; // your seat as this game was dealt, so a medal is for what you did and not for what you were given
+  const medals = window.Medals && Medals.on(D.raw.components.world.medals) ? Medals.mount(D, {
+    now: () => {
+      if (!t || !game) return null;
+      if (!dealt || dealt.game !== game) dealt = { game, seat: t.easy ? null : replay({ ...game, moves: [] }).seats[me] };
+      return { T, t, i: me, start: dealt.seat, key: net ? `server:${net.id}` : `${game.seed}:${t.seats[me].place}`, moves: game.moves.length, town: !council(), counts: !game.watch && !(params.has('stand') && !params.has('keep')) };
+    },
+    has: (path) => path === 'world.labyrinth.minotaur' && !!(t && t.minotaur),
+    busy: () => shown('start') || shown('loading') || shown('night') || tut.helpOpen() || !!riding || fishing || !!gaze || reader.isOpen() || journal.isOpen() || CardView.isOpen(),
+  }) : null;
+  if (medals) { const b = $('s-medals'), w = D.raw.medals.words; b.hidden = !medals.keeper.list().some((m) => medals.keeper.won(m.id)); b.textContent = w.button; b.title = w.hint; b.onclick = () => medals.open(); }
   /* ---- one goal on screen at all times (docs/js/goals.js, words in data/goals.json, 1.2): advice, never a move. It stands aside while the tutorial's coach is up. */
   Goals.mount(D, { table: () => t, game: () => game, me: () => me,
     hidden: () => !t || !game || t.easy || game.watch || dayOver || $('start').style.display !== 'none' || (tut.isOn() && tut.step() !== null) || (innerWidth <= 700 && $('panel').style.display === 'block'),
@@ -735,6 +749,7 @@
       `<button class="act small" id="b-atlas" title="The Atlas: where you are on the whole Earth, the roads and the sea lanes (${atlasSheet.key.toUpperCase()})">${I('atlas')}<span>Atlas</span>${kb(atlasSheet.key.toUpperCase())}</button>` +
       `<button class="act small" id="b-cards" title="Your cards: every card from the box you have met in a game - found, used or looked through - to see big and turn over (Z)">${I('choices')}<span>Cards</span>${kb('Z')}</button>` +
       `<button class="act small" id="b-journal" title="The journal: what the maps have taught you about the real places you and your trader have reached (J)">${I('journal')}<span>Journal</span>${kb('J')}</button>` +
+      (medals ? `<button class="act small" id="b-medals" title="${esc(D.raw.medals.words.hint)}">${I('medal')}<span>${esc(D.raw.medals.words.button)}</span></button>` : '') +
       `<button class="act small" id="b-set" title="Settings: how the screen looks, sound, detail, and looking round a port">${I('gear')}<span>Settings</span></button>` +
       `<button class="act small" id="b-help" data-tip="help" title="The handbook, and the tutorial's switches (H)" aria-label="Help">${I('help')}<span>Help</span>${kb('H')}</button>` +
       (game.watch ? '' : `<button class="act go end" id="b-end" data-tip="end" title="End the day: the night is settled while the screen is dark">${I('end')}<span>End the day</span></button>`) +
@@ -759,6 +774,7 @@
     if ($('b-boards')) $('b-boards').onclick = () => boards.toggle();
     $('b-set').onclick = () => menu(!menuOpen);
     $('b-journal').onclick = () => journal.open();
+    if ($('b-medals')) $('b-medals').onclick = () => medals.open();
     if ($('b-herb')) $('b-herb').onclick = () => (open && open.kind === 'herbarium' ? hide() : show({ kind: 'herbarium' }));
     $('b-cards').onclick = () => CardView.collection(D);
     $('b-atlas').onclick = () => atlasSheet.toggle();
@@ -875,7 +891,7 @@
       (net ? '' : `<div class="pace"><label>The night falls <select id="b-night">${Object.entries(NIGHTS).map(([k, v]) => `<option value="${k}" ${k === pace().night ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>` +
         `<label><input type="checkbox" id="b-autoend" ${pace().autoEnd ? 'checked' : ''}> End the day by itself when every hour is spent and no card is waiting</label></div>`) +
       `<p><a href="vehicles.html" target="_blank" rel="noopener" title="Every cart, wagon, sled, train and airship the world builds, and your horse ridden, each on its own to look round">Wagons, trains and airships</a></p>` +
-      `<p><button id="m-journal" title="What the maps have taught you about the real places you and your trader have reached">Journal (J)</button> <button id="m-done">Done</button></p>`;
+      `<p><button id="m-journal" title="What the maps have taught you about the real places you and your trader have reached">Journal (J)</button> ${medals ? `<button id="m-medals" title="${esc(D.raw.medals.words.hint)}">${esc(D.raw.medals.words.button)}</button> ` : ''}<button id="m-done">Done</button></p>`;
     m.style.display = 'block';
     $('b-look').onchange = () => { Looks.apply($('b-look').value); if ($('s-look')) $('s-look').value = Looks.look(); hud(); };
     $('b-sound').onchange = () => Looks.setSound($('b-sound').checked);
@@ -890,6 +906,7 @@
     if ($('b-autoend')) $('b-autoend').onchange = () => setPace({ autoEnd: $('b-autoend').checked });
     $('m-done').onclick = () => menu(false);
     $('m-journal').onclick = () => { menu(false); journal.open(); };
+    if ($('m-medals')) $('m-medals').onclick = () => { menu(false); medals.open(); };
   }
 
   /* ---- what is in front of you */
@@ -1023,11 +1040,11 @@
         `<h3>See it, name it, go deeper</h3><p>${esc(lsn.seeIt)}</p><p><b>${esc(lsn.nameIt)}</b></p><p class="key">${esc(lsn.goDeeper)}</p>`;
     } else if (what.kind === 'assembly') {
       /* The morning assembly (P-112, data/clock.json assembly): every worker set to a job in one go, and a feast called (P-111) */
-      const s0 = t.seats[me], AS = D.raw.clock.assembly, left = E.remainingEffort(tw), share = Clock.idleShare(tw.unrest), last = s0.assembly || [];
+      const s0 = t.seats[me], left = E.remainingEffort(tw), share = Clock.idleShare(tw.unrest), last = s0.assembly || [];
       const cnt = (id) => { const x = last.find((y) => y.id === id); return x ? (x.n || 1) : 0; };
       const can = E.jobs(tw).filter((j) => j.runnable && !(j.recipe.site && j.recipe.site.constructionSite));
       const fe = E.feastTonight(tw);
-      html += `<h2>The morning assembly</h2><p class="key">${esc(AS.$note)}</p>` +
+      html += `<h2>The morning assembly</h2>` +
         `<p><b>${left}h</b> of work left today, from ${UI.plural(tw.workers, 'worker')}. Unrest ${tw.unrest}: hours you leave unset ${share >= 1 ? 'all find their own work tonight' : share > 0 ? 'find their own work, but only half of them' : 'are lost, as nobody bothers'}.</p>` +
         `<h3>Jobs, and how many times</h3>` +
         (can.length ? can.map((j) => `<div class="row"><span>${esc(j.recipe.name)} <span class="key">${j.hours}h</span></span><input type="number" min="0" step="1" data-asm="${esc(j.recipe.id)}" value="${cnt(j.recipe.id)}" aria-label="${esc(j.recipe.name)}: times"></div>`).join('') : `<p class="key">No job can run with the hours and goods you have.</p>`) +
@@ -1444,8 +1461,8 @@
     hide(); view.you.keys.clear(); view.hold(true); Looks.sound('open');
     gaze = room.gaze({ show: what === 'book' ? 'log' : null, done: () => { gaze = null; view.hold(false); } });
   }
-  /* the University and the Library (docs/js/college.js, data/college.json; switched off, ?college=on shows them): what is in reach is worked where you stand, on a card at the foot of the screen */
-  function atCollege(here) { const room = view.hall(); if (!room || !room.act) return; hide(); room.act(here, { read: (book) => { view.you.keys.clear(); reader.open(book); }, atlas: () => atlasSheet.open(), sound: (s) => Looks.sound(s) }); }
+  /* the University and the Library (docs/js/college.js, data/college.json; ?college=off shuts them): what is in reach is worked where you stand, on a card at the foot of the screen */
+  function atCollege(here) { const room = view.hall(); if (!room || !room.act) return; hide(); room.act(here, { read: (book) => { view.you.keys.clear(); reader.open(book); }, atlas: atlasSheet.ready() ? () => atlasSheet.open() : null, sound: (s) => Looks.sound(s) }); }
   /* ---- the castle beside the village (docs/js/castle.js draws it, docs/js/keep.js plays it, data/castle.json is its words; P-121, switched off) */
   let inCastle = false;
   const keepNow = () => Keep.view(t, me);
@@ -1464,6 +1481,7 @@
     if (open && open.kind === 'maze') hide();
     if (r.first) toast(W.enter, false, true);
     if (r.kind !== 'chamber') return;
+    if (medals) medals.maze(String(game.seed));
     if (!home) { if (!r.first) toast(W.chamber, false, true); } else if (home.state === 'after') toast(home.line, false, true); else show({ kind: 'maze', id: home.monster.id, first: !metBull }), metBull = true;
   }
   /** The Minotaur at home (P-125): what you see, both sides' numbers, and the choice to fight him or turn back. */
@@ -2039,6 +2057,7 @@
     if (card && !t.easy && card.id !== lastCardMet) { lastCardMet = card.id; meetLessons('event', card.id); }
     botsTick();
     musicTick();
+    if (medals) medals.tick();
     /* your trader reaching a place is news for the journal the first time (only read: the table moved it) */
     const trader = t.seats[me].town.trader;
     if (trader && trader.at && !t.easy) journal.reach(trader.at, 'trader');

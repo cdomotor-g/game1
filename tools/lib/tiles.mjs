@@ -518,10 +518,9 @@ export function cellPaths(cells, flats, round = (n) => Number(n.toFixed(3))) {
  * file, same plate directory, same framing entry, same four mint steps. That is
  * the point of the `kind` field being the only thing that differs.
  */
-export function tileSubjects(root = HERE, waiting = []) {
+export function tileSubjects(root = HERE) {
   const spec = readTiles(root);
   const buildings = readJson(join(root, 'data', 'buildings.json'));
-  buildings.buildings.push(...waiting);     /* a building made and still switched off (data/college.json): only when a tool asks for it by name */
   const recipes = readJson(join(root, 'data', 'recipes.json'));
   const commodities = readJson(join(root, 'data', 'commodities.json'));
   const skip = new Set(spec.subjects.excludes.map((e) => e.test));

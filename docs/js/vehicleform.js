@@ -575,6 +575,7 @@
       lights(THREE, v, root, m, h);
       v.worn = (v.worn || []).concat(h.id);
       v.engine = m; v.motion = motionOf(m);
+      if (global.Crews) global.Crews.board(THREE, v, m, h);
       const at = v.steam ? v.steam.at : { smoke: b.smoke.at };
       out.updateMatrixWorld(true);
       const point = (id) => { const e = m.getObjectByName(id); return e ? out.worldToLocal(e.getWorldPosition(new THREE.Vector3())) : null; };
@@ -716,6 +717,7 @@
       m.position.y = -nose.position.y;
       for (const x of v.ship.children) x.visible = false;
       v.ship.add(m);
+      if (global.Crews) global.Crews.board(THREE, v, m, h);
       out.userData.sculpted = true;
       v.length = h.spec.lengthM; v.noseZ = nose.position.z; v.keelM = nose.position.y;
       v.props = (h.spec.props || []).map((id) => m.getObjectByName(id)).filter(Boolean);
@@ -776,6 +778,7 @@
       } else hull.add(m);
       out.userData.sculpted = true; v.model = m;
       if (global.Runabouts) global.Runabouts.boat(THREE, v, m, h);
+      if (global.Crews) global.Crews.board(THREE, v, m, h);
       lights(THREE, v, root, m, h);
       v.worn = (v.worn || []).concat(h.id);
       if (out.userData.onWorn) out.userData.onWorn();

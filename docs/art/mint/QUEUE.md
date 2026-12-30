@@ -15,9 +15,9 @@ the repository — the brief, the plate, the entry that ties the two to the data
 so this file cannot disagree with the truth, only be out of date, and `--check`
 catches that in CI.
 
-**cards 354/441 · maps 1/1 · building tiles 61/61**
+**cards 354/442 · maps 1/1 · building tiles 61/63**
 
-> **Note.** cards: 46 of 441 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
+> **Note.** cards: 46 of 442 plates are GENERATED, not commissioned - Ports, drawn by `node tools/draw-port.mjs` from the card's own data. They go through the same four steps as anything else and they are nobody's turn to draw: delete one and the tool puts it back.
 
 > **Note.** cards: every plate clears the 1260 px floor (a portrait card window of 53.3 x 80 mm printed at 2 x card size, 200 dpi), and 41 of 42 are under the 1890 px this line would want for print — smallest is `CHR-12` at 1488 px. That is an aspiration, not a fault.
 
@@ -40,15 +40,16 @@ catches that in CI.
 
 One card in one of the adventure decks. Briefs in [`docs/art/prompts/`](../prompts/), one file per deck, plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**354 of 441 minted.** 15 waiting on a brief, 72 waiting on art, 0 waiting on frame.
+**354 of 442 minted.** 16 waiting on a brief, 72 waiting on art, 0 waiting on frame.
 
-### 1 · WRITE — the designer — 15 cards
+### 1 · WRITE — the designer — 16 cards
 
 These exist in the data with no brief. Write one into `docs/art/prompts/` under the plate id, following the shared preamble at the top of that file and the contract in `docs/art/09-framing-and-composition.md`.
 
 | Code | Card | Deck | Plate | brief | plate | frame |
 | --- | --- | --- | --- | :-: | :-: | :-: |
 | `CHR-23` | Theseus | Characters | `character-chr-23` | · | · | · |
+| `CHR-24` | Ariadne | Characters | `character-chr-24` | · | · | · |
 | `VEH-24` | Hob and Nob | Vehicles | `vehicle-veh-24` | · | · | · |
 | `VEH-25` | The Reed Duchess | Vehicles | `vehicle-veh-25` | · | · | · |
 | `CAM-23` | The Sword under the Stone | Campaign | `campaign-labyrinth-the-sword-under-the-stone` | · | · | · |
@@ -159,7 +160,7 @@ Declared, numbered, backed — and simply not being illustrated this round. Set 
 
 | Deck | Cards in the data | Plate format |
 | --- | --: | --- |
-| Buildings | 56 | the tile's own, derived from its footprint |
+| Buildings | 58 | the tile's own, derived from its footprint |
 
 ---
 
@@ -205,15 +206,20 @@ Drawn by a tool from its own data, so there is no handover to track and no step 
 
 One printed building tile - the face of a building or a sown field, cut to the footprint its own numbers earned it. Briefs in [`docs/art/prompts/buildingtiles.md`](../prompts/buildingtiles.md), plates in `docs/art/renders/`, aimed by **FRAME** in `docs/art/framing.json`.
 
-**61 of 61 minted.** 0 waiting on a brief, 0 waiting on art, 0 waiting on frame.
+**61 of 63 minted.** 0 waiting on a brief, 2 waiting on art, 0 waiting on frame.
 
 ### 1 · WRITE — the designer
 
 Nothing waiting.
 
-### 2 · DRAW — the artist
+### 2 · DRAW — the artist — 2 tiles
 
-Nothing waiting.
+The brief is written and there is no plate. Generate it at **the deck’s declared format**, at least 1095 px on the long side (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares), 2191 px if it can be had, check it against the acceptance checklist in [`../07-ai-agent-brief.md`](../07-ai-agent-brief.md), and commit `docs/art/renders/<plate>.png`.
+
+| Code | Tile | Category | Plate | brief | plate | frame |
+| --- | --- | --- | --- | :-: | :-: | :-: |
+| `university` | University | Civic | `tile-university` | ✓ | · | · |
+| `library` | Library | Civic | `tile-library` | ✓ | · | · |
 
 ### 3 · FRAME — whoever accepts the plate
 

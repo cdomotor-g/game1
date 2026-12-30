@@ -4,6 +4,7 @@ How a person (a hero, a villager, anybody who walks) gets their own model in the
 25 Dec 2026, the day Corin Vale went in after eight rounds. Most of those rounds were spent on things this page now
 says up front. The aim is **right in one or two rounds**. Every person follows this page; the other guides point here.
 
+A crowd (townspeople, students, readers, children) is mixed from the finished people instead, with no sheet: `../extras/README.md`.
 A building is `../GUIDE.md`, a creature `../monsters/README.md`, a vehicle `../vehicles/README.md`.
 
 **Clothes and gear show their age** unless the spec says they are new (`../WEATHERING.md`); skin and faces follow the sheet.
@@ -112,6 +113,9 @@ What is there to reuse:
 | `theseus_head.py` | Tight ringlets close to the head (`Ringlets`), over a thick dark scalp; a tanned, clean-shaven, determined face |
 | `theseus_cloth.py` | `Mantle`: a cloak closed all round under one brooch, across the chest, over an arm and down behind |
 | `theseus_paint.py`, `build_theseus.py` | A tunic to the knee with a key pattern round its hem, a round neck with a woven band, laced sandals with straps up the calf, an old bronze sword, a brooch, a ball of thread as its own piece; `covered` (drops cloth nobody can see), a throat that meets the chest with no step |
+| `ariadne_cloth.py` | A skirt in flounced tiers (`TIERS`: colour, top, hem, how far off, pleats), all carried by one closed skirt (`Penelope`'s drape), `ease`, `outside`; a sash with a knot and two hanging ends |
+| `ariadne_hair.py` | Long loose ringlets (`Curls`, `ringlets`) with a dark cloth of hair behind them, hair swept back over the ears (`side_rolls`), a thin twisted band laid round it |
+| `ariadne_paint.py`, `build_ariadne.py` | A young woman's face, a round-necked bodice with wide elbow sleeves and a coloured edge, frayed and stitched hems, a pendant on a cord, earrings, slippers, a ball of thread in the hand as its own piece; a forearm fitted to the hand's wrist |
 | `measure_body.py`, `preview_person.py`, `check_person.py`, `picture_sheet.py` | As they are, for anybody. `preview_person.py` hides the back of a one-sided material, as the game does |
 
 ### 5. Check it, then look at it
@@ -187,7 +191,7 @@ Each is new work for the next person who needs it. Put what you learn back on th
 | --- | --- |
 | **A woman's body** | Nothing measured. Collar, hood, cloak cut, body shapes, face and scalp tables all need making again from `measure_body.py` |
 | **Their own height** | The game sizes a person by their *people* (human 1.7 m). An immortal has no people entry, so they come out 1.7 m. 1.78 or 1.82 m needs a small addition to `loadPerson` / `wearHero` in `docs/js/townlife.js` |
-| **A long skirt, gown or tunic skirt** | Hangs from the waist over both legs. Made twice: open at one side (`athena_goddess_cloth.py`), and closed all round with an apron over it (`penelope_cloth.py`). See *A closed skirt, an apron and a shawl* below |
+| **A long skirt, gown or tunic skirt** | Hangs from the waist over both legs. Made twice: open at one side (`athena_goddess_cloth.py`), and closed all round with an apron over it (`penelope_cloth.py`). See *A closed skirt, an apron and a shawl* below. In tiers: `ariadne_cloth.py` |
 | **Beard and moustache** | Made (`odysseus_head.py`). See *A beard, bare skin and a belted coat* below |
 | **Short, wild, thinning or grey hair** | Wild, wavy and streaked grey is made (`odysseus_head.py`). Short or thinning still needs its own hairline and lengths |
 | **Plaits, pinned hair** | Made (`athena_goddess_hair.py`). See *Plaits, brows and gowns* below. They ride on the head and do not swing |
@@ -279,6 +283,18 @@ Each is new work for the next person who needs it. Put what you learn back on th
 - **A bare throat**: the head's neck has an open lower edge. Lay that edge on the chest, then carry it on down out of sight. The line at the base of the neck goes.
 - **Follow the neck for the tunic's edge** (`edge`): measure round the throat and lay the collar 5 mm off it. A round guessed at stands off like a bowl.
 - **Age is paint.** Fade, dust and a frayed edge go in the picture (`theseus_paint.py`), never in the shape, and have to read at game distance.
+
+## A tiered skirt and long ringlets: what Ariadne taught
+
+- **Tiers are one skirt, drawn five times.** Drape one closed skirt, then lay every tier on it at its own small distance, with the weights of the spot
+  it lies on. Five skirts of their own fight each other in the first step.
+- **Each tier starts well above the hem that covers it**, and lies closer there than the hem does. Otherwise the lower tier's top edge comes through in the jog.
+- **Even out the weights at the front only** (`ease`). A knee then lifts the tiers as one sheet. Done at the back too, it made the jog worse.
+- **Measure what comes through before looking.** Count how much of the hidden top of each tier shows in each frame, then look at the worst frames only.
+- **Shade can blacken a thin edge.** Where the inside and the outside of a cuff share one bit of paint, the baked shade of the inside darkens what you see. Weaken it there.
+- **Ringlets hang in rows**: some outside, some between and under, a few short ones from under the band, all over a dark cloth of hair. Without the cloth, daylight shows through.
+- **A pendant's cord hangs straight** from the collar to its ring, a few millimetres off the cloth. Laid along the cloth it sank into it.
+- **Skin under cloth goes deeper** just inside the neckline (10 mm), or it comes through where the cloth lies flat.
 
 ## How Corin got here
 

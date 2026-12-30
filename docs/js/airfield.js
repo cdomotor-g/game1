@@ -144,6 +144,7 @@
           /* what the wind turns: the sock and the vane, built pointing across, look down it */
           for (const id of spec.vanes || []) { const e = m.getObjectByName(id); if (e) e.rotation.y = -Math.PI / 2; }
           const s = spec.swivel && m.getObjectByName(spec.swivel); if (s) swivels.push({ s, seat: f.seat });
+          if (global.Crews) global.Crews.place(THREE, m, part);   // whoever works there
           if (o.onLoad) o.onLoad(spec.model);
         });
       }

@@ -12,6 +12,7 @@
  *   - at home (P-125) the Minotaur takes up his own floor, there is a way round him, and the towns with no room for the
  *     gate are the ones data/labyrinth.json names, worked out again from the ground itself
  *   - every piece the script names is in the models, and it is off until somebody turns it on
+ *   - the black-sailed ship moored nearby (world.labyrinth.ship) wears a registered model that has its pieces and marks, and is off when told
  *
  *   node tools/check-labyrinth.mjs [deals:300]
  */
@@ -98,4 +99,8 @@ const print = ['gate', ...Object.keys(D.pieces).map((k) => `room-${k}`)].map((id
 check('every print is one sound piece', print.every(({ r, tris }) => r.ok && r.watertight && r.pieces === 1 && r.triangles === tris && r.overhangShare < 0.001), print.filter(({ r }) => !r.ok).map((x) => x.id).join(' ') || `${print.length} pieces`);
 check('and the printed rooms fit together', Object.entries(D.pieces).every(([k, p]) => { const want = (p.cells || 1) * D.cellM * print[0].r.ownMmPerM, [w, d] = print.find((x) => x.id === `room-${k}`).r.sizeMm; return w === d && want - w > 0.1 && want - w < 0.4; }));
 check('new games are set with it (world.labyrinth.live)', W.live === true);
+const S = W.ship, hero = JSON.parse(readFileSync(join(ROOT, 'data/components.json'), 'utf8')).vehicleModel.heroes.models[S.look.hero], file = join(ROOT, 'docs/world/models/vehicles', `${S.look.hero}.glb`);
+const ship = existsSync(file) ? (() => { const b = readFileSync(file); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')).nodes.map((n) => n.name); })() : [], need = hero ? [...hero.pieces, ...hero.marks, ...hero.sleep, hero.lid] : ['a model'];
+check('the black-sailed ship wears a model that is there, with every piece and mark', need.every((n) => ship.includes(n)), need.filter((n) => !ship.includes(n)).join(' ') || `${need.length} names`);
+check('and she lies there unless told not to', L.shipOn(W) === S.live && L.shipOn({ ship: { ...S, live: false } }) === false && L.shipOn({}) === false);
 console.log(failed ? `\n${failed} FAILED` : '\nall good'); process.exit(failed ? 1 : 0);

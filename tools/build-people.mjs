@@ -11,6 +11,8 @@
  * textures and data nothing points at any more. What is left is written as one
  * binary glTF (.glb) to docs/world/models/people/<model id>.glb. The mesh, the
  * skeleton, the painted texture and every kept clip are the maker's, unchanged.
+ * An extra (a model with a `dir`: assets/models/extras/, tools/blender/extras/)
+ * is made with only what the world plays, so it is passed on byte for byte.
  *
  *   node tools/build-people.mjs          write them
  *   node tools/build-people.mjs --check  fail if a written one is stale or missing
@@ -98,14 +100,17 @@ function trim(src, keepClips, weaponHolder) {
   return { glb: Buffer.concat([head, ch(json.length, 0x4e4f534a), json, ch(binChunk.length, 0x004e4942), binChunk]), clips: j.animations.map((a) => a.name), dropped };
 }
 
+/** A file that already holds only what the world shows: passed on as it is. */
+function whole(src) { const glb = readFileSync(src), j = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')); return { glb, clips: j.animations.map((a) => a.name), dropped: [] }; }
+
 if (!check) mkdirSync(OUT, { recursive: true });
 let bad = 0;
 const wanted = new Set();
 for (const [id, m] of Object.entries(H.models)) {
-  const src = join(SRC, m.source);
-  if (!existsSync(src)) { console.log(`FAIL ${id}: no source ${m.source} in assets/models/quaternius-rpg-characters/glTF/`); bad++; continue; }
+  const src = m.dir ? join(ROOT, 'assets', 'models', m.dir, m.source) : join(SRC, m.source);
+  if (!existsSync(src)) { console.log(`FAIL ${id}: no source ${m.source} in assets/models/${m.dir || H.sourceDir}/`); bad++; continue; }
   const clips = new Set(Object.values({ ...H.clips, ...(m.clips || {}) }));
-  const { glb, clips: kept, dropped } = trim(src, clips, H.weaponHolder);
+  const { glb, clips: kept, dropped } = m.dir ? whole(src) : trim(src, clips, H.weaponHolder);
   const missing = [...clips].filter((c) => !kept.includes(c));
   if (missing.length) { console.log(`FAIL ${id}: ${m.source} has no clip ${missing.join(', ')}`); bad++; }
   const out = join(OUT, `${id}.glb`); wanted.add(`${id}.glb`);

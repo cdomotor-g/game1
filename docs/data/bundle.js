@@ -394,7 +394,7 @@ window.GAME_DATA = {
         "file": "college.json",
         "collection": "lessons",
         "idField": "id",
-        "summary": "The University and the Library (switched off - no chapter prints them): two buildings to walk into, their rooms and what stands in them, eight lessons (six experiments you work, a letter you ink and the story of the Library of Alexandria) with the source of each, and the two building records that go into buildings.json when they go live. Nothing multiplies."
+        "summary": "The University and the Library (their rules, P-42 and P-43, are PROPOSED - no chapter prints them yet): two buildings to walk into, their rooms and what stands in them, eight lessons (six experiments you work, a letter you ink and the story of the Library of Alexandria) with the source of each. Nothing multiplies."
       },
       {
         "key": "library",
@@ -402,6 +402,13 @@ window.GAME_DATA = {
         "collection": "books",
         "idField": "id",
         "summary": "The library's picture books (P-123, PROPOSED, in every new 3D game with the castle - no chapter prints it yet): a classic retold in sixteen drawn pages, read in the castle's library, and one quest card that reading helps with and never gates. Nothing multiplies."
+      },
+      {
+        "key": "medals",
+        "file": "medals.json",
+        "collection": "medals",
+        "idField": "id",
+        "summary": "Medals to earn (P-126, PROPOSED; live on the designer's word): twenty-four in bronze, silver and gold, three of them secret, each with what the game reads to know it is earned, and the words of the case. For show only: no points, coin or power. Nothing multiplies."
       },
       {
         "key": "pet",
@@ -12786,6 +12793,155 @@ window.GAME_DATA = {
             }
           ]
         }
+      },
+      {
+        "id": "university",
+        "name": "University",
+        "shortName": "College",
+        "cardCode": "BLD-57",
+        "category": "civic",
+        "tier": 3,
+        "summary": "Walk in and try six experiments that changed what people knew.",
+        "story": "Four rooms round a small court, a tower with a clock on every face, and a great many people being wrong on purpose until they are right.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 10
+          },
+          {
+            "commodity": "lumber",
+            "qty": 4
+          },
+          {
+            "commodity": "glass",
+            "qty": 3
+          },
+          {
+            "commodity": "copper",
+            "qty": 2
+          },
+          {
+            "commodity": "parchment",
+            "qty": 2
+          }
+        ],
+        "buildPoints": 24,
+        "minRounds": 2,
+        "yard": "yard",
+        "workerSlots": 1,
+        "sign": {
+          "mark": "telescope",
+          "wash": "slate",
+          "scale": 0.64,
+          "at": [
+            1.6,
+            1.9
+          ]
+        },
+        "hero": "university-stone",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                0,
+                0.05
+              ],
+              "size": [
+                6.8,
+                7.1
+              ],
+              "turn": 180,
+              "front": "gable",
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 1,
+              "windows": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "library",
+        "name": "Library",
+        "cardCode": "BLD-58",
+        "category": "civic",
+        "tier": 3,
+        "summary": "Walk in, read by the fire, ink a letter and look at the great map.",
+        "story": "One round room of books under a green dome. The door is never locked, and the cat is not for lending.",
+        "cost": [
+          {
+            "commodity": "stone",
+            "qty": 8
+          },
+          {
+            "commodity": "lumber",
+            "qty": 4
+          },
+          {
+            "commodity": "glass",
+            "qty": 3
+          },
+          {
+            "commodity": "copper",
+            "qty": 3
+          },
+          {
+            "commodity": "parchment",
+            "qty": 3
+          }
+        ],
+        "buildPoints": 24,
+        "minRounds": 2,
+        "yard": "yard",
+        "workerSlots": 1,
+        "sign": {
+          "mark": "scroll",
+          "wash": "slate",
+          "scale": 0.64,
+          "at": [
+            1.6,
+            1.9
+          ]
+        },
+        "hero": "library-stone",
+        "model": {
+          "parts": [
+            {
+              "part": "hall",
+              "at": [
+                -0.2,
+                0.21
+              ],
+              "size": [
+                5.5,
+                8.2
+              ],
+              "turn": 180,
+              "front": "gable",
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 1,
+              "windows": 2
+            },
+            {
+              "part": "hall",
+              "at": [
+                -0.2,
+                -0.4
+              ],
+              "size": [
+                10.4,
+                2.8
+              ],
+              "turn": 180,
+              "mat": "stone",
+              "roofMat": "slate",
+              "doors": 0,
+              "windows": 2
+            }
+          ]
+        }
       }
     ]
   },
@@ -22113,6 +22269,19 @@ window.GAME_DATA = {
           ],
           "noFuel": true,
           "insteadOfWork": true
+        },
+        "figure": {
+          "hero": "ash-drake",
+          "form": {
+            "plan": "canid",
+            "length": 2.921,
+            "height": 0.5,
+            "coat": "#5A5650",
+            "belly": "#3A3532"
+          },
+          "extras": [
+            "nostrilSmoke"
+          ]
         }
       },
       {
@@ -23433,7 +23602,7 @@ window.GAME_DATA = {
     "$figureNote": "figure is how the hero stands in the 3D world (docs/js/townlife.js, personModel.heroes): `model` is one of the sculpted people in personModel.heroes.models, matched to how the card draws them; `cloak`, when given, is the colour the outfit's cloth is dyed (personModel.heroes.dress), read off the card; `held` is what is in their right hand, one of the tools a worker can hold. Nothing here is a rule. A hero with their own Blender model (tools/blender/characters/) names it as `model` instead. `forms`, when given, are the looks this hero can change between in the 3D world (docs/js/formchange.js): each is an `id`, the `name` on its button, how the hero then stands (`as`), a `model` and what is `held`; the first is the one they start in, the one their card draws. `change` names the effect they change in (personModel.heroes.forms.effects). Looks only: the card and its numbers are the same in every form.",
     "$heroDeckNote": "The deck only grows at its end. A hero dealt from the deck is dealt off as many of these cards as there were when the game was set (`heroDeck`, kept with the game; docs/js/hero.js deal), so a game kept from before a card was added deals the hero it always dealt. `heroDeckBefore` is how many there were when games began to keep that number (29 Dec 2026): every older game is dealt off that many.",
     "heroDeckBefore": 22,
-    "version": "0.4.0",
+    "version": "0.5.0",
     "characters": [
       {
         "id": "corin-vale",
@@ -24238,6 +24407,40 @@ window.GAME_DATA = {
           "sword"
         ],
         "story": "He grew up in Troezen not knowing whose son he was, until he was strong enough to lift the stone his father had left over a sword and a pair of sandals. He could have sailed to Athens. He took the bandit road, on foot, and when the lots were drawn for Crete he put his own name in."
+      },
+      {
+        "id": "ariadne",
+        "start": {
+          "burden": 6,
+          "charisma": 4,
+          "wisdom": 5,
+          "level": 0,
+          "hunger": 0,
+          "thirst": 0,
+          "pace": 4
+        },
+        "cardCode": "CHR-24",
+        "figure": {
+          "model": "ariadne"
+        },
+        "name": "Ariadne",
+        "people": "human",
+        "calling": "Princess of Crete",
+        "temperament": "steady",
+        "$note": "In the game since 29 Dec 2026 on the designer's word (\"Put her in the game\"), before her story: a hero for free play, in no campaign, with her numbers, traits and story line a first draft. Her plate (docs/art/prompts/characters.md) is not drawn. The Labyrinth's story cards, when they come, tag her with their campaign. The thread in her hand is a look, not an item she owns.",
+        "strength": 2,
+        "health": 9,
+        "startingGold": 80,
+        "manaCapacity": 0,
+        "manaElement": "earth",
+        "traits": [
+          "The way back: on a leg back over ground her party crossed on its last leg, each hex costs 1 less, minimum 1.",
+          "Asks the man who built it: once per game, her party makes a discovery roll twice and keeps the one she likes."
+        ],
+        "startsWith": [
+          "fine-robes"
+        ],
+        "story": "Her father is King Minos, who had a maze built that nobody walked out of. Everyone else on Crete was afraid of it. She went to the man who built it and asked him how it was done, and came away with the answer in her hand: a ball of red thread, and one end to tie to the door."
       }
     ]
   },
@@ -30380,8 +30583,9 @@ window.GAME_DATA = {
                 "halfWidth": 1.2
               },
               "walk": {
-                "$note": "Inside the wall's radius or in the way in [x0, x1, z0, z1], less marginM, and clear of the round things [x, z, r], the desk's curve and the telescope's step, whose box turns with it.",
+                "$note": "Inside the wall's radius or in the way in [x0, x1, z0, z1], less marginM, and clear of the round things [x, z, r], the desk's curve and the telescope's step, whose box turns with it. personM: how wide the astronomer is to walk round, when the crews are on.",
                 "marginM": 0.25,
+                "personM": 0.36,
                 "radius": 4.15,
                 "way": [
                   -1.2,
@@ -30583,6 +30787,90 @@ window.GAME_DATA = {
                 "swayDeg": 14,
                 "swayS": 4.5
               }
+            }
+          },
+          "university-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_university.py",
+            "fit": [
+              -7.6,
+              7.6,
+              -8.6,
+              7.1
+            ],
+            "onto": [
+              -3.71,
+              3.71,
+              -4.06,
+              3.6
+            ],
+            "turn": 180,
+            "lit": {
+              "size": 1024,
+              "row": [
+                944,
+                1024
+              ],
+              "x0": 512,
+              "cell": 64,
+              "cells": {
+                "2": "#c9822e",
+                "4": "#ffd58a"
+              }
+            },
+            "moves": {
+              "vane": {
+                "swayDeg": 25,
+                "swayS": 9
+              }
+            },
+            "inside": {
+              "kind": "college",
+              "house": "university",
+              "enterAt": [
+                0.75,
+                1.95
+              ],
+              "doorZ": 7
+            }
+          },
+          "library-stone": {
+            "ownLook": true,
+            "script": "tools/blender/build_library.py",
+            "fit": [
+              -9.6,
+              9.6,
+              -8.6,
+              7.1
+            ],
+            "onto": [
+              -5.46,
+              5.06,
+              -4.29,
+              4.31
+            ],
+            "turn": 180,
+            "lit": {
+              "size": 1024,
+              "row": [
+                944,
+                1024
+              ],
+              "x0": 512,
+              "cell": 64,
+              "cells": {
+                "2": "#c9822e",
+                "4": "#ffd58a"
+              }
+            },
+            "inside": {
+              "kind": "college",
+              "house": "library",
+              "enterAt": [
+                0,
+                5.9
+              ],
+              "doorZ": 7
             }
           },
           "shrine-canopy": {
@@ -31016,7 +31304,7 @@ window.GAME_DATA = {
                 ]
               },
               "organ": {
-                "$note": "The two organs play the piece the music is playing (data/music.json, an organ- track): docs/world/music/organ/<slug>-notes.json lists its notes in the recording's own seconds. A note sounds on the transept organ when it says organ: transept, else on the great organ. Its pipe is chosen by pitch: the highest note the piece gives that organ sounds the shortest rank of pipes, the lowest the longest. A sounding pipe glows at its mouth; the bellows breathe with how much is sounding.",
+                "$note": "`keys` and `lever` are where the sculpted people's hands go (metres of this model, left then right on the lever). The two organs play the piece the music is playing (data/music.json, an organ- track): docs/world/music/organ/<slug>-notes.json lists its notes in the recording's own seconds. A note sounds on the transept organ when it says organ: transept, else on the great organ. Its pipe is chosen by pitch: the highest note the piece gives that organ sounds the shortest rank of pipes, the lowest the longest. A sounding pipe glows at its mouth; the bellows breathe with how much is sounding.",
                 "notes": "music/organ/<slug>-notes.json",
                 "glow": {
                   "colour": "#ffb566",
@@ -31039,7 +31327,32 @@ window.GAME_DATA = {
                     "organ": "great",
                     "seat": "seat_great",
                     "faceDeg": 0,
-                    "keysZ": 0.9
+                    "keysZ": 0.9,
+                    "keys": [
+                      0,
+                      7.31,
+                      10.72
+                    ],
+                    "slide": {
+                      "box": [
+                        [
+                          -0.8,
+                          6.38,
+                          9.2
+                        ],
+                        [
+                          0.8,
+                          7.95,
+                          10.95
+                        ]
+                      ],
+                      "by": [
+                        0,
+                        0,
+                        0.68
+                      ],
+                      "$note": "With the sculpted organist: everything of the model whole within the box moves so far, console and bench. The model hangs the bench outside the gallery (a fix for tools/blender/build_cathedral_interior.py)."
+                    }
                   },
                   {
                     "organ": "transept",
@@ -31051,13 +31364,30 @@ window.GAME_DATA = {
                     "faceDeg": 180,
                     "keysZ": 0.6,
                     "bench": true,
+                    "keys": [
+                      4.95,
+                      3.62,
+                      -4.36
+                    ],
                     "$note": "Sits on the gallery side of the transept console: the model put its bench inside the case, behind the pipes (a fix for tools/blender/build_cathedral_interior.py)."
                   }
                 ],
                 "pumper": {
                   "node": "pumper_bellows",
                   "faceDeg": -90,
-                  "motion": "craft"
+                  "motion": "craft",
+                  "lever": [
+                    [
+                      -3.45,
+                      1.19,
+                      11.4
+                    ],
+                    [
+                      -3.45,
+                      1.19,
+                      11.24
+                    ]
+                  ]
                 }
               }
             }
@@ -32101,6 +32431,18 @@ window.GAME_DATA = {
             "bodyShare": 0.93,
             "clips": {
               "run": "Run",
+              "graze": "Idle",
+              "attack": "Attack",
+              "hit": "Hit"
+            }
+          },
+          "ash-drake": {
+            "ownLook": true,
+            "script": "tools/blender/monsters/build_ash_drake.py",
+            "bodyShare": 1,
+            "clips": {
+              "walk": "Slither",
+              "run": "Slither",
               "graze": "Idle",
               "attack": "Attack",
               "hit": "Hit"
@@ -33463,6 +33805,34 @@ window.GAME_DATA = {
             ],
             "$note": "VEH-21 Old Tunny, the fishing boat (docs/art/sheets/old-tunny.md); its size is the model's own, tools/blender/boats/build_old_tunny.py. Origin on the waterline amidships, bow forward. `with`: worn only when components.json world.fish is on. `lid`: a sheet under the rail that keeps the sea out of her (docs/js/vehicleform.js wearBoat)."
           },
+          "black-sail-ship": {
+            "lengthM": 18.15,
+            "heightM": 11.9,
+            "beamM": 3,
+            "lid": "lid",
+            "sleep": [
+              "oars-left",
+              "oars-right"
+            ],
+            "pieces": [
+              "black-sail-ship",
+              "black-sail-ship-far",
+              "oars-left",
+              "oars-right",
+              "steer",
+              "sail-black",
+              "sail-white",
+              "lid"
+            ],
+            "marks": [
+              "bow",
+              "gangway",
+              "helm",
+              "steer-axis",
+              "stern"
+            ],
+            "$note": "The Labyrinth's black-sailed ship (docs/art/sheets/black-sail-ship.md, tools/blender/black-sail-ship). Approved by the designer on 29 Dec 2026, and moored to be looked at by world.labyrinth.ship; nobody owns or sails her. `beamM` is her hull; with her oars out she is 9.2 m across, so they are shipped (`sleep`) while she lies at rest. The white sail lies folded on her stern deck."
+          },
           "carriage": {
             "lengthM": 8,
             "frontM": 0,
@@ -33747,6 +34117,282 @@ window.GAME_DATA = {
         "handBone": "hand_r",
         "$handNote": "The model's own bone for the right hand. A worker holds the town's own tool (motions[].held), hung from this bone.",
         "models": {
+          "extra-scholar": {
+            "source": "scholar.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.68
+          },
+          "extra-copyist": {
+            "source": "copyist.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.65
+          },
+          "extra-student-curls": {
+            "source": "student-curls.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.75
+          },
+          "extra-student-bob": {
+            "source": "student-bob.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.61
+          },
+          "extra-reader-grey": {
+            "source": "reader-grey.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.58
+          },
+          "extra-reader-stout": {
+            "source": "reader-stout.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.68
+          },
+          "extra-reader-dark": {
+            "source": "reader-dark.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.76
+          },
+          "extra-student-plait": {
+            "source": "student-plait.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.68
+          },
+          "extra-farmer": {
+            "source": "farmer.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.74
+          },
+          "extra-washerwoman": {
+            "source": "washerwoman.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.6
+          },
+          "extra-carter": {
+            "source": "carter.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.81
+          },
+          "extra-fisher": {
+            "source": "fisher.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.67
+          },
+          "extra-market-woman": {
+            "source": "market-woman.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.68
+          },
+          "extra-smith": {
+            "source": "smith.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.76
+          },
+          "extra-trapper": {
+            "source": "trapper.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.71
+          },
+          "extra-pilgrim": {
+            "source": "pilgrim.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.76
+          },
+          "extra-girl-pigtails": {
+            "source": "girl-pigtails.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.09
+          },
+          "extra-boy-mop": {
+            "source": "boy-mop.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.17
+          },
+          "extra-girl-plait": {
+            "source": "girl-plait.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.26
+          },
+          "extra-boy-curls": {
+            "source": "boy-curls.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.26
+          },
+          "extra-boy-small": {
+            "source": "boy-small.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.03
+          },
+          "extra-girl-bob": {
+            "source": "girl-bob.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.05
+          },
+          "extra-crew-captain": {
+            "source": "crew-captain.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.76
+          },
+          "extra-crew-bosun": {
+            "source": "crew-bosun.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.71
+          },
+          "extra-crew-helmsman": {
+            "source": "crew-helmsman.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.69
+          },
+          "extra-crew-deckhand": {
+            "source": "crew-deckhand.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.7
+          },
+          "extra-crew-rigger": {
+            "source": "crew-rigger.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.71
+          },
+          "extra-crew-stoker": {
+            "source": "crew-stoker.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.77
+          },
+          "extra-crew-mate": {
+            "source": "crew-mate.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.71
+          },
+          "extra-crew-oarsman": {
+            "source": "crew-oarsman.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.79
+          },
+          "extra-pirate-captain": {
+            "source": "pirate-captain.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.82
+          },
+          "extra-pirate-mate": {
+            "source": "pirate-mate.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.72
+          },
+          "extra-pirate-gunner": {
+            "source": "pirate-gunner.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.7
+          },
+          "extra-pirate-cutthroat": {
+            "source": "pirate-cutthroat.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.78
+          },
+          "extra-pirate-lookout": {
+            "source": "pirate-lookout.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.61
+          },
+          "extra-pirate-old": {
+            "source": "pirate-old.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.62
+          },
+          "extra-pirate-boarder": {
+            "source": "pirate-boarder.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.82
+          },
+          "extra-pirate-powder": {
+            "source": "pirate-powder.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.64
+          },
+          "extra-folk-stationmaster": {
+            "source": "folk-stationmaster.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.71
+          },
+          "extra-folk-porter": {
+            "source": "folk-porter.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.78
+          },
+          "extra-folk-guard": {
+            "source": "folk-guard.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.84
+          },
+          "extra-folk-lord": {
+            "source": "folk-lord.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.79
+          },
+          "extra-folk-cook": {
+            "source": "folk-cook.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.62
+          },
+          "extra-folk-organist": {
+            "source": "folk-organist.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.68
+          },
+          "extra-folk-chorister": {
+            "source": "folk-chorister.glb",
+            "dir": "extras",
+            "hair": "woman",
+            "heightM": 1.65
+          },
+          "extra-folk-astronomer": {
+            "source": "folk-astronomer.glb",
+            "dir": "extras",
+            "hair": "man",
+            "heightM": 1.73
+          },
           "peasant-man": {
             "source": "peasant-man.glb",
             "hair": "man"
@@ -33805,6 +34451,12 @@ window.GAME_DATA = {
             },
             "$note": "Theseus (CHR-23) as his approved sheet draws him (docs/art/sheets/character-theseus.md, tools/blender/characters/build_theseus.py), in the game since 29 Dec 2026, on the ranger-man body and clips. His own colours, so his figure names no cloak. Nothing is in his hand: the sword stays in its sheath. Ariadne's ball of thread is a piece by itself, named in `carries` so that it stays off him until her card is played."
           },
+          "ariadne": {
+            "source": "ariadne.glb",
+            "hair": "woman",
+            "heightM": 1.66,
+            "$note": "Ariadne (CHR-24) as her approved sheet draws her (docs/art/sheets/character-ariadne.md, tools/blender/characters/build_ariadne.py), in the game since 29 Dec 2026, on the ranger-woman body and clips. Her own colours, so her figure names no cloak. Her ball of thread (`Ariadne_Thread`) is in her right hand as the sheet draws it: it is hers from the start, so it is not named in `carries`, which would keep it off her."
+          },
           "penelope": {
             "source": "penelope.glb",
             "hair": "woman",
@@ -33841,6 +34493,52 @@ window.GAME_DATA = {
           "ranger-woman"
         ],
         "$pickNote": "A worker's model is the list's entry for their seed (a people with a `beard` is given the bearded model whenever the list has one: heroes.bearded); a leader (a player, or their trader) wears the hooded ranger's outfit, picked by seat, so a town's leader is never mistaken for one of its hands.",
+        "extras": {
+          "live": true,
+          "people": [
+            "human"
+          ],
+          "rooms": [
+            "extra-scholar",
+            "extra-copyist",
+            "extra-student-curls",
+            "extra-student-bob",
+            "extra-reader-grey",
+            "extra-reader-stout",
+            "extra-reader-dark",
+            "extra-student-plait",
+            "extra-pilgrim"
+          ],
+          "streets": [
+            "extra-student-plait",
+            "extra-farmer",
+            "extra-washerwoman",
+            "extra-carter",
+            "extra-fisher",
+            "extra-market-woman",
+            "extra-smith",
+            "extra-trapper"
+          ],
+          "children": [
+            "extra-girl-pigtails",
+            "extra-boy-mop",
+            "extra-girl-plait",
+            "extra-boy-curls",
+            "extra-boy-small",
+            "extra-girl-bob"
+          ],
+          "named": {
+            "scholar": "extra-scholar",
+            "copyist": "extra-copyist"
+          },
+          "young": {
+            "perWorkers": 2,
+            "most": 3,
+            "runAt": 0.35,
+            "wanderM": 7
+          },
+          "$note": "The extras: ordinary people mixed out of the finished ones (tools/blender/extras/README.md), so that a crowd is not three bodies over and over. On for everybody since 30 Dec 2026 (`live`; the designer: \"Put them in\"); ?extras=off hides them on one screen. The people of `people` draw their workers from `streets`, the University and the Library draw theirs from `rooms` (then `streets`; nobody twice in one house while there are enough) and pose the real skeleton instead of the code-drawn figure (docs/js/crowd.js), `named` are the two at their desks by data/college.json's ids, and every other people wears in the rooms what it wears out of doors. `children` sit in the Library, and play near the hall: one for every `perWorkers` workers at home, at most `most`, within `wanderM` of it, running `runAt` of the time. They are nobody's workers and no rule counts them. The three lists and the `extra-` models are written by tools/blender/extras/enlist.py from recipes.json, never by hand."
+        },
         "bearded": {
           "peasant-man": "peasant-man-bearded",
           "ranger-man": "ranger-man"
@@ -34022,6 +34720,1833 @@ window.GAME_DATA = {
         "aboveHeadM": 0.45,
         "widthM": 0.9,
         "heightM": 0.3
+      },
+      "crews": {
+        "live": true,
+        "file": "models/crews/low.glb",
+        "rope": "#5e4e35",
+        "iron": "#4b4a48",
+        "nearM": 16,
+        "lowM": 170,
+        "most": 14,
+        "forgetS": 30,
+        "ships": [
+          "extra-crew-captain",
+          "extra-crew-bosun",
+          "extra-crew-helmsman",
+          "extra-crew-deckhand",
+          "extra-crew-rigger",
+          "extra-crew-stoker",
+          "extra-crew-mate",
+          "extra-crew-oarsman"
+        ],
+        "pirates": [
+          "extra-pirate-captain",
+          "extra-pirate-mate",
+          "extra-pirate-gunner",
+          "extra-pirate-cutthroat",
+          "extra-pirate-lookout",
+          "extra-pirate-old",
+          "extra-pirate-boarder",
+          "extra-pirate-powder"
+        ],
+        "staff": [
+          "extra-folk-stationmaster",
+          "extra-folk-porter",
+          "extra-folk-guard",
+          "extra-folk-lord",
+          "extra-folk-cook",
+          "extra-folk-organist",
+          "extra-folk-chorister",
+          "extra-folk-astronomer"
+        ],
+        "poses": {
+          "stand": {
+            "arms": [
+              [
+                3,
+                6,
+                14,
+                8
+              ],
+              [
+                3,
+                6,
+                14,
+                8
+              ]
+            ],
+            "head": 4
+          },
+          "fold": {
+            "arms": [
+              [
+                16,
+                4,
+                96,
+                74
+              ],
+              [
+                22,
+                4,
+                96,
+                74
+              ]
+            ],
+            "hands": {
+              "l": [
+                -0.1,
+                0.625,
+                0.095
+              ],
+              "r": [
+                0.115,
+                0.615,
+                0.12
+              ]
+            },
+            "head": 2,
+            "lean": -2
+          },
+          "hips": {
+            "arms": [
+              [
+                -22,
+                36,
+                96,
+                70
+              ],
+              [
+                -22,
+                36,
+                96,
+                70
+              ]
+            ],
+            "hands": {
+              "l": [
+                0.135,
+                0.585,
+                0
+              ],
+              "r": [
+                -0.135,
+                0.585,
+                0
+              ]
+            },
+            "head": 2
+          },
+          "wheel": {
+            "arms": [
+              [
+                46,
+                12,
+                50,
+                6
+              ],
+              [
+                46,
+                12,
+                50,
+                6
+              ]
+            ],
+            "head": 4,
+            "lean": 3
+          },
+          "tiller": {
+            "arms": [
+              [
+                14,
+                12,
+                46,
+                14
+              ],
+              [
+                14,
+                12,
+                46,
+                14
+              ]
+            ],
+            "head": 2
+          },
+          "lever": {
+            "arms": [
+              [
+                38,
+                8,
+                62,
+                10
+              ],
+              [
+                12,
+                8,
+                30,
+                8
+              ]
+            ],
+            "head": 4,
+            "lean": 4
+          },
+          "rail": {
+            "arms": [
+              [
+                34,
+                16,
+                34,
+                0
+              ],
+              [
+                34,
+                16,
+                34,
+                0
+              ]
+            ],
+            "head": 6,
+            "lean": 12,
+            "look": 0.4
+          },
+          "haul": {
+            "arms": [
+              [
+                64,
+                -4,
+                38,
+                12
+              ],
+              [
+                48,
+                -2,
+                70,
+                12
+              ]
+            ],
+            "head": -8,
+            "lean": -7,
+            "work": {
+              "s": 2.6,
+              "deg": 5
+            }
+          },
+          "lookout": {
+            "arms": [
+              [
+                6,
+                8,
+                20,
+                8
+              ],
+              [
+                82,
+                24,
+                128,
+                34
+              ]
+            ],
+            "hands": {
+              "l": [
+                0.075,
+                0.965,
+                0.1
+              ]
+            },
+            "head": -2,
+            "look": 0.3
+          },
+          "point": {
+            "arms": [
+              [
+                -20,
+                34,
+                94,
+                70
+              ],
+              [
+                84,
+                10,
+                8,
+                0
+              ]
+            ],
+            "hands": {
+              "r": [
+                -0.135,
+                0.585,
+                0
+              ]
+            },
+            "head": 0
+          },
+          "oar": {
+            "arms": [
+              [
+                60,
+                6,
+                34,
+                4
+              ],
+              [
+                60,
+                6,
+                34,
+                4
+              ]
+            ],
+            "head": 4,
+            "lean": 10,
+            "work": {
+              "s": 3.2,
+              "deg": 9
+            }
+          },
+          "drum": {
+            "arms": [
+              [
+                30,
+                12,
+                74,
+                14
+              ],
+              [
+                44,
+                12,
+                62,
+                14
+              ]
+            ],
+            "hands": {
+              "l": [
+                0.08,
+                0.43,
+                0.25
+              ],
+              "r": [
+                -0.08,
+                0.47,
+                0.25
+              ]
+            },
+            "head": 8,
+            "lean": 6,
+            "work": {
+              "s": 1.6,
+              "deg": 3
+            }
+          },
+          "crank": {
+            "arms": [
+              [
+                48,
+                2,
+                44,
+                16
+              ],
+              [
+                48,
+                2,
+                44,
+                16
+              ]
+            ],
+            "head": 10,
+            "lean": 12,
+            "work": {
+              "s": 2,
+              "deg": 5
+            }
+          },
+          "pump": {
+            "arms": [
+              [
+                56,
+                2,
+                30,
+                6
+              ],
+              [
+                56,
+                2,
+                30,
+                6
+              ]
+            ],
+            "head": 6,
+            "lean": 10,
+            "work": {
+              "s": 2.6,
+              "deg": 9
+            }
+          },
+          "play": {
+            "arms": [
+              [
+                50,
+                4,
+                60,
+                10
+              ],
+              [
+                50,
+                4,
+                60,
+                10
+              ]
+            ],
+            "head": 8,
+            "lean": 5
+          },
+          "throne": {
+            "arms": [
+              [
+                30,
+                10,
+                60,
+                0
+              ],
+              [
+                30,
+                10,
+                60,
+                0
+              ]
+            ],
+            "head": 2,
+            "look": 0.35
+          },
+          "read": {
+            "arms": [
+              [
+                38,
+                10,
+                58,
+                18
+              ],
+              [
+                38,
+                10,
+                58,
+                18
+              ]
+            ],
+            "head": 16,
+            "lean": 9,
+            "look": 0.3
+          },
+          "cook": {
+            "arms": [
+              [
+                40,
+                8,
+                54,
+                18
+              ],
+              [
+                40,
+                8,
+                54,
+                18
+              ]
+            ],
+            "head": 14,
+            "lean": 9,
+            "work": {
+              "s": 2.2,
+              "deg": 4
+            }
+          },
+          "sing": {
+            "arms": [
+              [
+                30,
+                8,
+                74,
+                40
+              ],
+              [
+                30,
+                8,
+                74,
+                40
+              ]
+            ],
+            "hands": {
+              "l": [
+                0.035,
+                0.62,
+                0.17
+              ],
+              "r": [
+                -0.035,
+                0.62,
+                0.17
+              ]
+            },
+            "head": -3
+          },
+          "spear": {
+            "arms": [
+              [
+                24,
+                14,
+                70,
+                0
+              ],
+              [
+                2,
+                7,
+                8,
+                6
+              ]
+            ],
+            "tool": "spear",
+            "hands": {
+              "r": [
+                -0.17,
+                0.6,
+                0.13
+              ]
+            },
+            "head": 0,
+            "look": 0.5
+          },
+          "shovel": {
+            "arms": [
+              [
+                42,
+                4,
+                34,
+                26
+              ],
+              [
+                24,
+                8,
+                66,
+                40
+              ]
+            ],
+            "tool": "shovel",
+            "hands": {
+              "l": [
+                0.07,
+                0.6,
+                0.13
+              ],
+              "r": [
+                -0.05,
+                0.44,
+                0.29
+              ]
+            },
+            "head": 12,
+            "lean": 18,
+            "work": {
+              "s": 2.4,
+              "deg": 8,
+              "along": 0.13
+            }
+          }
+        },
+        "vessels": {
+          "saltreach-pride": [
+            {
+              "who": "extra-crew-helmsman",
+              "at": [
+                0,
+                2.3,
+                -7.95
+              ],
+              "yaw": 0,
+              "do": "wheel",
+              "helm": true,
+              "hold": {
+                "l": [
+                  0.46,
+                  3.1100000000000003,
+                  -7.35
+                ],
+                "r": [
+                  -0.46,
+                  3.1100000000000003,
+                  -7.35
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-captain",
+              "at": [
+                1.15,
+                2.1,
+                -5.9
+              ],
+              "yaw": -12,
+              "do": "fold"
+            },
+            {
+              "who": "extra-crew-bosun",
+              "at": [
+                -1.45,
+                1.25,
+                -0.2
+              ],
+              "yaw": 150,
+              "do": "point"
+            },
+            {
+              "who": "extra-crew-deckhand",
+              "at": [
+                1.57,
+                1.29,
+                -2.7
+              ],
+              "yaw": -151,
+              "do": "haul",
+              "rope": [
+                0.15,
+                7.4,
+                -5.3
+              ]
+            },
+            {
+              "who": "extra-crew-oarsman",
+              "at": [
+                -1.7,
+                1.39,
+                3.1
+              ],
+              "yaw": 34,
+              "do": "haul",
+              "rope": [
+                -0.15,
+                7.6,
+                5.4
+              ]
+            },
+            {
+              "who": "extra-crew-mate",
+              "at": [
+                1.77,
+                1.37,
+                2.9
+              ],
+              "yaw": 165,
+              "do": "hips"
+            },
+            {
+              "who": "extra-crew-rigger",
+              "at": [
+                0.57,
+                2.12,
+                6.95
+              ],
+              "yaw": 20,
+              "do": "lookout"
+            }
+          ],
+          "carrion-queen": [
+            {
+              "who": "extra-pirate-mate",
+              "at": [
+                0,
+                1.74,
+                -8.05
+              ],
+              "yaw": 0,
+              "do": "wheel",
+              "helm": true,
+              "hold": {
+                "l": [
+                  0.46,
+                  2.64,
+                  -7.45
+                ],
+                "r": [
+                  -0.46,
+                  2.64,
+                  -7.45
+                ]
+              }
+            },
+            {
+              "who": "extra-pirate-captain",
+              "at": [
+                1.05,
+                1.35,
+                -6.1
+              ],
+              "yaw": -10,
+              "do": "hips"
+            },
+            {
+              "who": "extra-pirate-gunner",
+              "at": [
+                0.8,
+                1.34,
+                6.6
+              ],
+              "yaw": 10,
+              "do": "fold"
+            },
+            {
+              "who": "extra-pirate-lookout",
+              "at": [
+                -0.95,
+                1.27,
+                6
+              ],
+              "yaw": -35,
+              "do": "lookout"
+            },
+            {
+              "who": "extra-pirate-old",
+              "at": [
+                1.35,
+                1.05,
+                1.9
+              ],
+              "yaw": 165,
+              "do": "stand"
+            },
+            {
+              "who": "extra-pirate-boarder",
+              "at": [
+                -1.35,
+                1.05,
+                2.9
+              ],
+              "yaw": 142,
+              "do": "haul",
+              "rope": [
+                -0.15,
+                7.2,
+                1.35
+              ]
+            },
+            {
+              "who": "extra-pirate-powder",
+              "at": [
+                1.3,
+                1.05,
+                -3.2
+              ],
+              "yaw": 90,
+              "do": "rail"
+            },
+            {
+              "who": "extra-pirate-cutthroat",
+              "at": [
+                -1.3,
+                1.05,
+                -2.75
+              ],
+              "yaw": 20,
+              "do": "fold"
+            }
+          ],
+          "red-lantern": [
+            {
+              "who": "extra-crew-mate",
+              "at": [
+                0.55,
+                3.1,
+                -7.75
+              ],
+              "yaw": -20,
+              "do": "tiller",
+              "helm": true,
+              "hold": {
+                "r": [
+                  0.05,
+                  3.86,
+                  -7.5
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-captain",
+              "at": [
+                -1,
+                3.1,
+                -6
+              ],
+              "yaw": 15,
+              "do": "fold"
+            },
+            {
+              "who": "extra-crew-stoker",
+              "at": [
+                1.55,
+                0.49,
+                -0.67
+              ],
+              "yaw": -150,
+              "do": "fold"
+            },
+            {
+              "who": "extra-crew-oarsman",
+              "at": [
+                -1.65,
+                0.75,
+                3.2
+              ],
+              "yaw": 155,
+              "do": "haul",
+              "rope": [
+                -0.15,
+                7,
+                0
+              ]
+            },
+            {
+              "who": "extra-crew-bosun",
+              "at": [
+                1.65,
+                0.77,
+                3.35
+              ],
+              "yaw": 200,
+              "do": "hips"
+            },
+            {
+              "who": "extra-crew-rigger",
+              "at": [
+                -0.3,
+                1.6,
+                7.23
+              ],
+              "yaw": -15,
+              "do": "lookout"
+            }
+          ],
+          "gullwing": [
+            {
+              "who": "extra-crew-helmsman",
+              "at": [
+                -0.5,
+                0.45,
+                -4.6
+              ],
+              "yaw": 15,
+              "do": "tiller",
+              "helm": true,
+              "hold": {
+                "l": [
+                  -0.02,
+                  1.8,
+                  -4.55
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-rigger",
+              "at": [
+                0.95,
+                0.34,
+                -1.2
+              ],
+              "yaw": -152,
+              "do": "haul",
+              "rope": [
+                0.15,
+                6.6,
+                -2.7
+              ]
+            },
+            {
+              "who": "extra-crew-deckhand",
+              "at": [
+                -1,
+                0.42,
+                1.9
+              ],
+              "yaw": -90,
+              "do": "rail"
+            },
+            {
+              "who": "extra-crew-mate",
+              "at": [
+                -0.06,
+                0.73,
+                4.83
+              ],
+              "yaw": 10,
+              "do": "lookout"
+            }
+          ],
+          "ember-coast-trader": [
+            {
+              "who": "extra-crew-oarsman",
+              "at": [
+                0.42,
+                0.88,
+                -4.5
+              ],
+              "yaw": -20,
+              "do": "tiller",
+              "helm": true,
+              "hold": {
+                "r": [
+                  0.03,
+                  1.78,
+                  -4.45
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-bosun",
+              "at": [
+                1.35,
+                0.5,
+                -1.2
+              ],
+              "yaw": -60,
+              "do": "hips"
+            },
+            {
+              "who": "extra-crew-deckhand",
+              "at": [
+                -0.42,
+                1.12,
+                4.72
+              ],
+              "yaw": -10,
+              "do": "lookout"
+            }
+          ],
+          "reed-duchess": [
+            {
+              "who": "extra-crew-captain",
+              "at": [
+                0.87,
+                0.62,
+                2.38
+              ],
+              "yaw": 25,
+              "do": "fold"
+            },
+            {
+              "who": "extra-crew-stoker",
+              "at": [
+                1.07,
+                1.11,
+                -4.2
+              ],
+              "yaw": 75,
+              "do": "hips"
+            },
+            {
+              "who": "extra-crew-mate",
+              "at": [
+                -0.95,
+                0.58,
+                2.5
+              ],
+              "yaw": -70,
+              "do": "rail"
+            },
+            {
+              "who": "extra-crew-oarsman",
+              "at": [
+                0.1,
+                0.92,
+                5.8
+              ],
+              "yaw": 10,
+              "do": "lookout"
+            }
+          ],
+          "concordia": [
+            {
+              "who": "extra-crew-helmsman",
+              "at": [
+                0,
+                1.25,
+                -6.1
+              ],
+              "yaw": 0,
+              "do": "hips",
+              "helm": true
+            },
+            {
+              "who": "extra-crew-oarsman",
+              "at": [
+                0,
+                0.95,
+                -4.35
+              ],
+              "yaw": 0,
+              "do": "drum"
+            },
+            {
+              "who": "extra-crew-captain",
+              "at": [
+                1.05,
+                0.95,
+                -2.7
+              ],
+              "yaw": -10,
+              "do": "fold"
+            },
+            {
+              "who": "extra-crew-deckhand",
+              "at": [
+                -1.2,
+                0.95,
+                2
+              ],
+              "yaw": 142,
+              "do": "haul",
+              "rope": [
+                -0.12,
+                6.4,
+                0.6
+              ]
+            },
+            {
+              "who": "extra-crew-bosun",
+              "at": [
+                1.2,
+                0.95,
+                3
+              ],
+              "yaw": 175,
+              "do": "point"
+            },
+            {
+              "who": "extra-crew-rigger",
+              "at": [
+                0.3,
+                1.15,
+                7
+              ],
+              "yaw": 10,
+              "do": "lookout"
+            }
+          ],
+          "drebbels-folly": [
+            {
+              "who": "extra-crew-stoker",
+              "at": [
+                0,
+                2.06,
+                0.1
+              ],
+              "yaw": 160,
+              "do": "fold",
+              "helm": true
+            }
+          ],
+          "lantern-fish": [
+            {
+              "who": "extra-crew-captain",
+              "at": [
+                0,
+                1.66,
+                1.16
+              ],
+              "yaw": 0,
+              "do": "rail",
+              "helm": true,
+              "hold": {
+                "l": [
+                  0.36,
+                  2.72,
+                  1.42
+                ],
+                "r": [
+                  -0.36,
+                  2.72,
+                  1.42
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-rigger",
+              "at": [
+                0,
+                1.55,
+                3
+              ],
+              "yaw": 20,
+              "do": "lookout",
+              "helm": true
+            }
+          ],
+          "old-tunny": [
+            {
+              "who": "extra-fisher",
+              "at": [
+                -0.1,
+                -0.2,
+                -2.02
+              ],
+              "yaw": 0,
+              "do": "tiller",
+              "helm": true
+            },
+            {
+              "who": "extra-crew-deckhand",
+              "at": [
+                0.3,
+                -0.2,
+                -0.05
+              ],
+              "yaw": -12,
+              "do": "haul",
+              "rope": [
+                0.05,
+                4.2,
+                1.15
+              ],
+              "helm": true
+            }
+          ],
+          "black-sail-ship": [
+            {
+              "who": "extra-crew-helmsman",
+              "at": [
+                0.36,
+                1.11,
+                -6.62
+              ],
+              "yaw": 0,
+              "do": "tiller",
+              "helm": true
+            },
+            {
+              "who": "extra-crew-oarsman",
+              "at": [
+                0,
+                0.8,
+                2.2
+              ],
+              "yaw": 0,
+              "do": "stand"
+            },
+            {
+              "who": "extra-crew-deckhand",
+              "at": [
+                0,
+                0.8,
+                -2.4
+              ],
+              "yaw": 175,
+              "do": "hips"
+            },
+            {
+              "who": "extra-crew-rigger",
+              "at": [
+                0,
+                0.95,
+                6.7
+              ],
+              "yaw": 0,
+              "do": "lookout"
+            }
+          ],
+          "river-barge": [
+            {
+              "who": "extra-crew-oarsman",
+              "at": [
+                0.42,
+                1,
+                -3.86
+              ],
+              "yaw": 0,
+              "do": "tiller",
+              "helm": true
+            },
+            {
+              "who": "extra-crew-deckhand",
+              "at": [
+                -0.6,
+                1,
+                4.6
+              ],
+              "yaw": -30,
+              "do": "hips"
+            }
+          ],
+          "pilgrims-patience": [
+            {
+              "who": "extra-crew-helmsman",
+              "at": [
+                0,
+                0.7,
+                3.95
+              ],
+              "yaw": 0,
+              "do": "wheel",
+              "helm": true,
+              "hold": {
+                "l": [
+                  0.35,
+                  1.79,
+                  4.66
+                ],
+                "r": [
+                  -0.35,
+                  1.79,
+                  4.66
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-captain",
+              "at": [
+                0.45,
+                0.7,
+                0.5
+              ],
+              "yaw": 60,
+              "do": "rail"
+            },
+            {
+              "who": "extra-crew-rigger",
+              "at": [
+                -0.45,
+                0.7,
+                -0.2
+              ],
+              "yaw": -80,
+              "do": "lookout"
+            }
+          ],
+          "sweep-of-vossgard": [
+            {
+              "who": "extra-crew-mate",
+              "at": [
+                -0.36,
+                1.48,
+                -3.95
+              ],
+              "yaw": 0,
+              "do": "tiller",
+              "helm": true,
+              "hold": {
+                "l": [
+                  -0.03,
+                  2.5,
+                  -3.75
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-oarsman",
+              "at": [
+                0.25,
+                0.92,
+                3.4899999999999998
+              ],
+              "yaw": 180,
+              "do": "oar",
+              "hold": {
+                "l": [
+                  0.68,
+                  2.22,
+                  3.05
+                ],
+                "r": [
+                  0.8,
+                  2.11,
+                  3.05
+                ]
+              },
+              "grip": {
+                "l": [
+                  "oar-l1",
+                  -0.66,
+                  0.32,
+                  0
+                ],
+                "r": [
+                  "oar-l1",
+                  -0.44,
+                  0.21,
+                  0
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-deckhand",
+              "at": [
+                -0.25,
+                0.92,
+                3.4899999999999998
+              ],
+              "yaw": 180,
+              "do": "oar",
+              "hold": {
+                "r": [
+                  -0.68,
+                  2.22,
+                  3.05
+                ],
+                "l": [
+                  -0.8,
+                  2.11,
+                  3.05
+                ]
+              },
+              "grip": {
+                "r": [
+                  "oar-r1",
+                  0.66,
+                  0.32,
+                  0
+                ],
+                "l": [
+                  "oar-r1",
+                  0.44,
+                  0.21,
+                  0
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-helmsman",
+              "at": [
+                0.63,
+                0.88,
+                1.74
+              ],
+              "yaw": 180,
+              "do": "oar",
+              "hold": {
+                "l": [
+                  0.68,
+                  2.22,
+                  1.3
+                ],
+                "r": [
+                  0.9,
+                  2.11,
+                  1.3
+                ]
+              },
+              "grip": {
+                "l": [
+                  "oar-l2",
+                  -0.66,
+                  0.32,
+                  0
+                ],
+                "r": [
+                  "oar-l2",
+                  -0.44,
+                  0.21,
+                  0
+                ]
+              }
+            },
+            {
+              "who": "extra-smith",
+              "at": [
+                -0.63,
+                0.88,
+                1.74
+              ],
+              "yaw": 180,
+              "do": "oar",
+              "hold": {
+                "r": [
+                  -0.68,
+                  2.22,
+                  1.3
+                ],
+                "l": [
+                  -0.9,
+                  2.11,
+                  1.3
+                ]
+              },
+              "grip": {
+                "r": [
+                  "oar-r2",
+                  0.66,
+                  0.32,
+                  0
+                ],
+                "l": [
+                  "oar-r2",
+                  0.44,
+                  0.21,
+                  0
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-rigger",
+              "at": [
+                0.63,
+                0.88,
+                -0.010000000000000009
+              ],
+              "yaw": 180,
+              "do": "oar",
+              "hold": {
+                "l": [
+                  0.68,
+                  2.22,
+                  -0.45
+                ],
+                "r": [
+                  0.9,
+                  2.11,
+                  -0.45
+                ]
+              },
+              "grip": {
+                "l": [
+                  "oar-l3",
+                  -0.66,
+                  0.32,
+                  0
+                ],
+                "r": [
+                  "oar-l3",
+                  -0.44,
+                  0.21,
+                  0
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-stoker",
+              "at": [
+                -0.63,
+                0.88,
+                -0.010000000000000009
+              ],
+              "yaw": 180,
+              "do": "oar",
+              "hold": {
+                "r": [
+                  -0.68,
+                  2.22,
+                  -0.45
+                ],
+                "l": [
+                  -0.9,
+                  2.11,
+                  -0.45
+                ]
+              },
+              "grip": {
+                "r": [
+                  "oar-r3",
+                  0.66,
+                  0.32,
+                  0
+                ],
+                "l": [
+                  "oar-r3",
+                  0.44,
+                  0.21,
+                  0
+                ]
+              }
+            },
+            {
+              "who": "extra-carter",
+              "at": [
+                0.63,
+                0.88,
+                -1.7600000000000002
+              ],
+              "yaw": 180,
+              "do": "oar",
+              "hold": {
+                "l": [
+                  0.68,
+                  2.22,
+                  -2.2
+                ],
+                "r": [
+                  0.9,
+                  2.11,
+                  -2.2
+                ]
+              },
+              "grip": {
+                "l": [
+                  "oar-l4",
+                  -0.66,
+                  0.32,
+                  0
+                ],
+                "r": [
+                  "oar-l4",
+                  -0.44,
+                  0.21,
+                  0
+                ]
+              }
+            },
+            {
+              "who": "extra-farmer",
+              "at": [
+                -0.63,
+                0.88,
+                -1.7600000000000002
+              ],
+              "yaw": 180,
+              "do": "oar",
+              "hold": {
+                "r": [
+                  -0.68,
+                  2.22,
+                  -2.2
+                ],
+                "l": [
+                  -0.9,
+                  2.11,
+                  -2.2
+                ]
+              },
+              "grip": {
+                "r": [
+                  "oar-r4",
+                  0.66,
+                  0.32,
+                  0
+                ],
+                "l": [
+                  "oar-r4",
+                  0.44,
+                  0.21,
+                  0
+                ]
+              }
+            }
+          ],
+          "old-smoke": [
+            {
+              "who": "extra-smith",
+              "at": [
+                -0.5,
+                1.03,
+                -5.15
+              ],
+              "yaw": 0,
+              "do": "lever",
+              "helm": true
+            },
+            {
+              "who": "extra-crew-stoker",
+              "at": [
+                0.45,
+                1.03,
+                -5.3
+              ],
+              "yaw": 20,
+              "do": "shovel",
+              "helm": true
+            }
+          ],
+          "reach-flyer": [
+            {
+              "who": "extra-carter",
+              "at": [
+                -0.7,
+                1.15,
+                -7.6
+              ],
+              "yaw": 0,
+              "do": "lever",
+              "helm": true
+            },
+            {
+              "who": "extra-crew-stoker",
+              "at": [
+                0.35,
+                1.15,
+                -7.9
+              ],
+              "yaw": 20,
+              "do": "shovel",
+              "helm": true
+            }
+          ],
+          "steppe-hauler": [
+            {
+              "who": "extra-smith",
+              "at": [
+                -0.74,
+                1.35,
+                -10.3
+              ],
+              "yaw": 0,
+              "do": "lever",
+              "helm": true
+            },
+            {
+              "who": "extra-crew-stoker",
+              "at": [
+                0.8,
+                1.35,
+                -10.4
+              ],
+              "yaw": 20,
+              "do": "shovel",
+              "helm": true
+            }
+          ]
+        },
+        "places": {
+          "station": [
+            {
+              "who": "extra-folk-stationmaster",
+              "at": [
+                -2.62,
+                0.59,
+                1.45
+              ],
+              "yaw": -100,
+              "do": "fold"
+            },
+            {
+              "who": "extra-folk-porter",
+              "at": [
+                -2.95,
+                0.59,
+                -1.7
+              ],
+              "yaw": -60,
+              "do": "hips"
+            }
+          ],
+          "mast": [
+            {
+              "who": "extra-smith",
+              "at": [
+                0.8,
+                0,
+                0.7
+              ],
+              "yaw": 0,
+              "do": "crank",
+              "hold": {
+                "l": [
+                  0.84,
+                  1.09,
+                  1.25
+                ],
+                "r": [
+                  0.68,
+                  1.09,
+                  1.25
+                ]
+              }
+            },
+            {
+              "who": "extra-crew-oarsman",
+              "at": [
+                -3,
+                0,
+                0.2
+              ],
+              "yaw": 25,
+              "do": "lookout"
+            }
+          ],
+          "hangar": [
+            {
+              "who": "extra-crew-stoker",
+              "at": [
+                2.7,
+                0,
+                11.3
+              ],
+              "yaw": -15,
+              "do": "hips"
+            },
+            {
+              "who": "extra-smith",
+              "at": [
+                -2.9,
+                0,
+                10.4
+              ],
+              "yaw": 40,
+              "do": "fold"
+            }
+          ],
+          "observatory": [
+            {
+              "who": "extra-folk-astronomer",
+              "at": [
+                -2.93,
+                0,
+                0.74
+              ],
+              "yaw": -76,
+              "do": "read",
+              "hold": {
+                "l": [
+                  -3.42,
+                  0.9,
+                  0.5
+                ],
+                "r": [
+                  -3.36,
+                  0.9,
+                  1.02
+                ]
+              }
+            }
+          ],
+          "castle-gate": [
+            {
+              "who": "extra-folk-guard",
+              "at": [
+                1.28,
+                0,
+                15.2
+              ],
+              "yaw": -30,
+              "do": "spear"
+            }
+          ],
+          "castle-hall": [
+            {
+              "who": "extra-folk-lord",
+              "at": [
+                8.46,
+                0.32,
+                -11.2
+              ],
+              "yaw": -90,
+              "do": "throne",
+              "seat": 0.54,
+              "hold": {
+                "l": [
+                  8.12,
+                  1.1,
+                  -10.8
+                ],
+                "r": [
+                  8.12,
+                  1.1,
+                  -11.6
+                ]
+              }
+            }
+          ],
+          "castle-kitchen": [
+            {
+              "who": "extra-folk-cook",
+              "at": [
+                12.6,
+                0,
+                2.98
+              ],
+              "yaw": 180,
+              "do": "cook",
+              "hold": {
+                "l": [
+                  12.42,
+                  0.91,
+                  2.52
+                ],
+                "r": [
+                  12.78,
+                  0.91,
+                  2.5
+                ]
+              }
+            }
+          ],
+          "cathedral": [
+            {
+              "who": "extra-folk-organist",
+              "at": [
+                0,
+                6.4,
+                10.18
+              ],
+              "yaw": 0,
+              "do": "play",
+              "seat": 0.5,
+              "grip": {
+                "l": [
+                  "keys_great_l",
+                  0,
+                  0,
+                  0
+                ],
+                "r": [
+                  "keys_great_r",
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "who": "extra-folk-chorister",
+              "at": [
+                1.2,
+                6.4,
+                10.75
+              ],
+              "yaw": -125,
+              "do": "sing"
+            },
+            {
+              "who": "extra-folk-organist",
+              "at": [
+                4.95,
+                2.6,
+                -3.75
+              ],
+              "yaw": 180,
+              "do": "play",
+              "seat": 0.5,
+              "grip": {
+                "l": [
+                  "keys_transept_l",
+                  0,
+                  0,
+                  0
+                ],
+                "r": [
+                  "keys_transept_r",
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "who": "extra-farmer",
+              "at": [
+                -3.45,
+                0.1,
+                10.86
+              ],
+              "yaw": 0,
+              "do": "pump",
+              "grip": {
+                "l": [
+                  "lever_l",
+                  0,
+                  0,
+                  0
+                ],
+                "r": [
+                  "lever_r",
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        "$note": "Who works aboard and who keeps a place (docs/js/crews.js), looks only. `live` turns them on for everybody; ?crews=off in the address hides them. `ships`, `pirates` and `staff` are the ids of the people made for each (tools/blender/extras/enlist.py writes them from recipes.json `where`): none of them is ever drawn from for a street or a room. `vessels` stands them on a model by its id and `places` in a place by its name, `at` in the model's own metres (z towards the bow), `yaw` degrees with 0 looking forward, `do` a pose; `seat` is how high the seat is above `at`; `hold` is where the hands are, l and r, `grip` the same on a piece of the model that moves, `rope` a line hauled on and where it is made fast; `helm: true` steps back while somebody drives. `poses`: arms [forward, out, elbow, turned in] right then left, `hands` for one held to the body itself (across, up, forward, as shares of the person's height), head and lean in degrees, `work` a slow bend of the back every `s` seconds, `tool` a shovel or a spear. Within `nearM` they are the full people, at most `most` at once; past that one light mesh a company, from `file`; past `lowM` nobody."
       },
       "mood": {
         "slumpDeg": 18,
@@ -35639,12 +38164,37 @@ window.GAME_DATA = {
         "live": false,
         "$note": "PROPOSED (P-124): a dog of your own, given free by your town, that walks with your hero, barks before a monster is on you and helps with a catch at home. data/pet.json is its words and numbers, docs/js/pet.js plays it. Off: no game has it unless it is opened with ?dog=on. `live` true sets every new game on the 3D page with it, and a kept game may take a pup too; ?dog=off then starts one without it. Players see it only on the designer's word."
       },
+      "medals": {
+        "live": true,
+        "$note": "PROPOSED (P-126): medals to earn, a case to keep them in and a file to 3D print each. data/medals.json is the list and its words, docs/js/medals.js reads the game, keeps what is earned on this device and draws the pop-up and the case. For show only: it never makes a move or touches a score. Live on the designer's word (30 Dec 2026, 'Put them live'). ?medals=off hides it on one screen; set `live` to false and the page is as it was."
+      },
       "labyrinth": {
         "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?labyrinth=off starts one without it. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
         "live": true,
         "minotaur": {
           "live": false,
           "$note": "The Minotaur at home in the round chamber (P-125, PROPOSED; words and gates in data/labyrinth.json minotaur; docs/js/hero.js, docs/js/quests.js). Built 28 Dec 2026 and switched off: `live` true sets every new game on the 3D page that has the maze with him. ?minotaur=on tries it in one new game now, and ?minotaur=off starts one without him. A game kept from before plays on as it was."
+        },
+        "ship": {
+          "live": true,
+          "name": "The black-sailed ship",
+          "look": {
+            "shape": "hull",
+            "lengthM": 16,
+            "colour": "#2B2420",
+            "sail": "#17151A",
+            "hero": "black-sail-ship"
+          },
+          "reach": [
+            0.55,
+            2.7
+          ],
+          "shore": [
+            0.4,
+            4
+          ],
+          "dryMost": 4,
+          "$note": "The ship the story came in, moored on the nearest open water to the gate, `reach` hex radii out from it, or on the town's own shore (`shore`, from its middle) where the gate has none (docs/js/world.js mazeShip; the designer, 29 Dec 2026). To look at only: nobody owns, boards or sails her and no rule knows of her, so any game with the maze has her, kept games too, and a place with no water wide enough for her (`dryMost`, how much of her may lie out of it) goes without. `live` false, or ?blacksail=off, puts her away."
         },
         "site": {
           "padHalfM": 14,
@@ -35751,8 +38301,8 @@ window.GAME_DATA = {
         "$note": "Live since 27 December 2026 on the designer's yes (data/easy.json): easy mode, a button beside Play that opens a grown town which runs itself, with every vehicle that can be driven waiting in it. docs/js/easy.js plays it, docs/js/easyplay.js draws its sheets. ?easy=off hides the button for one screen."
       },
       "college": {
-        "live": false,
-        "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws them and works what is in them, data/college.json is every word, place and figure. Built 29 Dec 2026 and switched off: ?college=on puts the two buildings on that page only, and ?seed=7&college=on&stand=university,library shows them side by side. Going live moves the two records from data/college.json into data/buildings.json and their models into buildingModel.heroes, and prints two cards and two tiles. Looks and lessons only: no experiment moves a resource."
+        "live": true,
+        "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; docs/js/crowd.js puts the students and readers in them, where data/college.json `crowd` says what each gathers at (?crowd=off empties the rooms on one screen); ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
       },
       "castle": {
         "live": true,
@@ -37047,7 +39597,6 @@ window.GAME_DATA = {
                 }
               },
               "gullwing": {
-                "live": false,
                 "beamM": 3.4,
                 "halfLongM": 7.2,
                 "topMps": 5.6,
@@ -67229,7 +69778,7 @@ window.GAME_DATA = {
     }
   },
   "college": {
-    "$comment": "The University and the Library (docs/art/sheets/university.md, library.md; design note 18), built and SWITCHED OFF: components.json world.college.live. While it is off no deck, tile, law or book has them: their two building records and their models' places wait here in `buildings` and `heroes`, and docs/js/college.js adds them to the page's own copy of the data when the switch is on. Going live moves them to buildings.json and components.json. One frame a house in metres: x east, y up, z towards the front door, as the models are made (tools/blender/build_university.py, build_library.py, build_college_interior.py). Rooms are walked by the castle's walker (docs/js/castle.js).",
+    "$comment": "The University and the Library (docs/art/sheets/university.md, library.md; design note 18), built 29 Dec 2026 and live the same day (components.json world.college.live). Their two building records are in buildings.json (BLD-57, BLD-58) and their models' places in components.json buildingModel.heroes, each with an `inside` that names its house here. One frame a house in metres: x east, y up, z towards the front door, as the models are made (tools/blender/build_university.py, build_library.py, build_college_interior.py). Rooms are walked by the castle's walker (docs/js/castle.js).",
     "version": "0.1.0",
     "step": [
       0.62,
@@ -67396,6 +69945,231 @@ window.GAME_DATA = {
         ]
       }
     },
+    "crowd": {
+      "$note": "The people in the rooms besides the scholar and the copyist (docs/js/crowd.js). A house's `crowd` says what each group gathers at (`of` a spot, or `along` a wall of books) and what each of them is doing; where they stand is worked out, never written: near the thing and facing it, clear of the doors, of the way you walk to each thing and of the place you use it from. `side` is the side you use the thing from, where the nearest place is the wrong one. `seats` are facts about the furniture: [x, the seat's height, z] and what it faces. `skins` run light to dark and the last two take the first two `hairs`; the last of `hairs` is grey, so no small reader has it. ?crowd=off empties the rooms on one screen.",
+      "live": true,
+      "gridM": 0.15,
+      "ringM": [
+        0.95,
+        2.7
+      ],
+      "turnDeg": [
+        25,
+        100
+      ],
+      "shelfM": 0.32,
+      "halfM": 0.27,
+      "talkM": 1.9,
+      "talkDeg": 15,
+      "clear": {
+        "way": 0.5,
+        "door": 1.15,
+        "front": 0.75,
+        "each": 0.72,
+        "seat": 0.12
+      },
+      "sides": {
+        "body": [
+          10,
+          7
+        ],
+        "head": [
+          16,
+          12
+        ]
+      },
+      "skins": [
+        "#C9A27E",
+        "#E0BD98",
+        "#A87850",
+        "#7A5236",
+        "#5A3A28"
+      ],
+      "hairs": [
+        "#4A3526",
+        "#2A2019",
+        "#8A5A30",
+        "#A8783C",
+        "#6E6258"
+      ],
+      "tall": [
+        0.95,
+        0.98,
+        1,
+        1.03,
+        1.06
+      ],
+      "tunics": [
+        "#5b6b3a",
+        "#7a3f2c",
+        "#3f5a6b",
+        "#8a6a34",
+        "#6b4a5e",
+        "#4e5a52"
+      ],
+      "trousers": [
+        "#4a3b2c",
+        "#3a3a38",
+        "#5a4a34"
+      ],
+      "capes": [
+        "#2c3a4c",
+        "#4a2430",
+        "#33402c"
+      ],
+      "covers": [
+        "#7a2f1c",
+        "#2f4a63",
+        "#4e5a2c",
+        "#6b4426"
+      ],
+      "page": "#ead9b0",
+      "poses": {
+        "$note": "In degrees, left arm then right: [forward, out, the elbow, turned in]. head: how far it is bent down. book: its width, as a share of how tall they are.",
+        "stand": {
+          "arms": [
+            [
+              3,
+              6,
+              14,
+              8
+            ],
+            [
+              3,
+              6,
+              14,
+              8
+            ]
+          ],
+          "head": 4
+        },
+        "chin": {
+          "arms": [
+            [
+              14,
+              4,
+              92,
+              66
+            ],
+            [
+              34,
+              2,
+              128,
+              30
+            ]
+          ],
+          "head": 10,
+          "lean": 3
+        },
+        "fold": {
+          "arms": [
+            [
+              16,
+              4,
+              96,
+              74
+            ],
+            [
+              22,
+              4,
+              96,
+              74
+            ]
+          ],
+          "head": 6
+        },
+        "point": {
+          "arms": [
+            [
+              3,
+              6,
+              14,
+              8
+            ],
+            [
+              72,
+              4,
+              10,
+              4
+            ]
+          ],
+          "head": 6,
+          "lean": 4
+        },
+        "read": {
+          "arms": [
+            [
+              24,
+              5,
+              84,
+              30
+            ],
+            [
+              24,
+              5,
+              84,
+              30
+            ]
+          ],
+          "head": 26,
+          "book": 0.2
+        },
+        "lap": {
+          "arms": [
+            [
+              26,
+              5,
+              40,
+              14
+            ],
+            [
+              26,
+              5,
+              40,
+              14
+            ]
+          ],
+          "head": 4,
+          "lean": 5
+        },
+        "desk": {
+          "arms": [
+            [
+              60,
+              3,
+              22,
+              14
+            ],
+            [
+              60,
+              3,
+              22,
+              14
+            ]
+          ],
+          "head": 24,
+          "lean": 4
+        },
+        "aloud": {
+          "arms": [
+            [
+              30,
+              5,
+              78,
+              26
+            ],
+            [
+              30,
+              5,
+              78,
+              26
+            ]
+          ],
+          "head": 10,
+          "book": 0.24
+        }
+      }
+    },
     "$houses": "rooms: `fill` how light the room is before its lamps. zones, blocks, doors, ladders: where you can stand, as data/castle.json says it (`ring` is an eight-sided ring [x, z, inner, outer], measured to the flat of its sides). spots: what E does there.",
     "houses": {
       "university": {
@@ -67404,8 +70178,8 @@ window.GAME_DATA = {
         "model": "university-rooms",
         "outside": "university-stone",
         "enterAt": [
-          0,
-          1.7
+          0.75,
+          1.95
         ],
         "doorZ": 7,
         "start": "court",
@@ -67821,6 +70595,288 @@ window.GAME_DATA = {
             "yaw": 0,
             "role": "leader",
             "seed": 24
+          }
+        ],
+        "seats": [
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              -2.4,
+              0.46,
+              -5.9
+            ],
+            "to": [
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              -2.4,
+              0.46,
+              -5.25
+            ],
+            "to": [
+              0.7,
+              -5.25
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              -2.4,
+              0.46,
+              -4.65
+            ],
+            "to": [
+              0.7,
+              -4.65
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              2.7,
+              0.46,
+              -5.9
+            ],
+            "to": [
+              0.7,
+              -5.9
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              2.7,
+              0.46,
+              -5.25
+            ],
+            "to": [
+              0.7,
+              -5.25
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "hall",
+            "at": [
+              2.7,
+              0.46,
+              -4.65
+            ],
+            "to": [
+              0.7,
+              -4.65
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "air",
+            "at": [
+              -4.05,
+              0.45,
+              2.6
+            ],
+            "to": [
+              -6.05,
+              3.5
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "air",
+            "at": [
+              -5,
+              0.45,
+              4.7
+            ],
+            "to": [
+              -6.05,
+              3.5
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "dark",
+            "at": [
+              6.7,
+              0.45,
+              3.2
+            ],
+            "to": [
+              5.75,
+              2
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "dark",
+            "at": [
+              5,
+              0.45,
+              0.6
+            ],
+            "to": [
+              5.75,
+              2
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "court",
+            "at": [
+              -2.59,
+              0.45,
+              1.2
+            ],
+            "to": [
+              0,
+              1.2
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "court",
+            "at": [
+              -2.59,
+              0.45,
+              2
+            ],
+            "to": [
+              0,
+              2
+            ]
+          }
+        ],
+        "crowd": [
+          {
+            "of": "pump",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              },
+              {
+                "do": "chin"
+              },
+              {
+                "do": "point"
+              }
+            ],
+            "lines": [
+              "Watch the bell, not the crank. Everybody watches the crank.",
+              "The bladder is tied shut and it still gets fatter. I have checked the knot twice.",
+              "It goes quiet before it stops swinging. I keep leaning in, and that does not help."
+            ]
+          },
+          {
+            "of": "tubes",
+            "side": [
+              0,
+              -1
+            ],
+            "name": "Talk to a student",
+            "people": [
+              {
+                "do": "fold"
+              }
+            ],
+            "lines": [
+              "Lean it over and the silver runs along the glass, and never gets any higher. I measured from the table. Then I measured the table.",
+              "We live at the bottom of a sea of air, they say. Nobody here feels wet."
+            ]
+          },
+          {
+            "of": "prism",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "do": "point"
+              },
+              {
+                "sit": true,
+                "do": "lap"
+              }
+            ],
+            "lines": [
+              "I thought the glass painted the light. Then we put the colours back together, and out came white.",
+              "Violet bends the most, so it lands at the top. I have it written on my hand.",
+              "I came in for five minutes, and my eyes have only just got used to it."
+            ]
+          },
+          {
+            "of": "flasks",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              },
+              {
+                "sit": true,
+                "do": "lap"
+              },
+              {
+                "do": "chin"
+              }
+            ],
+            "lines": [
+              "The same broth, boiled on the same day. The bend in the neck is the whole trick.",
+              "The air gets in, and the dust does not get round the bend. I would like a nose like that at hay time.",
+              "I was told not to drink it. I had not thought of it until then."
+            ]
+          },
+          {
+            "of": "beans",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "do": "fold"
+              },
+              {
+                "do": "point"
+              }
+            ],
+            "lines": [
+              "I bet on the middle. I always bet on the middle. It is dull, and I win.",
+              "One bean, no idea. Three hundred beans, every idea.",
+              "I have been trying to follow one all the way down. I lose it at about the fourth pin."
+            ]
+          },
+          {
+            "of": "strip",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "do": "chin"
+              }
+            ],
+            "lines": [
+              "Two sticks and a shadow, and you have the size of the world. My boots cost more.",
+              "If that is a fiftieth of the way round, then fifty of them is all of it. It sounds easy, now that somebody has done it."
+            ]
+          },
+          {
+            "of": "noon",
+            "name": "Talk to a student",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              }
+            ],
+            "lines": [
+              "I am not late. I am waiting for the shadow to get to the mark.",
+              "This is the only clock here that has never needed winding."
+            ]
           }
         ],
         "spots": [
@@ -68395,10 +71451,11 @@ window.GAME_DATA = {
             "room": "read",
             "name": "Climb down",
             "at": [
-              2.6,
-              4.5,
-              -2.6
+              2.15,
+              5.3,
+              -2.15
             ],
+            "deg": 34,
             "to": [
               1.38,
               0,
@@ -68422,6 +71479,354 @@ window.GAME_DATA = {
             "seed": 41
           }
         ],
+        "seats": [
+          {
+            "kind": "chair",
+            "room": "read",
+            "at": [
+              0,
+              0.51,
+              1.45
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "chair",
+            "room": "read",
+            "at": [
+              0,
+              0.51,
+              -1.45
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "chair",
+            "room": "read",
+            "at": [
+              1.45,
+              0.51,
+              0
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "chair",
+            "room": "read",
+            "at": [
+              -1.45,
+              0.51,
+              0
+            ],
+            "to": [
+              0,
+              0
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "copy",
+            "at": [
+              -8.45,
+              0.45,
+              2.12
+            ],
+            "to": [
+              -8.45,
+              1.55
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "maps",
+            "at": [
+              6.15,
+              0.45,
+              0.9
+            ],
+            "to": [
+              6.75,
+              0.1
+            ]
+          },
+          {
+            "kind": "stool",
+            "room": "maps",
+            "at": [
+              8.45,
+              0.45,
+              -0.6
+            ],
+            "to": [
+              7.6,
+              0.1
+            ]
+          },
+          {
+            "kind": "armchair",
+            "room": "story",
+            "at": [
+              1.3,
+              0.51,
+              -6.75
+            ],
+            "to": [
+              0,
+              -6.6
+            ]
+          },
+          {
+            "kind": "cushion",
+            "room": "story",
+            "at": [
+              0.62,
+              0.19,
+              -5.55
+            ],
+            "to": [
+              1.3,
+              -6.75
+            ]
+          },
+          {
+            "kind": "cushion",
+            "room": "story",
+            "at": [
+              1.15,
+              0.19,
+              -5.75
+            ],
+            "to": [
+              1.3,
+              -6.75
+            ]
+          },
+          {
+            "kind": "cushion",
+            "room": "story",
+            "at": [
+              -0.35,
+              0.19,
+              -5.45
+            ],
+            "to": [
+              1.3,
+              -6.75
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "porch",
+            "at": [
+              -1.5,
+              0.46,
+              5.5
+            ],
+            "to": [
+              0,
+              5.5
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "porch",
+            "at": [
+              -1.5,
+              0.46,
+              6.15
+            ],
+            "to": [
+              0,
+              6.15
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "porch",
+            "at": [
+              1.5,
+              0.46,
+              5.5
+            ],
+            "to": [
+              0,
+              5.5
+            ]
+          },
+          {
+            "kind": "bench",
+            "room": "porch",
+            "at": [
+              1.5,
+              0.46,
+              6.15
+            ],
+            "to": [
+              0,
+              6.15
+            ]
+          }
+        ],
+        "crowd": [
+          {
+            "of": "globe",
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              },
+              {
+                "sit": true,
+                "do": "read"
+              },
+              {
+                "sit": true,
+                "do": "chin"
+              }
+            ],
+            "lines": [
+              "No, do go on. I was only on the same line for the third time.",
+              "This one is about bees. It was meant to be about bridges.",
+              "I read the last page first. Now I have to find out how they got there."
+            ]
+          },
+          {
+            "along": "read",
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "do": "read"
+              }
+            ],
+            "lines": [
+              "I am looking for the one with the red cover. There turn out to be a great many.",
+              "They are in the order of the alphabet, so I only have to remember what it is called."
+            ]
+          },
+          {
+            "along": "porch",
+            "name": "Talk to someone waiting",
+            "people": [
+              {
+                "sit": true,
+                "do": "read"
+              }
+            ],
+            "lines": [
+              "I am waiting for a friend. They said one more page, an hour ago.",
+              "It is quieter in there than out here, and warmer. I like the pigeons."
+            ]
+          },
+          {
+            "along": "gallery",
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "do": "read"
+              }
+            ],
+            "lines": [
+              "Hardly anyone climbs up here, which is why I do.",
+              "From up here you can tell who is reading and who is asleep with their eyes open."
+            ]
+          },
+          {
+            "of": "letter",
+            "name": "Talk to the apprentice",
+            "people": [
+              {
+                "sit": true,
+                "do": "desk"
+              }
+            ],
+            "lines": [
+              "I rule the lines. When I can rule a straight one, I get a quill.",
+              "I made the ink. Oak galls and iron. It was not black at first, and then it was."
+            ]
+          },
+          {
+            "of": "map",
+            "ringM": [
+              1.7,
+              2.6
+            ],
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "do": "point"
+              }
+            ],
+            "lines": [
+              "I found where we live. I put my finger on it, and now we live under a smudge.",
+              "All that sea. I had thought there would be more land."
+            ]
+          },
+          {
+            "of": "scroll",
+            "name": "Talk to a reader",
+            "people": [
+              {
+                "sit": true,
+                "do": "chin"
+              }
+            ],
+            "lines": [
+              "So it was not one great fire. It was a roof that nobody mended. I think that is worse.",
+              "They kept the ship's own book, and gave back the copy. I would have noticed."
+            ]
+          },
+          {
+            "of": "cat",
+            "side": [
+              -1,
+              0
+            ],
+            "name": "Talk to the storyteller",
+            "people": [
+              {
+                "sit": true,
+                "of": "armchair",
+                "do": "aloud"
+              }
+            ],
+            "lines": [
+              "I do all the voices. The Cyclops is my best one.",
+              "We are at the good part. We are nearly always at the good part."
+            ]
+          },
+          {
+            "of": "cat",
+            "name": "Talk to a small reader",
+            "people": [
+              {
+                "sit": true,
+                "of": "cushion",
+                "do": "lap",
+                "small": 0.62
+              },
+              {
+                "sit": true,
+                "of": "cushion",
+                "do": "stand",
+                "small": 0.56
+              }
+            ],
+            "lines": [
+              "He said his name was Nobody! And the giant believed him.",
+              "The cat was here first. We are allowed to share."
+            ]
+          }
+        ],
         "spots": [
           {
             "id": "globe",
@@ -68432,7 +71837,7 @@ window.GAME_DATA = {
               0
             ],
             "do": "words",
-            "name": "Turn the globe",
+            "name": "Look at the globe",
             "words": "It is sticky from small hands, and somebody has drawn a very good whale where no whale was.",
             "m": 2.4
           },
@@ -68463,7 +71868,7 @@ window.GAME_DATA = {
             "name": "Look down from the gallery",
             "words": "From up here the whole room is one round of books, and whoever is at the table looks as if they were winning at something.",
             "m": 5,
-            "deg": 16
+            "deg": 24
           },
           {
             "id": "letter",
@@ -68513,7 +71918,7 @@ window.GAME_DATA = {
               0.1
             ],
             "do": "scroll",
-            "name": "Unroll the scroll",
+            "name": "Read the scroll",
             "m": 2.2,
             "deg": 26
           },
@@ -68745,199 +72150,6 @@ window.GAME_DATA = {
       "map": {
         "say": "The whole Earth, as the game is played on it. The sea is deeper than the mountains are high, and the map-maker has been careful to show it.",
         "open": "Open the Atlas"
-      }
-    },
-    "$buildings": "First guesses for the costs, from the sheets. summary: what it does in the rules, which is nothing yet (P-42 and P-43 are proposals).",
-    "buildings": [
-      {
-        "id": "university",
-        "name": "University",
-        "shortName": "University",
-        "category": "civic",
-        "tier": 3,
-        "summary": "Walk in and try six experiments that changed what people knew.",
-        "story": "Four rooms round a small court, a tower with a clock on every face, and a great many people being wrong on purpose until they are right.",
-        "cost": [
-          {
-            "commodity": "stone",
-            "qty": 10
-          },
-          {
-            "commodity": "lumber",
-            "qty": 4
-          },
-          {
-            "commodity": "glass",
-            "qty": 3
-          },
-          {
-            "commodity": "copper",
-            "qty": 2
-          },
-          {
-            "commodity": "parchment",
-            "qty": 2
-          }
-        ],
-        "buildPoints": 24,
-        "minRounds": 2,
-        "yard": "yard",
-        "workerSlots": 1,
-        "sign": {
-          "mark": "telescope",
-          "wash": "slate",
-          "scale": 0.64,
-          "at": [
-            1.6,
-            1.9
-          ]
-        },
-        "hero": "university-stone",
-        "model": {
-          "parts": [
-            {
-              "part": "hall",
-              "at": [
-                0,
-                0.05
-              ],
-              "size": [
-                6.8,
-                7.1
-              ],
-              "turn": 180,
-              "front": "gable",
-              "mat": "stone",
-              "roofMat": "slate",
-              "doors": 1,
-              "windows": 2
-            }
-          ]
-        }
-      },
-      {
-        "id": "library",
-        "name": "Library",
-        "shortName": "Library",
-        "category": "civic",
-        "tier": 3,
-        "summary": "Walk in, read by the fire, ink a letter and look at the great map.",
-        "story": "One round room of books under a green dome. The door is never locked, and the cat is not for lending.",
-        "cost": [
-          {
-            "commodity": "stone",
-            "qty": 8
-          },
-          {
-            "commodity": "lumber",
-            "qty": 4
-          },
-          {
-            "commodity": "glass",
-            "qty": 3
-          },
-          {
-            "commodity": "copper",
-            "qty": 3
-          },
-          {
-            "commodity": "parchment",
-            "qty": 3
-          }
-        ],
-        "buildPoints": 24,
-        "minRounds": 2,
-        "yard": "yard",
-        "workerSlots": 1,
-        "sign": {
-          "mark": "scroll",
-          "wash": "slate",
-          "scale": 0.64,
-          "at": [
-            1.6,
-            1.9
-          ]
-        },
-        "hero": "library-stone",
-        "model": {
-          "parts": [
-            {
-              "part": "hall",
-              "at": [
-                -0.2,
-                0.21
-              ],
-              "size": [
-                5.5,
-                8.2
-              ],
-              "turn": 180,
-              "front": "gable",
-              "mat": "stone",
-              "roofMat": "slate",
-              "doors": 1,
-              "windows": 2
-            },
-            {
-              "part": "hall",
-              "at": [
-                -0.2,
-                -0.4
-              ],
-              "size": [
-                10.4,
-                2.8
-              ],
-              "turn": 180,
-              "mat": "stone",
-              "roofMat": "slate",
-              "doors": 0,
-              "windows": 2
-            }
-          ]
-        }
-      }
-    ],
-    "heroes": {
-      "university-stone": {
-        "ownLook": true,
-        "script": "tools/blender/build_university.py",
-        "fit": [
-          -7.6,
-          7.6,
-          -8.6,
-          7.1
-        ],
-        "onto": [
-          -3.71,
-          3.71,
-          -4.06,
-          3.6
-        ],
-        "turn": 180,
-        "moves": {
-          "vane": {
-            "swayDeg": 25,
-            "swayS": 9
-          }
-        }
-      },
-      "library-stone": {
-        "ownLook": true,
-        "script": "tools/blender/build_library.py",
-        "fit": [
-          -9.6,
-          9.6,
-          -8.6,
-          7.1
-        ],
-        "onto": [
-          -5.46,
-          5.06,
-          -4.29,
-          4.31
-        ],
-        "turn": 180
       }
     }
   },
@@ -69608,6 +72820,497 @@ window.GAME_DATA = {
       "again": "You have read it before, and it is as good the second time.",
       "first": "You close the book. It goes in your field book: {lesson}."
     }
+  },
+  "medals": {
+    "$comment": "The medals (P-126, PROPOSED; live on the designer's word: components.json world.medals; ?medals=off hides them). A medal is for show: no points, no coin, no power. `measure` names what docs/js/medals.js reads; `counts` says how it is kept: `game` is the best in any one game, `ever` is different things over every game on this device. Both give the same answer when a kept game is replayed, and neither rewards doing one thing over and over. `levels` are the counts for bronze, silver and gold; a medal with `one` has a single level, in that metal. `from` is where it is read: `table` in a game of your own, `any` in easy mode too, `device` from what the page already keeps in this browser. `needs` names a switch in components.json: the medal is not in the case until that is live. A `secret` medal shows as a blank until it is earned. The pictures (docs/world/medals/<id>-<metal>.webp) and the print files (docs/models/medals/<id>-<metal>.stl) are made from one height map each by tools/medals/.",
+    "version": "0.1.0",
+    "id": "medals",
+    "metals": [
+      "bronze",
+      "silver",
+      "gold"
+    ],
+    "groups": [
+      {
+        "id": "town",
+        "name": "Town",
+        "ribbon": [
+          "#4C7A61",
+          "#EDE4D1"
+        ]
+      },
+      {
+        "id": "explorer",
+        "name": "Explorer",
+        "ribbon": [
+          "#C4882B",
+          "#1A1714"
+        ]
+      },
+      {
+        "id": "sailor",
+        "name": "Sailor and pilot",
+        "ribbon": [
+          "#3C5A6E",
+          "#EDE4D1"
+        ]
+      },
+      {
+        "id": "scholar",
+        "name": "Scholar",
+        "ribbon": [
+          "#6B4C7D",
+          "#D9CBAF"
+        ]
+      },
+      {
+        "id": "legends",
+        "name": "Legends",
+        "ribbon": [
+          "#A33B26",
+          "#C4882B"
+        ]
+      },
+      {
+        "id": "secret",
+        "name": "Secret",
+        "ribbon": [
+          "#1A1714",
+          "#D9CBAF"
+        ]
+      }
+    ],
+    "vehicles": {
+      "boats": [
+        "reed-duchess",
+        "concordia",
+        "gullwing",
+        "saltreach-pride",
+        "ember-coast-trader",
+        "red-lantern",
+        "carrion-queen",
+        "old-tunny"
+      ],
+      "rails": [
+        "reach-flyer",
+        "steppe-hauler",
+        "old-smoke",
+        "hob-and-nob",
+        "nine-and-the-drum"
+      ],
+      "air": [
+        "pilgrims-patience",
+        "sweep-of-vossgard",
+        "drebbels-folly",
+        "lantern-fish"
+      ],
+      "goat": "ember-goat"
+    },
+    "pop": {
+      "seconds": 8,
+      "most": 3
+    },
+    "print": {
+      "acrossMm": 46,
+      "words": "Print it flat on its back. It needs no supports. Colour it bronze, silver or gold, and thread a ribbon through the loop."
+    },
+    "words": {
+      "title": "Medal case",
+      "button": "Medals",
+      "hint": "Your medals: what you have earned, and what there is to earn",
+      "count": "{n} of {of} earned",
+      "empty": "Nothing yet. Medals come from playing, and stay here from one game to the next.",
+      "earned": "{metal} medal earned",
+      "better": "Now in {metal}",
+      "secretEarned": "A secret medal",
+      "secret": "A secret",
+      "secretHow": "Nobody will say how.",
+      "many": "{n} medals for what you have already done",
+      "manyHow": "They are waiting in your medal case.",
+      "see": "See it",
+      "next": "For {metal}",
+      "top": "There is no higher.",
+      "on": "Earned {date}",
+      "progress": "{n} of {of}",
+      "file": "Print this medal",
+      "back": "All medals",
+      "close": "Close"
+    },
+    "medals": [
+      {
+        "id": "full-table",
+        "group": "town",
+        "name": "The full table",
+        "art": "a tied sheaf of wheat",
+        "how": "Feed everyone in town, {n} nights running",
+        "levels": [
+          10,
+          16,
+          24
+        ],
+        "counts": "game",
+        "measure": "fedRun",
+        "reads": "the town's night log: 'Fed the town' against 'went unfed', kept night by night because the log forgets",
+        "from": "table"
+      },
+      {
+        "id": "master-builder",
+        "group": "town",
+        "name": "Master builder",
+        "art": "a crane over a half-built tower",
+        "how": "Have {n} different kinds of building standing in one game",
+        "levels": [
+          5,
+          8,
+          12
+        ],
+        "counts": "game",
+        "measure": "buildingKinds",
+        "reads": "town.buildings, over what the town was dealt with",
+        "from": "table"
+      },
+      {
+        "id": "great-feast",
+        "group": "town",
+        "name": "A great feast",
+        "art": "a long table with a boar and cups",
+        "how": "Hold a feast the larder can really feed",
+        "one": "silver",
+        "counts": "game",
+        "measure": "feasts",
+        "reads": "the town's night log: 'A feast'",
+        "from": "table"
+      },
+      {
+        "id": "road-maker",
+        "group": "town",
+        "name": "Road maker",
+        "art": "a paved road over hills with a milestone",
+        "how": "Lay {n} stretches of road or rail in one game",
+        "levels": [
+          2,
+          5,
+          9
+        ],
+        "counts": "game",
+        "measure": "waysLaid",
+        "reads": "table.roads and table.rails, by who laid each stretch",
+        "from": "table"
+      },
+      {
+        "id": "good-neighbour",
+        "group": "town",
+        "name": "Good neighbour",
+        "art": "two hands clasped",
+        "how": "Strike {n} fair bargains with other towns in one game",
+        "once": "Strike a fair bargain with another town",
+        "levels": [
+          1,
+          3,
+          6
+        ],
+        "counts": "game",
+        "measure": "bargains",
+        "reads": "table.deals, taken",
+        "from": "table"
+      },
+      {
+        "id": "heart-of-the-maze",
+        "group": "explorer",
+        "name": "Heart of the maze",
+        "art": "the Labyrinth with Ariadne's thread",
+        "how": "Reach the heart of the Labyrinth in {n} differently laid mazes",
+        "once": "Reach the heart of the Labyrinth",
+        "levels": [
+          1,
+          3,
+          5
+        ],
+        "counts": "ever",
+        "measure": "mazeHearts",
+        "reads": "the 3D page's own word when you step into the chamber, with the game's seed",
+        "from": "device"
+      },
+      {
+        "id": "far-walker",
+        "group": "explorer",
+        "name": "Far walker",
+        "art": "a walking staff, boots and a long road",
+        "how": "Reach {n} different real places, yourself or by your trader",
+        "levels": [
+          4,
+          12,
+          25
+        ],
+        "counts": "ever",
+        "measure": "placesReached",
+        "reads": "the travel journal kept on the device",
+        "from": "device"
+      },
+      {
+        "id": "castle-secrets",
+        "group": "explorer",
+        "name": "Secrets of the castle",
+        "art": "a great key and a keep",
+        "how": "Search {n} hiding places in the castle in one game",
+        "levels": [
+          2,
+          5,
+          8
+        ],
+        "counts": "game",
+        "measure": "castleSearched",
+        "reads": "seat.castle.searched",
+        "from": "table"
+      },
+      {
+        "id": "old-earth",
+        "group": "explorer",
+        "name": "Old earth",
+        "art": "a trowel and a painted jar",
+        "how": "Dig up {n} different finds",
+        "levels": [
+          2,
+          7,
+          14
+        ],
+        "counts": "ever",
+        "measure": "digFinds",
+        "reads": "seat.dig.finds",
+        "from": "table"
+      },
+      {
+        "id": "green-fingers",
+        "group": "explorer",
+        "name": "Green fingers",
+        "art": "a sprig in flower",
+        "how": "Find {n} different wild plants",
+        "levels": [
+          4,
+          12,
+          25
+        ],
+        "counts": "ever",
+        "measure": "plantsFound",
+        "reads": "seat.botany.found",
+        "from": "table"
+      },
+      {
+        "id": "far-harbours",
+        "group": "sailor",
+        "name": "Far harbours",
+        "art": "a sailing ship on the waves",
+        "how": "Go ashore at {n} different ports across the sea",
+        "once": "Go ashore at a port across the sea",
+        "levels": [
+          1,
+          3,
+          6
+        ],
+        "counts": "ever",
+        "measure": "portsReached",
+        "reads": "seat.hero.port, looked at after each move (table.ports is shared by all players, so not that)",
+        "from": "table"
+      },
+      {
+        "id": "clean-catch",
+        "group": "sailor",
+        "name": "A clean catch",
+        "art": "a leaping fish and a net",
+        "how": "Bring in {n} clean casts in one outing",
+        "once": "Bring in a clean cast",
+        "levels": [
+          1,
+          2,
+          3
+        ],
+        "counts": "game",
+        "measure": "cleanCasts",
+        "reads": "the marks of the day's casts, looked at after each cast",
+        "from": "any"
+      },
+      {
+        "id": "above-and-below",
+        "group": "sailor",
+        "name": "Above and below",
+        "art": "an airship over a submarine",
+        "how": "Do {n} different airship and submarine jobs",
+        "levels": [
+          2,
+          5,
+          8
+        ],
+        "counts": "ever",
+        "measure": "airAndDeep",
+        "reads": "the jobs easy mode keeps on the device",
+        "from": "device"
+      },
+      {
+        "id": "every-deck",
+        "group": "sailor",
+        "name": "Every deck",
+        "art": "a ship's wheel",
+        "how": "Do a job with {n} different boats",
+        "levels": [
+          2,
+          5,
+          8
+        ],
+        "counts": "ever",
+        "measure": "boatsMastered",
+        "reads": "the jobs easy mode keeps on the device",
+        "from": "device"
+      },
+      {
+        "id": "on-the-rails",
+        "group": "sailor",
+        "name": "On the rails",
+        "art": "a steam engine head on",
+        "how": "Do a job with {n} different trains and sleds",
+        "once": "Do a job with a train or a sled",
+        "levels": [
+          1,
+          3,
+          5
+        ],
+        "counts": "ever",
+        "measure": "railsMastered",
+        "reads": "the jobs easy mode keeps on the device",
+        "from": "device"
+      },
+      {
+        "id": "stargazer",
+        "group": "scholar",
+        "name": "Stargazer",
+        "art": "a telescope under a ring of stars",
+        "how": "Find {n} of the sky's 40 sights through the telescope",
+        "levels": [
+          5,
+          15,
+          30
+        ],
+        "counts": "ever",
+        "measure": "skyFound",
+        "reads": "the observing log kept on the device",
+        "from": "device"
+      },
+      {
+        "id": "last-page",
+        "group": "scholar",
+        "name": "To the last page",
+        "art": "an open book and a lamp",
+        "how": "Read a book from the castle library to its last page",
+        "one": "bronze",
+        "counts": "ever",
+        "measure": "booksRead",
+        "reads": "seat.castle.read: a book closed after its last page is the read move, once a game",
+        "note": "One level while there is one book. Gains silver and gold as the shelf fills.",
+        "from": "table"
+      },
+      {
+        "id": "promise-keeper",
+        "group": "legends",
+        "name": "Promise keeper",
+        "art": "a sealed scroll and a sword",
+        "how": "Finish {n} different quests",
+        "once": "Finish a quest",
+        "levels": [
+          1,
+          4,
+          9
+        ],
+        "counts": "ever",
+        "measure": "questsDone",
+        "reads": "seat.quests.done",
+        "from": "table"
+      },
+      {
+        "id": "monster-slayer",
+        "group": "legends",
+        "name": "Monster slayer",
+        "art": "a wyvern under a spear",
+        "how": "Best {n} different kinds of monster",
+        "once": "Best a monster",
+        "levels": [
+          1,
+          4,
+          8
+        ],
+        "counts": "ever",
+        "measure": "monstersSlain",
+        "reads": "the town's log: 'slays the'",
+        "from": "table"
+      },
+      {
+        "id": "grown-hero",
+        "group": "legends",
+        "name": "Tales by the fire",
+        "art": "a crested helmet",
+        "how": "Raise a hero to level {n} in one game",
+        "levels": [
+          2,
+          5,
+          9
+        ],
+        "counts": "game",
+        "measure": "heroLevel",
+        "reads": "seat.hero.level, over what the hero was dealt with",
+        "from": "table"
+      },
+      {
+        "id": "bull-in-the-dark",
+        "group": "legends",
+        "name": "The bull in the dark",
+        "art": "the Minotaur's head",
+        "how": "Beat the Minotaur in his own maze",
+        "one": "gold",
+        "counts": "ever",
+        "measure": "minotaur",
+        "reads": "table.minotaurSlain, by whose hero",
+        "note": "Can only be earned once the Minotaur is switched on in the maze.",
+        "needs": "world.labyrinth.minotaur",
+        "from": "table"
+      },
+      {
+        "id": "nobody",
+        "group": "secret",
+        "secret": true,
+        "name": "My name is Nobody",
+        "art": "a ram with a man beneath it",
+        "how": "Get past the Cyclops with the trick from the book",
+        "one": "gold",
+        "counts": "ever",
+        "measure": "cyclopsTrick",
+        "reads": "the town's log: the line for going the book's way past the Cyclops",
+        "from": "table"
+      },
+      {
+        "id": "sleeping-goat",
+        "group": "secret",
+        "secret": true,
+        "name": "The goat slept on",
+        "art": "a goat asleep on a coil of rope",
+        "how": "Do the job 'Don't wake the goat'",
+        "one": "silver",
+        "counts": "ever",
+        "measure": "goatAsleep",
+        "reads": "the jobs easy mode keeps on the device",
+        "from": "device"
+      },
+      {
+        "id": "beacon",
+        "group": "secret",
+        "secret": true,
+        "name": "A light in the dark",
+        "art": "a beacon burning on a tower",
+        "how": "Light the castle beacon after dark",
+        "one": "bronze",
+        "counts": "ever",
+        "measure": "beaconLit",
+        "reads": "seat.castle.beacon",
+        "from": "table"
+      }
+    ]
   },
   "pet": {
     "$comment": "A dog of your own (P-124, PROPOSED; switched off: components.json world.pet live false, ?dog=on starts or carries on a game with it). Each player may take one pup, free, from their home town: a name and a coat, a bark when a monster is met on foot, and one more on a catch made at home. `coats`: the sculpted body each wears (components.json animalModel.heroes.models). `warns.adds` goes on the running pace for that meeting (Law 12.1.5.1), `catch.adds` on the blue dice of a catch made alive (husbandry.json catch), never on top of the town's own dog. `name.max` is the longest name in letters. `heel` is how the dog keeps by you in the 3D world, in metres and seconds: looks only. docs/js/pet.js plays all of it.",
@@ -70532,6 +74235,34 @@ window.GAME_DATA = {
               "n": 2
             },
             "done": "All the oars came in together."
+          }
+        ]
+      },
+      {
+        "id": "gullwing",
+        "group": "Boats",
+        "picture": "easy/gullwing.jpg",
+        "jobs": [
+          {
+            "id": "gullwing-letters",
+            "way": "out",
+            "name": "Letters by sail",
+            "ask": "Carry the letters to Pompeii in the quickest little ship on the bay.",
+            "goal": {
+              "kind": "arrive"
+            },
+            "done": "Every letter came dry, and one of them was a birthday card."
+          },
+          {
+            "id": "gullwing-duck",
+            "way": "home",
+            "name": "Mind your head",
+            "ask": "Duck when the big sail swings over, and land her gently: two stars or more.",
+            "goal": {
+              "kind": "stars",
+              "n": 2
+            },
+            "done": "Not one bump on the head."
           }
         ]
       },

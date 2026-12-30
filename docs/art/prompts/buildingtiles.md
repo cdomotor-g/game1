@@ -2351,6 +2351,88 @@ the business of it fall to the right anyway - this is asking you to keep
 them there.
 ```
 
+## tile-university — three cells, square
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **1095 px on the long side** (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2191 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-university.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A stone school round a small court, seen from high enough to look over its
+front into the court. In the middle of the front a square clock tower with
+a pointed slate spire, a round clock face, a red plank double door under a
+pointed arch, and a brass weathervane. A gabled wing on each side of the
+court, a tall great hall with a steep slate roof closing it at the back,
+stone buttresses, tall windows. Old: moss at the foot, dark rain streaks
+under the ledges. Wash: ochre on the stone, slate blue on the roofs, muted
+red on the door, warm brass on the vane, flat.
+
+FRAMING. Square plate, ground to all four edges. The tower just right of centre
+and the clear subject, the wings either side, the great hall behind. Short
+grass and a flagged path round it; the lower left is ground the band may
+cover. No people.
+
+WINDOW. This plate is cut down to a tile, and the tile keeps only the
+middle 99% of its width - between 1% and 99% across. Outside that band
+nothing can be relied on, whatever else this brief says. (Worked out from
+this tile's own triad footprint, 3 cells, on the 1792 x 1792 page it is
+drawn at. It is not a rule of thumb.) The cut piece reads square - no long
+axis to compose along; where the composition above says otherwise, this
+wins.
+
+LABEL BAND. A solid band carrying this tile's name is printed along the
+lower-left edge of the piece, running parallel to it and about 13% of the
+piece's height deep at its deepest. It is in the same corner on every tile
+in this set. Whatever is drawn under it is covered, so KEEP THE IMPORTANT
+DETAIL OUT OF THAT CORNER - not empty, which on a drawing this small looks
+like a mistake, but ground, water, wall, grass, spoil: something the piece
+can afford to lose. Never the door, the working end, the one thing the tile
+is of. The subject is drawn from above and to the left, so the lit face and
+the business of it fall to the right anyway - this is asking you to keep
+them there.
+```
+
+## tile-library — three cells, square
+
+> ✅ **WAITING — THIS ONE IS YOURS.** Page: square. At least **1095 px on the long side** (a 92.8 mm tile at 300 dpi - the kelder-vale six-sheet hex, the largest any map declares); 2191 px if the generator offers it. A plate under that floor is refused at the shipping step, and pixels never drawn cannot be added later. Deliver the finished page as `docs/art/renders/tile-library.png` — see `docs/art/AGENTS.md` for how.
+
+```text
+[PREAMBLE]
+
+A round-looking stone library of eight sides under a ribbed green copper
+dome, with a small glass lantern on top and an open book in brass on its
+tip. Tall arched windows round the drum. Two low gabled wings, one to each
+side, a third behind with a stone chimney, and at the front a little gabled
+porch with a red plank door and a clipped bush in a tub on each side. In
+use for fifty years: the copper gone green, a little moss at the foot.
+Wash: ochre on the stone, verdigris on the dome, slate blue on the small
+roofs, muted red on the door, brass on the book, flat.
+
+FRAMING. Square plate, ground to all four edges. The dome across the middle and
+the clear subject, the porch front right of centre, the wings running out
+to left and right. Short grass and a flagged path round it; the lower left
+is ground the band may cover. No people.
+
+WINDOW. This plate is cut down to a tile, and the tile keeps only the
+middle 99% of its width - between 1% and 99% across. Outside that band
+nothing can be relied on, whatever else this brief says. (Worked out from
+this tile's own triad footprint, 3 cells, on the 1792 x 1792 page it is
+drawn at. It is not a rule of thumb.) The cut piece reads square - no long
+axis to compose along; where the composition above says otherwise, this
+wins.
+
+LABEL BAND. A solid band carrying this tile's name is printed along the
+lower-left edge of the piece, running parallel to it and about 13% of the
+piece's height deep at its deepest. It is in the same corner on every tile
+in this set. Whatever is drawn under it is covered, so KEEP THE IMPORTANT
+DETAIL OUT OF THAT CORNER - not empty, which on a drawing this small looks
+like a mistake, but ground, water, wall, grass, spoil: something the piece
+can afford to lose. Never the door, the working end, the one thing the tile
+is of. The subject is drawn from above and to the left, so the lit face and
+the business of it fall to the right anyway - this is asking you to keep
+them there.
+```
+
 ## tile-town-hall — two cells, 3:2 landscape
 
 > ⛔ **ALREADY DRAWN — DO NOT DRAW THIS.** `docs/art/renders/tile-town-hall.png` is in the repository and accepted. Redrawing it wastes the run; take one marked WAITING instead.

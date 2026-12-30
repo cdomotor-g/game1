@@ -168,7 +168,7 @@ him in the running game.
 `docs/world/models/animals/minotaur.glb`. He belongs to no campaign, because the Labyrinth has none yet, and he is `unique`, so by Law 11.2.5 no
 ordinary roll on the road deals him: a hero meets him only when a quest, a campaign card or an event card names him.
 
-## The Ash Drake: no legs, all spine (staged, not in the game)
+## The Ash Drake: no legs, all spine (in the game)
 
 Sheet and spec: `docs/art/sheets/monster-ash-drake.md`. `build_ash_drake.py` grows him with `sculpt.py`, lays his slabs along his own cracks so
 the skin bends where the stone would, paints him and writes the file; `ash_drake_moves.py` holds his 18 bones and his five moves (`Idle`,
@@ -187,15 +187,13 @@ Known and small: from dead ahead his eyes show only as slivers, and his tail lie
 His glow stays lit when he dies, because bones cannot dim a glow: the game has to.
 
 **His smoke** is the game's own: `docs/js/monsterform.js` draws it and the recipe is `nostrilSmoke` in `data/components.json monsterFigure.extras`,
-which no other monster uses. Two thin threads, one dark and one pale so that one of them shows on any ground, wind together, lean back over him and
+which only he uses. Two thin threads, one dark and one pale so that one of them shows on any ground, wind together, lean back over him and
 follow his head. `smoke_ash_drake.mjs` runs that same code on the staged body, in memory only, and `preview_ash_drake.py` (`smoke-stills`, `smoke-film`)
 lays its puffs on the Blender pictures, so the previews show the game's smoke in place but not a view of the running game. From above and in front it is faint.
 
-**He is switched off**: `ash-drake` (MON-02) has no `figure` in `data/monsters.json`, so he still stands as his card. To put him in, once the designer says so,
-copy `staged/ash-drake.glb` to `docs/world/models/animals/` and follow the steps below with
-`"bodyShare": 1, "clips": { "walk": "Slither", "run": "Slither", "graze": "Idle", "attack": "Attack", "hit": "Hit" }`, and give him the figure
-`{ "hero": "ash-drake", "form": { "plan": "canid", "length": 2.921, "height": 0.5, "coat": "#5A5650", "belly": "#3A3532" }, "extras": ["nostrilSmoke"] }`:
-that length stands him at the file's own size.
+**He is in the game** as `ash-drake` (MON-02), sized by a `form.length` of 2.921, which stands him at the file's own size. After a rebuild, look at the
+pictures, then copy `staged/ash-drake.glb` over `docs/world/models/animals/ash-drake.glb`. To take him out, drop his `figure` from `data/monsters.json`
+and run `node tools/build-data.mjs`: he stands as his card again. Seen in Blender only, not in the running game.
 
 ## Wire it in (only after the designer approves the previews)
 

@@ -29,6 +29,7 @@
  *
  *   TownLife.person(THREE, opts)         one person as a model, facing +z
  *   TownLife.animate(group, state, dt)   walk, work, slump, carry
+ *   TownLife.extras()                    the mixed people of a crowd, or null while they are switched off
  *   TownLife.crew(THREE, parent, opts)   a town's workers: .sync(), .did(), .update()
  *   TownLife.piles(THREE, town, at)      a town's stock as piles
  *   TownLife.field(THREE, crop)          a sown crop as a bed of plants
@@ -144,7 +145,8 @@
     if (!BF) return personBoxes(THREE, opts);
     const pm = PM(), P = pm.plan, o = opts || {};
     const ppl = D().byId.people.get(o.people) || D().peoples[0];
-    const f = ppl.form || { height: 1.7, build: 'middling', skin: '#C9A27E', hair: '#4A3526' };
+    let f = ppl.form || { height: 1.7, build: 'middling', skin: '#C9A27E', hair: '#4A3526' };
+    if (o.dress && o.dress.form) f = Object.assign({}, f, o.dress.form); /* one person's own skin, hair, beard */
     const H = f.height, b = pm.builds[f.build] || 1;
     const C = pm.clothes, own = paint(`peoples.${ppl.id}`);
     const leader = o.role === 'leader';
@@ -165,9 +167,10 @@
       const hip = new THREE.Group(); hip.position.set(sx * hipW * 0.24, legH, 0);
       const knee = V(0, -legH * 0.5, r * 0.15), ankle = V(0, -legH + footH, 0), shin = V(0, -legH * 0.72, r * 0.05);
       hip.add(limbOf(V(0, 0, 0), knee, r * 1.7, r * 1.2, trousers, 'cloth'));
-      hip.add(limbOf(knee, shin, r * 1.2, r * 1.15, trousers, 'cloth'));
-      hip.add(limbOf(shin, ankle, r * (f.barefoot ? 0.95 : 1.2), r * (f.barefoot ? 0.75 : 1.05), boots, bootSurf));
-      const ft = part(r * 2.1, footH * 1.4, footL * 1.05, boots, bootSurf); ft.position.set(0, -legH + footH * 0.6, footL * 0.25); hip.add(ft);
+      const low = [limbOf(knee, shin, r * 1.2, r * 1.15, trousers, 'cloth')];
+      low.push(limbOf(shin, ankle, r * (f.barefoot ? 0.95 : 1.2), r * (f.barefoot ? 0.75 : 1.05), boots, bootSurf));
+      const ft = part(r * 2.1, footH * 1.4, footL * 1.05, boots, bootSurf); ft.position.set(0, -legH + footH * 0.6, footL * 0.25); low.push(ft);
+      for (const q of low) { q.userData.low = true; hip.add(q); } hip.userData.joint = knee; /* what is below the knee, for whoever sits it down (docs/js/crowd.js) */
       g.add(hip); legs.push(hip);
     }
     const hips = part(hipW * 1.1, hipH * 2.6, dep * 1.02, trousers, 'cloth'); hips.position.y = legH + hipH * 0.2; g.add(hips);
@@ -191,10 +194,10 @@
       const armL = P.arm * H, handH = P.hand * H, elbow = V(0, -armL * 0.46, -r * 0.1), wrist = V(0, -armL + handH, r * 0.15);
       const cap = part(r * 2.6, r * 2.0, r * 2.3, tunic, 'cloth'); cap.position.set(-sx * r * 0.3, r * 0.15, 0); sh.add(cap);
       sh.add(limbOf(V(0, 0, 0), elbow, r * 1.05, r * 0.85, tunic, 'cloth'));
-      sh.add(limbOf(elbow, wrist, r * 0.85, r * 0.66, tunic, 'cloth'));
+      const fore = limbOf(elbow, wrist, r * 0.85, r * 0.66, tunic, 'cloth'); sh.add(fore);
       const hand = part(limb * 0.8, handH * 1.25, limb * 0.9, f.skin, 'skin'); hand.position.set(0, -armL + handH / 2, r * 0.18); sh.add(hand);
       const grip = new THREE.Group(); grip.position.y = -armL + handH * 0.4; sh.add(grip);
-      sh.userData.grip = grip;
+      sh.userData.grip = grip; sh.userData.joint = elbow; for (const q of [fore, hand, grip]) q.userData.low = true;
       torso.add(sh); arms.push(sh);
     }
     /* the head on its neck */
@@ -237,6 +240,11 @@
     const H = PM().heroes;
     return (H && H.look) || null;
   }
+  /** The extras (components.json personModel.heroes.extras): ordinary people mixed for a crowd. Null while they are switched off (`live`, or ?extras=on / off). */
+  function extras() {
+    const X = heroLook() && PM().heroes.extras, q = global.location && global.location.search ? new URLSearchParams(global.location.search).get('extras') : null;
+    return X && q !== 'off' && (X.live || q === 'on') ? X : null;
+  }
   function loadPerson(THREE, id, base, cb) {
     let slot = heroSlots.get(id);
     if (!slot) {
@@ -249,7 +257,8 @@
         for (const [n, up] of kit) up.remove(n);
         const sz = new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3());
         for (const [n, up] of kit) up.add(n);
-        gltf.scene.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; if (o.material && o.material.map) o.material.map.anisotropy = 4; } });
+        global.BodyForm.sculpted(THREE, gltf.scene);
+        gltf.scene.traverse((o) => { if (o.isMesh && o.material && o.material.map) o.material.map.anisotropy = 4; });
         Object.assign(slot, { root: gltf.scene, clips: gltf.animations, size: sz, ready: true });
         const w = slot.wait; slot.wait = []; for (const f of w) f();
       }, undefined, () => { slot.failed = true; slot.wait = []; });
@@ -526,7 +535,7 @@
   function wearHero(THREE, g, o, ppl, f, leader) {
     const Hd = PM().heroes, look = heroLook();
     if (!Hd || !look || !THREE.GLTFLoader || !THREE.SkeletonUtils) return;
-    const list = (leader ? Hd.leader : Hd.worker) || [];
+    const X = leader ? null : extras(), list = (X && X.people.includes(ppl.id) ? X.streets : leader ? Hd.leader : Hd.worker) || [];
     let id = list.length ? list[Math.abs(Math.floor(o.seed || 0)) % list.length] : null;
     if (o.dress && o.dress.model && Hd.models[o.dress.model]) id = o.dress.model;
     if (id && f.beard && Hd.bearded && Hd.bearded[id]) id = Hd.bearded[id];
@@ -540,7 +549,7 @@
       const own = Hd.models[id].heightM;
       if (own) { p.legH *= own / p.H; p.H = own; f = Object.assign({}, f, { height: own }); }
       const scale = (f.height * Hd.height.of) / slot.size.y, bw = Math.sqrt(b);
-      const root = THREE.SkeletonUtils.clone(slot.root);
+      const root = global.BodyForm.oneSkeleton(THREE.SkeletonUtils.clone(slot.root));
       root.scale.set(scale * bw, scale, scale * bw);
       root.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.userData.person = true; m.material = dyed(THREE, tinted(THREE, m.material, f, Hd), o.dress && o.dress.cloak, Hd); } });
       for (const c of [...g.children]) g.remove(c);
@@ -1030,7 +1039,7 @@
    * walking through it.
    *
    *   opts: { H(x, z), mine: seat index whose moves make a sound }
-   *   .sync(seat, town, place)  the town as the table has it now; place: { hall, spotOf(action), pileOf(id), stand(spot, k) }
+   *   .sync(seat, town, place)  the town as the table has it now; place: { hall, middle, clear(from, to), spotOf(action), pileOf(id), stand(spot, k) }
    *   .did(seat, action)        the move the next sync's hours were spent on
    *   .update(dt)
    *   .hide(seat), .clear()
@@ -1104,6 +1113,7 @@
           hold(THREE, w.g, null);
           hoursTag(w);
         }
+        young(s, seat, town, place, n);
       }
       s.mood = moodOf(town);
       /* hours spent since the last look: which workers' dice they came off, and where they go to do it */
@@ -1145,12 +1155,43 @@
         }
       }
       s.spent = spent; s.snap = stockOf(town);
-      for (const w of s.workers) w.g.visible = true;
+      for (const w of [...s.workers, ...s.young]) w.g.visible = true;
+    }
+
+    /** Without the ring that marks a worker. */
+    const bare = (root) => { for (const c of [...root.parent.children]) if (c.isMesh && c !== root) root.parent.remove(c); };
+    /** The town's children, when the extras are on: nobody's workers, playing near the hall. */
+    function young(s, seat, town, place, workers) {
+      const X = extras(), n = X && X.people.includes(town.peopleId) ? Math.min(X.young.most, Math.floor(workers / X.young.perWorkers)) : 0; s.young = s.young || [];
+      const homes = n ? near(place, n) : [];   // a child with nowhere clear to play stays in
+      while (s.young.length > homes.length) group.remove(s.young.pop().g);
+      homes.forEach((at, k) => {
+        const y = s.young[k]; if (y) { y.clear = place.clear; if (!place.clear(y.g.position, y.g.position) || !place.clear(y.idle, y.idle)) { y.g.position.set(at.x, H(at.x, at.z), at.z); y.idle = y.to = at; } return; }
+        const g = person(THREE, { people: town.peopleId, role: 'worker', seed: seat * 31 + k, dress: { model: X.children[(seat * 2 + k) % X.children.length] }, onHero: bare });
+        g.position.set(at.x, H(at.x, at.z), at.z); group.add(g); s.young.push({ g, clear: place.clear, idle: at, to: at, wait: k * 2 });
+      });
+    }
+    /** Up to n places to play, a few steps apart, as near the hall as they are clear of every building. */
+    function near(place, n) {
+      const h = place.hall, m = place.middle || h, a0 = Math.atan2(m.z - h.z, m.x - h.x), L = [];
+      for (let r = 4; r < 40 && L.length < n; r += 1.5) for (let q = 0; q < 24 && L.length < n; q++) {
+        const a = a0 + (q % 2 ? -1 : 1) * Math.ceil(q / 2) * (Math.PI / 12), at = { x: h.x + Math.cos(a) * r, z: h.z + Math.sin(a) * r };
+        if (place.clear(at, at) && !L.some((o) => Math.hypot(o.x - at.x, o.z - at.z) < 1.8)) L.push(at);
+      }
+      return L;
+    }
+    /** One frame of a child: a run or a walk to somewhere near, then a stop to look about; close to home when the town is hungry or in unrest. */
+    function play(y, s, dt, look) {
+      const G = PM().gait, X = extras(), p = y.g.position, dx = y.to.x - p.x, dz = y.to.z - p.z, d = Math.hypot(dx, dz), ok = s.mood === 'ok'; let st = { walking: false, motion: null, mood: ok ? 'ok' : 'slump' };
+      if (d > 0.1) { const v = y.run ? Math.max(G.walkSpeed * 1.15, PM().heroes.runAboveMps * 1.05) : G.walkSpeed * 0.5, k = Math.min(1, (v * dt) / d); p.x += dx * k; p.z += dz * k; y.g.rotation.y = Math.atan2(dx, dz); st = { walking: true, speed: v, mood: 'ok' }; }
+      else if ((y.wait -= dt) <= 0 && ok && X) { const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * X.young.wanderM; const to = { x: y.idle.x + Math.cos(a) * r, z: y.idle.z + Math.sin(a) * r }; if (y.clear(p, to)) { y.to = to; y.run = Math.random() < X.young.runAt; y.wait = 1.5 + Math.random() * 5; } }
+      else if (look && ok) y.g.rotation.y = Math.atan2(look.x - p.x, look.z - p.z);
+      animate(y.g, st, dt); p.y = H(p.x, p.z) + (y.g.userData.bob || 0);
     }
 
     function did(seat, action) { const s = seats.get(seat); if (s) s.pending = action; }
-    function hide(seat) { const s = seats.get(seat); if (s) for (const w of s.workers) w.g.visible = false; }
-    function clear() { for (const s of seats.values()) for (const w of s.workers) group.remove(w.g); seats.clear(); }
+    function hide(seat) { const s = seats.get(seat); if (s) for (const w of [...s.workers, ...(s.young || [])]) w.g.visible = false; }
+    function clear() { for (const s of seats.values()) for (const w of [...s.workers, ...(s.young || [])]) group.remove(w.g); seats.clear(); }
 
     function update(dt, look) {
       const G = PM().gait;
@@ -1194,6 +1235,7 @@
           animate(w.g, st, dt);
           p.y = H(p.x, p.z) + (w.g.userData.bob || 0);
         }
+        for (const y of s.young || []) if (y.g.visible) play(y, s, dt, look);
       }
       stepPops(pops, dt);
     }
@@ -1597,5 +1639,5 @@
     return out;
   }
 
-  global.TownLife = { person, animate, hold, crew, piles, pileShape, field, scaffold, pop, tray, allocate, motionOf, paint, dyed, diceMode, setDiceMode, lessMotion, dieGeometry, landing, sound, paths };
+  global.TownLife = { person, extras, animate, hold, crew, piles, pileShape, field, scaffold, pop, tray, allocate, motionOf, paint, dyed, diceMode, setDiceMode, lessMotion, dieGeometry, landing, sound, paths };
 })(typeof window !== 'undefined' ? window : globalThis);

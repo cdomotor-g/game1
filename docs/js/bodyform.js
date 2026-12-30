@@ -23,6 +23,8 @@
  *   BodyForm.limb(THREE, a, b, r1, r2, hex, surf, ends)  a tapered limb from a to b, rounded at its ends
  *   BodyForm.tube(THREE, points, r1, r2, hex, surf)      a tapering tube along a curve (horn, antler, tail)
  *   BodyForm.cape(THREE, profile, hex, surf, ragged)     a half-round of cloth hung from the shoulders
+ *   BodyForm.sculpted(THREE, scene)          a sculpted body's file, just loaded: a ball round each skin, so one out of sight is not drawn
+ *   BodyForm.oneSkeleton(root)               a sculpted body, just cloned: its skins share one skeleton
  * Every mesh it makes casts a shadow.
  */
 (function (global) {
@@ -155,5 +157,36 @@
     return m;
   }
 
-  global.BodyForm = { setLevel, mat, blob, limb, tube, cape, level: () => level.name };
+  /**
+   * A sculpted body's file, just loaded. A skin moves with its bones, so the renderer cannot tell by itself where it is; left
+   * uncut, every animal and person in the place was drawn in every frame, in view or not. Each skin gets a ball round the
+   * WHOLE body, twice as wide as the body is, so a stride, a swing or a fall never leaves it and nothing vanishes at the edge
+   * of the screen. What a hand carries is no skin and keeps its own bounds.
+   */
+  function sculpted(THREE, scene) {
+    scene.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(scene), mid = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length();
+    scene.traverse((o) => {
+      if (!o.isSkinnedMesh) return;
+      o.geometry.boundingSphere = new THREE.Sphere(mid.clone().applyMatrix4(o.matrixWorld.clone().invert()), r / o.matrixWorld.getMaxScaleOnAxis());
+      o.frustumCulled = true;
+    });
+  }
+
+  /**
+   * A sculpted body, just cloned. The clone gives each of its skins (body, hood, boots, eyes) a skeleton of its own over the same
+   * bones, and each was worked out and sent to the graphics card in every frame. Skins with the same bones at the same rest share
+   * the first one's.
+   */
+  function oneSkeleton(root) {
+    const kept = [];
+    root.traverse((o) => {
+      if (!o.isSkinnedMesh) return;
+      const k = o.skeleton, same = kept.find((q) => q.bones.length === k.bones.length && q.bones.every((b, i) => b === k.bones[i] && q.boneInverses[i].equals(k.boneInverses[i])));
+      if (same) o.skeleton = same; else kept.push(k);
+    });
+    return root;
+  }
+
+  global.BodyForm = { setLevel, mat, blob, limb, tube, cape, sculpted, oneSkeleton, level: () => level.name };
 })(typeof window !== 'undefined' ? window : globalThis);

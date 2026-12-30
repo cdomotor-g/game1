@@ -61,7 +61,7 @@ for (let k = 0; k < 2; k++) for (const v of S.vehicles) for (const way of v.jobs
 }
 check('every vehicle goes out and home, and again', !bad.length, bad.join('; '));
 check('and none of it costs anything or turns a night', JSON.stringify([town().coin, town().stock, t.round, t.phase]) === before);
-check('a vehicle that is not one of these stays where it is', !T.act(t, 0, { kind: 'easy', do: 'take', vehicle: 'gullwing', way: 'out' }).ok && !T.act(t, 0, { kind: 'easy', do: 'take', vehicle: 'old-tunny', way: 'out' }).ok);
+check('a vehicle that is not one of these stays where it is', !T.act(t, 0, { kind: 'easy', do: 'take', vehicle: 'lupa', way: 'out' }).ok && !T.act(t, 0, { kind: 'easy', do: 'take', vehicle: 'old-tunny', way: 'out' }).ok);
 
 /* ------------------------------------------------------------ the jobs */
 const best = { arrived: true, stars: 3, dived: true, marks: ['clean', 'clean', 'clean'] }, worst = { arrived: false, stars: 3, dived: true, marks: ['lost', 'lost', 'lost'] };

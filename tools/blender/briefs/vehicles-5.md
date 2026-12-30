@@ -26,6 +26,8 @@ python tools/blender/black-sail-ship/print_black_sail_ship.py
 python tools/blender/black-sail-ship/contact.py                      # the drawing above, the model below
 ```
 
-## Stop here
+## In the game
 
-The staged file stays in `tools/blender/black-sail-ship/staged/`, never in `docs/world/models/`: a file nothing names there fails `build-animals --check`.
+The designer put her live on 29 Dec 2026, moored to look at. After a rebuild, copy the staged file over `docs/world/models/vehicles/black-sail-ship.glb`. Sailing her is a job of its own: she has no card, and her oars and `steer` wait for it.
+
+`lid` is an unseen sheet under the rail (`vehicleModel.heroes`, `lid`) that keeps the sea out of the picture inside her. Hide it in any render.

@@ -2,7 +2,7 @@
 
 Every building in the game as a solid. The model is used in two places:
 
-- **On screen.** The 3D world (`docs/world/`) stands each building up as this model, painted in the house washes and outlined in soot. A building may instead wear a more realistic sculpted model on screen (a free CC0 model, painted with the game's own surfaces), the way the animals do; it keeps this model's tile, size and door. What prints is the building's **Blender model made printable** (below) once it has been converted; until then, this built model.
+- **On screen.** The 3D world (`docs/world/`) stands each building up as this model, painted in the house washes and outlined in soot. A building may instead wear a more realistic sculpted model on screen (a free CC0 model, painted with the game's own surfaces), the way the animals do; it keeps this model's tile, size and door. What prints is the building's **Blender model made printable** (below); a building with no Blender model prints as this built model.
 - **On the table.** A 3D printer prints the `.stl` in `buildings/` to stand on the building's own tile. The base is the tile's own hexes, so the model sits exactly on the tile.
 
 **To download the files, open `index.html`** (on the site: `models/index.html`, also in the explorer's page list): one tap per building. `proof.html` shows them all drawn on one page.
@@ -34,7 +34,7 @@ blender --background --python tools/blender/print_solid.py -- <id> --report docs
 - **Approved** by the designer from the sheet, the new STL is moved over today's `docs/models/buildings/<id>.stl`. `node tools/build-models.mjs` **keeps** it: an STL whose header carries the `print_solid.py` mark is never overwritten, `--check` never calls it stale, and `buildings/index.js` reports its own height and triangles. The built model still stands for the interior and the fallback on screen, and `build-models` still checks it.
 - **Not converted yet** means `build-models` still writes the STL it builds from the parts, exactly as before.
 
-The print and the screen are no longer kept apart for a Blender building: its screen model and its print come from the same Blender model. The other 44 Blender buildings, in the order to convert them: `stl-batches.md`.
+The print and the screen are no longer kept apart for a Blender building: its screen model and its print come from the same Blender model. All 45 of the first Blender buildings are converted (29 Dec 2026), and nobody has printed one yet; how each batch went: `stl-batches.md`.
 
 ## The railway pieces
 
@@ -91,10 +91,10 @@ The printed model has no texture: a player paints it, or does not.
 
 ## The University and the Library
 
-`college/` holds both prints, each on its three-hex tile (32 by 32 mm; 20 and 22 mm tall). They stand apart from `buildings/` because the two are built but switched off for players. `tools/blender/college_print.py` draws them in plain shapes: weathervanes, glazing bars and louvres are left out, clock hands become a pin, and the open book on the dome is thickened. Nobody has printed them yet.
+Both prints are in `buildings/` with the others, each on its three-hex tile (32 by 32 mm; 20 and 22 mm tall). `tools/blender/print_plain.py` draws them in plain shapes: weathervanes, glazing bars and louvres are left out, clock hands become a pin, and the open book on the dome is thickened. Nobody has printed them yet.
 
-![The University's print](college/university-sheet.jpg)
-![The Library's print](college/library-sheet.jpg)
+![The University's print](buildings/blender/university-sheet.jpg)
+![The Library's print](buildings/blender/library-sheet.jpg)
 
 ## The middle castle
 
@@ -112,3 +112,13 @@ The printed model has no texture: a player paints it, or does not.
 - **Left off the gate**: the bronze door leaves (the doorway is a recess with a line down it) and what is thinner than 0.6 mm.
 
 They are made by `tools/blender/labyrinth_print.py`. For bigger rooms, scale every piece by the same amount in the printer's own program. Nobody has printed them yet, and nobody has laid the chamber on a table to see how often it finds no room.
+
+## The medals
+
+`medals/` holds a print for each of the 24 medals (P-126) in each metal it comes in, 60 in all: the metal is told by the border, beads for bronze, rope for silver, a wreath for gold. Each is 46 mm across, 53 mm with its loop, and under 6 mm thick.
+
+- **Print it flat on its back.** Its sides are upright and nothing hangs over, so it needs no supports. Thin layers (0.12 mm) show the picture best.
+- **Colour it** by the plastic you print it in, and thread a ribbon through the loop, which has a hole 4.6 mm across.
+- What stands highest is pressed down a little from the picture in the game, and the finest lines are made wider, so that a printer can lay them and a pocket cannot snap them.
+
+They are made by `tools/medals/prints.py`, which needs Python with numpy and Pillow and the two small C files beside it. `tools/check-medals.mjs` proves every one is a closed solid. Nobody has printed one yet.

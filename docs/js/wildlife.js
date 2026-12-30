@@ -223,7 +223,7 @@
       heroes.set(id, slot);
       new THREE.GLTFLoader().load(base + id + '.glb', (gltf) => {
         const sz = new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3());
-        gltf.scene.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
+        global.BodyForm.sculpted(THREE, gltf.scene);
         Object.assign(slot, { root: gltf.scene, clips: gltf.animations, size: sz, ready: true });
         const w = slot.wait; slot.wait = []; for (const f of w) f();
       }, undefined, () => { slot.failed = true; slot.wait = []; });
@@ -303,7 +303,7 @@
     const f = kind.form, P = kit.plans[f.plan], s = young ? kit.youngScale : 1;
     /* sized off the form's length (less a long tail, bodyShare), or off its height for a file whose build is stockier than the plan's (`fit: height`) */
     const scale = m.fit === 'height' ? (f.height * s) / slot.size.y : (f.length * s * H.lengthFactor) / (slot.size.z * (m.bodyShare || 1));
-    const root = THREE.SkeletonUtils.clone(slot.root);
+    const root = global.BodyForm.oneSkeleton(THREE.SkeletonUtils.clone(slot.root));
     root.scale.setScalar(scale);
     dressHero(THREE, root, id, m, H, f, look, scale);
     const g = new THREE.Group(); g.add(root);

@@ -470,6 +470,24 @@
       if (keep.length < idx.length) o.geometry.setIndex(keep);
     });
   }
+  /**
+   * Windows and lamps lit from inside after dark (a hero's `lit`, data/components.json): the cells of the model's atlas strip that are glass
+   * or lamp, each in a colour of its own, laid as an emissive map over the one material. `row` and `x0`, `cell` are in atlas pixels of `size`.
+   */
+  const lits = [];
+  function litOf(root, L) {
+    const c = document.createElement('canvas'), k = 256 / L.size; c.width = c.height = 256;
+    const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256);
+    for (const [n, colour] of Object.entries(L.cells)) { x.fillStyle = colour; x.fillRect((L.x0 + n * L.cell) * k, L.row[0] * k, L.cell * k, (L.row[1] - L.row[0]) * k); }
+    const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    const done = new Set();
+    root.traverse((o) => {
+      const m = o.isMesh && o.material;
+      if (!m || !m.map || done.has(m)) return;
+      done.add(m); tex.encoding = m.map.encoding; if (m.map.colorSpace !== undefined) tex.colorSpace = m.map.colorSpace;
+      m.emissiveMap = tex; m.emissive.set('#ffffff'); m.emissiveIntensity = 0; m.needsUpdate = true; lits.push(m);
+    });
+  }
   function loadBuildingHero(h, cb) {
     let slot = buildingHeroes.get(h.mid);
     if (!slot) {
@@ -485,6 +503,7 @@
             if (m.alphaTest > 0) { m.transparent = false; m.depthWrite = true; m.side = THREE.DoubleSide; }
           }
         });
+        if (h.spec.lit) litOf(gltf.scene, h.spec.lit);
         /* a model's flat ground patch is only for its preview picture: past its walls the world's own ground shows, so a patch cannot spill onto a neighbour */
         if (h.spec.walls) trimGround(gltf.scene, h.spec.walls, GROUND_MARGIN);
         /* a model made with a blank sign of its own: the world hangs the real one (docs/js/shingles.js) */
@@ -1390,7 +1409,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       heard.towns++;
       const place = (thing, at, data) => {
         const cut = stand(look(thing), { ...at, y: H(at.x, at.z) }, usable ? data : { kind: 'theirs', seat: i, label: thing.label, of: data }, at.toward || c);
-        stage.add(cut.group); picks.push(...cut.pick);
+        stage.add(cut.group); cut.pick.forEach(clumps); picks.push(...cut.pick);
         return cut;
       };
       const owner = i === seat ? '' : `${t.seats[i].name}: `;
@@ -1453,7 +1472,12 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const back = at === sp.hall || at === stallAt ? 4.5 : 2.6, side = (k - ((n || 1) - 1) / 2) * 1.1;
         return { x: at.x + (dx / d) * back + (-dz / d) * side, z: at.z + (dz / d) * back + (dx / d) * side };
       };
-      return { hall: sp.hall, stall: stallAt, stand, spotOf: (a) => spotOf(i, a), pileOf: (id) => (sp.pile ? sp.pile(id) : sp.hall) };
+      /** Is the straight way from one place to another clear of the town's buildings, sites and crops? */
+      const clear = (from, to) => !sp.taken.some((o) => {
+        const dx = to.x - from.x, dz = to.z - from.z, l = dx * dx + dz * dz, k = l ? Math.max(0, Math.min(1, ((o.x - from.x) * dx + (o.z - from.z) * dz) / l)) : 0;
+        return Math.hypot(from.x + dx * k - o.x, from.z + dz * k - o.z) < Math.max(o.r, o.corner || 0);
+      });
+      return { hall: sp.hall, middle: sp.c, clear, stall: stallAt, stand, spotOf: (a) => spotOf(i, a), pileOf: (id) => (sp.pile ? sp.pile(id) : sp.hall) };
     }
 
     /**
@@ -1601,7 +1625,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!castleAt) { if (castle) { castle.group.visible = false; castleGone(); } return; }
       if (!castle) castle = global.Castle.create(THREE, { ...(t.books && global.Library ? { C: global.Library.furnish(D.raw.castle), furniture: D.raw.library.spots.map((s) => ({ name: `put_${s.id}`, rooms: [s.room], make: (X) => global.Library.lectern(X, s, D.raw.castle.rooms.find((r) => r.id === s.room).floor) })) } : { C: D.raw.castle }), spec: w.castle, base: 'models/castle/', renderer, TownLife: global.TownLife, people: me().peopleId, weathered, phone: onPhone, onOutside: () => build() });
       castle.place(castleAt); castle.group.visible = true; castle.wear(landLook());
-      stage.add(castle.group); picks.push(...castle.picks);
+      stage.add(castle.group); castle.picks.forEach(clumps); picks.push(...castle.picks);
       castle.sync(global.Keep ? global.Keep.view(t, seat) : null);
       wayFrom(castleOut(0, 0, w.castle.site.gateM - 0.4), w.castle.site.pathWidthM);
     }
@@ -1682,7 +1706,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!mazeAt) { if (maze) maze.group.visible = false; return; }
       if (!maze) maze = global.Labyrinth.create(THREE, { D: D.raw.labyrinth, spec: w.labyrinth, base: 'models/labyrinth/', renderer, seed: t.seed, weathered, phone: onPhone, onOutside: () => build() });
       maze.place(mazeAt); maze.group.visible = true; maze.wear(landLook());
-      stage.add(maze.group); picks.push(...maze.picks);
+      stage.add(maze.group); maze.picks.forEach(clumps); picks.push(...maze.picks);
       wayFrom(mazeOut(0, 0, w.labyrinth.site.gateM), w.labyrinth.site.pathWidthM);
     }
     /** How far the gate's steps and porch lift you off the ground. */
@@ -1754,7 +1778,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const p = where[n];
         const cut = stand(look({ kind: 'building', id: b.id, label: D.name('building', b.id) }), { ...p, y: H(p.x, p.z) }, { kind: 'free', id: b.id, label: D.name('building', b.id) }, p.toward || c);
         heard.buildings.push({ id: b.id, x: p.x, z: p.z });
-        stage.add(cut.group); picks.push(...cut.pick);
+        stage.add(cut.group); cut.pick.forEach(clumps); picks.push(...cut.pick);
       });
     }
 
@@ -1996,6 +2020,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const whose = (i) => (i === seat ? 'Your' : `${t.seats[i].name}'s`);
     /** The sculpted boat a way of carrying on the water wears, or null (components.json vehicleModel.heroes). */
     const hullOf = (spec) => { const h = TRF.onWater(spec) && global.VehicleForm ? global.VehicleForm.wears(spec) : null; return h ? h.spec : null; };
+    const longOf = (spec) => { const h = hullOf(spec); return h ? h.lengthM : spec.lengthM; }, beamOf = (spec) => { const h = hullOf(spec); return (h && h.beamM) || longOf(spec) * 0.3; };
     /** A boat or an airship on the stage with its name over it: { group } facing +z. */
     function craft(i, spec, label, opts) {
       const g = new THREE.Group(), v = TRF.vehicle(THREE, spec, opts);
@@ -2019,6 +2044,18 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const tw = me() && me().town;
       return tw && tw.effort > 0 ? Math.max(0, Math.min(1, tw.effortSpent / tw.effort)) : 0;
     }
+    /**
+     * Where the Labyrinth's black-sailed ship lies (components.json world.labyrinth.ship): the nearest open water to the gate, clear of the towns' own
+     * boats; where the gate has none in reach, the town's own shore. Null with no maze, or no water at this place wide enough for her.
+     */
+    let blackAt = null;
+    const onBlack = (x, z, r) => !!blackAt && fouls(blackAt, blackAt.yaw, blackAt.lengthM, beamOf(w.labyrinth.ship.look), [{ x, z, r }]) > 0;
+    function mazeShip(berths, keep) {
+      if (!mazeAt || !global.Labyrinth.shipOn(w.labyrinth)) return null;
+      const S = w.labyrinth.ship, L = longOf(S.look), beam = beamOf(S.look), town = spots.has(seat) ? spots.get(seat).c : centreOf(null);
+      const p = afloat(mazeAt, S.reach[0], S.reach[1], 0, L, berths, beam) || afloat(town, S.shore[0], S.shore[1], 0, L, berths, beam), at = p && lies(p, L, beam, keep);
+      return p && at.cost <= S.dryMost ? { ...p, yaw: at.y, lengthM: L } : null;
+    }
     function placeTraffic() {
       if (!TRF) return;
       const want = new Map(), rt = route(), K = D.raw.components.townLife.traffic, reach = R * w.trader.roadReach;
@@ -2034,7 +2071,6 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         return null;
       };
       const water = (out, lengthM, others, beamM) => afloat(spots.has(seat) ? spots.get(seat).c : centreOf(null), 0.4, w.walkRadii + 0.6, out, lengthM, others, beamM);
-      const longOf = (spec) => { const h = hullOf(spec); return h ? h.lengthM : spec.lengthM; }, beamOf = (spec) => { const h = hullOf(spec); return (h && h.beamM) || longOf(spec) * 0.3; };
       /* a berth for every ship and barge the towns here own, kept while she is away, so no two lie in one place and none is shuffled when another sails */
       const berths = [], keep = standing();
       for (const x of TRF.moored(D, t, at, true)) {
@@ -2049,6 +2085,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         }
         if (p) berths.push({ ...p, yaw, lengthM: L, boat: x });
       }
+      blackAt = mazeShip(berths, keep);
       for (const x of TRF.onRoad(D, t, at, rt ? rt.id : null, dayShare())) {
         const i = x.seat, mode = x.mode.name.toLowerCase();
         const label = x.where === 'stall' ? `${whose(i)} trader, at ${placeName(at)}`
@@ -2066,7 +2103,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         }
         if (rail && station && x.where !== 'far') { pos = { x: railX, z: 0 }; noseZ = x.where === 'stall' ? headOut(0) : x.coming ? headIn(x.d) : headOut(x.d); }
         else if (x.where === 'stall') pos = { x: rail ? railX : stallAt.x - 3 - i * 1.2, z: stallAt.z + 3 };
-        else if (boat) { pos = water(x.d * reach, hullOf(x.spec) ? longOf(x.spec) : 0, berths.filter((b) => !(b.boat.seat === i && b.boat.mode.id === x.mode.id)), beamOf(x.spec));
+        else if (boat) { const past = berths.filter((b) => !(b.boat.seat === i && b.boat.mode.id === x.mode.id)), sail = (others) => water(x.d * reach, hullOf(x.spec) ? longOf(x.spec) : 0, others, beamOf(x.spec));
+          pos = sail(blackAt ? [...past, blackAt] : past);
+          /* where the water will not hold them both, the black-sailed ship is the one that gives way */
+          if (!pos && blackAt && (pos = sail(past))) blackAt = null;
           /* no room for her in the water at this place: while you take her yourself the trip places her (docs/js/rove.js), so she is stood all the same */
           if (!pos && along && along.rove && i === seat) pos = { x: 0, z: -R * 1.1, a: -Math.PI / 2 };
           if (!pos) continue; yaw = Math.atan2(Math.cos(pos.a), Math.sin(pos.a)) + (x.coming ? Math.PI : 0); }
@@ -2082,6 +2122,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
         const lbl = `${whose(x.seat)} ${x.mode.name.toLowerCase()}, moored`;
         want.set(`${x.seat}:moored:${x.mode.id}`, { i: x.seat, label: lbl, sig: `${lbl}|${x.spec.hero || ''}`, look: x.look, pos: { x: wt.x, z: wt.z }, yaw: wt.yaw, spec: x.spec, boat: true, craft: true, still: true });
       }
+      if (blackAt) { const S = w.labyrinth.ship; want.set('black-sail', { i: null, label: S.name, sig: S.name, look: 'black-sail', pos: { x: blackAt.x, z: blackAt.z }, yaw: blackAt.yaw, spec: S.look, boat: true, craft: true, still: true }); }
       /* the airships home between journeys: at their own mast, in the hangar when a visitor has the mast, or over the town that has no room for a field */
       if (airfield) for (const x of TRF.idleAirships(D, t, at)) {
         const sp = spots.get(x.seat); if (!sp) continue;
@@ -2468,7 +2509,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!ground || !global.Fishing) return null;
       const near = spots.has(seat) ? spots.get(seat).c : centreOf(null);
       /* off the landing, the building sites and the rest that stand in the shallows, where there is water enough without them */
-      const keep = standing().filter((q) => !q.way), wet = (x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z), off = (x, z) => wet(x, z) && !keep.some((q) => Math.hypot(q.x - x, q.z - z) < (q.r || 4));
+      const keep = standing().filter((q) => !q.way), wet = (x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z), off = (x, z) => wet(x, z) && !onBlack(x, z, 3) && !keep.some((q) => Math.hypot(q.x - x, q.z - z) < (q.r || 4));
       return global.Fishing.berth(off, ground.half, near, w.fish) || global.Fishing.berth(wet, ground.half, near, w.fish);
     }
     function fishStart(o) {
@@ -2481,7 +2522,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const was = { x: you.x, z: you.z, yaw: you.yaw, pitch: you.pitch };
       outing = global.Fishing.stage({
         THREE, spec: w.fish, you, fig: g, vehicle: v, driver: driverFigure(), gear: { id: w.fish.gear.model, base: D.raw.components.vehicleModel.heroes.base || 'models/vehicles/' }, load: (h, cb) => global.VehicleForm.load(THREE, h, cb),
-        level: HA, wet: (x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z), half: ground.half, start, wind: { x: windDir.x, z: windDir.y }, weather: wx,
+        level: HA, wet: (x, z) => coverHere(x, z) === 'water' && !fishBlank(x, z) && !onBlack(x, z, 0.8), half: ground.half, start, wind: { x: windDir.x, z: windDir.y }, weather: wx,
         casts: o && o.casts !== undefined ? o.casts : D.raw.sea.catch.byHand.casts, seed: (o && o.seed) || `${at}|${t.round}|${seat}`, onMark: o && o.onMark, kind: o && o.kind, gull: { spanM: G.spanM, col: ink(G.colour), wing: ink(G.wing) },
         hand: D.raw.components.personModel.heroes.handBone, sound: (id, x) => { if (ws) ws.play(id, x); },
       });
@@ -3233,6 +3274,33 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     const hemiSky = new THREE.Color(), white = new THREE.Color(1, 1, 1), sunAt = new THREE.Vector3();
 
     const ray = new THREE.Raycaster();
+    /**
+     * A big sculpted piece under the crosshair (the castle is 38,000 triangles) is tried a clump of triangles at a time, each clump
+     * behind its own box, so a glance at it costs next to nothing: tried whole, eight times a second, it cost the big screen a tenth
+     * of its time. The answer is the same one.
+     */
+    const CLUMP = 64, clumped = new WeakSet(), whole = THREE.Mesh.prototype.raycast;
+    function clumps(m) {
+      const geo = m.geometry, pos = geo && geo.attributes.position, ix = geo && geo.index, n = ix ? ix.count : pos ? pos.count : 0;
+      if (!m.isMesh || m.isSkinnedMesh || m.isInstancedMesh || clumped.has(m) || m.raycast !== whole || n < CLUMP * 3 * 32) return;
+      clumped.add(m);
+      const inv = new THREE.Matrix4(), here = new THREE.Ray(), at = new THREE.Vector3(); let boxes = null, of = '';
+      m.raycast = function (caster, hits) {
+        const g = this.geometry, p = g.attributes.position, now = `${g.uuid}|${p.version}`;
+        if (now !== of) {
+          of = now; boxes = [];
+          for (let i = 0; i < n; i += CLUMP * 3) { const b = new THREE.Box3(); for (let k = i; k < Math.min(n, i + CLUMP * 3); k++) b.expandByPoint(at.fromBufferAttribute(p, g.index ? g.index.getX(k) : k)); boxes.push(b); }
+        }
+        here.copy(caster.ray).applyMatrix4(inv.copy(this.matrixWorld).invert());
+        const { start, count } = g.drawRange;
+        for (let i = 0; i < boxes.length; i++) {
+          if (!here.intersectsBox(boxes[i])) continue;
+          const from = Math.max(start, i * CLUMP * 3), to = Math.min(start + count, n, (i + 1) * CLUMP * 3);
+          if (to > from) { g.drawRange.start = from; g.drawRange.count = to - from; whole.call(this, caster, hits); }
+        }
+        g.drawRange.start = start; g.drawRange.count = count;
+      };
+    }
     /** What the middle of the view rests on, within reach: { kind, id, uid } or null. */
     function inReach() {
       if (outing) return null;
@@ -3303,6 +3371,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
     }
 
+    let boards = [], boardsOf = -1, boardsAt = 0;
+    const boardAt = new THREE.Vector3();
     let last = performance.now();
     function frame(now) {
       watchFrames(now - last, now);
@@ -3363,16 +3433,21 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (castle && castleAt) { castle.outdoors(dt, 1 - dome.light); if (Math.hypot(castleAt.x - you.x, castleAt.z - you.z) < R * 1.2) castle.near(); }
       if (maze && mazeAt) { maze.outdoors(dt, 1 - dome.light); if (Math.hypot(mazeAt.x - you.x, mazeAt.z - you.z) < R * 0.9) maze.near(); }
       if (moving.length) moveParts(clock, 1 - dome.light, scene);
+      for (const m of lits) m.emissiveIntensity = Math.min(1, Math.max(0, (0.65 - dome.light) * 2.5));
       if (outing) outing.update(dt, 1 - dome.light, camera.position);
       if (along && along.drive) along.drive.update(dt, 1 - dome.light, camera.position);
       if (global.Steam && global.Steam.daylight) global.Steam.daylight.value = Math.max(0.12, dome.light);
       if (global.VehicleForm) for (const f of traders.values()) if ((f.rail || f.air || f.boat) && f.vehicle) global.VehicleForm.light(THREE, f.vehicle, Math.max(1 - dome.light, along && along.drive && along.drive.gloom && along.figs && along.figs.includes(f) ? along.drive.gloom() : 0), camera.position);
       if (magic) magicShake = magic.update(dt).shake;
       look3();
+      if (global.Crews) global.Crews.step(dt, camera);   // the ships' companies and the people of the places (docs/js/crews.js)
       /* and under the water with your submarine, the water's own light (docs/js/undersea.js) */
       if (along && along.drive && along.drive.water) along.drive.water(scene, { hemi, sun, light: dome.light * dome.lightScale, dome: dome.mesh });
       if (dome.shake + magicShake > 0.001 && !inside) { const q = dome.shake + magicShake, tt = now / 1000; camera.position.x += Math.sin(tt * 37) * q; camera.position.y += Math.sin(tt * 53 + 1) * q * 0.6; camera.position.z += Math.cos(tt * 41) * q; }
-      for (const part of [stage, actors]) part.traverse((o) => { if (o.userData && o.userData.faceCamera) { const p = new THREE.Vector3(); o.getWorldPosition(p); o.lookAt(camera.position.x, p.y, camera.position.z); } });
+      /* the name boards turn to you. They are looked for when something is stood or taken away, and four times a second, not in every frame: there are thousands of parts here and a board or two */
+      const stood = stage.children.length * 1e4 + actors.children.length;
+      if (stood !== boardsOf || now - boardsAt > 250) { boardsOf = stood; boardsAt = now; boards = []; for (const part of [stage, actors]) part.traverse((o) => { if (o.userData && o.userData.faceCamera) boards.push(o); }); }
+      for (const o of boards) { o.getWorldPosition(boardAt); o.lookAt(camera.position.x, boardAt.y, camera.position.z); }
       if (now - grandScan > 2000) { grandScan = now; for (const g of doorways()) { const p = g.position; if (Math.hypot(p.x - you.x, p.z - you.z) < R * 0.6) grandOf(g.userData.doorway.id, true); } }
       if (inside && inside.waitGrand && !inside.grand) {
         const gc = grandOf(inside.id, false);

@@ -92,7 +92,7 @@ Built from their sheets, and **in the game since 27 Dec 2026**, on the designer'
 - Tried in a private copy of the game at Istanbul, Venice and the harbour with `ships-proof.cjs`: moored, away, near and far, dusk and night.
 - **Red Lantern's colours (29 Dec 2026):** her hull is the honey-gold and her sails the red of the approved sheet; before, the game's light turned both brown.
 - **Still off:** the Carrion Queen's red bottom hides below the water.
-- **Gullwing's steering (29 Dec 2026):** built on `kinds.sail`, **switched off** (`ships.gullwing.live` false) and left out of easy mode until the designer says; `?rove=on` tries her.
+- **Gullwing's steering (29 Dec 2026):** built on `kinds.sail` and **live** the same day on the designer's yes, in ordinary games and in easy mode.
   Her main boom swings over the helm, so the helmsman stands on the side the sail is not and ducks as it comes across (`duck`).
 - **Berths (29 Dec 2026):** a boat lies clear of buildings, building sites, and dug ground, loose stone and landings standing in the shallows, in every town;
   `tools/nobrowser/berth-proof.cjs` measures it.

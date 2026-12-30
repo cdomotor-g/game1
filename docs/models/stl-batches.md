@@ -1,8 +1,8 @@
 # Converting the Blender buildings to printable STLs
 
-The rule: a building is not finished until its STL is made from its Blender model (`docs/models/README.md`, *A Blender building's STL is made from its Blender model*). The **town hall is done** (approved, in place). These are the other **44** buildings with a Blender model, in the order to do them: easy first.
+The rule: a building is not finished until its STL is made from its Blender model (`docs/models/README.md`, *A Blender building's STL is made from its Blender model*). The **town hall is done** (approved, in place). These are the other **44** buildings that had a Blender model when this list was made, in the order they were done: easy first.
 
-**One batch per fresh session** (`.claude/skills/art-pipeline/SKILL.md`). **Where it stands (29 Dec 2026):** all of batches 1, 2 and 3 and the town hall are approved and in place. Batches 4, 5 and 6 and a first cathedral (batch 7) are made and pass every check, and wait in `buildings/blender/<id>.stl` for the designer's yes; until then the game still hands out the older print file. Nothing has been test printed.
+**One batch per fresh session** (`.claude/skills/art-pipeline/SKILL.md`). **Where it stands (29 Dec 2026): finished.** All seven batches and the town hall are approved and in place. Nothing has been test printed: try the market first (about 21 mm² of flat underside that may sag a little), then the shrine, the rail depot and the brickworks (11 to 14 mm² each). The notes below are kept as the record of the plan.
 
 Per building: run `print_solid.py`, pass its checks, make the preview sheet (game model, old STL, new STL, close-ups), say whether it needs an `OVERRIDES` entry, then (on the designer's yes) move the STL into place and run `node tools/build-models.mjs --check`.
 
@@ -62,4 +62,4 @@ cathedral.
 
 The hardest by far: four hexes, piers, buttresses and flying buttresses, a gallery. Flying buttresses are arches over nothing and cannot print as modelled. It needs its own `OVERRIDES` entry (**OV**) and probably two or three rounds with the designer on what to keep. Give it a session of its own, after the others, so the routine and the overrides are well worn by then.
 
-**First try (29 Dec 2026):** drawn whole in `print_plain.py` (`cathedral-stone`, with `slot`, `spoke`, `spire` and `pinnacle`). All three spires, both round windows, the west door, chapels and pinnacles are kept; the flying buttresses are solid fins, windows are plain hollows (1 m of this model is under 1 mm in the print), spire tips are blunt. The designer still says what to keep.
+**First try (29 Dec 2026):** drawn whole in `print_plain.py` (`cathedral-stone`, with `slot`, `spoke`, `spire` and `pinnacle`). All three spires, both round windows, the west door, chapels and pinnacles are kept; the flying buttresses are solid fins, windows are plain hollows (1 m of this model is under 1 mm in the print), spire tips are blunt. Approved as it is by the designer.

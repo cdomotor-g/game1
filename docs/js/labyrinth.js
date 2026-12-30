@@ -11,6 +11,7 @@
  *
  *   Labyrinth.on(spec)              is it switched on
  *   Labyrinth.homeOn(spec)          does the Minotaur live in it (P-125)
+ *   Labyrinth.shipOn(spec)          does the black-sailed ship lie near its gate
  *   Labyrinth.deal(seed, D)         the maze of that game: { cells, chamber, way, turns }
  *   Labyrinth.walker(maze, D)       { floor, step, cellAt }, needs no page
  *   Labyrinth.create(THREE, opts)   the gate, the rooms, the torches and the red thread
@@ -30,6 +31,12 @@
   function homeOn(spec) {
     let q = null; try { q = new URLSearchParams(global.location.search).get('minotaur'); } catch (e) { /* no page */ }
     return on(spec) && (q ? q === 'on' : !!(spec && spec.minotaur && spec.minotaur.live));
+  }
+
+  /** Whether the black-sailed ship lies moored near its gate (world.labyrinth.ship.live): `?blacksail=on` or `off` says so for one visit. Wherever the maze is, she is. */
+  function shipOn(spec) {
+    let q = null; try { q = new URLSearchParams(global.location.search).get('blacksail'); } catch (e) { /* no page */ }
+    return !!(spec && spec.ship) && (q ? q === 'on' : !!spec.ship.live);
   }
 
   /* ------------------------------------------------------------ the deal */
@@ -337,6 +344,6 @@
     };
   }
 
-  global.Labyrinth = { on, homeOn, deal, lay, deckOf, stream, walker, create, wayTo };
+  global.Labyrinth = { on, homeOn, shipOn, deal, lay, deckOf, stream, walker, create, wayTo };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.Labyrinth;
 })(typeof window !== 'undefined' ? window : globalThis);

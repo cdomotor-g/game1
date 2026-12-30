@@ -68,10 +68,11 @@
           if (mine !== stood) return;          // the view has moved on while the file came
           const m = root.clone(true), x = line.trackX + p.fromTrackM, z = p.z !== undefined ? p.z : line.endZ;
           m.position.set(x, o.H(x, z), z); m.rotation.y = (p.turnDeg || 0) * Math.PI / 180;
-          group.add(m);
+          m.userData.trackside = id; group.add(m);
           for (const [at, spec] of Object.entries(p.lamps || {})) { const e = m.getObjectByName(at); if (e) lamp(e, spec); }
           if (p.arm) { const a = m.getObjectByName(p.arm.piece); if (a) { arm = { a, drop: p.arm.dropDeg * Math.PI / 180, rate: p.arm.degPerS * Math.PI / 180, at: go ? 1 : 0 }; a.rotation.z = arm.at * arm.drop; } }
           if (p.board && name) { const e = m.getObjectByName(p.board.at); if (e) { const b = nameBoard(THREE, name, p.board); b.position.z = p.board.outM; e.add(b); } }
+          if (global.Crews) global.Crews.place(THREE, m, id);   // the stationmaster and the porter
           if (!loaded.has(id)) { loaded.add(id); if (o.onLoad) o.onLoad(id); }
         });
       }
