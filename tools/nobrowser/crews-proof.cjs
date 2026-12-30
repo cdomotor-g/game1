@@ -3,9 +3,10 @@
  * The people who keep a place, and a ship's company, in the running 3D game with no browser (page.cjs), with the crews on
  * and off (components.json personModel.crews; docs/js/crews.js).
  *
- *   xvfb-run -a node tools/nobrowser/crews-proof.cjs <folder> <castle|cathedral|observatory|airfield|station|ship:<card>> [off] [w:1280x800] [place:<town>]
+ *   xvfb-run -a node tools/nobrowser/crews-proof.cjs <folder> <castle|cathedral|observatory|airfield|station|ship:<card>> [off|plain] [w:1280x800] [place:<town>]
  *
  * The same views either way, so the two folders are a now and a new. The camera is set by hand, in the place's own metres.
+ * `plain` adds nothing to the address, so it shows what a player gets.
  * It fails when a file is refused, somebody never comes, or the page throws. `off`: none of their files may be fetched.
  * Prints what a frame draws. Says nothing of speed on a phone.
  */
@@ -23,7 +24,7 @@ const VIEWS = {   // name: eye, looked at, degrees up and down
 };
 (async () => {
   const town = opt('place', where === 'ship' ? 'harbour' : ''), q = { castle: '&stand=castle', cathedral: '&stand=cathedral', observatory: '&stand=observatory', airfield: '&far=1&beside=1', station: '&stand=rail-depot', ship: '&far=1&beside=1' }[where];
-  const p = await open(`?seed=${/castle|cathedral|observatory/.test(where) ? 7 : 6}${q}${town ? `&place=${town}` : ''}&crews=${off ? 'off' : 'on'}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
+  const p = await open(`?seed=${/castle|cathedral|observatory/.test(where) ? 7 : 6}${q}${town ? `&place=${town}` : ''}${off ? "&crews=off" : args.includes("plain") ? "" : "&crews=on"}`, { w, h, store: { 'game1.world.tutorial': '{"on":false}', 'game1.world.detail': 'normal', 'game1.world.weather': 'clear' } });
   const W = p.W, T = W.THREE, cur = () => W.World.current, $ = (s) => W.document.querySelector(s), got = new Set(), was = T.GLTFLoader.prototype.load;
   T.GLTFLoader.prototype.load = function (u, ok, on, no) { const n = String(u).split('/').pop(); got.add(n); return was.call(this, u, ok, on, (e) => { if (/crew-|pirate-|folk-|low\.glb/.test(n)) check(`${n} came`, false, e && e.message); if (no) no(e); }); };
   for (let k = 0; k < 60 && !cur(); k++) await p.pump(1, 100);

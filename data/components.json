@@ -1909,7 +1909,7 @@
     },
     "tag": { "aboveHeadM": 0.45, "widthM": 0.9, "heightM": 0.3 },
     "crews": {
-      "live": false,
+      "live": true,
       "file": "models/crews/low.glb",
       "rope": "#5e4e35", "iron": "#4b4a48", "nearM": 16, "lowM": 170, "most": 14, "forgetS": 30,
       "ships": ["extra-crew-captain", "extra-crew-bosun", "extra-crew-helmsman", "extra-crew-deckhand", "extra-crew-rigger", "extra-crew-stoker", "extra-crew-mate", "extra-crew-oarsman"],
@@ -2073,7 +2073,7 @@
           {"who": "extra-farmer", "at": [-3.45, 0.1, 10.86], "yaw": 0, "do": "pump", "grip": {"l": ["lever_l", 0, 0, 0], "r": ["lever_r", 0, 0, 0]}}
         ]
       },
-      "$note": "Who works aboard and who keeps a place (docs/js/crews.js), looks only. `live` turns them on for everybody; until then ?crews=on in the address shows them. `ships`, `pirates` and `staff` are the ids of the people made for each (tools/blender/extras/enlist.py writes them from recipes.json `where`): none of them is ever drawn from for a street or a room. `vessels` stands them on a model by its id and `places` in a place by its name, `at` in the model's own metres (z towards the bow), `yaw` degrees with 0 looking forward, `do` a pose; `seat` is how high the seat is above `at`; `hold` is where the hands are, l and r, `grip` the same on a piece of the model that moves, `rope` a line hauled on and where it is made fast; `helm: true` steps back while somebody drives. `poses`: arms [forward, out, elbow, turned in] right then left, `hands` for one held to the body itself (across, up, forward, as shares of the person's height), head and lean in degrees, `work` a slow bend of the back every `s` seconds, `tool` a shovel or a spear. Within `nearM` they are the full people, at most `most` at once; past that one light mesh a company, from `file`; past `lowM` nobody."
+      "$note": "Who works aboard and who keeps a place (docs/js/crews.js), looks only. `live` turns them on for everybody; ?crews=off in the address hides them. `ships`, `pirates` and `staff` are the ids of the people made for each (tools/blender/extras/enlist.py writes them from recipes.json `where`): none of them is ever drawn from for a street or a room. `vessels` stands them on a model by its id and `places` in a place by its name, `at` in the model's own metres (z towards the bow), `yaw` degrees with 0 looking forward, `do` a pose; `seat` is how high the seat is above `at`; `hold` is where the hands are, l and r, `grip` the same on a piece of the model that moves, `rope` a line hauled on and where it is made fast; `helm: true` steps back while somebody drives. `poses`: arms [forward, out, elbow, turned in] right then left, `hands` for one held to the body itself (across, up, forward, as shares of the person's height), head and lean in degrees, `work` a slow bend of the back every `s` seconds, `tool` a shovel or a spear. Within `nearM` they are the full people, at most `most` at once; past that one light mesh a company, from `file`; past `lowM` nobody."
     },
     "mood": { "slumpDeg": 18, "idleWanderM": 3.5, "riotShake": 0.6 },
     "$moodNote": "An idle worker (hours left, nothing to do) wanders slowly near the town hall; a worker in a town with unrest above none, or short of tonight's food, stands slumped slumpDeg with arms folded and does not wander; at the riot line (rules.json population.starvation.unrestToRiot) they shake a fist."

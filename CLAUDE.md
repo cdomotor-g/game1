@@ -989,7 +989,7 @@ off, nothing of theirs is fetched and every figure is as it was. `tools/nobrowse
 
 **A ship has its crew and a place its keepers** (`components.json personModel.crews`, `docs/js/crews.js`): 24 more extras - sailors,
 pirates, and staff for the station, airfield, observatory, castle and cathedral - stood by the data on 17 vessels and in 8 places.
-Looks only: no rule, number or encounter may read them. **Switched off until the designer says yes** (`crews.live`; `?crews=on` shows
+Looks only: no rule, number or encounter may read them. **On for everyone since the designer said yes, 31 December 2026** (`crews.live`; `?crews=off` hides
 them on one screen); off, nothing of theirs is fetched and the plain figures stand where they did. A vessel's new model needs its own
 list, checked with `tools/nobrowser/crews-look.cjs`; `crews-proof.cjs` photographs them in the running game. The extras README is the guide.
 

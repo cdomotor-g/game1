@@ -34721,7 +34721,7 @@ window.GAME_DATA = {
         "heightM": 0.3
       },
       "crews": {
-        "live": false,
+        "live": true,
         "file": "models/crews/low.glb",
         "rope": "#5e4e35",
         "iron": "#4b4a48",
@@ -36545,7 +36545,7 @@ window.GAME_DATA = {
             }
           ]
         },
-        "$note": "Who works aboard and who keeps a place (docs/js/crews.js), looks only. `live` turns them on for everybody; until then ?crews=on in the address shows them. `ships`, `pirates` and `staff` are the ids of the people made for each (tools/blender/extras/enlist.py writes them from recipes.json `where`): none of them is ever drawn from for a street or a room. `vessels` stands them on a model by its id and `places` in a place by its name, `at` in the model's own metres (z towards the bow), `yaw` degrees with 0 looking forward, `do` a pose; `seat` is how high the seat is above `at`; `hold` is where the hands are, l and r, `grip` the same on a piece of the model that moves, `rope` a line hauled on and where it is made fast; `helm: true` steps back while somebody drives. `poses`: arms [forward, out, elbow, turned in] right then left, `hands` for one held to the body itself (across, up, forward, as shares of the person's height), head and lean in degrees, `work` a slow bend of the back every `s` seconds, `tool` a shovel or a spear. Within `nearM` they are the full people, at most `most` at once; past that one light mesh a company, from `file`; past `lowM` nobody."
+        "$note": "Who works aboard and who keeps a place (docs/js/crews.js), looks only. `live` turns them on for everybody; ?crews=off in the address hides them. `ships`, `pirates` and `staff` are the ids of the people made for each (tools/blender/extras/enlist.py writes them from recipes.json `where`): none of them is ever drawn from for a street or a room. `vessels` stands them on a model by its id and `places` in a place by its name, `at` in the model's own metres (z towards the bow), `yaw` degrees with 0 looking forward, `do` a pose; `seat` is how high the seat is above `at`; `hold` is where the hands are, l and r, `grip` the same on a piece of the model that moves, `rope` a line hauled on and where it is made fast; `helm: true` steps back while somebody drives. `poses`: arms [forward, out, elbow, turned in] right then left, `hands` for one held to the body itself (across, up, forward, as shares of the person's height), head and lean in degrees, `work` a slow bend of the back every `s` seconds, `tool` a shovel or a spear. Within `nearM` they are the full people, at most `most` at once; past that one light mesh a company, from `file`; past `lowM` nobody."
       },
       "mood": {
         "slumpDeg": 18,
