@@ -162,7 +162,7 @@
     if (o.books && o.castle) t.books = true;
     /* The Labyrinth (docs/js/labyrinth.js, P-120, proposed): its gate beside your own place, its maze dealt from the table's seed. */
     if (o.labyrinth) t.labyrinth = true;
-    /* The Minotaur at home in its round chamber (P-125, proposed; docs/js/hero.js mazeView): only a table set with him, so a game kept before him replays as it was. */
+    /* The Minotaur at home in its round chamber (P-125; Law 15.1.7C; docs/js/hero.js mazeView): only a table set with him, so a game kept before him replays as it was. */
     if (o.labyrinth && o.minotaur) t.minotaur = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);

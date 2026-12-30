@@ -38171,8 +38171,8 @@ window.GAME_DATA = {
         "$comment": "The maze under the hill (docs/art/sheets/labyrinth-gate.md, labyrinth-maze.md; data/labyrinth.json; docs/js/labyrinth.js). `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?labyrinth=off starts one without it. Lengths in metres; torches are warm with real dark between them, and the thread is the brightest thing on the floor.",
         "live": true,
         "minotaur": {
-          "live": false,
-          "$note": "The Minotaur at home in the round chamber (P-125, PROPOSED; words and gates in data/labyrinth.json minotaur; docs/js/hero.js, docs/js/quests.js). Built 28 Dec 2026 and switched off: `live` true sets every new game on the 3D page that has the maze with him. ?minotaur=on tries it in one new game now, and ?minotaur=off starts one without him. A game kept from before plays on as it was."
+          "live": true,
+          "$note": "The Minotaur at home in the round chamber (P-125; Law 15.1.7C; words and gates in data/labyrinth.json minotaur; docs/js/hero.js, docs/js/quests.js). Live since 31 Dec 2026: `live` true sets every new game on the 3D page that has the maze with him, and ?minotaur=off starts one without him. A game kept from before plays on as it was."
         },
         "ship": {
           "live": true,
@@ -72543,7 +72543,7 @@ window.GAME_DATA = {
         "counts": "ever",
         "measure": "minotaur",
         "reads": "table.minotaurSlain, by whose hero",
-        "note": "Can only be earned once the Minotaur is switched on in the maze.",
+        "note": "Only in a game with the Minotaur at home in the maze (P-125).",
         "needs": "world.labyrinth.minotaur",
         "from": "table"
       },
@@ -72657,7 +72657,7 @@ window.GAME_DATA = {
       "chamber": "The round chamber. Nobody is here."
     },
     "minotaur": {
-      "$comment": "The Minotaur at home (P-125, PROPOSED): in a game set with him he stands in the round chamber until he is slain. Only at a table set with `minotaur` (components.json world.labyrinth.minotaur). `noGate` is where the gate finds no room, by how many towns stand beside yours, at a table with the castle and at one without; `*` is every place not named. The rules read it, because the 3D view finds the gate's place after the cards are dealt; tools/check-labyrinth.mjs works it out again from the ground itself.",
+      "$comment": "The Minotaur at home (P-125; Law 15.1.7C): in a game set with him he stands in the round chamber until he is slain. Only at a table set with `minotaur` (components.json world.labyrinth.minotaur). `noGate` is where the gate finds no room, by how many towns stand beside yours, at a table with the castle and at one without; `*` is every place not named. The rules read it, because the 3D view finds the gate's place after the cards are dealt; tools/check-labyrinth.mjs works it out again from the ground itself.",
       "monster": "minotaur",
       "bodyM": 0.75,
       "noGate": {

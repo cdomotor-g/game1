@@ -931,7 +931,7 @@
     return lair;
   }
 
-  /* ------------------------------------------------------------ the Minotaur at home (P-125, proposed) */
+  /* ------------------------------------------------------------ the Minotaur at home (P-125; Law 15.1.7C) */
 
   const mazeData = () => (D.raw.labyrinth || {}).minotaur;
   /** Whether seat i's town has the Labyrinth's gate beside it: some have no room for it (data/labyrinth.json minotaur.noGate). */

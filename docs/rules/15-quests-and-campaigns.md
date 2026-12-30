@@ -25,6 +25,16 @@ A **campaign quest** has stages, taken in order, each with its own task and its 
 
 A card that **shuts a monster in a cave** (*The Bull in the Hill*) puts a cave tile on the hex its task names when you accept it, or uses the cave tile already there. The monster is inside, and never comes out. End a leg on that hex and go in with a lit torch or lantern: your hero meets it in place of the draw on the cave table, and has gone in to fight. Only the hero of the player holding the card may go in. If your hero falls there, they lose what any fallen hero loses and are nursed for nothing at the settlement they are carried to; the card stays yours, the monster heals to its full health, and your hero may go in again on a later day. You may give the card up at any time but the middle of the fight. When the card is done or given up, the tile stays as an ordinary cave. If you have no hero, or no road out of your town has a hills or mountain hex, put the card on the bottom of the deck and draw again.
 
+**The Minotaur at home.** In a game with the Labyrinth, the Minotaur stands in the round chamber from the first day. He never leaves it. A game with no maze keeps the cave rule above exactly as it is.
+
+1. *Looking is free.* Anybody may walk in, look at him and walk out again. It costs no hours, and he does not strike first.
+2. *Fighting is your choice.* Your hero must be at home and not in another fight. Any level will do, and no quest card or torch is needed. It is an ordinary battle: one round a day, the first on the day you begin.
+3. *After the first blow,* only a hero faster than he is (pace 5 or more) can run. He does not follow. If you run, he heals. You may begin a fight with him once a day.
+4. *If your hero falls,* they lose what any fallen hero loses, and are nursed at home for nothing, 2 health a round. He heals, and you may try again.
+5. *There is one Minotaur.* Once he is slain he is gone for the rest of the game, and the chamber stays empty. Whoever slew him scores 1,900 points, 100 more for each wound he dealt, and up to 4 mana.
+6. *The quest card* (*The Bull in the Hill*) puts no cave on the map in such a game, and holding it keeps nobody else out. It pays when your hero slays him. If your hero has slain him already, it pays the moment you accept it. If another player slew him, the card leaves the game and you draw another.
+7. *Computer players* never go in, and are never dealt the card.
+
 {{fig:map:earth-mediterranean|wide|The Mediterranean, whose places the quest cards name}}
 
 Place names on the quest cards are the Mediterranean's; a campaign board brings quest cards of its own or none.
