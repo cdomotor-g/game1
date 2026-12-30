@@ -80,6 +80,7 @@
   #storyscreen .st-done span { font: 600 11px/1 'Oswald', sans-serif; padding: 3px 5px; border-radius: 3px; border: 1px solid currentColor; opacity: .55; }
   #storyscreen .st-done span.open { opacity: 1; background: var(--st-ask); color: #f3ead6; border-color: var(--st-ask); }
   @media (max-width: 760px) {
+    #storyscreen .pbody > .st-kicker { padding-right: 52px; }
     #storyscreen.panel { top: 8px; bottom: auto; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 16px); transform: none; }
     #storyscreen .st-wrap { grid-template-columns: 1fr; }
     #storyscreen .st-card { grid-template-columns: 1fr; }
