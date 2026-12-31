@@ -993,7 +993,7 @@ Looks only: no rule, number or encounter may read them. **On for everyone since 
 them on one screen); off, nothing of theirs is fetched and the plain figures stand where they did. A vessel's new model needs its own
 list, checked with `tools/nobrowser/crews-look.cjs`; `crews-proof.cjs` photographs them in the running game. The extras README is the guide.
 
-**Pirates who board you are a rule and a scene, kept apart** (switched off, `components.json world.pirates.live`; `?pirates=on` / `off` for one screen).
+**Pirates who board you are a rule and a scene, kept apart** (Law 11.2.10; live since 31 December 2026, `components.json world.pirates.live`; `?pirates=off` starts a game without them).
 `docs/js/pirates.js` is the table (the hail, the toll, the run, the ropes cut); `docs/js/boarding.js` is the 3D chase, the grapnels and the fight on deck, and may read no rule; words, crew
 order and ships are `data/pirates.json`; where the fight stands on each deck is `world.pirates.scene.decks`. A ship a hero can buy needs its own deck there. The sword moves
 are baked by `python3 tools/moves/bake.py` into `docs/world/models/moves/boarding.glb`, never edited by hand: rebake after a pirate is remade.
@@ -1401,7 +1401,7 @@ node tools/check-college.mjs  # the University and the Library (live; ?college=o
 node tools/check-library.mjs  # the library's picture book and its quest (P-123, in every new 3D game with the castle; ?books=off starts one without it): every page there and its words on it, its printed copies up to date, the shelf can be walked to, all three ways through the quest play
 node tools/check-dog.mjs      # a dog of your own (P-124, in every new 3D game and offered in kept ones; ?dog=off is without it): taking a pup, the bark, the catch, kept games replayed with it off, on and taken away, and the dog keeping up with you
 node tools/check-labyrinth-story.mjs # the Labyrinth played as a story, twelve cards at 1 to 5 players, the maze told in words (docs/world/story.html shows the story screen at any card with no 3D: ?card=8&sizes=390x844,1280x800)
-node tools/check-pirates.mjs  # pirates who board you (P-07, P-57, P-72, P-127, proposed; switched off, ?pirates=on shows them): the hail, fight, pay, run and cutting the ropes played at the table, kept games unchanged (docs/world/pirates.html plays the meeting alone, ?ship=gullwing&sizes=390x844,1280x800)
+node tools/check-pirates.mjs  # pirates who board you (Law 11.2.10, in every new 3D game; ?pirates=off is without them): the hail, fight, pay, run and cutting the ropes played at the table, kept games unchanged (docs/world/pirates.html plays the meeting alone, ?ship=gullwing&sizes=390x844,1280x800)
 node tools/check-medals.mjs   # the medals (P-126, live; ?medals=off hides them): each one earned by played moves, kept between games, its picture there and its print file closed and flat-backed (docs/world/medals.html shows the case and the notice at a phone's size, no 3D needed)
 node tools/check-easy.mjs     # easy mode (live; ?easy=off hides it): every vehicle that can be driven is in it, each goes out and home for nothing, every job can be done, other games are untouched
 node tools/fish-balance.mjs [n]   # when a catch figure moves: n whole games on each water, fished six ways (slow; the figures go in P-118)

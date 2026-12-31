@@ -705,7 +705,7 @@ Games 14 and 15 were the first played with a discovery roll where a hero's leg e
 
 {{fig:plate:event-caravan-robbery|margin|Bandits: a strength, a toll and a weight, none of them in the data.}}
 
-**Severity** unclear (the twin) · **Where** Law 11.2.4, 11.2.9 to 11.2.12, 11.2.13, *The results*; Annex I, *Discovery tables* · **Status** Proposed · P-57
+**Severity** unclear (the twin) · **Where** Law 11.2.4, 11.2.9 to 11.2.12, 11.2.13, *The results*; Annex I, *Discovery tables* · **Status** Corrected in part (the pirates); the rest Proposed · P-57
 
 **As printed.** Every other number in Part 11 is a token read from the data: the die, the merchant's {{rules.market.merchantStock.roadside}} cards, the tables. Five results are not. Bandits are "strength 2, plus 1 for every full 500 kg" and take "a quarter of the value"; a hazard deals 1 damage or 4 wear; pirates are strength 3 and take three tenths; flotsam is 2 units; a hoard is 20 coin and a card. They are typed into the chapter and into a sentence in `discovery.json`, which is what the rulebook's own contract forbids, and the twin cannot read a sentence, so in games 14 and 15 a hero passed every one of them by and wrote it down. The same goes for a beast an event card lays (the Wolf Pack's wolves): it prints a strength and nothing else, so it has no pace, and anybody outruns it (Law 12.1.5.1). Game 14's Sylvae walked away from the wolves at the Vale's gate for exactly that reason. One more thing the words leave open: "the value of what you are carrying" does not say whether coin is cargo. Carried coin weighs (Law 14.2.1.2), so a hero with an empty pack and a full purse is either the richest target on the road or one bandits ignore.
 
@@ -820,7 +820,7 @@ Game 16 was the first played with a ship (ADVENTURE.md, step 5). The text engine
 
 ### R-136 · A fight at sea walks the hull down, and says nothing of the hero or the ship's strength
 
-**Severity** unclear · **Where** Law 14.5.4.4, *Running one*; Law 12.2.1.1, *The battle roll*; Law 11.2.10, *The results* · **Status** Proposed · P-72
+**Severity** unclear · **Where** Law 14.5.4.4, *Running one*; Law 12.2.1.1, *The battle roll*; Law 11.2.10, *The results* · **Status** Corrected in part (the pirates); the rest Proposed · P-72
 
 **As printed.** "Damage from a fight, a hazard or an event walks the hull down" (Law 14.5.4.4). A side's battle total is strength, gear and two blue dice (Law 12.2.1.1). A ship's card has strength 0, and its kit slots hold cargo and fittings, not weapons. So it is unclear who rolls when a sea monster or pirates meet a ship with a hero aboard. Is it the hero, who carries a strength and a sword, or the ship, with 0? And does a loss come off the hull, the hero or both? The twin lets the hero fight and puts the wound on the hull. Pirates turn up on 15% of deep-water legs, and a ship that fought them at strength 0 would lose about three hull a meeting. Gullwing would sink on her third.
 

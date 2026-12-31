@@ -15,7 +15,7 @@
  *                 blue against red (Engine.battle, rules.json conflict.battle)
  *   Law 12.2.4    wear on every weapon swung and piece worn
  *   Law 12.2.6    you may withdraw after an exchange; a monster stays (P-87)
- *   P-127         a pirate crew's grapnels, cut: one free swing for them, then away (proposed)
+ *   P-127         a pirate crew's grapnels, cut: one free swing for them, then away (Law 11.2.10)
  *   Law 12.2.7    what is left waits on its hex, healed when its board is cleared (P-88)
  *   Law 12.3.1    a hero at 0 falls (hero.js fall, at night)
  *   Law 12.4      bounty and mana for whoever slays it
@@ -282,7 +282,7 @@
   }
 
   /**
-   * "hero cut" (P-127, proposed): the way out of a fight with a crew whose
+   * "hero cut" (P-127, Law 11.2.10): the way out of a fight with a crew whose
    * grapnels hold the ship. They get a free swing at a hero who is busy with the
    * ropes, day's exchange or no; whoever is still afloat after it is away. A ship
    * that outruns theirs is away at once.

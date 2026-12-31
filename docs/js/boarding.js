@@ -1,6 +1,6 @@
 /*
- * game1 boarding - pirates met at sea, seen (docs/js/pirates.js; draft rules P-07, P-57 and P-72, PROPOSED and switched off:
- * components.json world.pirates).
+ * game1 boarding - pirates met at sea, seen (docs/js/pirates.js, Law 11.2.10; live: components.json
+ * world.pirates).
  *
  * The meeting on a screen of its own, in 3D: the pirates' ship runs yours down, you fight, pay or run, and a fight is fought
  * with swords on the deck, one pirate at a time.

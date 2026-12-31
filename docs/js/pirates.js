@@ -1,6 +1,6 @@
 /*
- * game1 pirates - a black flag at sea, played (Law 11.2.10; draft rules P-07,
- * P-57, P-72 and P-127, PROPOSED and switched off: components.json world.pirates).
+ * game1 pirates - a black flag at sea, played (Law 11.2.10; P-127, and the
+ * pirates' part of P-07, P-57 and P-72; live: components.json world.pirates).
  *
  * A discovery roll at sea has always been able to turn up pirates, and the twin
  * has always passed them by, because the law printed their numbers only in words
@@ -37,7 +37,7 @@
   /** A line of data/pirates.json's words, its {tokens} filled, starting with a capital. */
   const word = (key, o = {}) => cap(P().words[key].replace(/\{(\w+)\}/g, (all, k) => (o[k] === undefined ? all : o[k])));
 
-  /** The switch (components.json world.pirates): live, or tried in the address with ?pirates=on. */
+  /** The switch (components.json world.pirates): live, or chosen in the address with ?pirates=on or off. */
   function on(spec) {
     const q = global.location && global.URLSearchParams ? new global.URLSearchParams(global.location.search).get('pirates') : null;
     return q === 'on' ? true : q === 'off' ? false : !!(spec && spec.live);

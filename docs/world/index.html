@@ -226,7 +226,7 @@
   const atlasSheet = AtlasSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), placeName, busy: () => dayOver || $('night').style.display === 'flex', onOpen: () => { hide(); heroCard.close(); }, onArrive: (id) => toast(`Your ship makes ${(Voyages.portOf(id) || {}).name || id}: the quay's market is open.`) });
   /* ---- a battle (docs/js/battlescene.js, ADVENTURE.md step 8): the monster's plate, both boards, the dice and the sum; every move a hero move through act() */
   const battleScene = BattleScene.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); }, elsewhere: () => boarding });
-  /* ---- pirates (docs/js/boarding.js, P-07, P-57, P-72): the chase, fight or pay or run, and the fight on your own deck, in 3D over the whole page; every button a hero move through act() */
+  /* ---- pirates (docs/js/boarding.js, Law 11.2.10): the chase, fight or pay or run, and the fight on your own deck, in 3D over the whole page; every button a hero move through act() */
   const boarding = Boarding.mount(D, { table: () => t, me: () => me, act: (a) => act(a), onOpen: () => { hide(); heroCard.close(); atlasSheet.close(); battleScene.close(); } });
   /* ---- a campaign (docs/js/storyscreen.js, ADVENTURE.md step 10): each chapter card, what it asks, the party on the campaign's own board; every button a story move through act() */
   /* a story quest (Law 15.1, docs/js/quests.js) is the same screen on the story's own one-seat table, which is yours */

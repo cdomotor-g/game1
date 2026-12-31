@@ -96,7 +96,7 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 {{fig:plate:event-caravan-robbery|third|Bandits on the road, with a strength and a price and nothing else}}
 
-**Severity** breaks play · **Where** Law 11.2, 11.2.13: Discovery and encounters, *The results* · **Status** Open, with a proposal
+**Severity** breaks play · **Where** Law 11.2, 11.2.13: Discovery and encounters, *The results* · **Status** Corrected in part (the pirates); the bandits Open, with a proposal
 
 **As printed.** Bandits are strength 2, plus 1 per full 20 bulk of cargo; pirates are strength 3. Neither has health, armour or pace, and both are fought "on the encounter board like a monster", which needs all four. The chapter's interim rule gives them armour 0 and one exchange.
 
@@ -104,4 +104,4 @@ Seven findings a table meets before the end of round one or at the end of round 
 
 **Evidence.** The two discovery results carry a strength and a price; every monster carries five numbers.
 
-**Fix.** Give them the five numbers, in the discovery data — P-07.
+**Fix.** Give them the five numbers, in the discovery data — P-07. The pirates have theirs since 31 December 2026 (Law 11.2.10.3).

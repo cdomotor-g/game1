@@ -55,13 +55,18 @@ A party with binoculars may re-roll one discovery roll a round and keep the seco
 
 **Hazard.** A washed-out track, a sand-slip, rotten ice. The leg ends here, and each character takes 1 damage unless the party discards a coil of rope or lets one tool take 4 wear.
 
-**Pirates.** Strength 3. Fight, pay three tenths of the cargo's value, or run and set only half your pace next round.
+**Pirates.** A black flag at sea. Before your next leg you answer it one way: pay, run or fight.
+
+1. *Pay.* They take {{pct:pirates.toll}} of what you carry aboard: that share of the goods at base value, and that share of the coin. Goods go as whole tokens, the dearest that fit the share first, and coin makes up what they fall short.
+2. *Run.* You get away, and your next leg is sailed at half pace.
+3. *Fight.* Deal the crew onto the encounter board like a monster: H {{pirates.foe.health}}, S {{pirates.foe.strength}}, A {{pirates.foe.armour}}, P {{pirates.foe.pace}}. Your hero fights from the deck, and the wounds you take come off the hull; aboard a ship that is not yours, you take them yourself. Beaten, the crew scores its bounty as a monster does. It gives no mana.
+4. *Cut the ropes.* Their grapnels hold your ship, and once a fight has begun a ship leaves it only by cutting them. You may do so on any day, whether or not that day's exchange has been fought, and it always works. First they get one free swing: roll an exchange as usual, but if you win it you wound nobody. Then, if your ship is afloat and you are standing, you are clear: you win nothing, lose none of your cargo, and your next leg is sailed at half pace. A ship whose running pace beats theirs goes free at once, with no swing and no half pace.
 
 **Flotsam.** A wreck, or the leavings of one. Gain 2 units of one commodity, chosen at random from the *Commodities* table in Annex I, and rolled again if it is livestock.
 
 **Hoard.** Something laired here once and left in a hurry. Gain 20 coin and one card dealt from the items deck and the potions deck shuffled together.
 
-> **Open.** Bandits and pirates print a strength and nothing else. Until they are given a card: they fight with armour 0, one exchange settles it, and a party that loses the exchange pays the toll as well as the wound.
+> **Open.** Bandits print a strength and nothing else. Until they are given a card: they fight with armour 0, one exchange settles it, and a party that loses the exchange pays the toll as well as the wound.
 
 ## Running an encounter
 

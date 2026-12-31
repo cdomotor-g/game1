@@ -420,7 +420,7 @@ window.GAME_DATA = {
       {
         "key": "pirates",
         "file": "pirates.json",
-        "summary": "Pirates met at sea, played (P-07, P-57 and P-72, PROPOSED and switched off - no chapter prints them yet): what the crew stands at, the share they ask of the goods and the coin aboard, what running costs, whose ship comes, and the words. Nothing multiplies but the toll's share and the slowed leg."
+        "summary": "Pirates met at sea (Law 11.2.10; P-127, and the pirates' part of P-07, P-57 and P-72): what the crew stands at, the share they ask of the goods and the coin aboard, what running and cutting the ropes cost, whose ship comes, and the words. Nothing multiplies but the toll's share and the slowed leg."
       },
       {
         "key": "labyrinth",
@@ -21047,7 +21047,7 @@ window.GAME_DATA = {
       {
         "id": "pirates",
         "name": "Pirates",
-        "summary": "Strength 3. Fight, pay 30% of cargo value, or run - half pace on your next leg."
+        "summary": "A crew of eight, strength 3, armour 1. Fight, pay 30% of the goods and coin aboard, or run - half pace on your next leg."
       },
       {
         "id": "flotsam",
@@ -38173,8 +38173,8 @@ window.GAME_DATA = {
         "$note": "P-124, Law 14: a dog of your own, given free by your town, that walks with your hero, barks before a monster is on you and helps with a catch at home. data/pet.json is its words and numbers, docs/js/pet.js plays it. `live` sets every new game on the 3D page with it, and a kept game may take a pup too when it is carried on (the designer, 31 Dec 2026); ?dog=off starts or carries on a game without it."
       },
       "pirates": {
-        "live": false,
-        "$note": "PROPOSED and switched off (P-07, P-57, P-72, P-127; the designer's boarding fights, 31 Dec 2026): pirates who hail a hero's ship at sea and must be fought, paid or run from, with the chase, the ships alongside and the sword fight on deck in 3D (docs/js/pirates.js, docs/js/boarding.js; data/pirates.json). `live` true sets every new game on the 3D page with them; ?pirates=on starts one with them while it is off. A game kept from before plays on as it was. docs/world/pirates.html shows the meeting without a game. `scene` is what boarding.js draws, metres and degrees in a ship's own frame (+z her bow): `decks` says where on each ship's deck two people have room to fight (`duel` x, z) what is left off her model for it (`hide`) and which sails come down for it (`lower`); `rail` and `gate` where the pirates stand along their own rail and where they jump from; `fight` how far apart two swords meet and how long after one blow starts the other answers, measured off the moves (tools/moves); `hooks` the grapnels: `at` where along the lane they bite (a ship whose own rail is broken there gives its own `hooks` under `decks`), how far off and how soon before she touches they are thrown, the whirl, the flight and the haul, and the colour of the rope.",
+        "live": true,
+        "$note": "Law 11.2.10 (P-127, and the pirates' part of P-07, P-57 and P-72; the designer's boarding fights): pirates who hail a hero's ship at sea and must be fought, paid or run from, with the chase, the ships alongside and the sword fight on deck in 3D (docs/js/pirates.js, docs/js/boarding.js; data/pirates.json). Live since 31 Dec 2026, on the designer's word: `live` true sets every new game on the 3D page with them, and ?pirates=off starts one without them. A game kept from before plays on as it was. docs/world/pirates.html shows the meeting without a game. `scene` is what boarding.js draws, metres and degrees in a ship's own frame (+z her bow): `decks` says where on each ship's deck two people have room to fight (`duel` x, z) what is left off her model for it (`hide`) and which sails come down for it (`lower`); `rail` and `gate` where the pirates stand along their own rail and where they jump from; `fight` how far apart two swords meet and how long after one blow starts the other answers, measured off the moves (tools/moves); `hooks` the grapnels: `at` where along the lane they bite (a ship whose own rail is broken there gives its own `hooks` under `decks`), how far off and how soon before she touches they are thrown, the whirl, the flight and the haul, and the colour of the rope.",
         "scene": {
           "sky": "#C3D0D1",
           "sea": "#3F6A70",
@@ -73617,7 +73617,7 @@ window.GAME_DATA = {
     }
   },
   "pirates": {
-    "$comment": "Pirates met at sea (Law 11.2.10), played: draft rules P-07 (what they stand at), P-57 (the toll falls on goods and coin alike, and running costs half the next leg), P-72 (a fight at sea is fought from the deck, and the hull takes the wounds first) and P-127 (their grapnels hold the ships together, and cutting the ropes gets you away at the price of one free swing and half the next leg). PROPOSED and switched off: components.json world.pirates.live, ?pirates=on tries it. A table set without it passes pirates by, as before. docs/js/pirates.js plays the rules, docs/js/boarding.js draws the meeting, and docs/world/pirates.html shows it without a game. `foe` is P-07's five numbers; `toll` is the share of what the hero carries aboard; `run.paceNextRound` multiplies the next leg. `cut` is P-127: how many free exchanges they get as you cut, what the next leg is multiplied by, and whether a ship with a running pace above `foe.pace` pays neither. `vessels` are read in order: the first whose ship card no player owns is the one that comes.",
+    "$comment": "Pirates met at sea (Law 11.2.10): what they stand at (P-07), the toll that falls on goods and coin alike and the half leg that running costs (P-57), the fight from the deck in which the hull takes the wounds (P-72), and P-127 (their grapnels hold the ships together, and cutting the ropes gets you away at the price of one free swing and half the next leg). Of P-07, P-57 and P-72 only the pirates' part is adopted. Live: components.json world.pirates, ?pirates=off starts a game without them. A table set without them passes pirates by, as before. docs/js/pirates.js plays the rules, docs/js/boarding.js draws the meeting, and docs/world/pirates.html shows it without a game. `foe` is P-07's five numbers; `toll` is the share of what the hero carries aboard; `run.paceNextRound` multiplies the next leg. `cut` is P-127: how many free exchanges they get as you cut, what the next leg is multiplied by, and whether a ship with a running pace above `foe.pace` pays neither. `vessels` are read in order: the first whose ship card no player owns is the one that comes.",
     "version": 1,
     "proposals": [
       "P-07",

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Pirates at sea (draft rules P-07, P-57, P-72, P-127; switched off), checked against
+ * Pirates at sea (Law 11.2.10; P-07, P-57, P-72, P-127; live), checked against
  * data/pirates.json and docs/js/pirates.js, and against a table without them:
  * the hail, each of the three answers, the answer nobody gave, the fight on the
  * deck to each of its endings, the ropes cut, a kept game replayed, and that a table set
@@ -41,7 +41,7 @@ const base = (id) => D.byId.commodity.get(id).baseValue;
 
 { // the switch and the data
   const spec = D.raw.components.world.pirates;
-  check('the switch is there, and Pirates.on reads it', spec && typeof spec.live === 'boolean' && Pi.on(spec) === spec.live && Pi.on({ live: true }) && !Pi.on({}));
+  check('it is on for players, on the designer\'s word, and Pirates.on reads the switch', spec && spec.live === true && Pi.on(spec) && !Pi.on({ live: false }) && !Pi.on({}));
   check('one pirate for each health the crew loses, each with a model', P.crew.length === P.foe.health && new Set(P.crew).size === P.crew.length && P.crew.every((c) => existsSync(join(ROOT, `docs/world/models/people/extra-pirate-${c}.glb`))));
   check('each ship that comes has a model, and the last needs no card', P.vessels.every((v) => existsSync(join(ROOT, `docs/world/models/vehicles/${v.hero}.glb`))) && !P.vessels[P.vessels.length - 1].card);
 }

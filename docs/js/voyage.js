@@ -485,7 +485,7 @@
         if (t.quests && global.Quests) return global.Quests.omen(t, i);
         gap(i, 'hero-omen', 'An omen draws the top of the quest deck (Law 11.2.8), and the table deals no quest deck yet (ADVENTURE.md step 9): the card goes to the bottom unseen.');
         return true;
-      /* A black flag (P-07, P-57, P-72, proposed): only at a table set with pirates. */
+      /* A black flag (Law 11.2.10, docs/js/pirates.js): only at a table set with pirates. */
       case 'pirates': if (t.pirates && global.Pirates) return global.Pirates.sight(t, i);
       /* falls through: at a table without them they are passed by */
       default:

@@ -65,13 +65,15 @@ The highest total wins. A tie goes to the fuller purse, then to whoever was firs
 
 **The data.** The board's own summary says one per player, one per vehicle and one spare. Add one per town.
 
-### P-07 · Bandits and pirates get a card (R-07) — amends Law 11.2.13
+### P-07 · Bandits and pirates get a card (R-07) — amends Law 11.2.13 · adopted for pirates 2026-12-31
 
 {{fig:plate:event-piracy|third|Pirates, henceforth H 8, S 3, A 1, dealt onto the encounter board.}}
 
 **The rule.** Bandits: H 6, S 2 (+1 for every full 500 kg of cargo the party carries), A 0, P 4, no mana. Pirates: H 8, S 3, A 1, P 5, no mana. Both are dealt onto the encounter board like a monster. The toll stands as printed and is paid at base value.
 
-**The data.** Five numbers on each of the two discovery results, and a ceiling check that reads them.
+**Adopted for pirates only** (designer, 31 December 2026), with the boarding fights. The pirates' five numbers are Law 11.2.10.3 and `data/pirates.json foe`. The bandits' card is still proposed: they fight as Law 11.2.13 says until it is adopted.
+
+**The data, still to do.** The bandits' five numbers, and a ceiling check that reads them.
 
 ### P-08 · Text that says the old rule (R-08 to R-13, R-15) — amends Law 5.7.4, 5.4.6.1, 8.4.6.3, 7.7, 8.6.1.5, 9.6.1
 
@@ -612,13 +614,15 @@ The ladder, at five in a hundred a round: 20 · 21 · 22 · 23 · 24 · 26 · 27
 
 **The data.** `data/husbandry.json` (new): the kinds, the catch, the taming, the room, the herder's code and how each kind of livestock looks in the 3D world. `data/wildlife.json`: feral horse and feral cattle (`feral: true`) and each region's `feral` list. `data/tools.json`: the lasso, made at the weaver from {{tools.tools[id=lasso].craft.inputs[commodity=rope].qty}} rope. `data/recipes.json`: Lasso an Animal, Muster a Herd and Gentle the New Stock. On adoption, a paragraph after Law 6.3.3.1A and a sentence in Law 6.6.5.1, printed from those tokens.
 
-### P-57 · The road's results as data (R-123) — amends Law 11.2.4, 11.2.9 to 11.2.13 · proposed
+### P-57 · The road's results as data (R-123) — amends Law 11.2.4, 11.2.9 to 11.2.13 · adopted for pirates 2026-12-31
 
 **The rule.** Unchanged in words, with one thing settled: what bandits and pirates take is a share of the goods carried at their base value *and* of the coin carried, because coin weighs and is carried like any other load. Every number in the five results is printed from the data, and a beast an event card lays fights and runs on the card that lays it.
 
 **Why.** R-123: five results printed their numbers only as words, so a table could not check them against anything and the twin could not play them; and an event's beast with no pace was outrun by everybody.
 
 **The data.** `discovery.json results`: `bandits` `{ "strength": 2, "perKg": 500, "toll": 0.25 }`; `hazard` `{ "damage": 1, "orWear": 4, "orDiscard": "coil-of-rope" }`; `pirates` `{ "strength": 3, "toll": 0.3, "run": { "paceNextRound": 0.5 } }`; `flotsam` `{ "units": 2, "rerollCategory": "livestock" }`; `hoard` `{ "coin": 20, "items": 1 }`; and `"tollOf": ["goods", "coin"]` on the two that take a toll. `events.json`: a `pace` on every `spawn` effect (the Wolf Pack's wolves at a cinder wolf's {{monsters.monsters[id=cinder-wolf].pace}}). Law 11.2.4 and 11.2.9 to 11.2.12 print the tokens, and 11.2.13 stays as it is.
+
+**Adopted for pirates only** (designer, 31 December 2026), with the boarding fights: their toll falls on the goods and the coin aboard, and running costs half the next leg (Law 11.2.10.1 and 11.2.10.2; `data/pirates.json toll`, `tollOf` and `run`). Bandits, hazards, flotsam, hoards and an event's beast are still proposed, and nothing about them has changed.
 
 ### P-58 · No roll in a settlement (R-124) — amends Law 11.1.1 · proposed
 
@@ -742,13 +746,15 @@ Three ways to go on, for the designer to choose:
 
 **The data.** `data/rules.json wreck.aboard`: `{ "damage": 1, "keeps": "kit", "loses": ["purse", "pack"] }`. Law 14.5.4.5 prints it.
 
-### P-72 · A fight at sea (R-136) — amends Law 14.5.4.4 and 12.2.1.1 · proposed
+### P-72 · A fight at sea (R-136) — amends Law 14.5.4.4 and 12.2.1.1 · adopted for pirates 2026-12-31
 
 **The rule.** Law 14.5.4.4 adds: *In a fight at sea, the party aboard fights as on land; the side's losses come off the hull until it is at 0, then off the figures.* Law 12.2.1.1 adds: *a ship with nobody aboard fights at the S on its card.*
 
 **Why.** R-136: who fights and who bleeds at sea is not said, and a ship at strength 0 loses to every pirate. A crew fighting from its deck while the hull takes the blows is what a sea fight is. The ship's own strength is for the ship that sails with nobody aboard (Law 14.5.4.6), which the rules already allow.
 
 **The data.** `data/vehicles.json`: each ship card's `start.strength` is given a figure (all are 0 now). `data/rules.json conflict.atSea.woundsHullFirst: true`.
+
+**Adopted for pirates only** (designer, 31 December 2026), with the boarding fights: your hero fights from the deck and the hull takes the wounds (Law 11.2.10.3). At hull 0 the ship is wrecked, as Law 14.5.4.5 already says, so no wound passes on to the hero as was proposed here. The same words for every other fight at sea, and a ship with nobody aboard fighting at its own strength, are still proposed. The data above is still to do.
 
 ### P-73 · Upkeep (R-137, R-28) — amends Law 9.7.3 · proposed
 
@@ -1479,9 +1485,9 @@ A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
 
 **The data.** `data/medals.json`. The rule is `docs/js/medals.js`; the pictures are in `docs/world/medals/` and the print files in `docs/models/medals/`, both made by `tools/medals/` from one height map each.
 
-### P-127 · Cut the ropes: getting away from pirates once they are alongside — amends Laws 11.2.10 and 12.1.5.1 · proposed
+### P-127 · Cut the ropes: getting away from pirates once they are alongside — amends Laws 11.2.10 and 12.1.5.1 · adopted 2026-12-31
 
-**The rule, as it would be printed.** Pirates who fight you hold your ship with grapnels, and nobody sails away from a ship they are tied to. While the fight lasts you may **cut the ropes**, on any day, whether or not that day's exchange has been fought.
+**The rule.** Law 11.2.10.4 prints it in short. Pirates who fight you hold your ship with grapnels, and nobody sails away from a ship they are tied to. While the fight lasts you may **cut the ropes**, on any day, whether or not that day's exchange has been fought.
 
 1. *It always works.* No roll is made to see whether the ropes part.
 2. *They get one free swing.* Your back is to them while you cut. Roll one exchange as usual, gear, armour and magic and all, but if you win it you wound nobody. If they win it your hull takes the wounds, as in P-72, or you take them yourself aboard a ship that is not yours.
@@ -1490,14 +1496,14 @@ A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
 
 **Why.** A fight at sea could be broken off for nothing between exchanges, which made the first day of every fight free to try. With hooks in the rail that also looks wrong. The price is not a new one: P-59 already says that anybody may run from a fight for one free exchange, and that whoever is faster goes free, and P-57 already sets half pace for running from pirates. So the only thing added is that both prices are paid, because you ran late.
 
-**What it changes.** Law 11.2.10 gains one sentence: *Once a fight with pirates has begun, a ship leaves it only by cutting the ropes.* Law 12.1.5.1 gains: *Aboard ship, against pirates, this is cutting the ropes (11.2.10).* Running before the fight begins, paying, and running from anything that is not a pirate crew stay as they are.
+**What it changes.** Law 11.2.10 gains clause 4, and Law 12.1.5.2 one sentence that points to it. Running before the fight begins, paying, and running from anything that is not a pirate crew stay as they are.
 
 **What the swing costs, worked out over every roll.** With no gear, a hero of strength 1 is hit 76 times in 100 and loses 4.4 on average when hit; strength 3, 56 in 100 and 3.5; strength 6, 24 in 100 and 2.5; strength 10, 3 in 100. Hulls run from 8 to 12, so a sound ship is seldom lost to it and a battered one can be.
 
-**The designer's.** That she comes alongside on grapnel hooks; that the crew are seen swinging, throwing and hauling them; and that the player can cut the ropes to get away. Chosen by Claude: that it always works, the free swing, the half pace after it, and that a faster ship goes free.
+**The designer's.** That she comes alongside on grapnel hooks; that the crew are seen swinging, throwing and hauling them; and that the player can cut the ropes to get away. Chosen by Claude and approved with it: that it always works, the free swing, the half pace after it, and that a faster ship goes free.
 
 **Not adopted.** Having to win a roll to cut free. A hero of strength 1 would have got clear 24 times in 100, which leaves a new player tied to a fight they cannot win. Cutting for nothing. A knife or an axe that has to be bought first.
 
-**Played.** Built with the boarding fights, and **switched off** with them (`components.json world.pirates.live` is `false`; `?pirates=on` shows it on one screen). `docs/js/battle.js cut` and `docs/js/pirates.js` hold the rule, and `docs/js/boarding.js` acts it out. `tools/check-pirates.mjs` plays the swing, the half pace, the faster ship in deep and shallow water, a ship sunk while cutting and a passenger wounded. Drawn frame by frame outside a browser; nobody has watched it on a real screen yet.
+**Played.** In the 3D game since 31 December 2026, with the boarding fights, on the designer's word (`components.json world.pirates.live`). Every new game on the 3D page has the pirates, a game kept from before plays on as it was, and `?pirates=off` starts one without them. Games played online pass pirates by. `docs/js/battle.js cut` and `docs/js/pirates.js` hold the rule, and `docs/js/boarding.js` acts it out. `tools/check-pirates.mjs` plays the swing, the half pace, the faster ship in deep and shallow water, a ship sunk while cutting and a passenger wounded. Drawn frame by frame outside a browser; nobody has watched it on a real screen yet.
 
-**The data.** `data/pirates.json cut`.
+**The data.** `data/pirates.json cut`. The rule is in chapters 11 and 12.
