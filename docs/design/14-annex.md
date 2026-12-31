@@ -2006,15 +2006,15 @@ marked as a legend, and says which part.
 | --- | --- | --- | --- |
 | Alchemist (building) | Words with a past: al- | Words, stories and art | AC9E5LY09, AC9E6LY09, AC9E7LY08 |
 | Apiary (building) | Bees for the orchard | Living things | AC9S3U01, AC9S4U01 |
-| Embassy (building) | Letters between brothers | People and power | AC9HH7K12, AC9HH7K08 |
-| Embassy (building) | A friend of the foreigners | People and power | AC9HH7K10, AC9HH7K12 |
-| Embassy (building) | Guest-friends | Words, stories and art | AC9HH7K11 |
-| Granary (building) | The ant and the grasshopper | Words, stories and art | AC9E3LE01, AC9E4LE01 |
-| Marsh Ague (event card) | Bad air: the right cure for the wrong reason | Living things | AC9S5H01, AC9S7H01, AC9S8H01 |
+| Embassy (building) | Letters between brothers | People and power | AC9HS4S04, AC9HH7K12, AC9HH7K08 |
+| Embassy (building) | A friend of the foreigners | People and power | AC9HS3K07, AC9HH7K10, AC9HH7K12 |
+| Embassy (building) | Guest-friends | Words, stories and art | AC9E4LE01, AC9HH7K11 |
+| Granary (building) | The ant and the grasshopper | Words, stories and art | AC9E1LE03, AC9E2LE01, AC9E3LE01, AC9E4LE01 |
+| Marsh Ague (event card) | Bad air: the right cure for the wrong reason | Living things | AC9S4H02, AC9S5H01, AC9S7H01, AC9S8H01 |
 | Palisade (building) | Shapes that save wall | Numbers and chance | AC9M4M02, AC9M5M02, AC9M6SP03 |
 | Parley (job) | The treaty of Kadesh | People and power | AC9HH7K12, AC9HH7K13 |
-| Parley (job) | Do not harm the messenger | People and power | AC9HH7K12, AC9HH7K11 |
-| Parley (job) | Tit for tat | Numbers and chance | AC9M7P01 |
+| Parley (job) | Do not harm the messenger | People and power | AC9HS4K07, AC9HH7K12, AC9HH7K11 |
+| Parley (job) | Tit for tat | Numbers and chance | AC9TDI2P02, AC9TDI4P02, AC9M7P01 |
 | The Frame-Breakers (event card) | The frame-breakers | People and power | AC9HS2K02, AC9HH9K13, AC9HH9K16 |
 
 The curriculum codes are Australian Curriculum v9.0 (F-10), ACARA curriculum workbook, https://www.australiancurriculum.edu.au/ (CC BY 4.0, © ACARA 2010 to present).

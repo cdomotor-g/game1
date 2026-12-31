@@ -322,7 +322,7 @@
    "see": "Lean the tube as far as you like: the silver metal runs further along it, and always stops at the same height.",
    "term": "A barometer: the air presses on the mercury in the dish, and holds up a column in the tube just heavy enough to balance it, about 76 centimetres. Above it there is next to nothing at all.",
    "deeper": "Evangelista Torricelli described the tube in a letter to Michelangelo Ricci in June 1644. His column stood at one and a quarter Florentine cubits, about 70 centimetres by the museum's reckoning. Many people then held that an empty space could not exist, and argued about the top of the tube for years. Lean this one past about forty degrees and the gap is gone.",
-   "outcomes": [{ "framework": "ac9", "code": "AC9S7U04" }, { "framework": "ac9", "code": "AC9S7H01" }, { "framework": "ac9", "code": "AC9S8H01" }],
+   "outcomes": [{ "framework": "ac9", "code": "AC9S4U03" }, { "framework": "ac9", "code": "AC9S7U04" }, { "framework": "ac9", "code": "AC9S7H01" }, { "framework": "ac9", "code": "AC9S8H01" }],
    "credit": "Evangelista Torricelli, Florence, 1644",
    "source": "Museo Galileo, Florence, In depth: the Torricellian experiment, https://catalogue.museogalileo.it/indepth/TorricellianExperiment.html",
    "legend": false
@@ -333,7 +333,7 @@
    "see": "One white beam goes in and a band of colours comes out. Slide the round glass in the way and the colours run back into white.",
    "term": "Refraction and the spectrum: glass bends light, and bends blue a little more than red, so the colours that were mixed in white part company. A lens brings them together again.",
    "deeper": "Isaac Newton wrote that he got his prism at the beginning of 1666, darkened his room and made a small hole in the window shutter. People had seen the colours before and thought the glass put them in. Newton brought them together again and got light he called entirely and perfectly white. The band here is drawn much taller than a real one, so that you can see it.",
-   "outcomes": [{ "framework": "ac9", "code": "AC9S5U03" }, { "framework": "ac9", "code": "AC9S7H01" }, { "framework": "ac9", "code": "AC9S8H01" }],
+   "outcomes": [{ "framework": "ac9", "code": "AC9S4H01" }, { "framework": "ac9", "code": "AC9S5U03" }, { "framework": "ac9", "code": "AC9S7H01" }, { "framework": "ac9", "code": "AC9S8H01" }],
    "credit": "Isaac Newton, 1666, told in a letter printed in 1672",
    "source": "Newton, I. (1672), letter in Philosophical Transactions 80: 3075-3087; The Newton Project, University of Oxford, NATP00006",
    "legend": false
@@ -355,7 +355,7 @@
    "see": "Nobody can say where one bean will land. Pour three hundred and you can say very well what the heap will look like.",
    "term": "A normal distribution, or bell curve: there is only one way to go left at every pin, and there are many ways to go left about half the time, so the middle fills up.",
    "deeper": "Francis Galton had a board like this made in 1873 and showed it at the Royal Institution in London in February 1874. Your dice do the same: there is one way to throw a two and six ways to throw a seven, so seven is the commonest. Galton also used his gift for numbers to claim that some families of people were better than others. The pins do not say that, and he was wrong.",
-   "outcomes": [{ "framework": "ac9", "code": "AC9M3P02" }, { "framework": "ac9", "code": "AC9M4P02" }, { "framework": "ac9", "code": "AC9M6P02" }, { "framework": "ac9", "code": "AC9M7P02" }],
+   "outcomes": [{ "framework": "ac9", "code": "AC9M3P02" }, { "framework": "ac9", "code": "AC9M4P02" }, { "framework": "ac9", "code": "AC9M5P02" }, { "framework": "ac9", "code": "AC9M6P02" }, { "framework": "ac9", "code": "AC9M7P02" }],
    "credit": "Francis Galton, London, 1873 and 1874; the board made by Tisley and Spiller",
    "source": "University College London, Science Collections, object 60000062; Stigler, S. M. (1986), The History of Statistics, Harvard University Press",
    "legend": false
@@ -366,7 +366,7 @@
    "see": "On flat ground both sticks have the same shadow all day. Bend the ground, and when one stick has no shadow at noon the other still has one.",
    "term": "Circumference: the way round a circle. If the two shadows differ by a fiftieth of a circle, the way round is fifty times the way from one stick to the other.",
    "deeper": "Eratosthenes, who kept the library at Alexandria, knew that at noon on the longest day the sun stood straight over Syene, far to the south. At Alexandria it was about 7.2 degrees off, a fiftieth of a circle, which made the Earth 250,000 stades round. Nobody is sure how long his stade was, so nobody can say just how close he came. This strip is bent far more than 7.2 degrees, so that you can see it.",
-   "outcomes": [{ "framework": "ac9", "code": "AC9S5U03" }, { "framework": "ac9", "code": "AC9M7M03" }],
+   "outcomes": [{ "framework": "ac9", "code": "AC9S2U01" }, { "framework": "ac9", "code": "AC9S4H01" }, { "framework": "ac9", "code": "AC9S5U03" }, { "framework": "ac9", "code": "AC9M7M03" }],
    "credit": "Eratosthenes of Cyrene, Alexandria, about 240 BCE",
    "source": "MacTutor History of Mathematics, University of St Andrews, Eratosthenes of Cyrene",
    "legend": false
@@ -388,7 +388,7 @@
    "see": "They say the great library at Alexandria went up in one terrible fire. It did not. It was let go, a little at a time, for hundreds of years.",
    "term": "Neglect: a library dies when nobody pays for the roof, copies the worn books or keeps the keepers. That makes a poorer story than a fire, and it happens far more often.",
    "deeper": "Julius Caesar set fire to ships in the harbour in 48 BCE and the fire reached the shore. Some books burned, and ancient writers did not agree how many or whose. Later wars wrecked the quarter where the library stood. The tale that a caliph burned the books to heat the baths was first written down about six hundred years after it was meant to have happened. One story from its good days: ships in the harbour had to hand over their books to be copied, and the library kept the originals and gave back the copies.",
-   "outcomes": [{ "framework": "ac9", "code": "AC9HH7K08" }, { "framework": "ac9", "code": "AC9HH7S04" }, { "framework": "ac9", "code": "AC9HH7S07" }],
+   "outcomes": [{ "framework": "ac9", "code": "AC9HS4S04" }, { "framework": "ac9", "code": "AC9HS5S04" }, { "framework": "ac9", "code": "AC9HH7K08" }, { "framework": "ac9", "code": "AC9HH7S04" }, { "framework": "ac9", "code": "AC9HH7S07" }],
    "credit": "Told honestly from several ancient writers who disagree",
    "source": "World History Encyclopedia, What happened to the Great Library at Alexandria?, https://www.worldhistory.org/article/207/",
    "legend": true,

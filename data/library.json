@@ -13,7 +13,7 @@
       "w": 880,
       "h": 1420,
       "lesson": {"title": "Go out under the sheep", "text": "A man who is only after the flock is not worth looking under it for. Odysseus and his men left the Cyclops’s cave slung beneath his own rams."},
-      "outcomes": [{"framework": "ac9", "code": "AC9E2LE01"}, {"framework": "ac9", "code": "AC9E3LE01"}, {"framework": "ac9", "code": "AC9E5LE01"}],
+      "outcomes": [{"framework": "ac9", "code": "AC9E1LE03"}, {"framework": "ac9", "code": "AC9E2LE01"}, {"framework": "ac9", "code": "AC9E3LE01"}, {"framework": "ac9", "code": "AC9E4LE03"}, {"framework": "ac9", "code": "AC9E5LE01"}],
       "pages": [
         { "n": 1, "alt": "A dark cave in a hillside at night, with a round stone beside the door and footprints leading in.",
           "items": [

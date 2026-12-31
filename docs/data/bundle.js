@@ -65247,6 +65247,10 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9S4H02"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9S5H01"
           },
           {
@@ -65366,6 +65370,14 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9E1LE03"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9E2LE01"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9E3LE01"
           },
           {
@@ -65389,6 +65401,10 @@ window.GAME_DATA = {
         "source": "Moran, W. L. (1992), The Amarna Letters, Johns Hopkins University Press",
         "legend": false,
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS4S04"
+          },
           {
             "framework": "ac9",
             "code": "AC9HH7K12"
@@ -65441,6 +65457,10 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9HS3K07"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH7K10"
           },
           {
@@ -65467,6 +65487,10 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9E4LE01"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH7K11"
           }
         ]
@@ -65486,6 +65510,10 @@ window.GAME_DATA = {
         "source": "Herodotus, Histories 7.133-136; Vienna Convention on Diplomatic Relations (1961), Article 29, United Nations Treaty Series vol. 500",
         "legend": false,
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS4K07"
+          },
           {
             "framework": "ac9",
             "code": "AC9HH7K12"
@@ -65511,6 +65539,14 @@ window.GAME_DATA = {
         "source": "Axelrod, R. (1984), The Evolution of Cooperation, Basic Books; Axelrod, R. (1980), 'Effective choice in the prisoner's dilemma', Journal of Conflict Resolution 24: 3-25",
         "legend": false,
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9TDI2P02"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9TDI4P02"
+          },
           {
             "framework": "ac9",
             "code": "AC9M7P01"
@@ -72256,6 +72292,10 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9S4U03"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9S7U04"
           },
           {
@@ -72278,6 +72318,10 @@ window.GAME_DATA = {
         "term": "Refraction and the spectrum: glass bends light, and bends blue a little more than red, so the colours that were mixed in white part company. A lens brings them together again.",
         "deeper": "Isaac Newton wrote that he got his prism at the beginning of 1666, darkened his room and made a small hole in the window shutter. People had seen the colours before and thought the glass put them in. Newton brought them together again and got light he called entirely and perfectly white. The band here is drawn much taller than a real one, so that you can see it.",
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9S4H01"
+          },
           {
             "framework": "ac9",
             "code": "AC9S5U03"
@@ -72336,6 +72380,10 @@ window.GAME_DATA = {
           },
           {
             "framework": "ac9",
+            "code": "AC9M5P02"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9M6P02"
           },
           {
@@ -72354,6 +72402,14 @@ window.GAME_DATA = {
         "term": "Circumference: the way round a circle. If the two shadows differ by a fiftieth of a circle, the way round is fifty times the way from one stick to the other.",
         "deeper": "Eratosthenes, who kept the library at Alexandria, knew that at noon on the longest day the sun stood straight over Syene, far to the south. At Alexandria it was about 7.2 degrees off, a fiftieth of a circle, which made the Earth 250,000 stades round. Nobody is sure how long his stade was, so nobody can say just how close he came. This strip is bent far more than 7.2 degrees, so that you can see it.",
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9S2U01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S4H01"
+          },
           {
             "framework": "ac9",
             "code": "AC9S5U03"
@@ -72394,6 +72450,14 @@ window.GAME_DATA = {
         "term": "Neglect: a library dies when nobody pays for the roof, copies the worn books or keeps the keepers. That makes a poorer story than a fire, and it happens far more often.",
         "deeper": "Julius Caesar set fire to ships in the harbour in 48 BCE and the fire reached the shore. Some books burned, and ancient writers did not agree how many or whose. Later wars wrecked the quarter where the library stood. The tale that a caliph burned the books to heat the baths was first written down about six hundred years after it was meant to have happened. One story from its good days: ships in the harbour had to hand over their books to be copied, and the library kept the originals and gave back the copies.",
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS4S04"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HS5S04"
+          },
           {
             "framework": "ac9",
             "code": "AC9HH7K08"
@@ -72525,11 +72589,19 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9E1LE03"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9E2LE01"
           },
           {
             "framework": "ac9",
             "code": "AC9E3LE01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9E4LE03"
           },
           {
             "framework": "ac9",
@@ -74191,6 +74263,14 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9HS2S02"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HS4S02"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH7K08"
           }
         ]
@@ -74208,6 +74288,10 @@ window.GAME_DATA = {
           },
           {
             "framework": "ac9",
+            "code": "AC9HS2K02"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH7K08"
           }
         ]
@@ -74219,6 +74303,10 @@ window.GAME_DATA = {
         "standing": 1,
         "note": "Smoking pipes were made of white clay and thrown away when they broke, so their stems date a layer to within a few decades.",
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS4S05"
+          },
           {
             "framework": "ac9",
             "code": "AC9HH7K08"
@@ -74234,6 +74322,10 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9HS4S05"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH7K08"
           }
         ]
@@ -74245,6 +74337,10 @@ window.GAME_DATA = {
         "standing": 1,
         "note": "Glaze is glass melted onto clay. Its colour and style change from century to century, which is how a broken pot dates a layer.",
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS4S05"
+          },
           {
             "framework": "ac9",
             "code": "AC9HH8S04"
@@ -74260,6 +74356,10 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9HS4S05"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH8S03"
           }
         ]
@@ -74271,6 +74371,10 @@ window.GAME_DATA = {
         "standing": 1,
         "note": "Amphorae were the shipping crates of the ancient world, for oil and wine. A stamp on the handle can name the farm that filled it.",
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS2S03"
+          },
           {
             "framework": "ac9",
             "code": "AC9HH7K12"
@@ -74337,6 +74441,14 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9HS4S05"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HS5S03"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH7K08"
           }
         ]
@@ -74370,6 +74482,10 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9HS4S05"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH7K12"
           },
           {
@@ -74385,6 +74501,14 @@ window.GAME_DATA = {
         "standing": 2,
         "note": "Volcanic glass, sharper than steel. Most obsidian round the Aegean came from the island of Melos, so every piece found elsewhere is a trade route.",
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS4S05"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S4U04"
+          },
           {
             "framework": "ac9",
             "code": "AC9HH7K12"
@@ -74404,6 +74528,10 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9HS2S03"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH7K11"
           }
         ]
@@ -74417,6 +74545,10 @@ window.GAME_DATA = {
         "outcomes": [
           {
             "framework": "ac9",
+            "code": "AC9HS4S05"
+          },
+          {
+            "framework": "ac9",
             "code": "AC9HH7K08"
           }
         ]
@@ -74428,6 +74560,10 @@ window.GAME_DATA = {
         "standing": 2,
         "note": "People wore shell beads far inland long before farming: some of the oldest jewellery in the world is beads like these.",
         "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS2S03"
+          },
           {
             "framework": "ac9",
             "code": "AC9HH7K08"
@@ -74459,6 +74595,14 @@ window.GAME_DATA = {
       "nameIt": "The law of superposition: in undisturbed ground, a lower layer was laid down before the layer above it. Nicolas Steno wrote it down in 1669.",
       "goDeeper": "A find is worth more with its layer written beside it. Archaeologists call that its context: a coin in the Roman layer dates the layer; the same coin in a pocket dates nothing.",
       "outcomes": [
+        {
+          "framework": "ac9",
+          "code": "AC9HS2S02"
+        },
+        {
+          "framework": "ac9",
+          "code": "AC9HS4S02"
+        },
         {
           "framework": "ac9",
           "code": "AC9HH7K08"
