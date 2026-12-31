@@ -72221,7 +72221,7 @@ window.GAME_DATA = {
         ]
       }
     },
-    "$lessons": "see: a child's sentence. term: Name it. deeper: Go deeper. Each was read against its source on 28 Dec 2026.",
+    "$lessons": "see: a child's sentence. term: Name it. deeper: Go deeper. Each was read against its source on 28 Dec 2026. outcomes: the Australian Curriculum codes the learning record is sent (docs/js/lessonlink.js), as data/lessons.json has them.",
     "lessons": [
       {
         "id": "pump",
@@ -72229,6 +72229,20 @@ window.GAME_DATA = {
         "see": "Pump the air out and the tied-up bladder swells, though nobody blew into it, and the little bell goes quiet though it is still swinging.",
         "term": "Air pressure: air is squashed by all the air above it and pushes back on everything. Take away the push outside and the air inside the bladder spreads out. Sound needs something to travel through, and here that is air.",
         "deeper": "Robert Boyle wrote up his air pump trials in 1660, and called the push the spring of the air. His assistant Robert Hooke built the pump for him, after the one Otto von Guericke had made first. In Boyle's jar the bell could be seen, and could no longer be heard.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9S5U04"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S5H01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S7U05"
+          }
+        ],
         "credit": "Robert Boyle and Robert Hooke, Oxford, 1660, after Otto von Guericke",
         "source": "Boyle, R. (1660), New Experiments Physico-Mechanicall, Touching the Spring of the Air, Oxford; University of Oklahoma Libraries, Galileo's World; Institute and Museum of the History of Science, Florence, Bells in the void",
         "legend": false
@@ -72239,6 +72253,20 @@ window.GAME_DATA = {
         "see": "Lean the tube as far as you like: the silver metal runs further along it, and always stops at the same height.",
         "term": "A barometer: the air presses on the mercury in the dish, and holds up a column in the tube just heavy enough to balance it, about 76 centimetres. Above it there is next to nothing at all.",
         "deeper": "Evangelista Torricelli described the tube in a letter to Michelangelo Ricci in June 1644. His column stood at one and a quarter Florentine cubits, about 70 centimetres by the museum's reckoning. Many people then held that an empty space could not exist, and argued about the top of the tube for years. Lean this one past about forty degrees and the gap is gone.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9S7U04"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S7H01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S8H01"
+          }
+        ],
         "credit": "Evangelista Torricelli, Florence, 1644",
         "source": "Museo Galileo, Florence, In depth: the Torricellian experiment, https://catalogue.museogalileo.it/indepth/TorricellianExperiment.html",
         "legend": false
@@ -72249,6 +72277,20 @@ window.GAME_DATA = {
         "see": "One white beam goes in and a band of colours comes out. Slide the round glass in the way and the colours run back into white.",
         "term": "Refraction and the spectrum: glass bends light, and bends blue a little more than red, so the colours that were mixed in white part company. A lens brings them together again.",
         "deeper": "Isaac Newton wrote that he got his prism at the beginning of 1666, darkened his room and made a small hole in the window shutter. People had seen the colours before and thought the glass put them in. Newton brought them together again and got light he called entirely and perfectly white. The band here is drawn much taller than a real one, so that you can see it.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9S5U03"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S7H01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S8H01"
+          }
+        ],
         "credit": "Isaac Newton, 1666, told in a letter printed in 1672",
         "source": "Newton, I. (1672), letter in Philosophical Transactions 80: 3075-3087; The Newton Project, University of Oxford, NATP00006",
         "legend": false
@@ -72259,6 +72301,20 @@ window.GAME_DATA = {
         "see": "Both flasks were boiled. The one with its neck snapped goes cloudy; the one with the long bent neck stays clear, though its end is open too.",
         "term": "Microbes: living things too small to see, riding on dust. Air can get along the bent neck, and the dust that settles in the bend cannot.",
         "deeper": "People had long believed that small life simply began by itself in broth. Louis Pasteur's bent necks let the air in and kept the dust out, and won him a prize from the Paris Academy of Sciences in 1862. In a lecture in 1864 he said it in four words of Latin: omne vivum ex vivo, life only comes from life.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9S4H01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S7H01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9S8H01"
+          }
+        ],
         "credit": "Louis Pasteur, Paris, 1862 and 1864",
         "source": "OpenStax, Microbiology, 3.1 Spontaneous Generation, https://openstax.org/books/microbiology/pages/3-1-spontaneous-generation",
         "legend": false
@@ -72269,6 +72325,24 @@ window.GAME_DATA = {
         "see": "Nobody can say where one bean will land. Pour three hundred and you can say very well what the heap will look like.",
         "term": "A normal distribution, or bell curve: there is only one way to go left at every pin, and there are many ways to go left about half the time, so the middle fills up.",
         "deeper": "Francis Galton had a board like this made in 1873 and showed it at the Royal Institution in London in February 1874. Your dice do the same: there is one way to throw a two and six ways to throw a seven, so seven is the commonest. Galton also used his gift for numbers to claim that some families of people were better than others. The pins do not say that, and he was wrong.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9M3P02"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9M4P02"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9M6P02"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9M7P02"
+          }
+        ],
         "credit": "Francis Galton, London, 1873 and 1874; the board made by Tisley and Spiller",
         "source": "University College London, Science Collections, object 60000062; Stigler, S. M. (1986), The History of Statistics, Harvard University Press",
         "legend": false
@@ -72279,6 +72353,16 @@ window.GAME_DATA = {
         "see": "On flat ground both sticks have the same shadow all day. Bend the ground, and when one stick has no shadow at noon the other still has one.",
         "term": "Circumference: the way round a circle. If the two shadows differ by a fiftieth of a circle, the way round is fifty times the way from one stick to the other.",
         "deeper": "Eratosthenes, who kept the library at Alexandria, knew that at noon on the longest day the sun stood straight over Syene, far to the south. At Alexandria it was about 7.2 degrees off, a fiftieth of a circle, which made the Earth 250,000 stades round. Nobody is sure how long his stade was, so nobody can say just how close he came. This strip is bent far more than 7.2 degrees, so that you can see it.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9S5U03"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9M7M03"
+          }
+        ],
         "credit": "Eratosthenes of Cyrene, Alexandria, about 240 BCE",
         "source": "MacTutor History of Mathematics, University of St Andrews, Eratosthenes of Cyrene",
         "legend": false
@@ -72289,6 +72373,16 @@ window.GAME_DATA = {
         "see": "Three strokes make a letter, a few letters make a word, and a book is a great many words.",
         "term": "A manuscript: a book written by hand, one copy at a time. A copy costs days and parchment, and when it is done the first book is still there.",
         "deeper": "The small letters you are reading come from a clear, round hand that monks at Corbie, in what is now France, were trying out more than 1,200 years ago. Six hundred years later scholars found the old books, took the writing for something older still, and copied it; the first printers copied them.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH8K03"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HS2K02"
+          }
+        ],
         "credit": "The scribes of Corbie Abbey, late 8th century",
         "source": "Europeana, How Corbie Abbey's medieval manuscripts connect to today's fonts",
         "legend": false
@@ -72299,6 +72393,20 @@ window.GAME_DATA = {
         "see": "They say the great library at Alexandria went up in one terrible fire. It did not. It was let go, a little at a time, for hundreds of years.",
         "term": "Neglect: a library dies when nobody pays for the roof, copies the worn books or keeps the keepers. That makes a poorer story than a fire, and it happens far more often.",
         "deeper": "Julius Caesar set fire to ships in the harbour in 48 BCE and the fire reached the shore. Some books burned, and ancient writers did not agree how many or whose. Later wars wrecked the quarter where the library stood. The tale that a caliph burned the books to heat the baths was first written down about six hundred years after it was meant to have happened. One story from its good days: ships in the harbour had to hand over their books to be copied, and the library kept the originals and gave back the copies.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7S04"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7S07"
+          }
+        ],
         "credit": "Told honestly from several ancient writers who disagree",
         "source": "World History Encyclopedia, What happened to the Great Library at Alexandria?, https://www.worldhistory.org/article/207/",
         "legend": true,
@@ -72397,7 +72505,7 @@ window.GAME_DATA = {
     }
   },
   "library": {
-    "$comment": "The library's picture books, and the one quest that reading helps with (P-123, PROPOSED: in every new 3D game with the castle, components.json world.library live; ?books=off is a new game without it). `books`: each page is a picture without its words (docs/world/books/<art>/NN.webp) and the words set over it by docs/js/library.js, in the picture's own pixels (w by h). An item is `text` (lines at x 66 or centred with `mid`; `cap` is a red capital, `x` where its first two lines start, `quote` hangs an opening mark; `uncial` and `red` are the heading) or `say` (lines centred in a scroll, `box` x0 y0 x1 y1). `alt` says what the picture shows, `more` is there for whoever taps it, `lesson` is the line that goes in the field book when the book has been read to its last page. Reading is free, never a quiz and never a gate: `spot` is where the book lies in the castle's library, and the quest can be done without it.",
+    "$comment": "The library's picture books, and the one quest that reading helps with (P-123, PROPOSED: in every new 3D game with the castle, components.json world.library live; ?books=off is a new game without it). `books`: each page is a picture without its words (docs/world/books/<art>/NN.webp) and the words set over it by docs/js/library.js, in the picture's own pixels (w by h). An item is `text` (lines at x 66 or centred with `mid`; `cap` is a red capital, `x` where its first two lines start, `quote` hangs an opening mark; `uncial` and `red` are the heading) or `say` (lines centred in a scroll, `box` x0 y0 x1 y1). `alt` says what the picture shows, `more` is there for whoever taps it, `lesson` is the line that goes in the field book when the book has been read to its last page. `outcomes` are the Australian Curriculum codes a finished book sends to the learning record (docs/js/lessonlink.js), so every book needs at least one. Reading is free, never a quiz and never a gate: `spot` is where the book lies in the castle's library, and the quest can be done without it.",
     "version": 1,
     "books": [
       {
@@ -72414,6 +72522,20 @@ window.GAME_DATA = {
           "title": "Go out under the sheep",
           "text": "A man who is only after the flock is not worth looking under it for. Odysseus and his men left the Cyclops’s cave slung beneath his own rams."
         },
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9E2LE01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9E3LE01"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9E5LE01"
+          }
+        ],
         "pages": [
           {
             "n": 1,
@@ -74058,90 +74180,179 @@ window.GAME_DATA = {
     ],
     "bedrock": "Bedrock: nothing more to dig here.",
     "$layersNote": "A layer's finds are [find, weight] pairs: out of the weights added, so many chances of each. The printed version is a bag of tokens per layer in those numbers, drawn blind; the online game picks the same way off a number fixed by the seed, the spot and the layer, so no other die in the game moves for it. Deeper layers hold fewer things and better ones.",
+    "$findsNote": "outcomes: the Australian Curriculum codes a find sends to the learning record (docs/js/lessonlink.js). A find with none is the game's own (the map piece) and is never sent as history.",
     "finds": [
       {
         "id": "soil",
         "name": "Nothing but soil",
         "coin": 0,
         "standing": 0,
-        "note": "Most of a dig is moving earth. An archaeologist writes down the empty layers too: knowing where nothing is tells you where people were not."
+        "note": "Most of a dig is moving earth. An archaeologist writes down the empty layers too: knowing where nothing is tells you where people were not.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "iron-nail",
         "name": "Iron nail",
         "coin": 1,
         "standing": 0,
-        "note": "A hand-forged nail, square in section. Before machines made round wire nails, a smith hammered every one."
+        "note": "A hand-forged nail, square in section. Before machines made round wire nails, a smith hammered every one.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HS2S03"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "clay-pipe",
         "name": "Clay pipe stem",
         "coin": 1,
         "standing": 1,
-        "note": "Smoking pipes were made of white clay and thrown away when they broke, so their stems date a layer to within a few decades."
+        "note": "Smoking pipes were made of white clay and thrown away when they broke, so their stems date a layer to within a few decades.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "copper-coin",
         "name": "Copper coin",
         "coin": 3,
         "standing": 1,
-        "note": "A worn small coin. A coin tells you the earliest a layer can be: it cannot have been dropped before it was struck."
+        "note": "A worn small coin. A coin tells you the earliest a layer can be: it cannot have been dropped before it was struck.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "glazed-shard",
         "name": "Glazed pottery shard",
         "coin": 2,
         "standing": 1,
-        "note": "Glaze is glass melted onto clay. Its colour and style change from century to century, which is how a broken pot dates a layer."
+        "note": "Glaze is glass melted onto clay. Its colour and style change from century to century, which is how a broken pot dates a layer.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH8S04"
+          }
+        ]
       },
       {
         "id": "pilgrim-badge",
         "name": "Pilgrim's badge",
         "coin": 4,
         "standing": 2,
-        "note": "Pilgrims bought cheap lead badges at the shrine they walked to and wore them home: a badge shows where its owner had been."
+        "note": "Pilgrims bought cheap lead badges at the shrine they walked to and wore them home: a badge shows where its owner had been.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH8S03"
+          }
+        ]
       },
       {
         "id": "amphora-shard",
         "name": "Amphora shard",
         "coin": 2,
         "standing": 1,
-        "note": "Amphorae were the shipping crates of the ancient world, for oil and wine. A stamp on the handle can name the farm that filled it."
+        "note": "Amphorae were the shipping crates of the ancient world, for oil and wine. A stamp on the handle can name the farm that filled it.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K12"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "oil-lamp",
         "name": "Oil lamp",
         "coin": 4,
         "standing": 2,
-        "note": "A little clay lamp that burned olive oil through a wick. Ancient homes were lit by thousands of them."
+        "note": "A little clay lamp that burned olive oil through a wick. Ancient homes were lit by thousands of them.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K11"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HS2S03"
+          }
+        ]
       },
       {
         "id": "denarius",
         "name": "Silver denarius",
         "coin": 8,
         "standing": 2,
-        "note": "The silver coin of Rome. Over the centuries emperors put less and less silver in it, which is the oldest lesson in what debasing a coin does."
+        "note": "The silver coin of Rome. Over the centuries emperors put less and less silver in it, which is the oldest lesson in what debasing a coin does.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "ostrakon",
         "name": "Ostrakon",
         "coin": 3,
         "standing": 3,
-        "note": "A potsherd with a name scratched on it. Athenians voted to exile a man by writing his name on one: our word ostracise comes from it."
+        "note": "A potsherd with a name scratched on it. Athenians voted to exile a man by writing his name on one: our word ostracise comes from it.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9E5LA08"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "hoard",
         "name": "Buried hoard",
         "coin": 30,
         "standing": 5,
-        "note": "A pot of coins hidden in troubled times by someone who never came back for it. Hoards cluster in years of war."
+        "note": "A pot of coins hidden in troubled times by someone who never came back for it. Hoards cluster in years of war.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "tunnel-mouth",
         "name": "Mouth of an old tunnel",
         "coin": 0,
         "standing": 4,
-        "note": "An ancient water tunnel. The Tunnel of Eupalinos on Samos, about 530 BC, was dug from both ends at once and the two crews met in the middle, off by less than a metre (P-106)."
+        "note": "An ancient water tunnel. The Tunnel of Eupalinos on Samos, about 530 BC, was dug from both ends at once and the two crews met in the middle, off by less than a metre (P-106).",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K13"
+          }
+        ]
       },
       {
         "id": "map-piece",
@@ -74155,48 +74366,104 @@ window.GAME_DATA = {
         "name": "Bronze axe head",
         "coin": 6,
         "standing": 3,
-        "note": "Bronze is copper with a little tin. Tin was rare round the Mediterranean, so a bronze axe means someone traded a very long way for it."
+        "note": "Bronze is copper with a little tin. Tin was rare round the Mediterranean, so a bronze axe means someone traded a very long way for it.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K12"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "obsidian",
         "name": "Obsidian blade",
         "coin": 4,
         "standing": 2,
-        "note": "Volcanic glass, sharper than steel. Most obsidian round the Aegean came from the island of Melos, so every piece found elsewhere is a trade route."
+        "note": "Volcanic glass, sharper than steel. Most obsidian round the Aegean came from the island of Melos, so every piece found elsewhere is a trade route.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K12"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "seal-stone",
         "name": "Seal stone",
         "coin": 10,
         "standing": 4,
-        "note": "A carved stone pressed into clay to mark a jar or a door as someone's own: a signature before writing was common."
+        "note": "A carved stone pressed into clay to mark a jar or a door as someone's own: a signature before writing was common.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K11"
+          }
+        ]
       },
       {
         "id": "flint-blade",
         "name": "Flint blade",
         "coin": 1,
         "standing": 1,
-        "note": "Struck from a flint core with a hammerstone. The marks on its face show the order the flakes came off."
+        "note": "Struck from a flint core with a hammerstone. The marks on its face show the order the flakes came off.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "shell-bead",
         "name": "Shell bead",
         "coin": 2,
         "standing": 2,
-        "note": "People wore shell beads far inland long before farming: some of the oldest jewellery in the world is beads like these."
+        "note": "People wore shell beads far inland long before farming: some of the oldest jewellery in the world is beads like these.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          }
+        ]
       },
       {
         "id": "hand-axe",
         "name": "Hand axe",
         "coin": 5,
         "standing": 5,
-        "note": "A teardrop of stone shaped on both faces. People made the same shape for over a million years."
+        "note": "A teardrop of stone shaped on both faces. People made the same shape for over a million years.",
+        "outcomes": [
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K08"
+          },
+          {
+            "framework": "ac9",
+            "code": "AC9HH7K01"
+          }
+        ]
       }
     ],
     "lesson": {
+      "id": "dig-deeper-is-older",
+      "name": "Deeper is older",
       "seeIt": "Every dig goes one layer down, and the deeper layers hold older things.",
       "nameIt": "The law of superposition: in undisturbed ground, a lower layer was laid down before the layer above it. Nicolas Steno wrote it down in 1669.",
-      "goDeeper": "A find is worth more with its layer written beside it. Archaeologists call that its context: a coin in the Roman layer dates the layer; the same coin in a pocket dates nothing."
+      "goDeeper": "A find is worth more with its layer written beside it. Archaeologists call that its context: a coin in the Roman layer dates the layer; the same coin in a pocket dates nothing.",
+      "outcomes": [
+        {
+          "framework": "ac9",
+          "code": "AC9HH7K08"
+        }
+      ]
     }
   },
   "residency": {

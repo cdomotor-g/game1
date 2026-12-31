@@ -27,6 +27,13 @@
       event card it is attached to (WORLD_MEETS), writes it in its field book the
       first time, at all three depths, and queues it through met() like a fold.
 
+   5. The rest of what a child meets in the 3D world, each made into the same
+      record: a lesson at a University or Library bench, a layer dug up, the
+      find in it, and a picture book read to its last page. Each reads its words
+      and its codes off its own data file (college.json, digs.json, library.json),
+      so a new bench, find or book joins by data alone. A find is sent once a
+      pass, not once a day: digging up a tenth iron nail teaches nothing new.
+
    The core (parsing, the queue, what is sent) touches no page and no network,
    so tools/check-lessons.mjs runs it in node. */
 (function (global) {
@@ -35,6 +42,7 @@
   const KEY_PASS = 'game1-learning-pass';
   const KEY_QUEUE = 'game1-learning-queue';
   const KEY_SENT = 'game1-learning-sent';
+  const KEY_ONCE = 'game1-learning-once';
   const PASS = /^gp_[A-Za-z0-9_-]{43}$/;
   /* The receiving app's inbox: any https address whose path ends in the
      function's own name. The game never carries an address of its own. */
@@ -128,6 +136,7 @@
   function stop(byInbox) {
     store.drop(KEY_PASS);
     store.drop(KEY_QUEUE);
+    store.drop(KEY_ONCE);
     stoppedByInbox = !!byInbox;
     changed();
   }
@@ -139,15 +148,22 @@
     if (!got) return null;
     try { global.history.replaceState(null, '', global.location.pathname + global.location.search); } catch (e) { global.location.hash = ''; }
     if (got.bad) return 'bad';
+    const had = pass();
+    if (!had || had.pass !== got.pass) store.drop(KEY_ONCE);   // a new pass may be another child's record
     store.set(KEY_PASS, { pass: got.pass, to: got.to, since: localDate(new Date()) });
     stoppedByInbox = false;
     changed();
     return 'stored';
   }
 
-  /** A lesson was met: queue it if a pass is stored, then try to send. */
+  /** A lesson was met: queue it if a pass is stored, then try to send. One marked `once` is queued once a pass. */
   function met(lesson) {
     if (!pass()) return false;
+    if (lesson.once) {
+      const before = store.get(KEY_ONCE, []);
+      if (before.includes(lesson.id)) return false;
+      store.set(KEY_ONCE, before.concat([lesson.id]));
+    }
     const today = localDate(new Date());
     const version = global.GameData && global.GameData.raw.manifest ? global.GameData.raw.manifest.version : '';
     store.set(KEY_QUEUE, enqueue(queue(), store.get(KEY_SENT, []), recordFor(lesson, today, version), today));
@@ -197,13 +213,36 @@
      walked up to, and the event card your town draws. The world's field book
      writes a lesson down the first time it is met; met() queues it for the
      learning record every time, and the queue keeps one a day. A lesson on a
-     thing the world never shows (a tool, a recipe) is met in the explorer. */
+     job (a recipe) is met at the building the job is done in. A lesson on a
+     thing the world never shows (a tool) is met in the explorer. */
   const WORLD_MEETS = { building: 'building', event: 'card' };
 
   /** The lessons the 3D world meets at one thing, named in data words (building, event). */
   function worldLessons(atKind, id) {
-    return WORLD_MEETS[atKind] ? lessonsAt(WORLD_MEETS[atKind], id) : [];
+    if (!WORLD_MEETS[atKind]) return [];
+    const list = lessonsAt(WORLD_MEETS[atKind], id);
+    if (atKind !== 'building') return list;
+    const R = global.GameData.raw.recipes, jobs = ((R && R.recipes) || []).filter((r) => r.site && r.site.building === id);
+    return list.concat(...jobs.map((r) => lessonsAt('recipe', r.id)));
   }
+
+  /* ------------------------------- the rest of the world's lessons (5) */
+
+  /** A lesson at a University or Library bench (data/college.json `lessons`). */
+  const benchLesson = (l) => ({ id: `college-${l.id}`, name: l.name, see: l.see, term: l.term, outcomes: l.outcomes });
+
+  /** What a dig itself teaches (data/digs.json `lesson`). */
+  const digLesson = (digs) => ({ id: digs.lesson.id, name: digs.lesson.name, see: digs.lesson.seeIt, term: digs.lesson.nameIt, outcomes: digs.lesson.outcomes });
+
+  /** One find, with the layer it lay in; null for one with no real history behind it. Review numbers are ours, not a reader's. */
+  function findLesson(digs, id, layerId) {
+    const f = digs.finds.find((x) => x.id === id), y = digs.layers.find((x) => x.id === layerId);
+    if (!f || !y || !(f.outcomes || []).length) return null;
+    return { id: `find-${f.id}`, name: `Dig find: ${f.name}`, see: f.note.replace(/\s*\(P-\d+\)/g, ''), term: `Dug up in the game's ${y.name} (${y.era}), ${y.depthM} m down.`, outcomes: f.outcomes, once: true };
+  }
+
+  /** A picture book read to its last page (data/library.json `books`). */
+  const bookLesson = (b) => ({ id: `book-${b.id}`, name: `Read: ${b.name}, ${b.sub}`, see: `Read to its last page: a picture book of ${b.pages.length} pages. ${b.retold}`, term: `${b.lesson.title}: ${b.lesson.text}`, outcomes: b.outcomes });
 
   /** Write lessons into a field book the first time: { book, fresh }. Touches nothing. */
   function writeDown(book, lessons, where) {
@@ -271,7 +310,7 @@
     }
   }
 
-  const Lessons = { parsePassHash, recordFor, enqueue, outcomeOf, localDate, body, lessonsAt, KIND_OF_AT, KEEP_DAYS, WORLD_MEETS, worldLessons, writeDown, takePassFromAddress, met, send, stop, pass, queue, addFolds, fold, onChange: (f) => listeners.push(f) };
+  const Lessons = { parsePassHash, recordFor, enqueue, outcomeOf, localDate, body, lessonsAt, KIND_OF_AT, KEEP_DAYS, WORLD_MEETS, worldLessons, benchLesson, digLesson, findLesson, bookLesson, writeDown, takePassFromAddress, met, send, stop, pass, queue, addFolds, fold, onChange: (f) => listeners.push(f) };
   global.Lessons = Lessons;
 
   /* Run at load, before app.js reads the address: a pass link must never be

@@ -262,7 +262,7 @@
   /* ---- the journal (docs/js/journal.js, notes read off the Earth boards by docs/js/learn.js): it reads the page and never moves the game */
   const shown = (id) => getComputedStyle($(id)).display !== 'none';
   /* ---- the library's picture books (docs/js/library.js, data/library.json; P-123): read to the last page, a book is a move, once */
-  const reader = Library.mount(D, { base: 'books/', sound: (s) => Looks.sound(s), finished: (book) => { if (t && t.books && !Keep.hasRead(t, me, book)) act({ kind: 'castle', do: 'read', book }); } });
+  const reader = Library.mount(D, { base: 'books/', sound: (s) => Looks.sound(s), finished: (book) => { const b = D.raw.library.books.find((x) => x.id === book); if (b) metOne((L) => L.bookLesson(b)); if (t && t.books && !Keep.hasRead(t, me, book)) act({ kind: 'castle', do: 'read', book }); } });
   const journal = Journal.mount(D, { placeName, round: () => (t ? t.round : null), busy: () => shown('start') || shown('night') || tut.helpOpen() });
   /* ---- medals (docs/js/medals.js, data/medals.json; P-126, live: components.json world.medals, ?medals=off hides it): it reads the page and never moves the game */
   let dealt = null; // your seat as this game was dealt, so a medal is for what you did and not for what you were given
@@ -687,6 +687,7 @@
    * building's job in that building's own voice.
    */
   function heardMove(a, coinDelta) {
+    if (a.kind === 'dig') metDig(Number(a.spot));
     const s = view && view.sound3 && view.sound3();
     if (!s) return;
     if (coinDelta) s.coins(coinDelta);
@@ -1467,7 +1468,7 @@
     gaze = room.gaze({ show: what === 'book' ? 'log' : null, done: () => { gaze = null; view.hold(false); } });
   }
   /* the University and the Library (docs/js/college.js, data/college.json; ?college=off shuts them): what is in reach is worked where you stand, on a card at the foot of the screen */
-  function atCollege(here) { const room = view.hall(); if (!room || !room.act) return; hide(); room.act(here, { read: (book) => { view.you.keys.clear(); reader.open(book); }, atlas: atlasSheet.ready() ? () => atlasSheet.open() : null, sound: (s) => Looks.sound(s) }); }
+  function atCollege(here) { const room = view.hall(); if (!room || !room.act) return; hide(); room.act(here, { read: (book) => { view.you.keys.clear(); reader.open(book); }, atlas: atlasSheet.ready() ? () => atlasSheet.open() : null, sound: (s) => Looks.sound(s), lesson: (l) => metOne((L) => L.benchLesson(l)) }); }
   /* ---- the castle beside the village (docs/js/castle.js draws it, docs/js/keep.js plays it, data/castle.json is its words; P-121, switched off) */
   let inCastle = false;
   const keepNow = () => Keep.view(t, me);
@@ -1850,9 +1851,17 @@
     const got = Lessons.writeDown(lessonBook(), list, { at: placeName(view.at()), round: t.round });
     if (got.fresh.length) {
       try { localStorage.setItem(LBOOK, JSON.stringify(got.book)); } catch (e) { /* the book lasts as long as the tab */ }
-      toast(`Field book: a lesson, ${got.fresh.map((l) => l.name).join('; ')}. Read it in the field book (B).`); Looks.sound('open');
+      const n = got.fresh.length, first = got.fresh[0].name;
+      toast(n > 2 ? `Field book: ${n} lessons, ${first} and ${n - 1} more. Read them in the field book (B).` : `Field book: a lesson, ${got.fresh.map((l) => l.name).join('; ')}. Read it in the field book (B).`); Looks.sound('open');
     }
     list.forEach((l) => Lessons.met(l));
+  }
+  /* a bench's lesson, a find or a finished book, for the learning record alone (docs/js/lessonlink.js 5): the thing itself already says it on screen */
+  function metOne(make) { if (!window.Lessons || (game && game.watch)) return; const l = make(Lessons); if (l) Lessons.met(l); }
+  /** A layer was just dug at a spot of yours: what digging teaches, and what lay in that layer. */
+  function metDig(spot) {
+    const place = t.seats[me].place, G = D.raw.digs, depth = Digs.depths(t, place)[spot] - 1; if (!(depth >= 0)) return;
+    metOne((L) => L.digLesson(G)); metOne((L) => L.findLesson(G, Digs.findAt(t, place, spot, depth), G.layers[depth].id));
   }
   function fieldBook() { try { return JSON.parse(localStorage.getItem(BOOK) || '{}'); } catch (e) { return {}; } }
   function noteInBook(kind) {

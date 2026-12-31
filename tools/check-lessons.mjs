@@ -13,7 +13,10 @@
  *  - the queue holds one record per lesson per day, keeps nothing the inbox would
  *    refuse as too old, and never queues again what was sent;
  *  - a send clears what was taken, keeps what failed for later, and stops
- *    recording when the inbox says the pass is cancelled.
+ *    recording when the inbox says the pass is cancelled;
+ *  - the University and Library benches, the dig, its finds and every picture book
+ *    each make a record that fits too, read off their own data files, and the
+ *    3D page sends them where they are met.
  *
  *   node tools/check-lessons.mjs
  */
@@ -34,6 +37,12 @@ for (const file of ['docs/data/bundle.js', 'docs/js/ui.js', 'docs/js/framing.js'
 }
 const { GameData: D, Lessons: L } = shim;
 const LESSONS = D.raw.lessons.lessons;
+
+/* everything else the 3D world sends (lessonlink.js 5), as the page makes it */
+const { college: COLLEGE, digs: DIGS, library: LIBRARY } = D.raw;
+const FINDS = DIGS.layers.flatMap((y) => y.finds.map(([id]) => L.findLesson(DIGS, id, y.id))).filter(Boolean);
+const BENCHES = COLLEGE.lessons.map(L.benchLesson), BOOKS = LIBRARY.books.map(L.bookLesson);
+const OTHERS = [...BENCHES, L.digLesson(DIGS), ...FINDS, ...BOOKS];
 
 let failed = 0;
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? ` - ${extra}` : ''}`); if (!ok) failed++; };
@@ -56,7 +65,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const CODE = /^AC9[A-Z0-9]{2,20}$/;
   const PASS = 'gp_' + 'A'.repeat(43);
   const bad = [];
-  for (const l of LESSONS) {
+  for (const l of [...LESSONS, ...OTHERS]) {
     const rec = L.recordFor(l, '2026-12-04', D.raw.manifest.version);
     const b = JSON.parse(L.body(rec, PASS));
     const keys = Object.keys(b).sort().join(',');
@@ -64,12 +73,24 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
     if (Object.keys(b.lesson).sort().join(',') !== 'id,name,nameIt,see') bad.push(`${l.id}: lesson carries ${Object.keys(b.lesson)}`);
     if (!LESSON.test(b.lesson.id) || b.lesson.id.length > 60) bad.push(`${l.id}: id is not the inbox's shape`);
     if (!b.lesson.name || b.lesson.name.length > 200) bad.push(`${l.id}: name length ${b.lesson.name.length}`);
-    if (b.lesson.see.length > 1500 || b.lesson.nameIt.length > 1500) bad.push(`${l.id}: a reading is over 1500 characters`);
+    if (!b.lesson.see || !b.lesson.nameIt || b.lesson.see.length > 1500 || b.lesson.nameIt.length > 1500) bad.push(`${l.id}: a reading is over 1500 characters`);
     if (b.outcomes.length > 20 || b.outcomes.some((c) => !CODE.test(c))) bad.push(`${l.id}: outcomes ${b.outcomes}`);
+    if (new Set(b.outcomes).size !== b.outcomes.length) bad.push(`${l.id}: a code twice`);
+    if (/P-\d|undefined|null/.test(b.lesson.name + b.lesson.see + b.lesson.nameIt)) bad.push(`${l.id}: words that are not a reader's`);
     if (b.version.length > 40) bad.push(`${l.id}: version too long`);
     if (!b.outcomes.length) bad.push(`${l.id}: names no AC v9.0 outcome, so its record would link nothing`);
   }
   check('every record fits the inbox, and carries nothing but the lesson, its codes, the date and the version', !bad.length, bad.join('; '));
+}
+
+{ // the benches, the dig, the finds and the books
+  const ids = [...LESSONS, ...BENCHES, L.digLesson(DIGS), ...BOOKS].map((l) => l.id).concat(DIGS.finds.map((f) => `find-${f.id}`));
+  check('no two things send under one id', new Set(ids).size === ids.length);
+  const none = DIGS.finds.filter((f) => !FINDS.some((l) => l.id === `find-${f.id}`)).map((f) => f.id);
+  check(`${DIGS.finds.length - none.length} of the ${DIGS.finds.length} dig finds send a record; only the game's own map piece does not`, none.join() === 'map-piece', none.join(', '));
+  check(`each of the ${BENCHES.length} benches, and each picture book (${BOOKS.length}), names at least one outcome`, [...BENCHES, ...BOOKS].every((l) => (l.outcomes || []).length));
+  const benches = Object.values(COLLEGE.houses).flatMap((h) => h.spots.map((x) => x.id));
+  check('every bench lesson has its bench', COLLEGE.lessons.every((l) => benches.includes(l.id)), COLLEGE.lessons.filter((l) => !benches.includes(l.id)).map((l) => l.id).join(', '));
 }
 
 { // the pass link
@@ -129,23 +150,34 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   await new Promise((r) => setTimeout(r, 10));
   check('meeting a lesson again the same day sends nothing', calls.length === before);
 
+  const find = L.findLesson(DIGS, 'denarius', 'classical');
+  L.met(find);
+  await new Promise((r) => setTimeout(r, 10));
+  const after = calls.length;
+  mem.set('game1-learning-sent', '[]');   // as if it were another day
+  check('a find is sent the first time it is dug up, and not again on this pass', after === before + 1 && calls[after - 1].body.lesson.id === 'find-denarius' && L.met(find) === false && calls.length === after);
+
   answer = 401;
   L.met(LESSONS[2]);
   await new Promise((r) => setTimeout(r, 10));
-  check('a cancelled pass stops recording and forgets the pass and the queue', L.pass() === null && L.queue().length === 0);
+  check('a cancelled pass stops recording and forgets the pass and the queue', L.pass() === null && L.queue().length === 0 && !mem.has('game1-learning-once'));
   check('nothing about the learner is stored but the pass', [...mem.keys()].every((k) => k.startsWith('game1-learning-')));
 }
 
 { // the 3D world's field book (#172)
   const page = readFileSync(join(ROOT, 'docs/world/index.html'), 'utf8');
-  const metIn = (l) => Object.entries(l.at || {}).some(([k, v]) => L.worldLessons(k, v).includes(l));
+  const inTown = new Set(D.raw.buildings.buildings.flatMap((b) => L.worldLessons('building', b.id)));
+  const metIn = (l) => inTown.has(l) || Object.entries(l.at || {}).some(([k, v]) => L.worldLessons(k, v).includes(l));
   const worldKinds = LESSONS.filter((l) => Object.keys(l.at || {}).some((k) => k in L.WORLD_MEETS));
   check(`the world meets each of the ${worldKinds.length} lessons on a building or an event card`, worldKinds.every(metIn),
     worldKinds.filter((l) => !metIn(l)).map((l) => l.id).join(', '));
   const elsewhere = LESSONS.filter((l) => !metIn(l)).map((l) => l.id);
-  if (elsewhere.length) console.log(`     (met only in the explorer: ${elsewhere.join(', ')})`);
   check('the world page loads the lesson link and meets lessons through it',
     page.includes('src="../js/lessonlink.js"') && page.includes("meetLessons('building'") && page.includes("meetLessons('event'") && /Lessons\.met\(/.test(page));
+  check(`the world meets all ${LESSONS.length} lessons: one on a job, at the building the job is done in`, !elsewhere.length, elsewhere.join(', '));
+  const college = readFileSync(join(ROOT, 'docs/js/college.js'), 'utf8');
+  check('the world page sends a bench\'s lesson, a dig, its find and a finished book',
+    ['benchLesson', 'digLesson', 'findLesson', 'bookLesson'].every((f) => page.includes(`L.${f}(`)) && college.includes('P.lesson(L)') && /finished: \(book\) => \{[^\n]*bookLesson/.test(page) && /function heardMove[^\n]*\n\s*if \(a\.kind === 'dig'\) metDig/.test(page));
   const one = L.writeDown({}, [LESSONS[0], LESSONS[1]], { at: 'Ithaca', round: 3 });
   const two = L.writeDown(one.book, [LESSONS[1], LESSONS[2]], { at: 'Pylos', round: 4 });
   check('the field book writes a lesson down once, where it was first met',

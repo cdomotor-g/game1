@@ -372,7 +372,7 @@
     const say = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => (o[k] === undefined ? m : o[k])), pick = (list) => list[Math.floor(st.t * 7) % list.length];
     const esc = (e) => { if (e.key === 'Escape' && st.card) { e.preventDefault(); e.stopPropagation(); close(); } };
     function close() { if (!st.card) return; global.removeEventListener('keydown', esc, true); st.card.el.remove(); st.card = null; }
-    /** Do what `here` (reach) says. `page`: { read(book), atlas(), sound(name) }. True when it did something. */
+    /** Do what `here` (reach) says. `page`: { read(book), atlas(), sound(name), lesson(L) }: `lesson` is told of a bench's lesson as its card opens. True when it did something. */
     function act(here, page) {
       const P = page || {}, sound = (s) => P.sound && P.sound(s);
       if (here.do === 'ladder') { const j = H.ladders.find((x) => x.id === here.id); close(); go(j.to, j.yaw * D2R); sound('open'); return true; }
@@ -386,6 +386,7 @@
       const tell = (t) => { if (line.textContent !== t) line.textContent = t; }, button = (t, f, sure) => { const b = el('button', sure ? 'sure' : '', t); b.type = 'button'; b.onclick = () => { sound('click'); f(b); }; row.append(b); return b; };
       const slider = (t, lo, hi, v, f) => { const w = el('label', 'college-slide'), i = el('input'); i.type = 'range'; i.min = lo; i.max = hi; i.step = 'any'; i.value = v; i.oninput = () => f(+i.value); i.onpointerup = () => i.blur(); w.append(el('span', null, t), i); row.append(w); return i; };
       const L = C.lessons.find((l) => l.id === x.id);
+      if (L && P.lesson) P.lesson(L);
       if (L) { h.textContent = L.name; read.append(el('p', null, L.see)); let n = 0; const b = el('button', 'college-more', WD.term); b.type = 'button'; read.append(b); b.onclick = () => { sound('click'); n++; b.before(el('p', null, n === 1 ? L.term : L.deeper)); if (n === 1) b.textContent = WD.deeper; else { const c = el('p', 'college-credit', L.credit); if (L.legendNote) c.textContent = `${L.legendNote} ${L.credit}.`; b.replaceWith(c); } }; }
       const T = WD[x.do] || {}, S = X[x.id] && X[x.id].s;
       if (x.do === 'words') tell(x.words);
