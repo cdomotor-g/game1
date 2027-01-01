@@ -102,7 +102,10 @@
    "by": {
     "stone": 1.1,
     "oak": 1.4
-   }
+   },
+   "turn": [
+    "wood"
+   ]
   },
   "inn-timber": {
    "name": "Inn",
@@ -241,6 +244,9 @@
    "age": "new to established, eight years",
    "why": "the newest big works, already black from its stacks",
    "wear": 0.8,
+   "by": {
+    "wood": 0.35
+   },
    "soot": 1.5,
    "moss": 0.4
   },
@@ -314,7 +320,10 @@
    "name": "Embassy",
    "age": "established, twenty five years",
    "why": "kept up for show, the back less so",
-   "wear": 0.8
+   "wear": 0.8,
+   "by": {
+    "wood": 0.4
+   }
   },
   "barracks-stone": {
    "name": "Barracks",

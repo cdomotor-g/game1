@@ -182,13 +182,13 @@ def old_thatch(c, w, s, keep=.0):
     return out
 
 
-def old_timber(c, w, s, silver=.55):
-    """Silvered, the grain opened up, splits along it."""
+def old_timber(c, w, s, silver=.55, turn=False):
+    """Silvered, the grain opened up, splits along it. turn: the model lays this tile across its boards, so the wear runs the other way."""
     h, v = c.shape[:2]
     L = lum(c)
     m = L.mean()
-    up = grain(L)
-    d = L - blur(L, max(2, h // 40))
+    up = grain(L) != turn
+    d = (L - blur(L, max(2, h // 40))) * (0 if turn else 1)
     n = (lambda a, b, q, o=1: noise(h, v, a, b, q, o)) if up else (lambda a, b, q, o=1: noise(h, v, b, a, q, o))
     c = mix(c, (L * (.96 + .1 * (1 - m)))[..., None] * np.array([1.05, 1.0, .925]), w * np.clip(silver + .9 * (n(4, 26, s, 2) - .5), 0, .95))
     c = c * (1 + .55 * w * d / max(m, .1))[..., None]
@@ -269,7 +269,8 @@ def sheet(a, tiles, r, seed):
             continue
         ys, xs = slice(round((1 - y1) * size), round((1 - y0) * size)), slice(round(x0 * size), round(x1 * size))
         w = r["wear"] * r.get("by", {}).get(name, r.get("by", {}).get(cls, 1.0))
-        out[ys, xs] = PAINT[cls](a[ys, xs], w, seed + 31 * i)
+        turn = {"turn": True} if name in r.get("turn", []) else {}
+        out[ys, xs] = PAINT[cls](a[ys, xs], w, seed + 31 * i, **turn)
     y0 = round((1 - 40 / 512) * size)                                       # the strip of plain colours: bright ones fade, dark ones stay
     for k in range(8):
         x = slice(round((256 + 32 * k) / 512 * size), round((288 + 32 * k) / 512 * size))
