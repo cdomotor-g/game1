@@ -2513,8 +2513,8 @@
       "below": ["under", "shut", "opened", "chest", "lid", "treasure"],
       "holes": [[-5, 0.6, -4.4, -3.1], [-3.5, -1.7, 0.2, 1.7]],
       "holeY": -0.05,
-      "lid": { "hinge": [2.23, -2.94, 1.2], "shutDeg": 78 },
-      "light": { "skyPower": 0.7, "sun": [0.02, 0.25], "lantern": { "colour": "#ffb26a", "farM": 4.2, "cellar": 0.95, "night": 0.6, "yard": 0.25 } },
+      "lid": { "hinge": [2.23, -2.94, 1.2], "shutDeg": 78, "showS": 9 },
+      "light": { "skyPower": 0.7, "sun": [0.02, 0.25], "lantern": { "colour": "#ffb26a", "farM": 4.2, "rooms": { "cellar": 0.95, "stair": 0.5, "kitchen": 0.6, "chamber": 0.25 }, "night": 0.6, "yard": 0.25 } },
       "birch": { "sp": "silver-birch", "at": [-6.2, -1], "heightM": 7.5 }
     },
     "castle": {

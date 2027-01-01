@@ -100,6 +100,12 @@ Both prints are in `buildings/` with the others, each on its three-hex tile (32 
 
 `castle/` holds the print of the middle castle (P-121), at the town's scale (2.0875 mm to the metre): 103 mm square with its ditch and bank, and 54 mm to the top of its tall tower. It is scenery, so it has no tile. The flags, the portcullis and the drawbridge's chains are left off, being too thin, and the ditch is crossed by solid ground. It is made by `tools/blender/castle_print.py`. The rooms are not in it. Nobody has printed it yet.
 
+## The ruined castle
+
+`ruin/` holds the print of the ruined castle (P-128), at the town's scale (2.0875 mm to the metre): 78 mm square and 36 mm to the top of its broken stair tower. It is scenery, so it has no tile. The ivy, the grass and the thinnest rafters are left off, being too thin, the broken floors are filled so that nothing hangs in the air, and the cellar is solid. It is made by `tools/blender/ruin_print.py`. Nobody has printed it yet.
+
+![The ruined castle's print](ruin/ruin-sheet.jpg)
+
 ## The Labyrinth
 
 `labyrinth/` holds the gate in its hill and the seven room tiles (P-120), all at twice the town's scale (4.175 mm to the metre) so that they go together. The gate is 102 by 71 mm and 34 mm tall. A room is 21 mm square and 12 mm tall. The round chamber is 63 mm square, three rooms by three.

@@ -55,7 +55,7 @@
     { "id": "hole", "room": "hall", "at": [-2.6, 0, 0.95], "do": "look", "name": "Look down through the floor", "m": 2.4, "words": "A cellar, and a slant of daylight lying on a heap of stones. Barrels too. The stair along the far wall still goes down to it." },
     { "id": "bed", "room": "kitchen", "at": [5.1, 0.3, -2.3], "do": "look", "name": "Look at the straw bed", "m": 2.6, "words": "Fresh straw, and a red blanket with no dust on it. Somebody has slept here, and not two hundred years ago. They have left the place tidier than they found it." },
     { "id": "cold_hearth", "room": "kitchen", "m": 3.2, "at": [4.6, 0.9, -4.5], "do": "look", "name": "Feel the ashes", "words": "Cold, but soft. A week old, perhaps. Whoever it was had a taste for onions." },
-    { "id": "banner", "room": "chamber", "at": [1.85, 6.6, 0.9], "do": "banner", "name": "Look at the red banner", "m": 3 },
+    { "id": "banner", "room": "chamber", "at": [1.85, 6.6, 0.9], "do": "banner", "name": "Look at the red banner", "m": 4.2 },
     { "id": "old_chest", "room": "chamber", "at": [4.9, 4.7, -4.1], "do": "look", "name": "Open the old chest", "m": 2.4, "words": "Empty, apart from a moth who looks surprised to be asked. It was never going to be the one you can see from the door." },
     { "id": "raven", "room": "cellar", "at": [1, -1.9, 1.2], "do": "stones", "name": "Look at the stone raven", "m": 2.6, "deg": 34 },
     { "id": "chest", "room": "cellar", "at": [1.9, -3, 1.2], "do": "chest", "name": "Open the hidden chest", "m": 2.4, "deg": 40, "when": "stones" },

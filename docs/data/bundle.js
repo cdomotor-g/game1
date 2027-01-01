@@ -38651,7 +38651,8 @@ window.GAME_DATA = {
             -2.94,
             1.2
           ],
-          "shutDeg": 78
+          "shutDeg": 78,
+          "showS": 9
         },
         "light": {
           "skyPower": 0.7,
@@ -38662,7 +38663,12 @@ window.GAME_DATA = {
           "lantern": {
             "colour": "#ffb26a",
             "farM": 4.2,
-            "cellar": 0.95,
+            "rooms": {
+              "cellar": 0.95,
+              "stair": 0.5,
+              "kitchen": 0.6,
+              "chamber": 0.25
+            },
             "night": 0.6,
             "yard": 0.25
           }
@@ -70823,7 +70829,7 @@ window.GAME_DATA = {
         ],
         "do": "banner",
         "name": "Look at the red banner",
-        "m": 3
+        "m": 4.2
       },
       {
         "id": "old_chest",

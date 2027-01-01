@@ -62,8 +62,8 @@
     const C = opts.C, S = opts.spec, L = S.light, V3 = THREE.Vector3, W = global.Castle.walker(C);
     const group = new THREE.Group(), mat = new THREE.Matrix4(), inv = new THREE.Matrix4(), N = {}, picks = [];
     group.name = 'ruin'; group.visible = false; group.matrixAutoUpdate = false;
-    const rooms = new Map(C.rooms.map((r) => [r.id, r])), LOW = ['stair', 'cellar'];
-    const st = { ready: false, outside: false, failed: false, at: null, view: {}, t: 0, lid: 0, lamp: 0 };
+    const rooms = new Map(C.rooms.map((r) => [r.id, r]));
+    const st = { ready: false, outside: false, failed: false, at: null, view: {}, t: 0, lid: 0, lamp: 0, show: 0 };
     const U = { uRuinLamp: { value: 0 }, uRuinHand: { value: new THREE.Color(L.lantern.colour) }, uRuinFar: { value: L.lantern.farM } };
     const got = (f) => new Promise((ok, no) => new THREE.GLTFLoader().load(f, ok, undefined, no));
 
@@ -108,6 +108,8 @@
         let m = null; a.scene.traverse((o) => { if (o.isMesh && !m) m = paint(o.material); });
         dress(a.scene, m); dress(b.scene, m);
         for (const k of S.below) if (N[k]) N[k].traverse((o) => { if (o.isMesh) { o.renderOrder = -10; o.castShadow = false; } });
+        /* its walls go down a little into the two holes, so they are drawn before the lids as well */
+        for (const q of [a.scene, N.rooms]) q.traverse((o) => { if (o.isMesh) o.renderOrder = -10; });
         a.scene.traverse((o) => { if (o.isMesh) picks.push(o); });
         group.add(a.scene); group.add(b.scene); lids();
         /* the lid was made standing open: hung on its hinge, it is shut by turning that */
@@ -118,18 +120,21 @@
 
     /** What the table says of it (docs/js/raven.js view): whether the stones are down, and the chest open. */
     function sync(v) {
-      st.view = v || {}; if (!st.ready) return;
+      /* opened in front of you, the chest shows what is in it for a moment before it is yours */
+      if (v && v.chest && st.ready && st.seen === false) st.show = S.lid.showS;
+      st.view = v || {}; if (v) st.seen = !!v.chest; if (!st.ready) return;
       N.shut.visible = !st.view.stones; N.opened.visible = !!st.view.stones;
-      N.treasure.visible = !st.view.chest;
+      N.treasure.visible = !st.view.chest || st.show > 0;
     }
 
     /* ---- the frame: `dark` 0 by day to 1 by night, `far` how far off you are */
     function update(dt, dark, far) {
       if (!st.ready || !group.visible) return;
       st.t += dt;
-      const low = !!st.at && LOW.includes(st.at.room), near = far < S.nearM;
+      if (st.show > 0 && (st.show -= dt) <= 0) N.treasure.visible = false;
+      const near = far < S.nearM;
       for (const k of S.below) if (N[k] && k !== 'shut' && k !== 'opened' && k !== 'treasure') N[k].visible = near;
-      const want = st.at ? Math.max(low ? L.lantern.cellar : 0, L.lantern.night * clamp((dark - 0.3) * 2, 0, 1)) : near ? L.lantern.yard * clamp((dark - 0.3) * 2, 0, 1) : 0;
+      const want = st.at ? Math.max(L.lantern.rooms[st.at.room] || 0, L.lantern.night * clamp((dark - 0.3) * 2, 0, 1)) : near ? L.lantern.yard * clamp((dark - 0.3) * 2, 0, 1) : 0;
       st.lamp += (want - st.lamp) * Math.min(1, dt * 2.5);
       U.uRuinLamp.value = st.lamp * (1 + 0.05 * Math.sin(st.t * 9.1) + 0.04 * Math.sin(st.t * 15.7 + 1));
       st.lid += ((st.view.chest ? 1 : 0) - st.lid) * Math.min(1, dt * 1.8);
