@@ -868,7 +868,7 @@
       /* the ground under the castle and an airfield is levelled once its place is found on the ground as it lies */
       const castlePads = (castleAt = castleSite()) ? [{ ...castleAt.box, blend: w.castle.site.blendM, level: castleAt.level }] : [];
       if ((mazeAt = mazeSite())) castlePads.push({ ...mazeAt.box, blend: w.labyrinth.site.blendM, level: mazeAt.level });
-      if ((ruinAt = ruinSite())) castlePads.push({ ...ruinAt.box, blend: w.ruin.site.blendM, level: ruinAt.level });
+      if ((ruinAt = ruinSite())) castlePads.push({ ...ruinAt.box, blend: w.ruin.site.blendM, land: w.ruin.site.landM, level: ruinAt.level }, ...ruinBank());
       if (castlePads.length) ground = G().stage(g, groundSpec(), { ...o, pads: castlePads });
       fields = fieldsHere();
       if (fields.length) ground = G().stage(g, groundSpec(), { ...o, pads: [...castlePads, ...fields.flatMap((f) => f.pads)] });
@@ -1731,9 +1731,15 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     /** From the ruin's own metres to the world's ground plan, and back: known before its model is here. */
     const ruinSpot = (x, z) => { const s = Math.sin(ruinAt.yaw), c = Math.cos(ruinAt.yaw); return { x: ruinAt.x + c * x + s * z, z: ruinAt.z - s * x + c * z }; };
     const ruinIn = (x, z) => { const s = Math.sin(ruinAt.yaw), c = Math.cos(ruinAt.yaw), dx = x - ruinAt.x, dz = z - ruinAt.z; return { x: c * dx - s * dz, z: s * dx + c * dz }; };
+    /** Where its way in would be wet, a bank of earth across the shallows from the road to the foot of its hill. */
+    function ruinBank() {
+      const S = w.ruin.site, B = S.bank; if (!ground || !ruinAt || ruinAt.way < B.wetFrom) return [];
+      const g = ruinSpot(...S.gate), side = Math.sign(g.x), a = B.roadM, b = Math.abs(g.x) - B.shortM; if (b - a < 2) return [];
+      return [{ ...global.Airfield.box(side * (a + b) / 2, g.z, (b - a) / 2, B.halfM, 0), blend: B.blendM, land: B.landM, level: ground.seaY + B.overSeaM }];
+    }
     /** The way up to it: off the road, through its gate arch, to the front door. */
     function ruinWay() {
-      const S = w.ruin.site, g = ruinSpot(...S.gate), d = ruinSpot(...S.door), a = { x: Math.sign(g.x) * w.road.width * 0.4, z: g.z + 7 }, pts = [];
+      const S = w.ruin.site, g = ruinSpot(...S.gate), d = ruinSpot(...S.door), a = { x: Math.sign(g.x) * w.road.width * 0.4, z: g.z + (ruinAt.way < S.bank.wetFrom ? 7 : 0) }, pts = [];
       const line = (p, q, c, n) => { for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u; pts.push({ x: v * v * p.x + 2 * u * v * c.x + u * u * q.x, z: v * v * p.z + 2 * u * v * c.z + u * u * q.z }); } };
       line(a, g, { x: g.x * 0.55, z: g.z }, 16); pts.pop(); line(g, d, ruinSpot(S.gate[0], 11), 12);
       return pts;

@@ -205,7 +205,8 @@
    * with the town's own middle at 0. `o.pads` are boxes levelled for a thing
    * that stands on them (docs/js/airfield.js): { x, z, s, c, hw, hl, blend,
    * level } - the way it is turned as a sine and cosine, its half sizes, and
-   * the stage height it is level at, blending out over `blend` metres.
+   * the stage height it is level at, blending out over `blend` metres; one with
+   * `land` is dry for that many metres round it, though it was water before.
    */
   function stage(g, spec, o) {
     const st = spec.stage, k = st.realMetresPerStageMetre, ex = st.verticalExaggeration;
@@ -225,7 +226,10 @@
     const clearCover = idx.get(st.plotCover), cleared = new Set(['forest', 'scrub', 'rock'].map((c) => idx.get(c)));
     const coverAt = (x, z) => {
       const c = rawCover(x, z);
-      if (clearCover === undefined || !cleared.has(c)) return c;
+      if (clearCover === undefined) return c;
+      /* a pad that is a hill made in the shallows (`land`, in metres out from it) is land, whatever the imagery says was there */
+      if (c === water) { for (const p of o.pads || []) if (p.land && offPad(p, x, z) < p.land * (0.75 + 0.5 * vnoise(x * 0.3, z * 0.3))) return clearCover; return c; }
+      if (!cleared.has(c)) return c;
       for (const p of o.pads || []) if (offPad(p, x, z) < p.blend * (0.2 + 0.4 * vnoise(x * 0.3, z * 0.3))) return clearCover;
       for (const p of o.plots || []) if (Math.hypot(x - p.x, z - p.z) < st.plotRadius * o.hexRadius * (0.8 + 0.4 * vnoise(x * 0.06, z * 0.06))) return clearCover;
       return c;

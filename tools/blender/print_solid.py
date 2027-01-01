@@ -105,6 +105,14 @@ OVERRIDES = {
         ],
         "rounds": [{"name": "fire basket", "c": [17, -17], "r": [0.6, 0.85], "h": [21.9, 23.9]}],
     },
+    # the ruined castle (scenery, ruin_print.py; its middle is 1.1 m east and 2.4 m south of its own frame's): the yard and the keep's floor are solid, the
+    # stair and the hole in the hall's floor closed, so nothing opens under it
+    "ruin": {
+        "solids": [
+            {"name": "yard", "along": "z", "z": [-18.3, 18.3], "poly": [(-18.3, -0.3), (18.3, -0.3), (18.3, 0.0), (-18.3, 0.0)]},
+            {"name": "keep floor", "along": "z", "z": [-7.6, 2.8], "poly": [(-9.1, -0.3), (6.9, -0.3), (6.9, 0.3), (-9.1, 0.3)]},
+        ],
+    },
     # the Labyrinth's gate (scenery, labyrinth_print.py; heights from the ground, z from the middle of the plot, which is 4.94 behind the threshold): the
     # porch is solid behind two columns, under a soffit at 45 degrees, with the doorway a pointed recess, a line between its two leaves, and the double axe standing out over it
     "labyrinth-gate": {

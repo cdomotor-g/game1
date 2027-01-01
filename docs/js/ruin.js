@@ -45,8 +45,10 @@
         sum += h; n++; lo = Math.min(lo, h); hi = Math.max(hi, h); if (q.wet(px, pz)) wet++; if (q.taken(px, pz)) taken = true;
       }
       if (taken || wet / n > F.wetMost) continue;
-      const score = (wet / n) * 40 + (hi - lo) + Math.abs(out - F.likeM[0]) * 0.15 + Math.abs(along - F.likeM[1]) * 0.1 + Math.max(0, Math.abs(sum / n + F.hillM - q.H(0, m.z) - 3) - 1.5) * 1.2 - (q.away ? Math.min(90, Math.hypot(x - q.away.x, z - q.away.z)) * 0.1 : 0);
-      if (!best || score < best.score) best = { x, z, yaw, side, score, wet: wet / n, level: sum / n, m };
+      /* and a dry way in from the road */
+      let way = 0; for (let k = 1; k <= 8; k++) if (q.wet(x - side * (F.gate[1] + (out - F.gate[1]) * k / 9), z - side * F.gate[0])) way++;
+      const score = (wet / n) * 90 + (way / 8) * 30 + (hi - lo) + Math.abs(out - F.likeM[0]) * 0.15 + Math.abs(along - F.likeM[1]) * 0.1 + Math.max(0, Math.abs(sum / n + F.hillM - q.H(0, m.z) - 3) - 1.5) * 1.2 - (q.away ? Math.min(90, Math.hypot(x - q.away.x, z - q.away.z)) * 0.1 : 0);
+      if (!best || score < best.score) best = { x, z, yaw, side, score, wet: wet / n, way: way / 8, level: sum / n, m };
     }
     if (!best) return null;
     best.level = Math.max(best.level + F.hillM, q.dry === undefined ? -Infinity : q.dry);
@@ -95,7 +97,7 @@
     }
     function dress(root, m) {
       root.updateMatrixWorld(true);
-      root.traverse((o) => { if (o.name) N[o.name] = o; if (o.isMesh) { o.material = m; o.castShadow = o.receiveShadow = true; o.userData = { ...o.userData, kind: 'ruin', do: 'far' }; } });
+      root.traverse((o) => { if (o.name) N[o.name] = o; if (o.isMesh) { o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); o.material = m; o.castShadow = o.receiveShadow = true; o.userData = { ...o.userData, kind: 'ruin', do: 'far' }; } });
     }
     let sent = false;
     /** Send for it: the castle beside the village comes first, and the town before either. */

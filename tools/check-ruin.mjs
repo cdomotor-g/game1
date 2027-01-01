@@ -98,7 +98,7 @@ const F = C.find, quest = C.quests[0];
 
 /* ------------------------------------------------------------ its hill, found as docs/js/world.js ruinSite() finds it */
 {
-  const R = D.raw, HR = w.hexRadius, places = R.places.places.filter((q) => existsSync(join(ROOT, `docs/world/ground/${q.id}.js`))), none = [], far = [], lift = []; let tried = 0, wettest = 0;
+  const R = D.raw, HR = w.hexRadius, places = R.places.places.filter((q) => existsSync(join(ROOT, `docs/world/ground/${q.id}.js`))), none = [], far = [], lift = []; let tried = 0, wettest = 0; const wets = [];
   const centreOf = (k) => ({ x: Math.cos(-Math.PI / 2 + k * Math.PI / 3) * HR * Math.sqrt(3), z: Math.sin(-Math.PI / 2 + k * Math.PI / 3) * HR * Math.sqrt(3) });
   const earth = (id) => { const q = R.places.places.find((x) => x.id === id); if (q && q.earth) return q.earth; const x = shim.GroundIndex.find((y) => y.site === id); return x ? { lat: x.lat, lon: x.lon } : null; };
   for (const { id } of places) {
@@ -114,11 +114,12 @@ const F = C.find, quest = C.quests[0];
       const s = RU.site({ spec: S.site, H, wet, dry: gr.seaY + 1.2, away: c, taken: (x, z) => Math.abs(x) < S.site.roomM + w.road.width || plots.some((p) => Math.hypot(x - p.x, z - p.z) < HR) || [c, m].some((q) => q && AF.outside(q.box, x, z) < S.site.roomM + 4) });
       if (!s) { none.push(`${id} ${n}`); continue; }
       const gx = s.x + Math.sin(s.yaw) * S.site.gate[1] + Math.cos(s.yaw) * S.site.gate[0], gz = s.z + Math.cos(s.yaw) * S.site.gate[1] - Math.sin(s.yaw) * S.site.gate[0];
-      if (Math.hypot(gx, gz) > HR * w.walkRadii - 3) far.push(`${id} ${n}`); wettest = Math.max(wettest, s.wet); lift.push(s.level - H(0, gz));
+      if (Math.hypot(gx, gz) > HR * w.walkRadii - 3) far.push(`${id} ${n}`); wettest = Math.max(wettest, s.wet); if (s.wet > 0.1 || s.way > 0.3) wets.push(`${id} ${n}: ${Math.round(s.wet * 100)}%, way ${Math.round(s.way * 100)}%`); lift.push(s.level - H(0, gz));
     }
   }
   check('it finds its hill in every town, beside 0 to 5 others', !none.length, none.length ? `${none.length} of ${tried} without: ${none.slice(0, 40).join(', ')}` : `${tried} tried, the wettest ${Math.round(wettest * 100)}% on water`);
   check('its gate is as near as you may walk', !far.length, far.join(', '));
+  console.log(`     a tenth or more of its ground made from water, or its way in wet, at ${wets.length}: ${wets.join('; ')}`);
   lift.sort((a, b) => a - b); console.log(`     the hill stands ${lift[0].toFixed(1)} to ${lift[lift.length - 1].toFixed(1)} m over the road, ${lift[lift.length >> 1].toFixed(1)} in the middle; over 8 m in ${lift.filter((x) => x > 8).length}, under 0 in ${lift.filter((x) => x < 0).length}`);
 }
 

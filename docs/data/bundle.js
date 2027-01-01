@@ -38546,7 +38546,7 @@ window.GAME_DATA = {
       },
       "ruin": {
         "live": false,
-        "$note": "PROPOSED (P-128; docs/art/sheets/ruined-castle.md): the ruined castle on its hill by the road, for a table set with the castle. docs/js/ruin.js draws it, docs/js/raven.js plays it, data/ruin.json is its rooms, spots, find and quest. `live` sets every new game on the 3D page with it; a game kept from before plays on without it, and ?ruin=off starts one without it. site: the middle and the half sizes of its levelled ground in its own metres, how far the hill slopes out, how high the hill is over the land it stands on, and the places tried either side of the road (outM from it, alongM down it, likeM the one liked best). holes: what the land is not drawn over, the stair and the hole in the hall's floor. light: how the open sky and the sun are turned down by what each corner sees, and your lantern in the cellar, in the rooms after dark and in the yard.",
+        "$note": "PROPOSED (P-128; docs/art/sheets/ruined-castle.md): the ruined castle on its hill by the road, for a table set with the castle. docs/js/ruin.js draws it, docs/js/raven.js plays it, data/ruin.json is its rooms, spots, find and quest. `live` sets every new game on the 3D page with it; a game kept from before plays on without it, and ?ruin=off starts one without it. site: the middle and the half sizes of its levelled ground in its own metres, how far the hill slopes out and how far of that is land where it was water, the bank of earth its way in crosses on where that is wet, how high the hill is over the land it stands on, and the places tried either side of the road (outM from it, alongM down it, likeM the one liked best). holes: what the land is not drawn over, the stair and the hole in the hall's floor. light: how the open sky and the sun are turned down by what each corner sees, and your lantern in the cellar, in the rooms after dark and in the yard.",
         "site": {
           "padAt": [
             1,
@@ -38557,6 +38557,16 @@ window.GAME_DATA = {
             17
           ],
           "blendM": 11,
+          "landM": 8,
+          "bank": {
+            "wetFrom": 0.2,
+            "halfM": 1.6,
+            "blendM": 4,
+            "landM": 2.6,
+            "overSeaM": 0.55,
+            "shortM": 9.6,
+            "roadM": 4.5
+          },
           "hillM": 2.4,
           "overPadM": 0.08,
           "wetMost": 0.45,
