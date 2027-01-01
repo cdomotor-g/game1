@@ -176,6 +176,7 @@ const buildings = datasets.buildings?.buildings ?? [];
     const spec = BH?.models?.[b.hero];
     if (!spec) { errors.push(`buildings: "${b.id}" wears the sculpted model "${b.hero}", which components.json buildingModel.heroes.models does not have`); continue; }
     if (!existsSync(join(ROOT, 'docs/world', BH.base || 'models/buildings/', `${b.hero}.glb`))) errors.push(`buildings: "${b.id}" wears "${b.hero}", and docs/world/${BH.base || 'models/buildings/'}${b.hero}.glb is not there`);
+    if (BH.aged && !BH.aged.not.includes(b.hero) && !existsSync(join(ROOT, 'docs/world', BH.aged.base, `${b.hero}.glb`))) errors.push(`buildings: "${b.id}" has no aged model docs/world/${BH.aged.base}${b.hero}.glb (tools/blender/age.py)`);
     if (spec.walls && !(Array.isArray(spec.walls) && spec.walls.length === 2 && spec.walls.every((v) => v > 0))) errors.push(`components: buildingModel.heroes.models.${b.hero}.walls must be [width, depth] in metres`);
     if (spec.ownLook && !(spec.script && existsSync(join(ROOT, spec.script)))) errors.push(`components: buildingModel.heroes.models.${b.hero} keeps its own look, so it names the Blender script that makes it (script), and that file must exist`);
   }

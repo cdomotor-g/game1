@@ -425,6 +425,8 @@
    * and what the town lays out by, so the tile, the roads and the door do not move.
    */
   const sculptAsked = (() => { try { return new URLSearchParams(global.location ? global.location.search : '').get('sculpt'); } catch (e) { return null; } })();
+  /* ?aged=on wears the weathered repaints before they are live, ?aged=off the clean ones (components.json buildingModel.heroes.aged) */
+  const agedAsked = (() => { try { return new URLSearchParams(global.location ? global.location.search : '').get('aged'); } catch (e) { return null; } })();
   const buildingHeroes = new Map();   // model id -> { ready, failed, root, wait }
   function heroSpecOf(id) {
     const b = D.byId.building.get(id), H = kitOf().heroes;
@@ -432,7 +434,8 @@
     /* only our own Blender models so far: painting a CC0 pack's model with the game's surfaces is not written yet, so one waits built */
     if (!H.models[b.hero].ownLook) return null;
     if (sculptAsked === 'off' || sculptAsked === 'built' || !THREE.GLTFLoader || typeof document === 'undefined') return null;
-    return { mid: b.hero, spec: H.models[b.hero], base: H.base || 'models/buildings/' };
+    const A = H.aged, aged = A && !A.not.includes(b.hero) && (agedAsked === 'on' || (A.live && agedAsked !== 'off'));
+    return { mid: b.hero, spec: H.models[b.hero], base: (aged ? A.base : H.base) || 'models/buildings/' };
   }
   /* How far past its walls (metres) a sculpted model's flat ground patch may reach (tools/blender/GUIDE.md). Flat, up-facing triangles lying
      lower than GROUND_MAX above the ground are the patch; a floor that is meant to stay (a yard, a garden's soil, a path) is laid higher. */

@@ -1,0 +1,382 @@
+{
+ "$comment": "How old each finished building is, why, and how worn (wear 1 = the castle's kind of old). Read by age.py, which repaints the model's sheet and vertex colours and nothing else. `by` turns a material or a tile up or down, `tiles` says what an oddly named tile is made of ('leave' = untouched), `stack` is how wide a chimney stands from its smoke point (metres, when over half a metre), `soot` and `moss` turn those up or down. `hip` lays a smeared hip roof's tiles again (age.py hip). No `wear` means the model was made weathered and is left alone.",
+ "models": {
+  "hut-log-thatch": {
+   "name": "Hut",
+   "age": "established, thirty years",
+   "why": "a smoky one-room hut, its straw never replaced",
+   "wear": 0.95
+  },
+  "house-timber-thatch": {
+   "name": "Timber House",
+   "age": "established, forty years",
+   "why": "a family's house, patched as it goes",
+   "wear": 0.95
+  },
+  "brick-house-terrace": {
+   "name": "Brick House",
+   "age": "established, twenty years",
+   "why": "town houses, built when the town grew",
+   "wear": 0.85
+  },
+  "manor-stone": {
+   "name": "Manor",
+   "age": "old, two hundred years",
+   "why": "the oldest family in the district",
+   "wear": 1.05,
+   "hip": {
+    "tile": "tile",
+    "from": 5.7,
+    "half": 5.1,
+    "wing": [
+     [
+      2.89,
+      4.45
+     ],
+     [
+      509,
+      298
+     ]
+    ]
+   }
+  },
+  "farm-longhouse": {
+   "name": "Farm",
+   "age": "established, fifty years",
+   "why": "out in the weather, mended not painted",
+   "wear": 1.0,
+   "by": {
+    "paint": 1.3
+   }
+  },
+  "granary-staddle": {
+   "name": "Granary",
+   "age": "established, thirty years",
+   "why": "on its stone feet to keep the damp out, so the walls stay drier",
+   "wear": 0.9,
+   "moss": 0.7,
+   "tiles": {
+    "ground": "thatch"
+   },
+   "by": {
+    "ground": 0.5
+   }
+  },
+  "bakery-brick": {
+   "name": "Bakery",
+   "age": "established, twenty years",
+   "why": "an oven lit every night",
+   "wear": 0.9,
+   "soot": 1.2
+  },
+  "mill-stone": {
+   "name": "Mill",
+   "age": "old, a hundred years",
+   "why": "turned by every wind there is",
+   "wear": 1.0
+  },
+  "dairy-stone": {
+   "name": "Dairy",
+   "age": "established, twenty five years",
+   "why": "limewashed and scrubbed inside, left alone outside",
+   "wear": 0.85
+  },
+  "butcher-plaster": {
+   "name": "Butcher",
+   "age": "established, fifteen years",
+   "why": "a clean shop front, kept up",
+   "wear": 0.8
+  },
+  "brewery-brick": {
+   "name": "Brewery",
+   "age": "established, thirty years",
+   "why": "steam and smoke all week",
+   "wear": 0.95,
+   "soot": 1.2
+  },
+  "winery-stone": {
+   "name": "Winery",
+   "age": "old, a hundred years",
+   "why": "cellars come before the house",
+   "wear": 1.0,
+   "by": {
+    "stone": 1.1,
+    "oak": 1.4
+   }
+  },
+  "inn-timber": {
+   "name": "Inn",
+   "age": "old, eighty years",
+   "why": "on the road before the town was",
+   "wear": 0.95
+  },
+  "carpenter-timber": {
+   "name": "Carpenter's Shop",
+   "age": "established, fifteen years",
+   "why": "a carpenter mends their own roof",
+   "wear": 0.8
+  },
+  "smithy-stone": {
+   "name": "Blacksmith",
+   "age": "established, forty years",
+   "why": "soot over everything near the forge",
+   "wear": 0.95,
+   "soot": 1.3
+  },
+  "weaver-stone": {
+   "name": "Weaver's Shed",
+   "age": "established, thirty years",
+   "why": "a cottage trade in a cottage",
+   "wear": 0.9
+  },
+  "tailor-brick": {
+   "name": "Tailor",
+   "age": "established, ten years",
+   "why": "a smart shop on a smart street",
+   "wear": 0.8
+  },
+  "tannery-plaster": {
+   "name": "Tannery",
+   "age": "established, thirty years",
+   "why": "wet, limed and stained from the pits",
+   "wear": 1.05
+  },
+  "alchemist-stone": {
+   "name": "Alchemist",
+   "age": "old, a hundred years",
+   "why": "nobody else would take the tower",
+   "wear": 0.7,
+   "soot": 1.2
+  },
+  "glassworks-stone": {
+   "name": "Glassworks",
+   "age": "established, twenty years",
+   "why": "a furnace that never goes out",
+   "wear": 0.9,
+   "soot": 1.3,
+   "stack": 1.6
+  },
+  "brickworks-timber": {
+   "name": "Brickworks",
+   "age": "established, twenty years",
+   "why": "an open shed beside a kiln",
+   "wear": 0.9,
+   "soot": 1.2,
+   "tiles": {
+    "unfired": "leave"
+   }
+  },
+  "sawmill-timber": {
+   "name": "Sawmill",
+   "age": "established, fifteen years",
+   "why": "its own offcuts for walls",
+   "wear": 0.75
+  },
+  "lumber-camp-log": {
+   "name": "Lumber Camp",
+   "age": "new to established, five years",
+   "why": "moves on with the trees: the cut logs stay fresh, the shed doesn't",
+   "wear": 0.75,
+   "by": {
+    "logs": 0.8,
+    "ends": 1.25
+   }
+  },
+  "quarry-stone": {
+   "name": "Quarry",
+   "age": "established, twenty years",
+   "why": "a fresh stone face, an old shed",
+   "wear": 0.7,
+   "tiles": {
+    "rock": "leave"
+   }
+  },
+  "mine-hill": {
+   "name": "Mine",
+   "age": "established, thirty years",
+   "why": "timbers in a wet hill",
+   "wear": 0.75
+  },
+  "sand-pit-planks": {
+   "name": "Sand Pit",
+   "age": "established, ten years",
+   "why": "a worker's shelter, bleached by sun and sand",
+   "wear": 0.9,
+   "moss": 0.3,
+   "by": {
+    "thatch": 1.15
+   }
+  },
+  "clay-pit-boards": {
+   "name": "Clay Pit",
+   "age": "established, ten years",
+   "why": "a worker's shelter at a wet pit",
+   "wear": 0.85,
+   "tiles": {
+    "clay": "leave"
+   },
+   "by": {
+    "thatch": 1.25
+   }
+  },
+  "charcoal-kiln-timber": {
+   "name": "Charcoal Kiln",
+   "age": "established, ten years",
+   "why": "smoke and rain",
+   "wear": 0.85,
+   "soot": 1.1,
+   "by": {
+    "thatch": 1.35
+   }
+  },
+  "smelter-stone": {
+   "name": "Smelter",
+   "age": "established, thirty years",
+   "why": "soot and slag",
+   "wear": 0.75,
+   "soot": 1.3
+  },
+  "steelworks-brick": {
+   "name": "Steelworks",
+   "age": "new to established, eight years",
+   "why": "the newest big works, already black from its stacks",
+   "wear": 0.8,
+   "soot": 1.5,
+   "moss": 0.4
+  },
+  "oil-derrick-timber": {
+   "name": "Oil Derrick",
+   "age": "new to established, five years",
+   "why": "raw timber put up in a hurry, greying and oily",
+   "wear": 0.65,
+   "moss": 0.4
+  },
+  "market-pavilion": {
+   "name": "Market",
+   "age": "old, a hundred years",
+   "why": "the square was here first",
+   "wear": 0.95
+  },
+  "trading-house-brick": {
+   "name": "Trading House",
+   "age": "established, forty years",
+   "why": "money enough to keep it up",
+   "wear": 0.85
+  },
+  "warehouse-timber": {
+   "name": "Warehouse",
+   "age": "established, thirty years",
+   "why": "boards nobody paints",
+   "wear": 1.0
+  },
+  "bank-stone": {
+   "name": "Bank",
+   "age": "established, thirty years",
+   "why": "good stone, swept but not scrubbed",
+   "wear": 0.85
+  },
+  "rail-depot-brick": {
+   "name": "Rail Depot",
+   "age": "new to established, eight years",
+   "why": "the railway is young, its smoke is not kind",
+   "wear": 0.8,
+   "soot": 1.3,
+   "moss": 0.5
+  },
+  "stables-timber": {
+   "name": "Stables",
+   "age": "established, thirty years",
+   "why": "hooves, straw and mud",
+   "wear": 0.95,
+   "by": {
+    "straw": 0.6
+   }
+  },
+  "lighthouse-stone": {
+   "name": "Lighthouse",
+   "age": "established, fifty years",
+   "why": "salt wind on every side, the red band faded",
+   "wear": 0.9
+  },
+  "town-hall-arcade": {
+   "name": "Town Hall",
+   "age": "established, sixty years",
+   "why": "the town's own money, looked after",
+   "wear": 0.75
+  },
+  "guildhall-timber": {
+   "name": "Guildhall",
+   "age": "old, a hundred and fifty years",
+   "why": "older than the town's charter",
+   "wear": 1.0
+  },
+  "embassy-stone": {
+   "name": "Embassy",
+   "age": "established, twenty five years",
+   "why": "kept up for show, the back less so",
+   "wear": 0.8
+  },
+  "barracks-stone": {
+   "name": "Barracks",
+   "age": "established, thirty years",
+   "why": "boots, horses and no gardener",
+   "wear": 0.95
+  },
+  "watchtower-stone": {
+   "name": "Watchtower",
+   "age": "old, a hundred years",
+   "why": "alone on its hill in all weathers",
+   "wear": 1.0,
+   "moss": 0.6
+  },
+  "infirmary-stone": {
+   "name": "Infirmary",
+   "age": "established, forty years",
+   "why": "kept clean at the door",
+   "wear": 0.75
+  },
+  "cathedral-stone": {
+   "name": "Cathedral",
+   "age": "old, three hundred years",
+   "why": "older than the castle: dark ledges, stained towers",
+   "wear": 0.95
+  },
+  "shrine-canopy": {
+   "name": "Shrine",
+   "age": "old, older than anyone knows",
+   "why": "made mossy from the start: a light touch only",
+   "wear": 0.35
+  },
+  "well-stone": {
+   "name": "Well",
+   "age": "old, a hundred years",
+   "why": "dug first, the roof over it newer",
+   "wear": 0.75,
+   "by": {
+    "shingle": 1.4
+   }
+  },
+  "observatory-stone": {
+   "name": "Observatory",
+   "age": "established, twenty years",
+   "why": "on a dry hill, its dome green already",
+   "wear": 0.85
+  },
+  "theatre-timber": {
+   "name": "Theatre",
+   "age": "established, twenty years",
+   "why": "crowds in, rain on",
+   "wear": 0.9
+  },
+  "university-stone": {
+   "name": "University",
+   "age": "old",
+   "why": "made old in the castle's stone: left as it is"
+  },
+  "library-stone": {
+   "name": "Library",
+   "age": "established, fifty years",
+   "why": "made weathered from the start: left as it is"
+  }
+ }
+}

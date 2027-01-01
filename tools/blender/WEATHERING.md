@@ -57,6 +57,7 @@ Plants: only what is built (planters, stakes, walls). A plant's own age is its s
 | Tool | What it does |
 | --- | --- |
 | `castle_stone.py` `old_stone(..., wear=)` | Old stone. The castle's outside uses 1.0, its rooms 0.42, the maze 0.6 to 0.95. `wear` does not turn down the moss or the rain streaks: those come with the tile (`kind="moss"`, `"runs"`), so for less of them use fewer of those tiles |
+| `age.py` and `ages.json` | Ages a finished building's `.glb`, no Blender needed: repaints its sheet and vertex colours only. Each building's age, why and how worn is in `ages.json`. After rebuilding one of those models, run it again on the fresh file; `tools/check-aged.py` proves the shapes are the same |
 | `castle_stone.py` `old_slate` | Lichen, odd slates and dark runs on a slate roof |
 | `common.py` `weather(B, extra)` | Darkens the foot and silvers timber ends. Soot, stains and anything else are yours to add, in the `extra` function you give it |
 | `characters/villager_paint.py` `cloth`, `hide`, `rubbed`, `dirt`, `patch` | Worn cloth and leather |

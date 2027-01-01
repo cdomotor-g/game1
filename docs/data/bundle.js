@@ -30398,6 +30398,15 @@ window.GAME_DATA = {
       "heroes": {
         "$comment": "SCULPTED buildings: a model file worn on screen in place of the built one (docs/js/world.js sculptOf), named on the building as its `hero` (data/buildings.json); the built model stays the 3D print, the room inside and what you point at. `base` is where the files are, relative to docs/world/. A model's `walls` are its wall footprint [width, depth] in its own metres and `doorAt` its door's x, with glTF's y up and the door towards +z: with those it is scaled to the depth of the built hall its door is in, its front on the hall's front and its door slid as near the built door as the hall allows. A building with no room to fit a hall by (a well, an open pavilion) gives `fit` (the region of the model that stands for the building, [x0, x1, z0, z1] in its own metres) and optionally `onto` (the region of the built footprint it goes on; all of it by default) instead of `walls`. `turn` (degrees, -90: the model's front to the tile's -x) turns a `fit` model on its footprint, as a hall's own `turn` does. `moves` are pieces of the model that move by name, for looks: `turnS` seconds a turn after dark with an unlit `glow` at it, or a `swayDeg` either way every `swayS`. `blankSign` is where a model made with a blank sign of its own carries it ([x0, x1, y0, y1, z0, z1], its own metres): that is left off on screen, because the world hangs the building's real sign (world.shingle). `ownLook` true is a model made by our own Blender scripts (`script`, tools/blender/): it keeps its own baked textures and materials, a cutout drawn by alpha test. A model from a CC0 pack has no `ownLook` and is painted with the game's own surfaces. ?sculpt=off draws every building built. Looks only: nothing here is a rule.",
         "base": "models/buildings/",
+        "aged": {
+          "$comment": "The same models with their paint aged (tools/blender/age.py, ages and reasons in tools/blender/ages.json), shapes untouched: `base` is where they are, `live` true wears them for everybody, ?aged=on or ?aged=off asks for one way. `not` are the ones made weathered from the start, worn as they are.",
+          "base": "models/buildings/aged/",
+          "live": false,
+          "not": [
+            "university-stone",
+            "library-stone"
+          ]
+        },
         "fillMin": 0.97,
         "models": {
           "house-timber-thatch": {
