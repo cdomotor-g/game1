@@ -30401,7 +30401,7 @@ window.GAME_DATA = {
         "aged": {
           "$comment": "The same models with their paint aged (tools/blender/age.py, ages and reasons in tools/blender/ages.json), shapes untouched: `base` is where they are, `live` true wears them for everybody, ?aged=on or ?aged=off asks for one way. `not` are the ones made weathered from the start, worn as they are.",
           "base": "models/buildings/aged/",
-          "live": false,
+          "live": true,
           "not": [
             "university-stone",
             "library-stone"
