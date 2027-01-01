@@ -1,0 +1,63 @@
+{
+  "$comment": "Raiders who come to a town (P-130, PROPOSED - no chapter prints it yet; docs/js/raids.js plays it, docs/js/raidscene.js draws it), on a table set with `raids: true`. You are warned at dawn, have that day to get ready, and they come the next dawn. The fight is the best of three waves. Losing is a setback and never the end: goods lost, and one building damaged until it is repaired. Nobody dies. Nothing multiplies. A foe is data - its strength, its crew, what it tries and its words - so that a dragon could come to a town by the same rules one day (`foe`); there is none here. Figures settled by tools/townsfolk-balance.mjs.",
+  "when": { "restAfter": 4, "firstWarning": [5, 8], "every": [8, 12], "noticeDays": 1, "$note": "Rounds, both ends counted, off the table's seed. A town whose player is away is left alone until they are back." },
+  "waves": { "best": 3, "win": 2, "die": 6, "$note": "Each side rolls one die and adds its strength; the town holds a wave on equal or better." },
+  "foes": [
+    { "id": "mudlarks", "name": "the Mudlark Crew", "leader": "Captain Grubb", "from": 1, "strength": 5, "crew": ["extra-pirate-captain", "extra-pirate-boarder", "extra-pirate-old", "extra-pirate-powder"], "coin": 24, "warn": "Smoke on the headland, and a boat drawn up where no boat should be. The Mudlark Crew are coming, and they have been counting your chimneys." },
+    { "id": "saltjackets", "name": "the Saltjackets", "leader": "Long Meg", "from": 2, "strength": 6, "crew": ["extra-pirate-mate", "extra-pirate-gunner", "extra-pirate-boarder", "extra-pirate-lookout"], "coin": 32, "warn": "A carter comes in at a run. The Saltjackets are on the road, singing, and that is never a good sign." },
+    { "id": "crows", "name": "the Crow Banner", "leader": "Old Nettle", "from": 4, "strength": 8, "crew": ["extra-pirate-cutthroat", "extra-pirate-mate", "extra-pirate-gunner", "extra-pirate-boarder"], "coin": 40, "warn": "There is a black flag on the hill, with a crow on it. The Crow Banner do not usually bother with places this small. You must be doing well." }
+  ],
+  "town": {
+    "base": 1,
+    "hero": { "add": 1, "strongAt": 5, "strongAdd": 1, "armedAdd": 1, "$note": "A hero at home and on their feet; one more at strength 5, and one more with any weapon in the kit." },
+    "buildings": { "palisade": 1, "watchtower": 1 },
+    "soldiers": { "add": 1, "$note": "Any soldiers at all in the town." },
+    "answer": { "add": 2 }
+  },
+  "ready": [
+    { "id": "gate", "name": "Bar the gate", "sign": "🪵", "does": "Your town is stronger at the gate, which is where the first wave comes.", "cost": { "goods": { "logs": 1 }, "hours": 2 }, "add": 2, "wave": 0, "done": "The gate is barred with a whole tree." },
+    { "id": "watch", "name": "Arm the watch", "sign": "🛡️", "does": "Six neighbours with pot lids and brooms, for every wave.", "cost": { "coin": 12 }, "add": 1, "done": "The watch is armed, and very proud of itself." },
+    { "id": "hide", "name": "Hide the goods", "sign": "🧺", "does": "If you lose, you lose only half as much.", "cost": { "hours": 2 }, "hides": 0.5, "done": "The good things are under the floor of the barn." },
+    { "id": "call", "name": "Call in your friends", "sign": "🤝", "does": "Townsfolk you have done a job for come and stand with you, up to two of them.", "cost": {}, "friends": 2, "done": "{names} will stand with you." }
+  ],
+  "scouts": { "add": 1, "words": "You watched their scouts from the shore, and you know how they come." },
+  "payOff": { "share": 0.3, "least": 15, "label": "Pay them to go away", "words": "{leader} counts the coin twice, bows, and goes. Nobody is hurt. They will remember that this town pays." },
+  "waveAt": [
+    { "id": "gate", "name": "At the gate" },
+    { "id": "street", "name": "In the street" },
+    { "id": "hall", "name": "At the hall door" }
+  ],
+  "tries": [
+    { "id": "ram", "sees": "They have picked up a long tree trunk, six of them to a side, and they are starting to run.", "answer": "brace", "won": "The trunk hits, and bounces. Six raiders sit down all at once.", "lost": "Crack! They come through in a heap." },
+    { "id": "ladders", "sees": "They are all looking up. Two of them are carrying something long, with rungs.", "answer": "push", "won": "Over go the ladders, slowly, with everybody still on them, into the duck pond.", "lost": "One after another they come over the top." },
+    { "id": "torches", "sees": "You can smell smoke. Little lights are bobbing towards the thatch.", "answer": "water", "won": "Whoosh! Forty buckets. There is nothing so cross as a wet raider.", "lost": "The smoke gets in everybody's eyes, and you have to fall back." },
+    { "id": "sneak", "sees": "It has gone very quiet in front. Then a cat yowls, behind you.", "answer": "lamps", "won": "Every lamp in the street goes up. Five raiders on tiptoe stand blinking in the light.", "lost": "They were behind you the whole time." },
+    { "id": "rush", "sees": "They bang their shields, louder and louder. Here they come, all at once!", "answer": "wall", "won": "The line holds. They run into it, and slide down it.", "lost": "There are just too many, and the line breaks." }
+  ],
+  "answers": [
+    { "id": "brace", "label": "Everyone lean on the door!", "sign": "🚪" },
+    { "id": "push", "label": "Long poles, and push!", "sign": "🥢" },
+    { "id": "water", "label": "Buckets! Pass them along!", "sign": "🪣" },
+    { "id": "lamps", "label": "Light every lamp, look behind!", "sign": "🏮" },
+    { "id": "wall", "label": "Shields together, stand close!", "sign": "🛡️" }
+  ],
+  "choices": 3,
+  "win": { "deeds": 2, "marks": 1, "words": "They run! {leader} loses a boot on the way out. The whole town is shouting, and somebody has started a song about {hero}." },
+  "lose": { "share": 0.25, "buildingShare": 0.5, "never": ["town-hall"], "hurt": 1, "words": "They take what they can carry and go, laughing. Nobody is badly hurt. In the morning you count what is gone, and roll up your sleeves." },
+  "words": {
+    "table": "No raiders come to this table.",
+    "none": "No raiders are on their way.",
+    "notYet": "They are not here yet.",
+    "here": "{foe} are at the gate! Stand to it today, or the town will have to manage without you.",
+    "tooSoon": "lights on the far hill. They look your town over, see nothing much worth carrying, and go.",
+    "late": "They are here. There is no more time to get ready.",
+    "twice": "That is done already.",
+    "alone": "Nobody took charge, and the town did its best on its own.",
+    "nobody": "You have no friends in town yet. Do somebody a good turn first.",
+    "gone": "{foe} are beaten, and leave {coin} behind in their hurry.",
+    "lost": "Lost to the raiders: {lost}.",
+    "broken": "{building} is damaged, and stands idle until it is repaired.",
+    "site": "The raiders did this. It stands idle until it is put right, and then it is as good as it was.",
+    "computer": "Raiders came to {town}: {how}."
+  }
+}

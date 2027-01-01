@@ -90,6 +90,7 @@
     }
     const bid = thing.kind === 'stall' ? 'market' : thing.id;
     const b = (thing.kind === 'building' || thing.kind === 'site' || thing.kind === 'stall') && global.BuildingForm && D.byId.building.get(bid);
+    if (b && b.model && thing.raid && global.FolkScene) return { as: 'model', id: bid, label: thing.label, faint: false, progress: null, damaged: { smoke: !!thing.smoke } };
     if (b && b.model) return { as: 'model', id: bid, label: thing.label, faint: thing.kind === 'site', progress: thing.kind === 'site' && thing.need ? Math.max(0, Math.min(1, thing.points / thing.need)) : null };
     const plateId = thing.kind === 'crop' ? `tile-crop-${thing.id}` : `tile-${thing.kind === 'stall' ? 'market' : thing.id}`;
     const plate = art()[plateId] || null;
@@ -658,9 +659,11 @@
     /* a room turned in its building (its `turn`) has its door on that side of the building's frame: swing the building back so the DOOR faces the path */
     { const R0 = !view.faint && roomOf(view.id), h0 = heroSpecOf(view.id), turn = R0 ? R0.I.room.turn : !view.faint && h0 ? h0.spec.turn : 0; if (turn) g.rotateY((-turn * Math.PI) / 180); }
     /* a finished building with a room is a doorway: world.mount looks for these */
-    if (!view.faint && roomOf(view.id)) g.userData.doorway = { id: view.id, data, body };
-    /* a finished building wears its sculpted model, now or when the file comes */
-    if (!view.faint) { const h = heroSpecOf(view.id); if (h) loadBuildingHero(h, () => wearSculpt(view.id, g, body)); }
+    if (!view.faint && !view.damaged && roomOf(view.id)) g.userData.doorway = { id: view.id, data, body };
+    /* a finished building wears its sculpted model, now or when the file comes; one a raid damaged wears it sooty and leaning (docs/js/folkscene.js) */
+    const hurt = view.damaged ? () => global.FolkScene.damage(THREE, W().raids, g, m.bounds, view.damaged) : null;
+    if (hurt) hurt();
+    if (!view.faint) { const h = heroSpecOf(view.id); if (h) loadBuildingHero(h, () => { wearSculpt(view.id, g, body); if (hurt) hurt(); }); }
     return { group: g, pick };
   }
 
@@ -1470,7 +1473,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       tw.sites.forEach((x, n) => {
         const at = clearOfStation(c, ringAt(c, w.ring.sites, n, tw.sites.length, 0.5), w.station.roomM);
         mine.site[x.uid] = at; mine.taken.push({ ...at, r: 6 });
-        place({ kind: 'site', id: x.id, points: x.points, need: x.need, label: `${owner}${D.name('building', x.id)} ${x.points}/${x.need}${x.repair ? ' (repair)' : ''}` }, at, { kind: 'site', id: x.id, uid: x.uid });
+        place({ kind: 'site', id: x.id, points: x.points, need: x.need, label: `${owner}${D.name('building', x.id)} ${x.points}/${x.need}${x.repair ? ' (repair)' : ''}`, raid: !!x.raid, smoke: !!x.raid && t.round - x.raid < w.raids.damage.smokeDays }, at, { kind: 'site', id: x.id, uid: x.uid });
       });
       /* the crops, close in */
       const crops = tw.pending.filter((p) => p.kind === 'crop');
@@ -1968,6 +1971,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       placeHero();
       standWild();
       standPens();
+      standFolk();
       for (const f of walkers.values()) {
         const h = spotOf(f.seat, null);
         f.group.visible = !!h;
@@ -2042,6 +2046,15 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
      * head - every head the Table counts in its room, and never more. The fence
      * is the pasture model's own `fence` path, so the animals keep inside it.
      */
+    /** The people of your town with jobs to give, and a job's hiding places (docs/js/folkscene.js): only in your own town, on a table set with them. */
+    let folk = null;
+    function standFolk() {
+      const TF = global.Townsfolk, v = TF && t.townsfolk && global.FolkScene && home() ? TF.view(t, seat) : null, sp = v && spots.get(seat);
+      if (!sp) { if (folk) folk.place(null); return; }
+      if (!folk) folk = global.FolkScene.create(THREE, D, { parent: actors, H: (x, z) => H(x, z), label: (text) => labelTexture(text, true) });
+      const clear = (p, r) => sp.taken.every((q) => Math.hypot(p.x - q.x, p.z - q.z) > (q.corner || q.r || 4) + r) && Math.hypot(p.x - stallAt.x, p.z - stallAt.z) > 6 + r && !(Math.abs(p.x) < w.road.width + r && p.z < sp.c.z) && !onStation(p.x, p.z) && coverHere(p.x, p.z) !== 'water';
+      picks.push(...folk.place({ view: v, c: sp.c, clear, north: northOf(), roadAngle }));
+    }
     function standPens() {
       if (!wild || !wild.pens) return;
       const HB = D.raw.husbandry, list = [];
@@ -3490,6 +3503,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       stepPet(dt);
       clock = now / 1000;
       stepActors(dt);
+      if (folk) folk.step(dt, you, !!inside);
+      if (global.FolkScene) global.FolkScene.smoulder(dt);
       if (changes.length) stepForms(dt);
       stepLairs(dt, now);
       stepBull(dt, now);
@@ -3646,6 +3661,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       ruin: () => (ruin && ruinAt ? ruin : null), ruinGo, ruinAt: () => ruinAt, inRuin,
       /** The music's clock (docs/js/music.js state()), so a hall's organ plays the notes of the piece you hear. */
       organClock: (fn) => { organClockFn = fn; },
+      /** Where the townsfolk and a job's hiding places stand (docs/js/folkscene.js), or null. */
+      folk: () => (folk ? folk.state() : null),
       /** The edge of the walk (world.walkRadii): atEdge() is true while you are pressing into it. beckon(on) makes the signpost glow and bob (looks only; docs/js/tutorial.js says when). */
       atEdge: () => !(along && along.foot) && performance.now() - edgeAt < 300, footWall: () => !!(along && along.foot) && performance.now() - edgeAt < 300, home: () => at === me().place, beckon: (on) => { beckoning = !!on; }, beckoning: () => beckoning && !!signPost,
       /** The bird's-eye view (2.4): aloft() says whether it is up, setAloft(on) flies there; onPick(data) hears a click from above, onAloft(on) a change. */

@@ -168,6 +168,9 @@
     if (o.labyrinth && o.minotaur) t.minotaur = true;
     /* Pirates who hail a ship at sea (docs/js/pirates.js, Law 11.2.10): a table set without them passes them by, so a game kept before them replays as it was. */
     if (o.pirates) t.pirates = true;
+    /* People in town with jobs to give (docs/js/townsfolk.js, P-129) and raiders who warn before they come (docs/js/raids.js, P-130), both proposed: a table set without them plays as it did. */
+    if (o.townsfolk && (o.heroes || o.campaign) && !o.campaign) t.townsfolk = true;
+    if (o.raids && !o.campaign) t.raids = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     /* How many character cards there were to deal from (characters.json $heroDeckNote): a game kept before it says nothing, and is dealt off the older deck. */
@@ -482,6 +485,8 @@
     wildDawn(t);
     if (t.heroes) global.Heroes.dawn(t);
     if (t.quests) global.Quests.dawn(t);
+    if (t.townsfolk) global.Townsfolk.check(t);
+    if (t.raids) global.Raids.dawn(t);
     t.phase = 'events';
     /* Before any card: a monster a refusal sent comes, and soldiers go out to a lair by their place. */
     TE.dawn(t);
@@ -695,6 +700,8 @@
    *   hand-in             hand your finds to the antiquary at home (P-105)
    *   castle {do, ...}  the middle castle (P-121, docs/js/keep.js): search it, hand the lord what you find, take a task, light the beacon
    *   ruin {do}         the ruined castle by the road (P-128, docs/js/raven.js): read the banner, take down the stones, open the chest, hand the lord the letter
+   *   folk {do, ...}    the people in your town (P-129, docs/js/townsfolk.js): take a job, do its next step, spend free points
+   *   raid {do, ...}    raiders (P-130, docs/js/raids.js): get the town ready, pay them off, answer a wave
    *   plant {do, id, ...}  the plant cards (P-119, docs/js/botany.js): find a plant, look round for one, use its card, plant it
    *   mayor               a resident stands for mayor (P-109, docs/js/residency.js)
    *   assembly {jobs, same}  the morning assembly (P-112, docs/js/clock.js): the day's jobs in one move
@@ -774,6 +781,8 @@
       case 'hand-in': ok = global.Digs ? global.Digs.handIn(t, i) : bad(town, t.round, 'No digging at this table.'); break;
       case 'castle': ok = global.Keep ? global.Keep.act(t, i, action) : bad(town, t.round, 'No castle at this table.'); break;
       case 'ruin': ok = global.Raven ? global.Raven.act(t, i, action) : bad(town, t.round, 'No ruined castle at this table.'); break;
+      case 'folk': ok = global.Townsfolk ? global.Townsfolk.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'No townsfolk at this table.'); break;
+      case 'raid': ok = global.Raids ? global.Raids.act(t, i, action) : bad(town, t.round, 'No raiders at this table.'); break;
       case 'plant': ok = global.Botany ? global.Botany.act(t, i, action) : bad(town, t.round, 'No plant cards at this table.'); break;
       case 'easy': ok = global.Easy ? global.Easy.act(t, i, action) : bad(town, t.round, 'No easy mode at this table.'); break;
       case 'mayor': ok = global.Residency ? global.Residency.mayor(t, i) : bad(town, t.round, 'No residents at this table.'); break;
@@ -784,6 +793,7 @@
     }
     /* a delivery is done when the goods change hands where it is due (Law 15.1): any move may have brought them there */
     if (ok && t.quests) global.Quests.check(t);
+    if (ok && t.townsfolk) global.Townsfolk.check(t);
     if (ok) TE.freeBerths(t, (seat2, kind, text) => gap(t, seat2, kind, text));
     return { ok, lines: town.log.slice(before).map((l) => l.text) };
   }

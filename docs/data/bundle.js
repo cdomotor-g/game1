@@ -397,6 +397,20 @@ window.GAME_DATA = {
         "summary": "The ruined castle on its hill by the road (P-128, PROPOSED - no chapter prints it yet): its rooms and where you may stand in them, the things in it you can use, its one hidden chest with the second piece of the map, and the one quest card the castle's lord gives for it. Nothing is rolled and nothing multiplies."
       },
       {
+        "key": "townsfolk",
+        "file": "townsfolk.json",
+        "collection": "jobs",
+        "idField": "id",
+        "summary": "Six people in your town with two jobs each, and how the jobs grow a hero (P-129, proposed)"
+      },
+      {
+        "key": "raids",
+        "file": "raids.json",
+        "collection": "foes",
+        "idField": "id",
+        "summary": "Raiders who warn before they come, how a town gets ready, and the three waves (P-130, proposed)"
+      },
+      {
         "key": "college",
         "file": "college.json",
         "collection": "lessons",
@@ -38544,6 +38558,254 @@ window.GAME_DATA = {
         "live": true,
         "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; docs/js/crowd.js puts the students and readers in them, where data/college.json `crowd` says what each gathers at (?crowd=off empties the rooms on one screen); ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
       },
+      "townsfolk": {
+        "live": false,
+        "$note": "PROPOSED (P-129): people in your town with jobs to give, for a table set with heroes. docs/js/townsfolk.js plays it, docs/js/folksheet.js is its sheet, docs/js/world.js stands the people, data/townsfolk.json is their words, jobs and how they grow a hero. Built and switched off: `live` sets every new game on the 3D page with it, a game kept from before plays on without it, and ?townsfolk=on starts one with it. ringM: how far from the hall they stand, tried in order; the four hiding places stand at hideM, at the four points of the compass. standM: the clear ground a person wants. nearM: how near you come to talk.",
+        "ringM": [
+          13,
+          15,
+          17,
+          19,
+          21,
+          23
+        ],
+        "hideM": [
+          20,
+          22,
+          24,
+          26,
+          18,
+          16,
+          28,
+          30,
+          32,
+          34
+        ],
+        "standM": 1.1,
+        "hideStandM": 1.2,
+        "nearM": 4,
+        "signM": 0.5
+      },
+      "raids": {
+        "live": false,
+        "$note": "PROPOSED (P-130): raiders who warn a town a day before they come. docs/js/raids.js plays it, docs/js/raidscene.js is its fight and its sheet, data/raids.json is its foes, its words and its figures. Built and switched off: `live` sets every new game on the 3D page with it, a game kept from before plays on without it, and ?raids=on starts one with it. damage: how a building a raid has damaged is drawn in town until it is repaired - its own model, the colour its paint is multiplied by, how far it leans, and the smoke over it on the first days.",
+        "damage": {
+          "soot": [
+            0.27,
+            0.235,
+            0.21
+          ],
+          "leanDeg": 4,
+          "boards": 7,
+          "smokeDays": 2
+        },
+        "scene": {
+          "$note": "The street a raid is fought in (docs/js/raidscene.js): lines are where the town stands for each wave (metres, the raiders come from +z), houses are [model, x, z, turn in degrees, scale], trees are [x, z, height].",
+          "sky": "#C9D3CC",
+          "night": "#1B2233",
+          "over": "#EAF0EE",
+          "under": "#8A7F66",
+          "hemi": 0.74,
+          "sun": 1.05,
+          "sunTint": "#FFF0D4",
+          "sunAt": [
+            -9,
+            15,
+            -5
+          ],
+          "fog": [
+            45,
+            120
+          ],
+          "fov": 40,
+          "wideAt": 1.15,
+          "cameraRate": 2.6,
+          "sharp": 2,
+          "runMps": 4.2,
+          "walkMps": 1.6,
+          "farM": 11,
+          "gateM": 3.6,
+          "lines": [
+            0,
+            -9,
+            -20
+          ],
+          "houses": [
+            [
+              "house-timber-thatch",
+              -10.2,
+              -5.5,
+              90,
+              1
+            ],
+            [
+              "inn-timber",
+              8.6,
+              -5,
+              -90,
+              1
+            ],
+            [
+              "brick-house-terrace",
+              -8,
+              -16.5,
+              90,
+              1
+            ],
+            [
+              "bakery-brick",
+              7.4,
+              -12.6,
+              -90,
+              1
+            ],
+            [
+              "smithy-stone",
+              8.6,
+              -18.8,
+              -90,
+              1
+            ],
+            [
+              "town-hall-arcade",
+              0,
+              -43,
+              0,
+              1.15
+            ],
+            [
+              "granary-staddle",
+              13,
+              14,
+              -60,
+              1
+            ]
+          ],
+          "trees": [
+            [
+              -12,
+              9,
+              7.5
+            ],
+            [
+              -17,
+              20,
+              9
+            ],
+            [
+              9,
+              22,
+              8
+            ],
+            [
+              18,
+              31,
+              9
+            ],
+            [
+              -8,
+              38,
+              8
+            ],
+            [
+              13,
+              44,
+              9
+            ],
+            [
+              -24,
+              36,
+              10
+            ],
+            [
+              -3.5,
+              58,
+              9
+            ],
+            [
+              26,
+              20,
+              8
+            ]
+          ],
+          "watch": [
+            "peasant-man-bearded",
+            "peasant-woman",
+            "extra-farmer",
+            "extra-washerwoman"
+          ],
+          "young": [
+            "extra-girl-pigtails"
+          ],
+          "colours": {
+            "grass": "#7C8A4E",
+            "grassDry": "#9A9460",
+            "road": "#9C8462",
+            "rut": "#84704F",
+            "stone": "#9A958A",
+            "stoneDark": "#7A766C",
+            "timber": "#786853",
+            "timberGrey": "#857B6C",
+            "timberDark": "#625342",
+            "timberCut": "#9C8B70",
+            "moss": "#67743F",
+            "bark": "#6B5A48",
+            "leaf": "#6F7F45",
+            "leafDark": "#5C6D3C",
+            "leafDry": "#87874C",
+            "log": "#6A5138",
+            "logLight": "#8A6E4C",
+            "barrel": "#7A5A3A",
+            "iron": "#4A4A4C",
+            "straw": "#C2A55C",
+            "lid": "#8E8A80",
+            "club": "#75593C",
+            "sack": "#B7A47C",
+            "pond": "#5E8087",
+            "mud": "#7B6A4A",
+            "water": "#8FBACB",
+            "fire": "#E8872E",
+            "fireIn": "#F7D56A",
+            "smoke": "#6B6660",
+            "steam": "#DDE2E0",
+            "lampOff": "#CDBE96",
+            "lampOn": "#FFC863"
+          },
+          "words": {
+            "head": "Raiders in the town",
+            "warned": "Raiders are coming",
+            "tomorrow": "They will be here tomorrow. Today is for getting ready.",
+            "here": "they are at the gate",
+            "us": "The town",
+            "them": "The raiders",
+            "bars": "Each side rolls one die and adds its strength, three times. The dashed blocks are yours if you choose well.",
+            "costs": "Costs",
+            "did": "Done",
+            "doIt": "Do it",
+            "back": "Back to the town",
+            "close": "Close",
+            "skip": "Skip",
+            "held": "The town holds!",
+            "broke": "They push you back",
+            "strong": "strength",
+            "right": "Just the right thing to do.",
+            "wrong": "It was not the best answer, but everybody tried.",
+            "next": "What now?",
+            "end": "How did it end?",
+            "won": "They are running!",
+            "lost": "A setback",
+            "paid": "They go away",
+            "took": "They took",
+            "nothing": "nothing worth counting",
+            "broken": "{building} is damaged. {n} points of work will mend it.",
+            "left": "left behind",
+            "deeds": "deeds",
+            "mark": "One more mark for danger faced",
+            "up": "goes up by",
+            "hint": "Look at what they are doing. The right answer adds {n}."
+          }
+        }
+      },
       "ruin": {
         "live": true,
         "$note": "PROPOSED (P-128; docs/art/sheets/ruined-castle.md): the ruined castle on its hill by the road, for a table set with the castle. docs/js/ruin.js draws it, docs/js/raven.js plays it, data/ruin.json is its rooms, spots, find and quest. `live` sets every new game on the 3D page with it; a game kept from before plays on without it, and ?ruin=off starts one without it. site: the middle and the half sizes of its levelled ground in its own metres, how far the hill slopes out and how far of that is land where it was water, the bank of earth its way in crosses on where that is wet, how high the hill is over the land it stands on, and the places tried either side of the road (outM from it, alongM down it, likeM the one liked best). holes: what the land is not drawn over, the stair and the hole in the hall's floor. light: how the open sky and the sun are turned down by what each corner sees, and your lantern in the cellar, in the rooms after dark and in the yard.",
@@ -70923,6 +71185,1214 @@ window.GAME_DATA = {
       "stonesDown": "The stones are down already.",
       "empty": "It is empty now, apart from the smell of two hundred years.",
       "table": "This table is set without the ruined castle."
+    }
+  },
+  "townsfolk": {
+    "$comment": "Townsfolk and their jobs (P-129, PROPOSED - no chapter prints it yet; docs/js/townsfolk.js plays it, docs/js/folksheet.js draws it). Six people stand in your town on a table set with `townsfolk: true`. Each has two jobs; the second is offered once the first is done. You talk, and take the job or walk away. Nothing multiplies. Where a job asks for thinking, the thinking is the lesson: `learn` says what it is, and its outcomes are the Australian Curriculum (version 9) ones a grown-up's learning record can keep, checked word for word against ACARA's own workbook. A wrong answer costs nothing but the walk back: a person says what does not fit, and after three tries shows you how they would do it.",
+    "rules": {
+      "inHand": 1,
+      "finishedADay": 1,
+      "helpAfter": 3,
+      "testDie": 6,
+      "$testNote": "A test is one die plus a trait against the number on the job. The sheet says the chance in words before you choose.",
+      "chanceWords": [
+        [
+          1,
+          "certain"
+        ],
+        [
+          0.7,
+          "likely"
+        ],
+        [
+          0.45,
+          "about even"
+        ],
+        [
+          0.2,
+          "unlikely"
+        ],
+        [
+          0,
+          "very unlikely"
+        ]
+      ]
+    },
+    "growth": {
+      "$note": "Two ways to grow, as the designer asked (\"Both\"): by what you do, and by what you choose. Each finished job puts a mark beside its kind; the marks buy a rise in that kind's trait, dearer each time. Free points come only from danger and the long story, and go on any trait you like, dearer each time too. What a job grows lasts for this game; its deeds still count towards the level that lasts for every game (Law 16.4). Figures settled by tools/townsfolk-balance.mjs.",
+      "kinds": {
+        "errand": {
+          "name": "Errands",
+          "stat": "burden",
+          "by": 2,
+          "word": "carrying",
+          "sign": "🧺"
+        },
+        "puzzle": {
+          "name": "Puzzles",
+          "stat": "wisdom",
+          "by": 1,
+          "word": "thinking",
+          "sign": "🧩"
+        },
+        "choice": {
+          "name": "Choices",
+          "stat": "charisma",
+          "by": 1,
+          "word": "fairness",
+          "sign": "⚖️"
+        },
+        "danger": {
+          "name": "Danger",
+          "stat": "health",
+          "by": 1,
+          "word": "courage",
+          "sign": "🛡️"
+        }
+      },
+      "marksAt": [
+        3,
+        9,
+        18
+      ],
+      "pointCosts": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "stats": {
+        "health": {
+          "name": "Health",
+          "by": 1,
+          "does": "How much hurt your hero can take."
+        },
+        "strength": {
+          "name": "Strength",
+          "by": 1,
+          "does": "How hard your hero hits in a fight."
+        },
+        "wisdom": {
+          "name": "Wisdom",
+          "by": 1,
+          "does": "Working things out, and spells."
+        },
+        "charisma": {
+          "name": "Charisma",
+          "by": 1,
+          "does": "Talking people round."
+        },
+        "burden": {
+          "name": "Burden",
+          "by": 2,
+          "does": "How many kilograms your hero can carry."
+        }
+      }
+    },
+    "people": [
+      {
+        "id": "hester",
+        "name": "Hester",
+        "calling": "keeps the market stall",
+        "dress": "extra-market-woman",
+        "hello": "Fresh this morning, all of it. Well, most of it.",
+        "busy": "How is that job coming along?",
+        "done": "You have been a good friend to this stall. Take an apple.",
+        "jobs": [
+          "two-sacks-short",
+          "honest-scales"
+        ]
+      },
+      {
+        "id": "barnaby",
+        "name": "Barnaby",
+        "calling": "the smith",
+        "dress": "extra-smith",
+        "hello": "Mind the sparks. What can I do for you?",
+        "busy": "Any news for me?",
+        "done": "My door is open to you, day or night. Not the forge, mind. Never the forge at night.",
+        "jobs": [
+          "prentices-secret",
+          "wolf-at-the-stacks"
+        ]
+      },
+      {
+        "id": "wick",
+        "name": "Old Wick",
+        "calling": "the carter",
+        "dress": "extra-carter",
+        "hello": "Thirty years on these roads and I have only been lost twice.",
+        "busy": "Take your time. My donkey always does.",
+        "done": "If you ever want a seat on the cart, it is yours.",
+        "jobs": [
+          "ferry-crossing",
+          "long-delivery"
+        ]
+      },
+      {
+        "id": "posy",
+        "name": "Posy",
+        "calling": "lives by the hall",
+        "dress": "extra-girl-pigtails",
+        "hello": "Are you a real hero? Really truly?",
+        "busy": "Did you do it yet? Did you?",
+        "done": "When I grow up I am going to be you.",
+        "jobs": [
+          "where-is-biscuit",
+          "broken-window"
+        ]
+      },
+      {
+        "id": "quill",
+        "name": "Doctor Quill",
+        "calling": "the scholar",
+        "dress": "extra-reader-grey",
+        "hello": "One moment. One moment. There. Now, who are you?",
+        "busy": "Think it through. There is no hurry in thinking.",
+        "done": "You have a good head. I shall write that down.",
+        "jobs": [
+          "scholars-lamps",
+          "silent-bell"
+        ]
+      },
+      {
+        "id": "finn",
+        "name": "Finn",
+        "calling": "the fisher",
+        "dress": "extra-fisher",
+        "hello": "Wind is going round. Can you smell it?",
+        "busy": "The sea will wait. It is good at that.",
+        "done": "There is always a fish on the fire for you.",
+        "jobs": [
+          "one-net",
+          "night-watch"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "two-sacks-short",
+        "name": "Short for the Fair",
+        "giver": "hester",
+        "kind": "errand",
+        "difficulty": 1,
+        "offer": "The fair is tomorrow and I am short of grain! I promised the baker 20 sacks. There are 9 on the stall, and the miller is sending me 6 more tonight. Could you bring the rest from your own store?",
+        "yes": "Bless you. Work out what I still need, and bring just that.",
+        "no": "Never mind. I will ask along the street.",
+        "steps": [
+          {
+            "kind": "number",
+            "ask": "Hester needs 20 sacks. She has 9, and 6 are on their way. How many will you bring?",
+            "answer": 5,
+            "from": 0,
+            "to": 20,
+            "unit": "sacks of grain",
+            "give": "grain",
+            "low": "That is not quite enough. The baker would still be waiting.",
+            "high": "That is more than she needs, and you may want that grain yourself.",
+            "help": "Hester counts it on her fingers: 9 and 6 make 15, and from 15 up to 20 is 5."
+          }
+        ],
+        "pay": {
+          "coin": 14,
+          "goods": {
+            "bread": 2
+          }
+        },
+        "after": "Twenty on the nose! Here is the price of the grain and a bit over, and two loaves from the baker.",
+        "learn": {
+          "term": "The missing part: 9 and 6 and something make 20.",
+          "see": "Worked out how many sacks of grain a stall still needed to keep a promise.",
+          "outcomes": [
+            "AC9M2N04",
+            "AC9M3A01"
+          ]
+        }
+      },
+      {
+        "id": "honest-scales",
+        "name": "Honest Scales",
+        "giver": "hester",
+        "kind": "puzzle",
+        "difficulty": 2,
+        "offer": "Somebody has sold me a cheat. Nine sacks, all the same to look at, but one is light: they have packed it with straw. I have a pair of scales and no time. Can you find it?",
+        "yes": "Put as many as you like on each side. The light side goes up.",
+        "no": "Then I shall have to open every one. What a mess that will be.",
+        "steps": [
+          {
+            "kind": "scales",
+            "sacks": 9,
+            "best": 2,
+            "ask": "One sack is lighter than the rest. Weigh sacks against sacks, then say which one it is.",
+            "wrong": "Hester opens it. Good grain, right to the bottom. The nine are stacked up again, in a new order.",
+            "help": "Hester thinks out loud: three on this side, three on that, and three left on the ground. Whatever the scales do, the cheat must be in one lot of three."
+          }
+        ],
+        "pay": {
+          "coin": 20
+        },
+        "bestPay": {
+          "coin": 5,
+          "words": "Two weighings! I would have taken all day. Five more for that."
+        },
+        "after": "Straw! I knew it. I will have words with that seller. Here, you have earned this.",
+        "learn": {
+          "term": "Comparing by weight: the side that goes up is lighter, and a balance that stays level tells you something too.",
+          "see": "Found one light sack among nine with a pair of scales, by comparing groups.",
+          "outcomes": [
+            "AC9M1M01"
+          ]
+        }
+      },
+      {
+        "id": "prentices-secret",
+        "name": "The Prentice's Secret",
+        "giver": "barnaby",
+        "kind": "choice",
+        "difficulty": 2,
+        "offer": "My forge is warm in the mornings. It should be stone cold. I have one rule in this smithy: no fire after dark. Somebody is breaking it. Will you find out who?",
+        "yes": "Watch the back door tonight. And tell me true.",
+        "no": "I will sit up myself, then. I am too old for it.",
+        "steps": [
+          {
+            "kind": "tell",
+            "lines": [
+              "You wait behind the woodpile. After dark a small light moves in the smithy. It is Tuck, the prentice.",
+              "Tuck is making toys: a tin horse, a tiny cart with wheels that turn. There are eleven children in the lane, and this winter their families have nothing to spare.",
+              "\"Please,\" says Tuck. \"I know the rule. I know why he made it: the old smithy burned down, sparks in the straw, at night with nobody awake. But it is nearly finished.\""
+            ]
+          },
+          {
+            "kind": "choose",
+            "ask": "What will you do?",
+            "options": [
+              {
+                "id": "tell",
+                "label": "Tell Barnaby the whole story",
+                "words": "Barnaby is quiet for a long time. \"The rule is there so nobody burns,\" he says. \"But he could have asked me.\" The forge stays cold at night. Tuck works the bellows an hour early every morning, and the toys are finished in daylight.",
+                "coin": 20
+              },
+              {
+                "id": "keep",
+                "label": "Keep the secret, and stand guard with a bucket",
+                "words": "You sit up with a bucket of water until the last toy is done. Nobody is hurt. But Barnaby finds the forge warm again, and no answer from you. \"I did hope you would tell me,\" he says.",
+                "coin": 8,
+                "goods": {
+                  "charcoal": 1
+                }
+              },
+              {
+                "id": "both",
+                "label": "Bring the two of them together to talk",
+                "test": {
+                  "stat": "charisma",
+                  "target": 6
+                },
+                "words": "You sit them both down. Barnaby tells Tuck about the night the old smithy burned. Tuck shows him the horse. In the end they change the rule together: fire after dark only with two awake, and a bucket by the door.",
+                "coin": 24,
+                "goods": {
+                  "charcoal": 2
+                },
+                "failWords": "You try to sit them both down, but they both talk at once and the door slams. It takes them a week to make it up. At least it is all in the open now.",
+                "failCoin": 14
+              }
+            ]
+          }
+        ],
+        "pay": {},
+        "after": "A rule is only as good as the reason for it. Thank you for your trouble.",
+        "learn": {
+          "term": "Why a rule is there, and what can happen when it is broken.",
+          "see": "Found out why a smithy has a rule against fire after dark, and chose what to do when somebody broke it for a kind reason.",
+          "outcomes": [
+            "AC9HS3K06"
+          ]
+        }
+      },
+      {
+        "id": "wolf-at-the-stacks",
+        "name": "The Wolf at the Charcoal Stacks",
+        "giver": "barnaby",
+        "kind": "danger",
+        "difficulty": 3,
+        "offer": "You know the charcoal stacks, up at the edge of the wood? A cinder wolf has made its bed in the warm ash. The burners will not go near, and no charcoal means no forge. Will you shift it?",
+        "yes": "Go armed, or go clever. Either will do.",
+        "no": "I do not blame you. I would not go either.",
+        "steps": [
+          {
+            "kind": "beast",
+            "monster": "cinder-wolf",
+            "ask": "The wolf is curled up in the warm ash. It lifts its head and looks at you.",
+            "where": "by the charcoal stacks",
+            "fightLabel": "Fight it",
+            "fightNote": "An ordinary battle, one round a day.",
+            "drive": {
+              "label": "Drive it off with wet sacks and noise",
+              "test": {
+                "stat": "wisdom",
+                "target": 6
+              },
+              "cost": {
+                "logs": 1
+              },
+              "costNote": "One load of logs, for a fire of its own in the wood.",
+              "words": "You build a fire deep in the wood, then wet the warm ash and bang two pans together. The wolf goes off after the better bed. It looks almost pleased.",
+              "failWords": "The wolf yawns and goes back to sleep. The logs burn down to nothing. You can try again tomorrow.",
+              "coin": -4
+            },
+            "won": "The stacks are safe, and the burners come back singing.",
+            "lost": "You limp home. The wolf goes back to bed. It will still be there when you are well."
+          }
+        ],
+        "pay": {
+          "coin": 34,
+          "goods": {
+            "charcoal": 3
+          }
+        },
+        "points": 1,
+        "after": "I heard the burners singing from here. Charcoal for you, and coin, and my thanks."
+      },
+      {
+        "id": "ferry-crossing",
+        "name": "Fox, Hen and Barley",
+        "giver": "wick",
+        "kind": "puzzle",
+        "difficulty": 2,
+        "offer": "I have a fox, a hen and a sack of barley to get over the river, and a boat that holds me and one more. Leave the fox with the hen and there is no hen. Leave the hen with the barley and there is no barley. I have been stood on this bank since Tuesday.",
+        "yes": "I will row. You tell me what goes in.",
+        "no": "Back to looking at the river, then.",
+        "steps": [
+          {
+            "kind": "ferry",
+            "best": 7,
+            "ask": "Get all three across. Wick rows, and takes one thing or nothing each time.",
+            "eaten": {
+              "fox": "The moment your back is turned the fox has the hen by the tail! Wick rows back, shouting, and you start again. No harm done, apart from some feathers.",
+              "hen": "The hen has her head in the sack before you are halfway over. Wick rows back and you start again."
+            },
+            "help": "Wick scratches his chin. \"Nobody said I could not bring something BACK with me.\""
+          }
+        ],
+        "pay": {
+          "coin": 20
+        },
+        "bestPay": {
+          "coin": 5,
+          "words": "Seven crossings and not one wasted. That is as few as it can be done in. Five more."
+        },
+        "after": "All three, dry and in one piece! Now, how am I going to get them home again?",
+        "learn": {
+          "term": "A plan in steps, where the order matters and one step may have to go backwards.",
+          "see": "Worked out the order of crossings to get a fox, a hen and a sack of barley over a river safely.",
+          "outcomes": [
+            "AC9TDI2P02",
+            "AC9TDI4P02"
+          ]
+        }
+      },
+      {
+        "id": "long-delivery",
+        "name": "The Long Delivery",
+        "giver": "wick",
+        "kind": "errand",
+        "difficulty": 3,
+        "offer": "My donkey has gone lame and I have a sealed box to deliver. First it must be fetched from where I hid it. I drew a map, but I only wrote down the directions. Then it goes to the next town, by the road. It is a proper job, this one.",
+        "yes": "Map first. Then boots.",
+        "no": "It can wait a day or two. Not more.",
+        "steps": [
+          {
+            "kind": "map",
+            "ask": "Letters go along the bottom, numbers go up the side. North is at the top.",
+            "cols": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "rows": 5,
+            "marks": [
+              {
+                "at": "B2",
+                "sign": "🌾",
+                "name": "the mill"
+              },
+              {
+                "at": "E1",
+                "sign": "🦆",
+                "name": "the pond"
+              },
+              {
+                "at": "A5",
+                "sign": "⛪",
+                "name": "the chapel"
+              },
+              {
+                "at": "F4",
+                "sign": "🌉",
+                "name": "the bridge"
+              },
+              {
+                "at": "C4",
+                "sign": "🐑",
+                "name": "the sheepfold"
+              }
+            ],
+            "finds": [
+              {
+                "ask": "\"The key is under a stone by the pond.\" Which square is the pond in?",
+                "at": "E1",
+                "words": "There it is, under the stone. A duck watches you take it."
+              },
+              {
+                "ask": "\"The spade is 3 squares east and 1 square north of the mill.\" Which square?",
+                "at": "E3",
+                "words": "One spade, a little rusty."
+              },
+              {
+                "ask": "\"The box: start at the bridge. Go 2 squares west and 1 square south.\" Which square?",
+                "at": "D3",
+                "words": "You dig. Thunk! The box."
+              }
+            ],
+            "wrong": "You look all round {cell}. Nothing here but grass.",
+            "help": "Wick puts your finger on the map. \"East is that way, towards the later letters. North is up, towards the bigger numbers. Count as you go.\""
+          },
+          {
+            "kind": "go",
+            "ask": "Now take the box to {place}. Your hero walks the road (the hero sheet, Y), or rides with your trader.",
+            "there": "You hand the box over at {place}. They sign for it, and shake it, and will not say what is inside."
+          },
+          {
+            "kind": "back",
+            "ask": "Delivered! Go home and tell Old Wick."
+          }
+        ],
+        "pay": {
+          "coin": 45,
+          "goods": {
+            "rope": 1
+          }
+        },
+        "after": "Signed for, and the seal not broken. You have saved my good name. What was in it? Not a word, they made me promise.",
+        "learn": {
+          "term": "A grid map: a letter and a number name one square, and compass directions move you about it.",
+          "see": "Found three hidden things on a squared map from grid references and compass directions.",
+          "outcomes": [
+            "AC9M4SP02"
+          ]
+        }
+      },
+      {
+        "id": "where-is-biscuit",
+        "name": "Where Is Biscuit?",
+        "giver": "posy",
+        "kind": "errand",
+        "difficulty": 1,
+        "offer": "My hen is gone! She is called Biscuit and she is brown and she has got out AGAIN. She likes to hide. Will you help me look?",
+        "yes": "I will stay here in case she comes back. She might be hungry.",
+        "no": "Oh. All right. Biscuit! Bis-cuit!",
+        "steps": [
+          {
+            "kind": "look",
+            "ask": "Biscuit is hiding somewhere round the town. Stand by Posy, work out which way to go, then walk over and look.",
+            "places": [
+              {
+                "id": "north",
+                "name": "the barrels",
+                "clue": "the way the compass needle points"
+              },
+              {
+                "id": "east",
+                "name": "the hay",
+                "clue": "where the sun comes up"
+              },
+              {
+                "id": "south",
+                "name": "the crates",
+                "clue": "the opposite way to the compass needle"
+              },
+              {
+                "id": "west",
+                "name": "the baskets",
+                "clue": "where the sun goes down"
+              }
+            ],
+            "clue": "\"She went {clue}!\" says Posy.",
+            "empty": "No hen behind {name}. Only a feather. Think again about which way Posy said.",
+            "found": "Two round eyes look up at you from behind {name}. Biscuit! She lets you pick her up, and complains all the way home.",
+            "help": "Posy pulls your sleeve and points: {dir}, where {name} are."
+          }
+        ],
+        "pay": {
+          "coin": 6,
+          "goods": {
+            "eggs": 3
+          }
+        },
+        "after": "BISCUIT! You naughty, naughty, lovely hen. These are her eggs. You can have them. And my saved-up pennies.",
+        "learn": {
+          "term": "North, south, east and west, and which way the sun rises and sets.",
+          "see": "Found a lost hen by working out a direction from a clue and following it through the town.",
+          "outcomes": [
+            "AC9M1SP02",
+            "AC9M2SP02"
+          ]
+        }
+      },
+      {
+        "id": "broken-window",
+        "name": "The Broken Window",
+        "giver": "posy",
+        "kind": "choice",
+        "difficulty": 2,
+        "offer": "You have to promise not to be cross. Me and Tam and Little Joe were playing ball and the ball went through the hall window. Nobody saw. New glass is 12 coins. Will you help us?",
+        "yes": "We have got a tin of pennies. We do not know how to do it fairly.",
+        "no": "Please do not tell, then.",
+        "steps": [
+          {
+            "kind": "number",
+            "ask": "The glass costs 12 coins, and there are 3 children. If each pays the same, how much is one fair share?",
+            "answer": 4,
+            "from": 0,
+            "to": 12,
+            "unit": "coins each",
+            "low": "They count it up. That is not enough for the glass yet.",
+            "high": "They count it up. Now there is too much in the tin.",
+            "help": "Posy deals the pennies out like cards, one for each of them, round and round, until all 12 are gone. Everybody has 4."
+          },
+          {
+            "kind": "choose",
+            "ask": "The tin is ready. What do you think they should do?",
+            "options": [
+              {
+                "id": "own",
+                "label": "Go in together and own up, and stand beside them",
+                "words": "Posy does the talking, very fast, holding your hand. The hall keeper is cross for about a minute. Then he laughs, takes the tin, and lets them help put the glass in. They can hardly stop looking at it.",
+                "coin": 12,
+                "goods": {
+                  "bread": 1
+                }
+              },
+              {
+                "id": "quiet",
+                "label": "Leave the money on the sill with a note, unsigned",
+                "words": "The glass is paid for. All week the hall keeper asks everybody in town who it was, just to say thank you. Posy goes red every time.",
+                "coin": 10
+              },
+              {
+                "id": "pay",
+                "label": "Pay for it yourself and say nothing about it",
+                "words": "The glass is mended and the tin goes back under the bed. \"But it was us that broke it,\" says Little Joe, and he looks at his boots.",
+                "coin": -12
+              }
+            ]
+          }
+        ],
+        "pay": {},
+        "after": "We have drawn you a picture. That is you. That is the window. That is the ball, before.",
+        "learn": {
+          "term": "Sharing equally: 12 shared between 3 is 4 each.",
+          "see": "Shared the cost of a broken window fairly between three children, and decided what they should do about it.",
+          "outcomes": [
+            "AC9M1N06",
+            "AC9M2N05"
+          ]
+        }
+      },
+      {
+        "id": "scholars-lamps",
+        "name": "The Scholar's Lamps",
+        "giver": "quill",
+        "kind": "puzzle",
+        "difficulty": 2,
+        "offer": "I have a friend on the far hill who counts stars. I send her my numbers at night with four lamps. Lit or not lit, that is all a lamp can say. And yet I can send her any number up to fifteen! Would you like to work out how?",
+        "yes": "The lamps are worth 1, 2, 4 and 8. Light the ones that add up.",
+        "no": "A pity. It is a beautiful idea. Some day everybody will use it.",
+        "steps": [
+          {
+            "kind": "lamps",
+            "worth": [
+              8,
+              4,
+              2,
+              1
+            ],
+            "numbers": [
+              5,
+              10,
+              13
+            ],
+            "ask": "Light the lamps that add up to the number, then send it.",
+            "wrong": "Far away a light blinks back: your friend read it as {sum}.",
+            "help": "\"Begin with the biggest lamp that fits,\" says Doctor Quill. \"Then see what is left over, and do it again.\""
+          }
+        ],
+        "pay": {
+          "coin": 22,
+          "goods": {
+            "charcoal": 1
+          }
+        },
+        "after": "She has answered! All three, and every one right. Two signs, lit and unlit, and the whole of counting hidden inside. I never tire of it.",
+        "learn": {
+          "term": "Numbers made from only on and off. It is called binary, and every computer counts this way.",
+          "see": "Sent three numbers across a valley with four lamps worth 1, 2, 4 and 8, each one lit or not lit.",
+          "outcomes": [
+            "AC9M2N02",
+            "AC9TDI4K03",
+            "AC9TDI6K04"
+          ]
+        }
+      },
+      {
+        "id": "silent-bell",
+        "name": "The Silent Bell",
+        "giver": "quill",
+        "kind": "saga",
+        "difficulty": 4,
+        "offer": "Have you noticed? The hall bell did not ring this morning. I went up to look. There is a hook, and a rope, and no bell. Who steals a bell? Ask about. Listen to everybody before you make up your mind.",
+        "yes": "Write down what each one SAW. Not what they think. What they saw.",
+        "no": "Then we shall all be late for everything.",
+        "steps": [
+          {
+            "kind": "hear",
+            "ask": "Three people were awake last night. Go and talk to each of them.",
+            "who": [
+              {
+                "id": "posy",
+                "line": "\"I was meant to be asleep. I heard a cart with a squeaky wheel, squeak squeak squeak. It went DOWN the hill. I know because it got faster.\"",
+                "note": "Posy heard a cart go down the hill, not up."
+              },
+              {
+                "id": "finn",
+                "line": "\"I was by the water all night, mending the net. Nobody came near the boat shed. Not a soul. I think it was pirates, mind you.\"",
+                "note": "Finn was by the water. Nobody came to the boat shed."
+              },
+              {
+                "id": "barnaby",
+                "line": "\"Went to bed late. No cart stopped here. But there was mud on the hall step this morning. Not brown mud. White, like clay. My money is on ghosts.\"",
+                "note": "Barnaby found white clay on the hall step."
+              }
+            ]
+          },
+          {
+            "kind": "deduce",
+            "ask": "Where is the bell? Use what they saw, not what they guessed.",
+            "places": [
+              {
+                "id": "mill",
+                "name": "The windmill, up the hill",
+                "no": "Nobody at the mill has seen a bell. And Posy heard the cart going down, not up."
+              },
+              {
+                "id": "shed",
+                "name": "The boat shed, by the water",
+                "no": "The shed is full of cobwebs, and no bell. Finn did say nobody came near it."
+              },
+              {
+                "id": "potter",
+                "name": "The potter's barn, down by the clay pit",
+                "right": true
+              },
+              {
+                "id": "hall",
+                "name": "Still in the hall, in the cellar",
+                "no": "Nothing in the cellar but turnips. And a cart must have taken it somewhere."
+              }
+            ],
+            "help": "Doctor Quill reads your notes back to you. \"Down the hill. Not the water. White clay. Who works with white clay?\""
+          },
+          {
+            "kind": "tell",
+            "lines": [
+              "The bell is on a blanket in the potter's barn. Corbin the potter jumps up, clay to the elbows.",
+              "\"It is cracked!\" says Corbin. \"I made the mould for it, years ago, and I made it badly. Every morning I hear it ring wrong, and nobody else has ever noticed. I was going to cast it again and hang it back before anyone knew.\""
+            ]
+          },
+          {
+            "kind": "choose",
+            "ask": "The town wants its bell. What now?",
+            "options": [
+              {
+                "id": "explain",
+                "label": "Ask Corbin to come and explain to everyone",
+                "words": "Corbin stands up in the hall and says it all out loud. There is a silence. Then somebody at the back says, \"I always thought it sounded a bit off.\" The whole town turns out to help cast the new one.",
+                "coin": 50
+              },
+              {
+                "id": "help",
+                "label": "Help mend it tonight and hang it back quietly",
+                "words": "You work the bellows until dawn. At seven the bell rings, clear as water. People stop in the street. Nobody ever finds out why, though Doctor Quill gives you a very long look.",
+                "coin": 30,
+                "goods": {
+                  "charcoal": 2
+                }
+              },
+              {
+                "id": "return",
+                "label": "Take the bell straight back, crack and all",
+                "words": "The bell goes up again and rings the way it always did. The town is happy. Every morning at seven, down by the clay pit, somebody puts their hands over their ears.",
+                "coin": 40
+              }
+            ]
+          }
+        ],
+        "pay": {},
+        "points": 2,
+        "after": "Well reasoned. You let the evidence lead, and you left the ghosts and the pirates out of it. That is all scholarship is.",
+        "learn": {
+          "term": "Evidence: what somebody saw is worth more than what they guess, and every clue has to fit.",
+          "see": "Listened to three witnesses, sorted what they saw from what they guessed, and worked out where a missing bell was.",
+          "outcomes": [
+            "AC9HS4S05",
+            "AC9HS5S05"
+          ]
+        }
+      },
+      {
+        "id": "one-net",
+        "name": "Two Claims on One Net",
+        "giver": "finn",
+        "kind": "choice",
+        "difficulty": 2,
+        "offer": "That net is mine. Ansel says it is his. We have not spoken for a month, and we are brothers-in-law, so supper is very quiet. We will both stand by what you decide. Will you judge it?",
+        "yes": "Hear us both. Then look at the net. Then say.",
+        "no": "Another quiet supper, then.",
+        "steps": [
+          {
+            "kind": "sides",
+            "ask": "Hear both sides, and look at the net itself, before you judge.",
+            "sides": [
+              {
+                "id": "finn",
+                "name": "Hear Finn",
+                "line": "\"I have mended that net every winter for ten years. Every knot you can see is mine. There is hardly a thread of the old net left. If I had not kept it, it would be fluff.\""
+              },
+              {
+                "id": "ansel",
+                "name": "Hear Ansel",
+                "line": "\"My mother made that net. She taught me to fish with it. I lent it to Finn the year I broke my arm. I never said keep it. I said borrow.\""
+              },
+              {
+                "id": "net",
+                "name": "Look at the net",
+                "line": "The top rope is old and dark, with an A burned into the wooden float. Below it nearly all the knots are new, and every one is tied the way Finn ties his."
+              }
+            ]
+          },
+          {
+            "kind": "choose",
+            "ask": "They were both telling the truth. Whose net is it?",
+            "options": [
+              {
+                "id": "ansel",
+                "label": "Ansel's. A loan is a loan",
+                "words": "Ansel takes the net home and hangs it up where he can see it. The next morning he knocks on Finn's door with a ball of new twine, for ten winters of mending.",
+                "coin": 16,
+                "goods": {
+                  "fish": 2
+                }
+              },
+              {
+                "id": "finn",
+                "label": "Finn's. He kept it alive",
+                "words": "Finn keeps the net. He cuts off the old float with the A on it, sands it smooth, and gives it to Ansel in a box. Ansel does not say anything, but he comes to supper.",
+                "coin": 16,
+                "goods": {
+                  "fish": 2
+                }
+              },
+              {
+                "id": "share",
+                "label": "Both. Fish with it together, day about",
+                "test": {
+                  "stat": "charisma",
+                  "target": 5
+                },
+                "words": "It sounds like the sort of thing people say and never do. But you talk them into trying one week, and one week turns into the whole summer.",
+                "coin": 18,
+                "goods": {
+                  "fish": 4
+                },
+                "failWords": "They agree, and by the third day they are arguing about whose day it is. They do at least argue out loud now, which is better than the silence.",
+                "failCoin": 12,
+                "failGoods": {
+                  "fish": 1
+                }
+              }
+            ]
+          }
+        ],
+        "pay": {},
+        "after": "I can not say I would have judged it the same. But you listened to both of us, and that is more than we did.",
+        "learn": {
+          "term": "Point of view: two people can tell the truth and still disagree.",
+          "see": "Heard two sides of an argument about a fishing net, looked at the evidence, and made a judgement.",
+          "outcomes": [
+            "AC9HS2S04",
+            "AC9HS4S04"
+          ]
+        }
+      },
+      {
+        "id": "night-watch",
+        "name": "Night Watch on the Shore",
+        "giver": "finn",
+        "kind": "danger",
+        "difficulty": 3,
+        "offer": "There have been boats at night, with no lights. Somebody is looking this town over. I have kept a tally: ten nights, ten marks. I can not be in three places at once. Will you stand a watch for me?",
+        "yes": "Look at the tally, and pick your place. Nothing is certain. But some places are likelier than others.",
+        "no": "I will take a longer stick, then.",
+        "steps": [
+          {
+            "kind": "tally",
+            "ask": "Ten nights of boats. You can only watch one place tonight. Where will you stand?",
+            "places": [
+              {
+                "id": "cove",
+                "name": "The north cove",
+                "n": 6
+              },
+              {
+                "id": "creek",
+                "name": "The creek",
+                "n": 3
+              },
+              {
+                "id": "beach",
+                "name": "The long beach",
+                "n": 1
+              }
+            ],
+            "right": "A dark boat slides in at {name}, just where you are standing.",
+            "wrong": "Far along the shore you see a dark boat slide in at {name}. You run for it. You will be out of breath when you get there.",
+            "late": 2
+          },
+          {
+            "kind": "choose",
+            "ask": "Four people in dark coats are looking up at the town and counting its chimneys. What will you do?",
+            "options": [
+              {
+                "id": "beacon",
+                "label": "Light the beacon and wake the town",
+                "test": {
+                  "stat": "wisdom",
+                  "target": 5
+                },
+                "words": "The beacon goes up with a whoosh. Doors bang, dogs bark, and the whole street comes running in its nightshirt. The four in dark coats row away as fast as they can.",
+                "coin": 40,
+                "failWords": "The wood is damp and it only smokes. By the time it catches, the boat is a long way out. But they saw the light, and they know now that somebody is watching.",
+                "failCoin": 26
+              },
+              {
+                "id": "hide",
+                "label": "Keep low, and count them",
+                "words": "You lie in the wet grass and count: four people, one ladder, and a drawing of the town gate. Then they are gone. It is not a brave story, but Finn says it is worth more than one.",
+                "coin": 30
+              },
+              {
+                "id": "shout",
+                "label": "Stand up and order them off",
+                "test": {
+                  "stat": "strength",
+                  "target": 7
+                },
+                "words": "You stand up, as tall as you can, and roar. They drop the ladder and fall over one another getting back into the boat.",
+                "coin": 46,
+                "failWords": "They laugh, and one of them pushes you over into the rock pool. Then they see Finn coming with his stick, and go.",
+                "failCoin": 26,
+                "failHurt": 1
+              }
+            ]
+          }
+        ],
+        "pay": {},
+        "points": 1,
+        "scouts": true,
+        "after": "So that is what they were after. We will be ready for them now. Get yourself warm.",
+        "learn": {
+          "term": "Chance: what happened most often before is the likeliest next time, but never certain.",
+          "see": "Read a tally of ten nights to choose the likeliest place to keep watch.",
+          "outcomes": [
+            "AC9M3P01",
+            "AC9M4P01"
+          ]
+        }
+      }
+    ],
+    "words": {
+      "table": "No townsfolk with jobs at this table.",
+      "away": "{hero} is not at home to talk.",
+      "down": "{hero} is down, and in no state for a job.",
+      "full": "You have a job in hand already: {job}. Finish it, or give it up, first.",
+      "tomorrow": "You have done a good day's work. They will have something for you in the morning.",
+      "took": "{hero} takes the job: {job}.",
+      "gaveUp": "{hero} gives up {job}. It can be taken again another day.",
+      "done": "Job done: {job}.",
+      "mark": "A mark for {kind}: {n}.",
+      "rise": "{hero} has grown: {stat} +{by}, from {kind}.",
+      "points": "{n} free {points} to spend on any trait.",
+      "spent": "{hero} has grown: {stat} +{by}, as you chose."
+    }
+  },
+  "raids": {
+    "$comment": "Raiders who come to a town (P-130, PROPOSED - no chapter prints it yet; docs/js/raids.js plays it, docs/js/raidscene.js draws it), on a table set with `raids: true`. You are warned at dawn, have that day to get ready, and they come the next dawn. The fight is the best of three waves. Losing is a setback and never the end: goods lost, and one building damaged until it is repaired. Nobody dies. Nothing multiplies. A foe is data - its strength, its crew, what it tries and its words - so that a dragon could come to a town by the same rules one day (`foe`); there is none here. Figures settled by tools/townsfolk-balance.mjs.",
+    "when": {
+      "restAfter": 4,
+      "firstWarning": [
+        5,
+        8
+      ],
+      "every": [
+        8,
+        12
+      ],
+      "noticeDays": 1,
+      "$note": "Rounds, both ends counted, off the table's seed. A town whose player is away is left alone until they are back."
+    },
+    "waves": {
+      "best": 3,
+      "win": 2,
+      "die": 6,
+      "$note": "Each side rolls one die and adds its strength; the town holds a wave on equal or better."
+    },
+    "foes": [
+      {
+        "id": "mudlarks",
+        "name": "the Mudlark Crew",
+        "leader": "Captain Grubb",
+        "from": 1,
+        "strength": 5,
+        "crew": [
+          "extra-pirate-captain",
+          "extra-pirate-boarder",
+          "extra-pirate-old",
+          "extra-pirate-powder"
+        ],
+        "coin": 24,
+        "warn": "Smoke on the headland, and a boat drawn up where no boat should be. The Mudlark Crew are coming, and they have been counting your chimneys."
+      },
+      {
+        "id": "saltjackets",
+        "name": "the Saltjackets",
+        "leader": "Long Meg",
+        "from": 2,
+        "strength": 6,
+        "crew": [
+          "extra-pirate-mate",
+          "extra-pirate-gunner",
+          "extra-pirate-boarder",
+          "extra-pirate-lookout"
+        ],
+        "coin": 32,
+        "warn": "A carter comes in at a run. The Saltjackets are on the road, singing, and that is never a good sign."
+      },
+      {
+        "id": "crows",
+        "name": "the Crow Banner",
+        "leader": "Old Nettle",
+        "from": 4,
+        "strength": 8,
+        "crew": [
+          "extra-pirate-cutthroat",
+          "extra-pirate-mate",
+          "extra-pirate-gunner",
+          "extra-pirate-boarder"
+        ],
+        "coin": 40,
+        "warn": "There is a black flag on the hill, with a crow on it. The Crow Banner do not usually bother with places this small. You must be doing well."
+      }
+    ],
+    "town": {
+      "base": 1,
+      "hero": {
+        "add": 1,
+        "strongAt": 5,
+        "strongAdd": 1,
+        "armedAdd": 1,
+        "$note": "A hero at home and on their feet; one more at strength 5, and one more with any weapon in the kit."
+      },
+      "buildings": {
+        "palisade": 1,
+        "watchtower": 1
+      },
+      "soldiers": {
+        "add": 1,
+        "$note": "Any soldiers at all in the town."
+      },
+      "answer": {
+        "add": 2
+      }
+    },
+    "ready": [
+      {
+        "id": "gate",
+        "name": "Bar the gate",
+        "sign": "🪵",
+        "does": "Your town is stronger at the gate, which is where the first wave comes.",
+        "cost": {
+          "goods": {
+            "logs": 1
+          },
+          "hours": 2
+        },
+        "add": 2,
+        "wave": 0,
+        "done": "The gate is barred with a whole tree."
+      },
+      {
+        "id": "watch",
+        "name": "Arm the watch",
+        "sign": "🛡️",
+        "does": "Six neighbours with pot lids and brooms, for every wave.",
+        "cost": {
+          "coin": 12
+        },
+        "add": 1,
+        "done": "The watch is armed, and very proud of itself."
+      },
+      {
+        "id": "hide",
+        "name": "Hide the goods",
+        "sign": "🧺",
+        "does": "If you lose, you lose only half as much.",
+        "cost": {
+          "hours": 2
+        },
+        "hides": 0.5,
+        "done": "The good things are under the floor of the barn."
+      },
+      {
+        "id": "call",
+        "name": "Call in your friends",
+        "sign": "🤝",
+        "does": "Townsfolk you have done a job for come and stand with you, up to two of them.",
+        "cost": {},
+        "friends": 2,
+        "done": "{names} will stand with you."
+      }
+    ],
+    "scouts": {
+      "add": 1,
+      "words": "You watched their scouts from the shore, and you know how they come."
+    },
+    "payOff": {
+      "share": 0.3,
+      "least": 15,
+      "label": "Pay them to go away",
+      "words": "{leader} counts the coin twice, bows, and goes. Nobody is hurt. They will remember that this town pays."
+    },
+    "waveAt": [
+      {
+        "id": "gate",
+        "name": "At the gate"
+      },
+      {
+        "id": "street",
+        "name": "In the street"
+      },
+      {
+        "id": "hall",
+        "name": "At the hall door"
+      }
+    ],
+    "tries": [
+      {
+        "id": "ram",
+        "sees": "They have picked up a long tree trunk, six of them to a side, and they are starting to run.",
+        "answer": "brace",
+        "won": "The trunk hits, and bounces. Six raiders sit down all at once.",
+        "lost": "Crack! They come through in a heap."
+      },
+      {
+        "id": "ladders",
+        "sees": "They are all looking up. Two of them are carrying something long, with rungs.",
+        "answer": "push",
+        "won": "Over go the ladders, slowly, with everybody still on them, into the duck pond.",
+        "lost": "One after another they come over the top."
+      },
+      {
+        "id": "torches",
+        "sees": "You can smell smoke. Little lights are bobbing towards the thatch.",
+        "answer": "water",
+        "won": "Whoosh! Forty buckets. There is nothing so cross as a wet raider.",
+        "lost": "The smoke gets in everybody's eyes, and you have to fall back."
+      },
+      {
+        "id": "sneak",
+        "sees": "It has gone very quiet in front. Then a cat yowls, behind you.",
+        "answer": "lamps",
+        "won": "Every lamp in the street goes up. Five raiders on tiptoe stand blinking in the light.",
+        "lost": "They were behind you the whole time."
+      },
+      {
+        "id": "rush",
+        "sees": "They bang their shields, louder and louder. Here they come, all at once!",
+        "answer": "wall",
+        "won": "The line holds. They run into it, and slide down it.",
+        "lost": "There are just too many, and the line breaks."
+      }
+    ],
+    "answers": [
+      {
+        "id": "brace",
+        "label": "Everyone lean on the door!",
+        "sign": "🚪"
+      },
+      {
+        "id": "push",
+        "label": "Long poles, and push!",
+        "sign": "🥢"
+      },
+      {
+        "id": "water",
+        "label": "Buckets! Pass them along!",
+        "sign": "🪣"
+      },
+      {
+        "id": "lamps",
+        "label": "Light every lamp, look behind!",
+        "sign": "🏮"
+      },
+      {
+        "id": "wall",
+        "label": "Shields together, stand close!",
+        "sign": "🛡️"
+      }
+    ],
+    "choices": 3,
+    "win": {
+      "deeds": 2,
+      "marks": 1,
+      "words": "They run! {leader} loses a boot on the way out. The whole town is shouting, and somebody has started a song about {hero}."
+    },
+    "lose": {
+      "share": 0.25,
+      "buildingShare": 0.5,
+      "never": [
+        "town-hall"
+      ],
+      "hurt": 1,
+      "words": "They take what they can carry and go, laughing. Nobody is badly hurt. In the morning you count what is gone, and roll up your sleeves."
+    },
+    "words": {
+      "table": "No raiders come to this table.",
+      "none": "No raiders are on their way.",
+      "notYet": "They are not here yet.",
+      "here": "{foe} are at the gate! Stand to it today, or the town will have to manage without you.",
+      "tooSoon": "lights on the far hill. They look your town over, see nothing much worth carrying, and go.",
+      "late": "They are here. There is no more time to get ready.",
+      "twice": "That is done already.",
+      "alone": "Nobody took charge, and the town did its best on its own.",
+      "nobody": "You have no friends in town yet. Do somebody a good turn first.",
+      "gone": "{foe} are beaten, and leave {coin} behind in their hurry.",
+      "lost": "Lost to the raiders: {lost}.",
+      "broken": "{building} is damaged, and stands idle until it is repaired.",
+      "site": "The raiders did this. It stands idle until it is put right, and then it is as good as it was.",
+      "computer": "Raiders came to {town}: {how}."
     }
   },
   "college": {

@@ -1527,3 +1527,37 @@ A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
 **Played.** In the 3D game since 1 January 2027 (`docs/js/raven.js`, `docs/js/ruin.js`; `components.json world.ruin.live`). Every new game on the 3D page has it, `?ruin=off` starts one without it, and a game kept from before plays on as it was. Played through by hand once, from the card to the lord's chair, and by `tools/check-ruin.mjs`; not yet in whole games between players.
 
 **The data.** `data/ruin.json`, with the switch and the light in `components.json`. The card stays out of `quests.json` until this is adopted, so the printed deck does not change.
+
+### P-129 · Townsfolk with jobs, and two more ways to grow — amends Laws 15.1 (Quests), 16.1 (Wisdom and level) and 16.4 (Deeds and levels) · proposed
+
+**The rule.** *Talk.* Six people stand about each player's own town: a stallholder, a smith, a carter, a child, a scholar and a fisher. Each has two jobs to give. Talking costs nothing, and a hero may always walk away. *One in hand.* A hero carries one job at a time and finishes at most one in a round. Putting a job back costs nothing and it may be asked for again. *Twelve jobs.* Three errands, three puzzles, three choices, two of danger and one long story, marked for difficulty from one to four. A job pays coin or goods as it says, and 1 to 4 deeds toward the hero's level. No wrong answer ends a job: after three wrong tries the person shows how they would do it. *What a job grows.* Each finished job puts a mark beside its kind. The third, ninth and eighteenth mark of a kind raise one track: errands burden by 2, puzzles wisdom, choices charisma, danger health. *What you choose.* Danger gives one free point and the long story two. They buy a rise on any track, for 1 point, then 2, then 3, then 4. *For this game.* These rises last for this game and are not written on the record sheet; the deeds are.
+
+**Why.** The designer asked for tasks of different difficulty that come from talking to somebody in a town, may be refused, and pay in items, money and character. Asked whether the tracks should grow by what a hero does or by what the player chooses, the answer was *"Both"*.
+
+**What it changes.** Law 16.1 raises wisdom only at a level milestone. Under this rule puzzles raise it too, and so can a free point, for this game only. The ceiling of a track stays where it is.
+
+**What the figures do, by simulation** (`node tools/townsfolk-balance.mjs`). A hero who finishes all twelve jobs earns 27 deeds and reaches level 7, and has about 6 rises: one from the level, three from the kinds and two from free points. With a dagger that hero beats a wolf 95 to 100 times in 100, against 90 as dealt, and an Ash Drake 13 times in 100 with the points on health or 60 with them on strength, against 9 as dealt. The first figures tried (a rise for every three jobs, and a free point for every choice) beat the Ash Drake every time, so they were cut.
+
+**The designer's.** People in a town, a job that comes out of the talk, accept or walk away, and growing both ways. The people, the twelve stories and every figure are first guesses.
+
+**Also teaches.** The designer asked for more that links to the homeschool app. Eleven of the twelve jobs are built so that doing the job is the thinking: sharing 12 between 3, grid squares, binary lamps, telling what was seen from what was guessed. Each carries the curriculum code it honestly meets (`data/townsfolk.json`, `learn`). The wolf hunt carries none. It is never a quiz: a job can be finished without getting anything right first time.
+
+**Left for later.** The table with no screen, online games, jobs in other players' towns, and a mark toward the kinds from older quest cards.
+
+**Built, and switched off.** `data/townsfolk.json`; `docs/js/townsfolk.js` (the table), `docs/js/folksheet.js` (the sheets) and `docs/js/folkscene.js` (the people in the town); `components.json world.townsfolk.live` is false. `?townsfolk=on` on the 3D page starts a game with them.
+
+### P-130 · Raiders: a day to get ready, then three waves — amends Law 11.2 (The results) · proposed
+
+**The rule.** *The warning.* Once between rounds 5 and 8, and every 8 to 12 rounds after, a player at home is warned at dawn that raiders come the next dawn. Each player's raids are their own. *The day.* The player may bar the gate (1 log, 2 hours, +2 to the first wave), arm the watch (12 coin, +1 to every wave), hide the goods (2 hours, and only half as much is lost), and call in friends (free, +1 each, up to two townsfolk they have done a job for, P-129). Or they may pay the raiders 15 coin, or three tenths of their purse if that is more, and there is no fight. *The fight.* Three waves, and the town must hold two. Before each wave the player is told what the raiders are doing and picks one of three answers; the right one adds 2. Each side then rolls a die and adds its strength, and the town holds on equal or better. *The town's strength.* 1, and 1 each for a hero at home, a hero of strength 5, a weapon, a palisade, a watchtower and any soldiers. *The raiders'.* 5 for the first crew, 6 from the second raid and 8 from the fourth. *Winning.* The coin they drop (24, 32 or 40), 2 deeds, and a mark for danger. *Losing is a setback.* A quarter of the coin and goods is taken, or an eighth if they were hidden, the hero loses 1 health, and one building is damaged. It does nothing until it is mended, which takes half the work of building it. The town hall is never the one.
+
+**Why.** The designer wanted raiders *"that players have to defeat and fend off and save the town"*, and, asked what losing should cost, picked *"A setback"*.
+
+**What the figures do, by simulation.** Two waves of three held, with the player guessing, getting some right, or getting all right: the first raid with nothing done, 33, 50 and 63 times in 100; with the gate barred and the watch armed, 65, 81 and 89; with two friends as well, 94, 98 and 99. The second raid with gate and watch, 45, 61 and 73. The fourth with nothing done, 1, 4 and 7, and with everything done and a palisade up, 93, 98 and 99. So a raid is won by getting ready, and by watching what the raiders do.
+
+**For young players.** Nobody is killed. Raiders are knocked over, lose their boots and run away, and the worst of a lost raid is a broken hut and a smaller store.
+
+**Room for dragons.** A foe is a row of data with its strength, its crew and its tries, so the Ash Drake (MON-02) can be added as a foe of its own later. Nothing of it is built.
+
+**Left for later.** The table with no screen, online games, and towns other than the player's own.
+
+**Built, and switched off.** `data/raids.json`; `docs/js/raids.js` (the table), `docs/js/raidscene.js` (the sheets and the fight) and the damage in `docs/js/folkscene.js`; `components.json world.raids.live` is false. `?raids=on` on the 3D page starts a game with them.

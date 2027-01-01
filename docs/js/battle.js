@@ -89,14 +89,15 @@
    * board is dealt, the player to the left takes it, and today's exchange is
    * fought: the meeting is the first round of the battle.
    * `site` is { kind: 'road', route, hex, cave }, { kind: 'sea', atlas: [c, r] }, or
-   * { kind: 'maze' }: the Minotaur at home (P-125), who is no lair on any road.
+   * { kind: 'maze' }: the Minotaur at home (P-125), who is no lair on any road, or
+   * { kind: 'job', job, where }: a beast somebody in town asked your hero to shift (P-129), who is none either.
    */
   function begin(t, i, foe, site, gap) {
     const s = t.seats[i], h = s.hero, town = s.town;
     const board = boardOf(foe);
     /* The monster stands on its hex as a lair from the moment it is met: the one record every reader of the wild already reads. */
     let lair = foe.lair || null;
-    if (!lair && foe.card && site.kind !== 'maze') {
+    if (!lair && foe.card && site.kind !== 'maze' && site.kind !== 'job') {
       lair = site.kind === 'sea' ? V().seaSite(t, i, gap).lair(foe) : H().leaveLair(t, i, foe, { id: site.route }, site.hex);
     }
     if (lair) { lair.health = board.health; lair.battle = i; }
@@ -116,7 +117,7 @@
   /** Which of slay, enslave, befriend and domesticate the card allows (Law 12.1.2). */
   function allows(b, what) {
     const m = monsterOf(b.monster);
-    return !!(m && m.options && m.options[what]);
+    return !!(m && m.options && m.options[what]) && b.site.kind !== 'job';   // a beast shifted for somebody in town (P-129) is driven off or beaten, never taken home
   }
 
   /**
@@ -193,9 +194,10 @@
   }
 
   const inMaze = (b) => b.site.kind === 'maze';
+  const onJob = (b) => b.site.kind === 'job';
   /** A line of the round chamber's (data/labyrinth.json minotaur.words). */
   const mazeWord = (key, h) => D.raw.labyrinth.minotaur.words[key].replace('{hero}', h.name);
-  const stands = (b) => (inMaze(b) ? 'in the round chamber' : b.shut ? 'in its cave' : 'on its hex');
+  const stands = (b) => (inMaze(b) ? 'in the round chamber' : onJob(b) ? b.site.where : b.shut ? 'in its cave' : 'on its hex');
   /** The battle ends with the monster on its hex: a lair, back at its full H once its board is cleared (Law 12.2.7, P-88 adopted). */
   function leave(t, i, text, gap, how = 'left') {
     const s = t.seats[i], h = s.hero, b = h.battle, lair = lairOf(t, b);
@@ -203,7 +205,7 @@
     /* one a quest shuts in a cave (P-122) goes back into the dark, whole again, and is no lair on the road */
     if (lair && lair.shut) t.lairs = t.lairs.filter((x) => x !== lair);
     /* and a hero it brought down is tended where they are carried, or no card that sends one in there could be tried twice (R-112) */
-    if ((b.shut || inMaze(b)) && h.health <= 0) h.tended = true;
+    if ((b.shut || inMaze(b) || onJob(b)) && h.health <= 0) h.tended = true;
     ended(t, i, how);
     h.battle = null;
     if (inMaze(b) && how === 'fled') say(s.town, t, mazeWord('run', h), 'bad');
@@ -239,6 +241,7 @@
     if (inMaze(b)) say(town, t, mazeWord('win', h), 'good');
     if (global.Quests) global.Quests.slain(t, i, b.monster, fell);
     h.battle = null;
+    if (onJob(b) && global.Townsfolk) global.Townsfolk.slain(t, i, b);
     E.addPoints(town, b.bounty, 'renown', `the ${b.name.replace(/^The /, '')} ${b.crew ? 'beaten' : 'slain'} by ${h.name}`);
     let mana = '';
     if (m) {
@@ -276,7 +279,7 @@
   function runningPace(t, i, gap) {
     const h = t.seats[i].hero, b = h.battle;
     if (b.site.kind === 'sea') { const sea = V().seaSite(t, i, gap); return E.runningPace(sea.pace, sea.cost); }
-    if (inMaze(b)) return E.runningPace(h.box.pace, 1);   // a level floor
+    if (inMaze(b) || onJob(b)) return E.runningPace(h.box.pace, 1);   // a level floor
     /* `warned` is what a dog of their own added when it barked (docs/js/pet.js, P-124) */
     return H().runningAt(t, i, b.site.route, b.site.hex) + (b.site.warned || 0);
   }
@@ -303,9 +306,9 @@
     const running = runningPace(t, i, gap);
     if (!E.canFlee(running, { pace: b.pace ?? 0 })) return bad(town, t, `${h.name} runs at ${running}, no faster than the ${b.name}'s ${b.pace ?? 0}, and may not run (Law 12.1.5.1).`);
     const site = b.site;
-    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away${b.crew ? '' : `; the ${b.name} stays ${b.shut || inMaze(b) ? stands(b) : 'on its hex, a lair'}`}`, gap, 'fled');
+    leave(t, i, `${h.name} runs at ${running} against its ${b.pace ?? 0} and gets away${b.crew ? '' : `; the ${b.name} stays ${b.shut || inMaze(b) || onJob(b) ? stands(b) : 'on its hex, a lair'}`}`, gap, 'fled');
     if (site.kind === 'sea') V().seaSite(t, i, gap).flee();
-    else if (!site.cave && site.kind !== 'maze') H().flee(t, i);
+    else if (!site.cave && site.kind !== 'maze' && site.kind !== 'job') H().flee(t, i);
     return true;
   }
 

@@ -33,6 +33,8 @@
       and its codes off its own data file (college.json, digs.json, library.json),
       so a new bench, find or book joins by data alone. A find is sent once a
       pass, not once a day: digging up a tenth iron nail teaches nothing new.
+      A townsfolk quest (townsfolk.json, P-129) is sent when it is finished, and
+      a quest with no `learn` block teaches nothing and sends nothing.
 
    The core (parsing, the queue, what is sent) touches no page and no network,
    so tools/check-lessons.mjs runs it in node. */
@@ -242,6 +244,8 @@
   }
 
   /** A picture book read to its last page (data/library.json `books`). */
+  /** A townsfolk quest finished (data/townsfolk.json `learn`): null for one that was only an adventure. */
+  const questLesson = (job) => (job && job.learn ? { id: `quest-${job.id}`, name: `Quest: ${job.name}`, see: job.learn.see, term: job.learn.term, outcomes: job.learn.outcomes.map((code) => ({ framework: 'ac9', code })) } : null);
   const bookLesson = (b) => ({ id: `book-${b.id}`, name: `Read: ${b.name}, ${b.sub}`, see: `Read to its last page: a picture book of ${b.pages.length} pages. ${b.retold}`, term: `${b.lesson.title}: ${b.lesson.text}`, outcomes: b.outcomes });
 
   /** Write lessons into a field book the first time: { book, fresh }. Touches nothing. */
@@ -310,7 +314,7 @@
     }
   }
 
-  const Lessons = { parsePassHash, recordFor, enqueue, outcomeOf, localDate, body, lessonsAt, KIND_OF_AT, KEEP_DAYS, WORLD_MEETS, worldLessons, benchLesson, digLesson, findLesson, bookLesson, writeDown, takePassFromAddress, met, send, stop, pass, queue, addFolds, fold, onChange: (f) => listeners.push(f) };
+  const Lessons = { parsePassHash, recordFor, enqueue, outcomeOf, localDate, body, lessonsAt, KIND_OF_AT, KEEP_DAYS, WORLD_MEETS, worldLessons, benchLesson, digLesson, findLesson, bookLesson, questLesson, writeDown, takePassFromAddress, met, send, stop, pass, queue, addFolds, fold, onChange: (f) => listeners.push(f) };
   global.Lessons = Lessons;
 
   /* Run at load, before app.js reads the address: a pass link must never be

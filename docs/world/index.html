@@ -108,6 +108,8 @@
 <script src="../js/hero.js"></script>
 <script src="../js/battle.js"></script>
 <script src="../js/pirates.js"></script>
+<script src="../js/townsfolk.js"></script>
+<script src="../js/raids.js"></script>
 <script src="../js/arcana.js"></script>
 <script src="../js/bots.js"></script>
 <script src="../js/worldgame.js"></script>
@@ -174,6 +176,7 @@
 <script src="../js/labyrinth.js"></script>
 <script src="../js/shingles.js"></script>
 <script src="../js/pet.js"></script>
+<script src="../js/folkscene.js"></script>
 <script src="../js/world.js"></script>
 <script src="../js/tutorial.js"></script>
 <script src="../js/herocard.js"></script>
@@ -182,6 +185,8 @@
 <script src="../js/boarding.js"></script>
 <script src="../js/storyscreen.js"></script>
 <script src="../js/questsheet.js"></script>
+<script src="../js/folksheet.js"></script>
+<script src="../js/raidscene.js"></script>
 <script src="../js/words.js"></script>
 <script src="../js/scorenotes.js"></script>
 <script src="../js/paper.js"></script>
@@ -242,6 +247,10 @@
   /* the plant cards (docs/js/herbarium.js; P-119): a plant met, and the herbarium */
   const herb = Herbarium.create({ D, t: () => t, me: () => me, view: () => view, act: (a) => act(a), toast: (x, bad) => toast(x, bad), show: (w) => show(w), cardPic });
   const questSheet = QuestSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), openStory: () => storyScreen.open() });
+  /* ---- the townsfolk and the raiders (docs/js/folksheet.js, docs/js/raidscene.js; proposals P-129 and P-130): people with jobs for your hero, and a day to get ready before raiders try the gate. Both read their rules and change nothing except through act() */
+  const aside = () => { hide(); heroCard.close(); atlasSheet.close(); if (questSheet.isOpen()) questSheet.close(); };
+  const folkSheet = FolkSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: aside, openHero: () => { if (!heroCard.isOpen()) heroCard.toggle(); }, openBattle: () => battleScene.open() });
+  const raidScene = RaidScene.mount(D, { table: () => t, me: () => me, act: (a) => act(a), busy: () => !!(game && game.watch) || dayOver || $('night').style.display === 'flex' || boarding.isOpen() || battleScene.isOpen(), onOpen: () => { aside(); folkSheet.close(); battleScene.close(); } });
   /* ---- computer players with character (docs/js/botcharacter.js, 5.6): now and then one says a line, with its face. Words only; it never moves the game. */
   const talk = BotCharacter.mount(D, { table: () => t, isComputer: (j) => (t && bots().includes(j)) || !!(net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
   const tut = Tutorial.mount(D, { table: () => t, game: () => game, me: () => me, view: () => view, dayOver: () => dayOver, glass: glassLeft });
@@ -408,7 +417,7 @@
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
   /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. The ruined castle by the road comes with the castle too (P-128, world.ruin.live; ?ruin=on tries it, ?ruin=off does without). So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off, and the Minotaur at home in it (P-125, world.labyrinth.minotaur.live, off; ?minotaur=on tries it). So does a dog of your own (P-124, world.pet.live), unless ?dog=off. The quest deck holds the card that shuts a monster in a cave (P-122). */
-  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}), ...(window.Ruin && Ruin.on(D.raw.components.world.ruin) ? { ruin: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), ...(window.Pet && Pet.on(D.raw.components.world.pet) ? { dogs: true } : {}), ...(window.Pirates && Pirates.on(D.raw.components.world.pirates) ? { pirates: true } : {}), caveQuests: true, heroDeck: D.raw.characters.characters.length }; }
+  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}), ...(window.Ruin && Ruin.on(D.raw.components.world.ruin) ? { ruin: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), ...(window.Pet && Pet.on(D.raw.components.world.pet) ? { dogs: true } : {}), ...(window.Pirates && Pirates.on(D.raw.components.world.pirates) ? { pirates: true } : {}), ...(window.Townsfolk && Townsfolk.live(D.raw.components.world.townsfolk) ? { townsfolk: true } : {}), ...(window.Raids && Raids.live(D.raw.components.world.raids) ? { raids: true } : {}), caveQuests: true, heroDeck: D.raw.characters.characters.length }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
@@ -622,7 +631,7 @@
     if (onFoot && !onFoot.camped && a.kind !== 'hero' && a.kind !== 'form' && !(window.Arcana && Arcana.speakingHome(t, me))) { toast(WKW().refused, true); return false; }
     if (council() && a.kind !== 'form' && !Residency.mayMake(t, me, a.kind)) { toast(D.raw.residency.council.rule, true); return false; }
     if (net) { netMove(a); return true; }
-    const c0 = t.seats[me].town.coin;
+    const c0 = t.seats[me].town.coin, job0 = a.kind === 'folk' ? jobPaid() : '';
     const r = T.act(t, me, a);
     if (r.ok) { game.moves.push({ a }); game.round = t.round; save(); tut.note(`move:${a.kind}`); if (view.did) view.did(me, a); heardMove(a, t.seats[me].town.coin - c0); }
     /* an offer to a computer player is answered at once, by its one rule weighed by its temperament (docs/js/bots.js answerOffer) */
@@ -637,6 +646,7 @@
     toast((r.lines.slice(-1)[0] || (r.ok ? 'Done.' : 'Nothing happened.')) + (site && site.points >= site.need ? ' Finished: it stands at nightfall, and can be used from tomorrow.' : ''), !r.ok);
     if (r.ok && a.kind === 'orders') draft = null;
     if (r.ok) played(a);
+    if (r.ok && a.kind === 'folk' && jobPaid() !== job0) { const job = Townsfolk.jobOf(Townsfolk.view(t, me).last.job); metOne((L) => L.questLesson(job)); }
     view.refresh(); hud(); if (open) show(open); prices.refresh();
     return r.ok;
   }
@@ -647,6 +657,8 @@
    * their hero, their kit, a building, a tool, a ship, a monster, a port, an event or a quest offered -
    * goes into their collection, and the new ones are shown as found.
    */
+  /** Which townsfolk job this seat was last paid for, as one word that changes when another is. */
+  function jobPaid() { const v = window.Townsfolk && t && t.townsfolk ? Townsfolk.view(t, me) : null; return v && v.last ? `${v.last.job}:${v.last.round}` : ''; }
   function played(a) {
     const h = a.kind === 'hero' ? a.do : null;
     if (h === 'cast') CardView.meet(D, 'spell', a.spell, { how: 'use', label: 'Cast' });
@@ -740,6 +752,9 @@
       `</div>` +
       `<div class="hud-acts">` + (game.watch ? '' :
         (t.quests ? `<button class="act${questSheet.count() ? ' ask' : ''}" id="b-quests" title="Quests: the cards offered to you, the ones you hold and how far each has got (N)">${I('quest')}<span>Quests</span>${kb('N')}${questSheet.count() ? `<i class="badge" title="A quest card is waiting for your answer">${questSheet.count()}</i>` : ''}</button>` : '') +
+        /* the townsfolk and the raiders (docs/js/folksheet.js, docs/js/raidscene.js): only at a table that has them, and the raid's button only while there is a raid */
+        ((b) => (b ? `<button class="act${b.n === '✨' ? ' ask' : ''}" id="b-folk" title="${esc(b.title)}">${I('people')}<span>Townsfolk</span>${b.n ? `<i class="badge">${b.n}</i>` : ''}</button>` : ''))(t.townsfolk ? folkSheet.badge() : null) +
+        ((b) => (b ? `<button class="act ask" id="b-raid" title="${esc(b.title)}">${I('battle')}<span>Raiders</span><i class="badge">${b.n}</i></button>` : ''))(t.raids ? raidScene.badge() : null) +
         (t.campaign || storyMine() ? `<button class="act ask" id="b-story" title="The story: the chapter card open now, what it asks of you, and the party on the campaign's own board (${storyScreen.key.toUpperCase()})">${I('book')}<span>The story</span>${kb(storyScreen.key.toUpperCase())}</button>` : '') +
         (t.household && !council() ? `<button class="act" id="b-assembly" title="The morning assembly: set every worker to a job at once, or call a feast for tonight">${I('workers')}<span>Assembly</span></button>` : '') +
         `<button class="act${council() && !Residency.whyNot(t, me) ? ' ask' : ''}" id="b-dig" title="Dig and discover: the dig spots at your place, what you have found, and handing finds in to the antiquary (X)">${I('town')}<span>${council() && !Residency.whyNot(t, me) ? 'Stand for mayor' : 'Dig'}</span>${kb('X')}</button>` +
@@ -773,6 +788,8 @@
     if ($('b-assembly')) $('b-assembly').onclick = () => show({ kind: 'assembly' });
     if ($('b-story')) $('b-story').onclick = () => storyScreen.toggle();
     if ($('b-quests')) $('b-quests').onclick = () => questSheet.open();
+    if ($('b-folk')) $('b-folk').onclick = () => folkSheet.open();
+    if ($('b-raid')) $('b-raid').onclick = () => raidScene.open();
     if ($('b-book')) $('b-book').onclick = () => show({ kind: 'fieldbook' });
     if ($('b-magic')) $('b-magic').onclick = () => show({ kind: 'magic' });
     if ($('b-above')) $('b-above').onclick = () => view && view.setAloft(!view.aloft());
@@ -802,8 +819,10 @@
     atlasSheet.render();
     battleScene.render();
     boarding.render();
+    raidScene.render();
     storyScreen.render();
     questSheet.refresh();
+    folkSheet.refresh();
     { const nw = !game.watch && questSheet.news(); if (nw) toast(nw); }
     /* the others' scores, each with the last reason it moved (1.3) */
     const others = t.seats.filter((x, k) => k !== me).map((x) => { const why = ScoreNotes.last(x.town); return `${esc(x.name)} at ${esc(placeName(x.place))}: score ${Words.points(E.score(x.town).total)}${why ? ` <span class="key">(last: ${esc(why.why)})</span>` : ''}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`; });
@@ -960,7 +979,7 @@
     } else if (what.kind === 'site') {
       const s = tw.sites.find((x) => x.uid === what.uid);
       if (!s) return hide();
-      html += `<h2>${esc(D.name('building', s.id))}${s.repair ? ' (repair)' : ''}</h2><p>${s.points} of ${s.need} build points.</p><p><button data-work="1">Put in 1 hour</button> <button data-work="all">Every hour left</button></p>`;
+      html += `<h2>${esc(D.name('building', s.id))}${s.repair ? ' (repair)' : ''}</h2>${s.raid ? `<p>${esc(D.raw.raids.words.site)}</p>` : ''}<p>${s.points} of ${s.need} build points.</p><p><button data-work="1">Put in 1 hour</button> <button data-work="all">Every hour left</button></p>`;
     } else if (what.kind === 'crop') {
       const jobs = E.jobs(tw).filter((j) => j.recipe.site && j.recipe.site.ripeCrop === what.id);
       html += `<h2>${esc(D.name('commodity', what.id))}</h2>` + (jobs.map(jobRow).join('') || '<p>Growing.</p>');
@@ -1271,6 +1290,8 @@
   function use() {
     if (view && dress()) return;
     const here = view && view.inReach();
+    if (here && here.kind === 'folk') { folkSheet.talk(here.id); return; }
+    if (here && here.kind === 'hide') { folkSheet.look(here.place); return; }
     if (here && here.kind === 'college') { atCollege(here); return; }
     if (t && t.easy) { if (here && here.kind === 'observatory') atTelescope(here.do); else if (here) easy.near(here); return; }
     /* at your own pasture with animals on the rope: pen them (data/husbandry.json) */
@@ -2036,7 +2057,7 @@
     if (cab && !e.ctrlKey && !e.metaKey && !e.altKey && cab.key(e, true)) { e.preventDefault(); return; }
     if (t && t.easy && !(e.target.closest && e.target.closest('button') && k === 'enter')) { if (e.ctrlKey || e.metaKey || e.altKey) return; if (k === 'escape' && menuOpen) menu(false); else if (riding || fishing) { if (riding && k === RAK().skipKey) rideSkip(); } else if (k === 'e' || k === 'enter') { if (!easy.isOpen()) use(); e.preventDefault(); } else if (!easy.key(k) && !easy.isOpen()) view.you.keys.add(k); return; }
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (questSheet.isOpen()) questSheet.close(); else if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (boards.isOpen()) boards.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (boarding.isOpen()) boarding.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
+    if (k === 'escape') { if (raidScene.isOpen()) raidScene.close(); else if (folkSheet.isOpen()) folkSheet.close(); else if (questSheet.isOpen()) questSheet.close(); else if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (boards.isOpen()) boards.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (boarding.isOpen()) boarding.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
     if (k === boards.key && t) { boards.toggle(); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
@@ -2066,7 +2087,7 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { observatory: (x) => x.name, college: (x) => x.name, maze: () => 'the Minotaur', castle: (x) => (x.do === 'far' ? 'The castle' : x.name), ruin: (x) => (x.do === 'far' ? 'The ruined castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
+  const names = { folk: (x) => x.label, hide: (x) => x.label, observatory: (x) => x.name, college: (x) => x.name, maze: () => 'the Minotaur', castle: (x) => (x.do === 'far' ? 'The castle' : x.name), ruin: (x) => (x.do === 'far' ? 'The ruined castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   /* a building or a site you point at, as the pop-up says it: its trade's picture, its name, whose it is and how far its building has got.
      A building is named from further off than you can use it (docs/js/shingles.js; components.json world.shingle.aimM). */
   function namePlate(x) {

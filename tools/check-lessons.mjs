@@ -42,7 +42,8 @@ const LESSONS = D.raw.lessons.lessons;
 const { college: COLLEGE, digs: DIGS, library: LIBRARY } = D.raw;
 const FINDS = DIGS.layers.flatMap((y) => y.finds.map(([id]) => L.findLesson(DIGS, id, y.id))).filter(Boolean);
 const BENCHES = COLLEGE.lessons.map(L.benchLesson), BOOKS = LIBRARY.books.map(L.bookLesson);
-const OTHERS = [...BENCHES, L.digLesson(DIGS), ...FINDS, ...BOOKS];
+const QUESTS = D.raw.townsfolk.jobs.map(L.questLesson).filter(Boolean);
+const OTHERS = [...BENCHES, L.digLesson(DIGS), ...FINDS, ...BOOKS, ...QUESTS];
 
 let failed = 0;
 const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? ` - ${extra}` : ''}`); if (!ok) failed++; };
@@ -84,11 +85,13 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
 }
 
 { // the benches, the dig, the finds and the books
-  const ids = [...LESSONS, ...BENCHES, L.digLesson(DIGS), ...BOOKS].map((l) => l.id).concat(DIGS.finds.map((f) => `find-${f.id}`));
+  const ids = [...LESSONS, ...BENCHES, L.digLesson(DIGS), ...BOOKS, ...QUESTS].map((l) => l.id).concat(DIGS.finds.map((f) => `find-${f.id}`));
   check('no two things send under one id', new Set(ids).size === ids.length);
   const none = DIGS.finds.filter((f) => !FINDS.some((l) => l.id === `find-${f.id}`)).map((f) => f.id);
   check(`${DIGS.finds.length - none.length} of the ${DIGS.finds.length} dig finds send a record; only the game's own map piece does not`, none.join() === 'map-piece', none.join(', '));
   check(`each of the ${BENCHES.length} benches, and each picture book (${BOOKS.length}), names at least one outcome`, [...BENCHES, ...BOOKS].every((l) => (l.outcomes || []).length));
+  const plain = D.raw.townsfolk.jobs.filter((j) => !L.questLesson(j)).map((j) => j.id);
+  check(`${QUESTS.length} of the ${D.raw.townsfolk.jobs.length} townsfolk quests send a record; only the wolf hunt teaches nothing and sends nothing`, plain.join() === 'wolf-at-the-stacks', plain.join(', '));
   const benches = Object.values(COLLEGE.houses).flatMap((h) => h.spots.map((x) => x.id));
   check('every bench lesson has its bench', COLLEGE.lessons.every((l) => benches.includes(l.id)), COLLEGE.lessons.filter((l) => !benches.includes(l.id)).map((l) => l.id).join(', '));
 }
@@ -177,7 +180,7 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   check(`the world meets all ${LESSONS.length} lessons: one on a job, at the building the job is done in`, !elsewhere.length, elsewhere.join(', '));
   const college = readFileSync(join(ROOT, 'docs/js/college.js'), 'utf8');
   check('the world page sends a bench\'s lesson, a dig, its find and a finished book',
-    ['benchLesson', 'digLesson', 'findLesson', 'bookLesson'].every((f) => page.includes(`L.${f}(`)) && college.includes('P.lesson(L)') && /finished: \(book\) => \{[^\n]*bookLesson/.test(page) && /function heardMove[^\n]*\n\s*if \(a\.kind === 'dig'\) metDig/.test(page));
+    ['benchLesson', 'digLesson', 'findLesson', 'bookLesson', 'questLesson'].every((f) => page.includes(`L.${f}(`)) && college.includes('P.lesson(L)') && /finished: \(book\) => \{[^\n]*bookLesson/.test(page) && /function heardMove[^\n]*\n\s*if \(a\.kind === 'dig'\) metDig/.test(page));
   const one = L.writeDown({}, [LESSONS[0], LESSONS[1]], { at: 'Ithaca', round: 3 });
   const two = L.writeDown(one.book, [LESSONS[1], LESSONS[2]], { at: 'Pylos', round: 4 });
   check('the field book writes a lesson down once, where it was first met',

@@ -278,6 +278,8 @@
   function raid(t, card, fx, ctx) {
     const k = ctx.leader ? ctx.leader() : ctx.drawerIndex;
     const town = t.seats[k].town;
+    /* At a table set with raiders who give warning (docs/js/raids.js, P-130) the card is the warning. */
+    if (t.raids && global.Raids) return global.Raids.early(t, k, card);
     const loss = (card.effects || []).find((x) => x.type === 'commodity-loss' && x.op === 'fraction');
     if (watchtower(t, k, card)) return true;
     const people = D.byId.people.get(town.peopleId);
