@@ -1,4 +1,4 @@
-/* The townsfolk on screen (P-129, PROPOSED): who is in town, a talk with one of them, every step of a job
+/* The townsfolk on screen (P-129): who is in town, a talk with one of them, every step of a job
  * as something to press, what it paid, and how your hero grows.
  *
  * THE RULES EXIST ONCE. What is shown is Townsfolk.view (docs/js/townsfolk.js); every answer is a `folk`

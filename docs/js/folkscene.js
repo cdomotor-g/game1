@@ -1,4 +1,4 @@
-/* The townsfolk and the marks of a raid, in the 3D town (P-129 and P-130, PROPOSED).
+/* The townsfolk and the marks of a raid, in the 3D town (P-129 and P-130).
  *
  * The six people of data/townsfolk.json stand round your own town, each a model the town's crowd already
  * uses, with a sign over anyone who has a job or is waiting on you. While "Where Is Biscuit?" is in hand

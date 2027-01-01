@@ -35,6 +35,24 @@ A card that **shuts a monster in a cave** (*The Bull in the Hill*) puts a cave t
 6. *The quest card* (*The Bull in the Hill*) puts no cave on the map in such a game, and holding it keeps nobody else out. It pays when your hero slays him. If your hero has slain him already, it pays the moment you accept it. If another player slew him, the card leaves the game and you draw another.
 7. *Computer players* never go in, and are never dealt the card.
 
+**Townsfolk with jobs.** In a game with townsfolk, {{count:townsfolk.people}} people stand about your own town, and each has two jobs to give. So far only the 3D game has them.
+
+1. *Talk.* Talking costs nothing. Take the job or walk away. Your hero holds one job at a time, finishes at most one a round, and may put a job back for nothing and ask for it again.
+2. *Do it.* A job is an errand, a puzzle, a choice, a danger or a long story, and its difficulty is marked from 1 to 4. No wrong answer ends a job: after {{townsfolk.rules.helpAfter}} wrong tries the person shows you how they would do it.
+3. *What it pays.* The coin, goods and deeds the job prints, and a mark beside its kind.
+4. *Grow by what you do.* The 3rd, 9th and 18th mark of a kind raise one track: errands burden by 2, puzzles wisdom by 1, choices charisma by 1, danger health by 1.
+5. *Grow by what you choose.* A danger gives 1 free point and the long story 2. A rise on any track costs 1 point, the next 2, then 3, then 4.
+6. *For this game.* These rises stop at {{components.board.track.to}} and are not written on the record sheet. The deeds are.
+
+**Raiders who give warning.** In a game with raiders, they come to your own town. So far only the 3D game has them.
+
+1. *The warning.* Between rounds 5 and 8, and then every 8 to 12 rounds, you are warned at dawn. They come the next dawn. The event card *Raiders* is such a warning too, unless it is before round {{raids.when.firstWarning[0]}} or within {{raids.when.restAfter}} rounds of their last visit.
+2. *The day.* Bar the gate (1 log and 2 hours: +2 against the first wave). Arm the watch ({{raids.ready[id=watch].cost.coin}} coin: +1 against every wave). Hide the goods (2 hours: you can lose only half as much). Call in up to {{raids.ready[id=call].friends}} townsfolk you have done a job for (+1 each). Or pay them {{pct:raids.payOff.share}} of your purse, and at least {{raids.payOff.least}} coin, and there is no fight.
+3. *The fight.* There are {{raids.waves.best}} waves, and you win by holding {{raids.waves.win}}. Before each you see what the raiders are doing and pick one of {{raids.choices}} answers; the right one adds {{raids.town.answer.add}}. Each side rolls a die and adds its strength, and the town holds on equal or better.
+4. *Strength.* The town's is 1, and 1 more for each of these: a hero at home, that hero at strength 5 or more, a weapon in their kit, a palisade, a watchtower, any soldiers. The raiders' is {{raids.foes[id=mudlarks].strength}}, then {{raids.foes[id=saltjackets].strength}} from the second raid and {{raids.foes[id=crows].strength}} from the fourth.
+5. *Win* and you take the coin they drop, {{raids.win.deeds}} deeds and a mark for danger.
+6. *Lose* and they take {{pct:raids.lose.share}} of your coin and goods, your hero loses {{raids.lose.hurt}} health, and one building, never the town hall, stands idle until it is mended for half the work of building it.
+
 {{fig:map:earth-mediterranean|wide|The Mediterranean, whose places the quest cards name}}
 
 Place names on the quest cards are the Mediterranean's; a campaign board brings quest cards of its own or none.

@@ -401,14 +401,14 @@ window.GAME_DATA = {
         "file": "townsfolk.json",
         "collection": "jobs",
         "idField": "id",
-        "summary": "Six people in your town with two jobs each, and how the jobs grow a hero (P-129, proposed)"
+        "summary": "Six people in your town with two jobs each, and how the jobs grow a hero (Law 15.1, 16.1 and 16.4, P-129)"
       },
       {
         "key": "raids",
         "file": "raids.json",
         "collection": "foes",
         "idField": "id",
-        "summary": "Raiders who warn before they come, how a town gets ready, and the three waves (P-130, proposed)"
+        "summary": "Raiders who warn before they come, how a town gets ready, and the three waves (Law 15.1, P-130)"
       },
       {
         "key": "college",
@@ -38559,8 +38559,8 @@ window.GAME_DATA = {
         "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; docs/js/crowd.js puts the students and readers in them, where data/college.json `crowd` says what each gathers at (?crowd=off empties the rooms on one screen); ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
       },
       "townsfolk": {
-        "live": false,
-        "$note": "PROPOSED (P-129): people in your town with jobs to give, for a table set with heroes. docs/js/townsfolk.js plays it, docs/js/folksheet.js is its sheet, docs/js/world.js stands the people, data/townsfolk.json is their words, jobs and how they grow a hero. Built and switched off: `live` sets every new game on the 3D page with it, a game kept from before plays on without it, and ?townsfolk=on starts one with it. ringM: how far from the hall they stand, tried in order; the four hiding places stand at hideM, at the four points of the compass. standM: the clear ground a person wants. nearM: how near you come to talk.",
+        "live": true,
+        "$note": "Law 15.1, 16.1 and 16.4 (P-129): people in your town with jobs to give, for a table set with heroes. docs/js/townsfolk.js plays it, docs/js/folksheet.js is its sheet, docs/js/world.js stands the people, data/townsfolk.json is their words, jobs and how they grow a hero. Live since 2 Jan 2027, on the designer's word: `live` true sets every new game on the 3D page with it, and ?townsfolk=off starts one without it. A game kept from before plays on without it. ringM: how far from the hall they stand, tried in order; the four hiding places stand at hideM, at the four points of the compass. standM: the clear ground a person wants. nearM: how near you come to talk.",
         "ringM": [
           13,
           15,
@@ -38587,8 +38587,8 @@ window.GAME_DATA = {
         "signM": 0.5
       },
       "raids": {
-        "live": false,
-        "$note": "PROPOSED (P-130): raiders who warn a town a day before they come. docs/js/raids.js plays it, docs/js/raidscene.js is its fight and its sheet, data/raids.json is its foes, its words and its figures. Built and switched off: `live` sets every new game on the 3D page with it, a game kept from before plays on without it, and ?raids=on starts one with it. damage: how a building a raid has damaged is drawn in town until it is repaired - its own model, the colour its paint is multiplied by, how far it leans, and the smoke over it on the first days.",
+        "live": true,
+        "$note": "Law 15.1 (P-130): raiders who warn a town a day before they come. docs/js/raids.js plays it, docs/js/raidscene.js is its fight and its sheet, data/raids.json is its foes, its words and its figures. Live since 2 Jan 2027, on the designer's word: `live` true sets every new game on the 3D page with it, and ?raids=off starts one without it. A game kept from before plays on without it. damage: how a building a raid has damaged is drawn in town until it is repaired - its own model, the colour its paint is multiplied by, how far it leans, and the smoke over it on the first days.",
         "damage": {
           "soot": [
             0.27,
@@ -71188,7 +71188,7 @@ window.GAME_DATA = {
     }
   },
   "townsfolk": {
-    "$comment": "Townsfolk and their jobs (P-129, PROPOSED - no chapter prints it yet; docs/js/townsfolk.js plays it, docs/js/folksheet.js draws it). Six people stand in your town on a table set with `townsfolk: true`. Each has two jobs; the second is offered once the first is done. You talk, and take the job or walk away. Nothing multiplies. Where a job asks for thinking, the thinking is the lesson: `learn` says what it is, and its outcomes are the Australian Curriculum (version 9) ones a grown-up's learning record can keep, checked word for word against ACARA's own workbook. A wrong answer costs nothing but the walk back: a person says what does not fit, and after three tries shows you how they would do it.",
+    "$comment": "Townsfolk and their jobs (Law 15.1, 16.1 and 16.4, P-129; docs/js/townsfolk.js plays it, docs/js/folksheet.js draws it). Six people stand in your town on a table set with `townsfolk: true`. Each has two jobs; the second is offered once the first is done. You talk, and take the job or walk away. Nothing multiplies. Where a job asks for thinking, the thinking is the lesson: `learn` says what it is, and its outcomes are the Australian Curriculum (version 9) ones a grown-up's learning record can keep, checked word for word against ACARA's own workbook. A wrong answer costs nothing but the walk back: a person says what does not fit, and after three tries shows you how they would do it.",
     "rules": {
       "inHand": 1,
       "finishedADay": 1,
@@ -72139,7 +72139,7 @@ window.GAME_DATA = {
     }
   },
   "raids": {
-    "$comment": "Raiders who come to a town (P-130, PROPOSED - no chapter prints it yet; docs/js/raids.js plays it, docs/js/raidscene.js draws it), on a table set with `raids: true`. You are warned at dawn, have that day to get ready, and they come the next dawn. The fight is the best of three waves. Losing is a setback and never the end: goods lost, and one building damaged until it is repaired. Nobody dies. Nothing multiplies. A foe is data - its strength, its crew, what it tries and its words - so that a dragon could come to a town by the same rules one day (`foe`); there is none here. Figures settled by tools/townsfolk-balance.mjs.",
+    "$comment": "Raiders who come to a town (Law 15.1, P-130; docs/js/raids.js plays it, docs/js/raidscene.js draws it), on a table set with `raids: true`. You are warned at dawn, have that day to get ready, and they come the next dawn. The fight is the best of three waves. Losing is a setback and never the end: goods lost, and one building damaged until it is repaired. Nobody dies. Nothing multiplies. A foe is data - its strength, its crew, what it tries and its words - so that a dragon could come to a town by the same rules one day (`foe`); there is none here. Figures settled by tools/townsfolk-balance.mjs.",
     "when": {
       "restAfter": 4,
       "firstWarning": [

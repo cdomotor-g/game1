@@ -1,4 +1,4 @@
-/* A raid on your town, seen and fought (P-130, PROPOSED).
+/* A raid on your town, seen and fought (P-130).
  *
  * docs/js/raids.js plays it by data/raids.json; this file only shows it, and asks for moves through the page.
  *

@@ -12,7 +12,7 @@ Two tracks on the player board belong to a hero's career, and only a character c
 
 | Track | What it is | What moves it |
 | --- | --- | --- |
-| I Wisdom | What you know and notice. Task cards test it | Nothing in play but drink, and only until you sleep. It rises at a milestone |
+| I Wisdom | What you know and notice. Task cards test it | Nothing in play but drink, and only until you sleep. It rises at a milestone, and for one game by puzzles done for townsfolk or by a free point ([Quests and campaigns](15-quests-and-campaigns.md)) |
 | L Level | How far you have come, {{rules.level.from}} to {{rules.level.to}} | Deeds. It never comes down |
 
 ## Tests
@@ -37,7 +37,7 @@ There are {{count:tasks.tasks}} task cards, all in Annex II.
 {{fig:board:player|wide|The L track, the V columns whose ten-thousands column pays a deed of fame, and A CAREER under them.}}
 
 - **A mini quest done** is worth its complexity in deeds. **Each stage of a campaign quest** done is worth the campaign quest's complexity.
-- **A task card done** is worth the deeds it prints.
+- **A task card done** is worth the deeds it prints, and so is a job done for townsfolk. Raiders beaten off are worth {{raids.win.deeds}} ([Quests and campaigns](15-quests-and-campaigns.md)).
 - **Fame.** In free play, {{score.fame.rule}} A player whose town is the talk of the coast has a hero people have heard of.
 - **A deed scores.** Every deed a quest or a task pays scores {{pts:score.points[id=deed].scores}} on your V columns as well, the moment you take it. A deed of fame scores nothing, so the two never feed each other round in a circle.
 - **Count deeds on your record sheet,** never on the board: tick a box on the deeds ladder for each one.

@@ -1,6 +1,6 @@
 /*
  * game1 raids - raiders who come to a town, with a day to get ready, played by the table
- * (P-130, PROPOSED: only at a table set with `raids: true`).
+ * (Law 15.1, P-130: only at a table set with `raids: true`).
  * Everything it knows is in data/raids.json; docs/js/raidscene.js draws it.
  *
  * At a dawn the town is warned. That day is for getting ready. They come the next dawn and are met that

@@ -1,6 +1,6 @@
 /*
  * game1 townsfolk - people in your town with jobs to give, and how the jobs grow a hero, played by the table
- * (P-129, PROPOSED: only at a table set with `townsfolk: true` and heroes).
+ * (Law 15.1, P-129: only at a table set with `townsfolk: true` and heroes).
  * Everything it knows is in data/townsfolk.json; docs/js/folksheet.js and docs/js/world.js draw it.
  *
  * You talk to a person, take the job or walk away, do its steps in order and are paid. One job in

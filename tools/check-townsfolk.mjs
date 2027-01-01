@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The people in town with jobs to give (P-129, PROPOSED), checked against data/townsfolk.json, docs/js/townsfolk.js,
+ * The people in town with jobs to give (Law 15.1, 16.1 and 16.4; P-129; live), checked against data/townsfolk.json, docs/js/townsfolk.js,
  * docs/js/folksheet.js and docs/js/lessonlink.js:
  *
  *   - six people with two jobs each, every step of a kind the table can play, every model and trait one there is
@@ -36,6 +36,7 @@ const last = (t) => seatOf(t).town.log[seatOf(t).town.log.length - 1].text;
 const night = (t) => { const r = t.round; for (let k = 0; k < 20 && t.round === r; k++) { for (const c of t.choices || []) if (c.seat === 0) T.act(t, 0, { kind: 'choose', id: c.id, pick: (c.options && c.options[0] && c.options[0].id) || 0 }); T.act(t, 0, { kind: 'pass' }); } if (t.round === r) throw new Error('the day would not end'); };
 
 /* ---- the data */
+check('it is on for players, on the designer\'s word', D.raw.components.world.townsfolk.live === true);
 check('six people with two jobs each, and every job somebody\'s', C.people.length === 6 && C.people.every((p) => p.jobs.length === 2 && p.jobs.every((j) => TF.jobOf(j) && TF.jobOf(j).giver === p.id)) && C.jobs.length === 12);
 check('every step is one the table can play', C.jobs.every((j) => j.steps.every((s) => TF.STEPS.includes(s.kind))), [...new Set(C.jobs.flatMap((j) => j.steps.map((s) => s.kind)))].join(' '));
 check('errands, puzzles, choices, danger and a long story, in difficulties 1 to 4', ['errand', 'puzzle', 'choice', 'danger', 'saga'].every((k) => C.jobs.some((j) => j.kind === k)) && [1, 2, 3, 4].every((d) => C.jobs.some((j) => j.difficulty === d)));

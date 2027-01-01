@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Raiders who come to a town (P-130, PROPOSED), checked against data/raids.json and docs/js/raids.js:
+ * Raiders who come to a town (Law 15.1; P-130; live), checked against data/raids.json and docs/js/raids.js:
  *
  *   - a warning, a day to get ready, then the raid; the days between are the ones in the data
  *   - each way of getting ready costs what it says, once, only on the day of the warning, and counts where it says
@@ -34,6 +34,7 @@ const wrong = (v) => v.answers.find((a) => a.id !== right(v)).id;
 const warned = (t) => { for (let k = 0; k < 30; k++) { const v = RA.view(t, 0); if (v && v.state === 'warned') return v; night(t); } return null; };
 
 /* ---- the data */
+check('it is on for players, on the designer\'s word', D.raw.components.world.raids.live === true);
 check('every try has one answer, and every answer a try', C.tries.every((x) => C.answers.some((a) => a.id === x.answer)) && C.answers.every((a) => C.tries.filter((x) => x.answer === a.id).length === 1));
 check('every raider has a model', C.foes.every((f) => f.crew.every((c) => existsSync(join(ROOT, `docs/world/models/people/${c}.glb`)))));
 check('no word in it is too hard for a child', !/kill|dead|blood|slaughter|murder|corpse/i.test(JSON.stringify([C.foes, C.tries, C.win, C.lose, C.payOff])));

@@ -168,7 +168,7 @@
     if (o.labyrinth && o.minotaur) t.minotaur = true;
     /* Pirates who hail a ship at sea (docs/js/pirates.js, Law 11.2.10): a table set without them passes them by, so a game kept before them replays as it was. */
     if (o.pirates) t.pirates = true;
-    /* People in town with jobs to give (docs/js/townsfolk.js, P-129) and raiders who warn before they come (docs/js/raids.js, P-130), both proposed: a table set without them plays as it did. */
+    /* People in town with jobs to give (docs/js/townsfolk.js, P-129) and raiders who warn before they come (docs/js/raids.js, P-130), both Law 15.1: a table set without them plays as it did. */
     if (o.townsfolk && (o.heroes || o.campaign) && !o.campaign) t.townsfolk = true;
     if (o.raids && !o.campaign) t.raids = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
