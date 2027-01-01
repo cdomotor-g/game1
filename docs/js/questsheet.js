@@ -73,6 +73,7 @@
           : c.kind === 'cave' ? 'Your hero needs a lit torch or a lantern and a cave on the road (Y).'
           : c.kind === 'lay' ? 'The signpost lays road, a hex at a time, on the road out of your town.'
           : c.kind === 'castle' ? 'Walk to the castle beside your village: the bridge is down and the gate is open.'
+          : c.kind === 'ruin' ? 'Follow the road out of your town: the ruined castle is on its hill beside it. Look for the red banner first.'
           : c.kind === 'shepherd' ? c.tip || 'You have read about him, and know the way out of his cave.' : '';
         row = '<p class="qs-prog"><b>So far:</b> ' + esc(c.progress) + '</p>' + (hint ? '<p class="qs-prog">' + esc(hint) + '</p>' : '') + '<div class="qs-row">' +
           (c.story ? '<button class="go" data-qs="story" title="The story screen: the chapter card open now and what it asks of you">Open the story</button>' : '') +

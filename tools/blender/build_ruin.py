@@ -1,10 +1,15 @@
-"""The ruined castle, a sketch to look at before it is built (docs/art/sheets/ruined-castle.md): a small keep that fell long ago, on a hill. Four rooms
-(the fallen hall, the old kitchen, the high chamber, the cellar) and one chest behind a loose wall, in the middle castle's own stone, slate and wood.
+"""The ruined castle (docs/art/sheets/ruined-castle.md, docs/js/ruin.js): a small keep that fell long ago, on a hill. Four rooms (the fallen hall, the
+old kitchen, the high chamber, the cellar) and one chest behind a loose wall, in the middle castle's own stone, slate and wood.
 
-    blender --background --python tools/blender/build_ruin.py -- [--out PATH]
+    blender --background --python tools/blender/build_ruin.py -- [--out FOLDER] [--sketch PATH]
 
-The frame is the castle's (castle_kit.py): metres, x east, y up, z towards the gate. The floors are y = 0, 4.4 and -3.4; the hill falls to -0.7.
-Nodes: shut (the loose stones in front of the chest), opened (the same stones taken down), chest (and its lid and coins). Markers: flame_*, glim_*.
+It writes the game's two files, ruin.glb (what is seen from the road: the outer wall, the keep, its roof and the open hall) and ruin-rooms.glb (the
+kitchen, the chamber above it and everything under the ground, which share the first one's picture), each with the light that reaches every corner baked
+in (ruin_light.py). `--sketch` writes the whole of it in one file instead, with a hill of its own and every stone and leaf: what the pictures were
+taken from (preview_ruin.py). In the game the hill is the world's own ground.
+
+The frame is the castle's (castle_kit.py): metres, x east, y up, z towards the gate. The floors are y = 0, 4.4 and -3.4.
+Nodes: model; rooms, under, shut (the loose stones in front of the chest), opened (the same stones taken down), chest, its lid and its treasure.
 """
 import math
 import os
@@ -30,7 +35,8 @@ bh.rng.seed(1399)
 rng = bh.rng
 P, D, box, quad, wall = Q.P, Q.D, Q.box, Q.quad, Q.wall
 REF, FLOOR2, LOW = 3.0, 4.4, -3.4
-OUT = os.path.join(os.environ.get("TEMP", "/tmp"), "ruin.glb")
+OUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "world", "models", "ruin"))
+SKETCH = False                                    # every stone and leaf, and its own hill
 X0, X1, Z0, Z1 = -8.4, 8.4, -5.6, 5.6             # the keep's outside
 HX0, HX1, KX0, KX1, IZ0, IZ1 = -7.2, 1.0, 1.8, 7.2, -4.4, 4.4     # the hall, the kitchen
 NICHE = (0.5, 1.9)                                # where along the cellar's end wall the chest is
@@ -141,8 +147,33 @@ def ragged(B, a, b, want, thick, y0, top, holes=(), seed=0, du=.52, dv=.38, inne
                 tuft(B, *p, s=.34 + .5 * hash1(i, seed, 5))
 
 
-def tuft(B, x, y, z, s=.5, n=9):
+def rubble(B, x, z, r, n, y=0.0, big=.42, up=.5):
+    """Fallen stones in a heap. In the game each is a rough block of six faces, and there are fewer of them."""
+    if SKETCH:
+        return LK.rubble(B, rng, x, z, r, n, y=y, big=big, up=up)
+    for i in range(round(n * .62)):
+        h = lambda k: hash1(i, k, x, z)                                                                       # noqa: E731
+        t, q = h(1) * 2 * math.pi, r * math.sqrt(h(2))
+        s = big * (.50 + .66 * h(3)) * (1.15 - .5 * q / r)
+        M = Matrix.Translation(P(x + q * math.cos(t), y + up * max(0.0, 1 - q / r) * h(4) + s * .27, z + q * math.sin(t))) @ Matrix.Rotation(h(5) * 6.3, 4, "Z") @ Matrix.Rotation((h(6) - .5) * .9, 4, "X") @ Matrix.Rotation((h(7) - .5) * .9, 4, "Y")
+        half = (s * .66, s * .50, s * .36)
+        c = {k: M @ Vector(tuple(k[a] * half[a] * (.74 + .34 * h(20 + a + 3 * (k[0] + 1) + 5 * (k[1] + 1) + 7 * (k[2] + 1))) for a in range(3))) for k in [(a, b, d) for a in (-1, 1) for b in (-1, 1) for d in (-1, 1)]}
+        for a in range(3):
+            for e in (-1, 1):
+                b, d = (a + 1) % 3, (a + 2) % 3
+                ks = []
+                for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    k = [0, 0, 0]
+                    k[a], k[b], k[d] = e, u, v
+                    ks.append(c[tuple(k)])
+                n3 = (ks[1] - ks[0]).cross(ks[3] - ks[0])
+                mid = sum(ks, Vector()) / 4 - M.translation
+                B.assign([B.quad([B.bm.verts.new(p) for p in ks], tuple(n3 if n3.dot(mid) > 0 else -n3))], "dress", ref=2.2)
+
+
+def tuft(B, x, y, z, s=.5, n=None):
     """Grass that has seeded where it could."""
+    n = n or (9 if SKETCH else 6)
     for i in range(n):
         t, r = 2.4 * i + hash1(x, z) * 6, .16 * s * math.sqrt(i)
         px, pz, h = x + r * math.cos(t), z + r * math.sin(t), s * (.55 + .5 * hash1(x, z, i))
@@ -156,14 +187,14 @@ def ivy(B, a, b, want, y0, h, n=500, seed=1):
     """Ivy on a wall's face from plan point a to b: thick at the foot, thinning up its stems. `h(t)`: how high it has climbed at t (0 to 1) along."""
     w = Vector((want[0], 0, want[1])).normalized()
     a3, b3 = Vector((a[0], 0, a[1])), Vector((b[0], 0, b[1]))
-    al = (b3 - a3).normalized()
-    for i in range(n):
+    al, more = (b3 - a3).normalized(), 1.0 if SKETCH else 1.30
+    for i in range(n if SKETCH else round(n * .62)):
         t = hash1(i, seed, 1)
         y = y0 + h(t) * (hash1(i, seed, 2) ** 1.35)
         clump = math.sin(t * 23 + seed + y * .9) + math.sin(t * 9 + y * 2.1 + seed * 2)
         if clump < -.55:
             continue
-        s = .17 + .13 * hash1(i, seed, 3)
+        s = (.17 + .13 * hash1(i, seed, 3)) * more
         c = a3.lerp(b3, t) + w * (.03 + .10 * hash1(i, seed, 4)) + Vector((0, y, 0))
         up = (Vector((0, 1, 0)) + al * (hash1(i, seed, 5) - .5) * 1.4 + w * (.15 + .5 * hash1(i, seed, 6))).normalized()
         side = up.cross(w + al * (hash1(i, seed, 7) - .5)).normalized()
@@ -177,7 +208,7 @@ def log(B, a, b, s=.26, tile="beam"):
 
 def land(x, z):
     r = math.hypot(x, z * .92)
-    return -.75 * bh._sm(13.5, 27, r)
+    return 0.0 if not SKETCH else -.75 * bh._sm(13.5, 27, r)
 
 
 # ------------------------------------------------------------------ the hill, and what is left of the outer wall
@@ -205,7 +236,7 @@ def soffit(B, w, spring, thick, kind="round"):
         L, a = math.hypot(xb - xa, yb - ya), math.atan2(yb - ya, xb - xa)
         cut = [0] + [thick * (j + (.25 if i % 2 else -.1)) / m for j in range(1, m)] + [thick]
         for y0, y1 in zip(cut, cut[1:]):
-            B.box("stone", ((xa + xb) / 2, (y0 + y1) / 2, (ya + yb) / 2), (L + .01, y1 - y0 - .012, .07 + .03 * hash1(i, y0)), rotm=Matrix.Rotation(-a, 3, "Y"), bevel=.015, ref=2.2)
+            B.box("stone", ((xa + xb) / 2, (y0 + y1) / 2, (ya + yb) / 2), (L + .01, y1 - y0 - .012, .07 + .03 * hash1(i, y0)), rotm=Matrix.Rotation(-a, 3, "Y"), bevel=.015 if SKETCH else 0, ref=2.2)
 
 
 def outer(B):
@@ -220,8 +251,8 @@ def outer(B):
             Q.opening(B, 3.2, f, 2.9, 4.75, d, kind="round", rim=.34, floor=False)
             if d > 1:
                 soffit(B, 3.2, 2.9, d)
-    LK.rubble(B, rng, g[0] + 5.4, 18.0, 1.7, 22, y=-.3, big=.62)
-    LK.rubble(B, rng, g[0] - 5.0, 16.4, 1.5, 14, y=-.25, big=.55)
+    rubble(B, g[0] + 5.4, 18.0, 1.7, 22, y=-.3, big=.62)
+    rubble(B, g[0] - 5.0, 16.4, 1.5, 14, y=-.25, big=.55)
     ivy(B, (g[0] - 4.2, 17.72), (g[0] - 1.9, 17.72), (0, 1), -.4, lambda t: 1.5 + 4.2 * t, n=420, seed=2)
     # the west side, the north-west corner and a stump to the east
     ragged(B, (-17, 7), (-17, -14), (-1, 0), 1.4, f, saw((0, .1), (2.5, 1.0), (5, 2.6), (8, 1.3), (11, 3.4), (15, 2.4), (18, 4.6), (21, 4.9)), seed=5)
@@ -235,8 +266,8 @@ def outer(B):
         m = (t0 + t1) / 2
         ragged(B, (c[0] + r * math.cos(t0), c[1] + r * math.sin(t0)), (c[0] + r * math.cos(t1), c[1] + r * math.sin(t1)), (math.cos(m), math.sin(m)), .9, f,
                lambda u, m=m: 1.5 + 1.5 * math.cos(m - .4) + .5 * math.sin(3 * m), seed=20 + i)
-    LK.rubble(B, rng, 12.4, 14.0, 1.7, 20, y=-.2, big=.6)
-    LK.rubble(B, rng, -14.9, 2.4, 1.6, 16, y=-.2, big=.55)
+    rubble(B, 12.4, 14.0, 1.7, 20, y=-.2, big=.6)
+    rubble(B, -14.9, 2.4, 1.6, 16, y=-.2, big=.55)
     ivy(B, (-17.02, -3), (-17.02, -13.5), (-1, 0), -.4, lambda t: 1.8 + 2.6 * t, n=500, seed=4)
     for x, z, s in ((-12, 9, .7), (8.6, 10.2, .8), (11, 3, .55), (-11.4, -8, .6), (3.5, 21, .55), (-4.6, 10.4, .45)):
         t = rng.random() * 3
@@ -393,7 +424,7 @@ def hall(B, U, marks):
     C.sphere(B, "ground", P(-6.9, -.1, 4.3), (3.0, 2.5, 1.25), seg=18, rings=10, ref=3.0)
     C.sphere(B, "ground", P(-9.4, -.3, 5.2), (2.5, 2.3, .85), seg=18, rings=10, ref=3.0)
     for x, z, r, n, y, big in ((-6.7, 4.0, 2.0, 46, .75, .58), (-5.0, 3.0, 1.6, 26, .1, .5), (-9.0, 5.6, 2.3, 44, .25, .62), (-8.3, 7.4, 1.7, 20, -.02, .5)):
-        LK.rubble(B, rng, x, z, r, n, y=y, big=big, up=.35)
+        rubble(B, x, z, r, n, y=y, big=big, up=.35)
     # the floor above came down with it: beams leaning where they fell, and the row of holes they sat in
     log(B, (-6.9, 4.3, -3.9), (-3.9, .2, 2.0), .24)
     log(B, (.9, 4.2, .6), (-4.2, .35, 3.4), .24)
@@ -455,7 +486,7 @@ def kitchen(B, marks):
     # what was left behind, and what somebody has left since
     BI.table(B, 2.3, 4.0, -1.7, -.7, 0, h=.76)
     for x, z in ((3.9, 2.9), (4.5, 3.1)):
-        LK.rubble(B, rng, x, z, .8, 9, big=.34)
+        rubble(B, x, z, .8, 9, big=.34)
     BI.pot(B, 2.6, .76, -1.3, .8)
     BI.pot(B, 2.15, 0, -3.9, 1.3)
     BI.barrel(B, 2.2, 0, .1)
@@ -500,7 +531,7 @@ def chamber(B, marks):
     for i in range(6):
         log(B, (2.1, y + .42, -3.9 + .32 * i), (3.55 - .5 * hash1(i, 9), y + .30 + .1 * hash1(i), -3.9 + .32 * i), .07, "wood")
     BI.chest(B, 4.9, y, -4.0, "s", w=.9, d=.5, h=.4)                            # an old clothes chest: empty, and too easy
-    LK.rubble(B, rng, 5.2, 1.0, .55, 6, y=y, big=.3)
+    rubble(B, 5.2, 1.0, .55, 6, y=y, big=.3)
     # slates that slid in
     for i in range(16):
         x, z = 2.3 + 3.2 * hash1(i, 31), -1.3 + 1.9 * hash1(i, 37)
@@ -559,7 +590,7 @@ def cellar(B, marks, parts):
         BI.ribs(B, "x", x, z0, z1, sp, rise, n=14)
     # what came through the hole, and the light with it
     C.sphere(B, "ground", P(-2.6, LOW - .1, 1.0), (1.35, 1.15, .5), seg=14, rings=8, ref=3.0)
-    LK.rubble(B, rng, -2.6, 1.0, 1.35, 30, y=LOW + .18, big=.44, up=.25)
+    rubble(B, -2.6, 1.0, 1.35, 30, y=LOW + .18, big=.44, up=.25)
     log(B, (-3.9, LOW + .2, 2.2), (-2.0, -.15, .5), .22)
     for i in range(12):
         tuft(B, -2.6 + 1.1 * math.cos(i * 2.4) * hash1(i), LOW + .42, 1.0 + .9 * math.sin(i * 2.4) * hash1(i), s=.3 + .3 * hash1(i, 6))
@@ -615,18 +646,19 @@ def cellar(B, marks, parts):
     zc = (a + b) / 2
     L = W.Builder()
     BI.chest(X, x1 + .92, LOW, zc, "w", w=1.0, d=.62, h=.46, L=L)
-    with K.placed(X, Q.at(x1 + .92, LOW, zc, "w")):
-        C.sphere(X, "gold", (0, 0, .30), (.42, .23, .18), seg=14, rings=8, ref=.5)
+    T = W.Builder()                                                            # what is in it, a piece of its own: gone once it is taken
+    with K.placed(T, Q.at(x1 + .92, LOW, zc, "w")):
+        C.sphere(T, "gold", (0, 0, .30), (.42, .23, .18), seg=14, rings=8, ref=.5)
         rr = random.Random(4)
         for i in range(54):
             u, v = (rr.random() - .5) * .84, (rr.random() - .5) * .46
             h = .30 + .17 * max(0, 1 - (u / .46) ** 2 - (v / .27) ** 2) ** .5
             M = Matrix.Translation((u, v, h + .008)) @ Matrix.Rotation((rr.random() - .5) * .8, 4, "X") @ Matrix.Rotation((rr.random() - .5) * .8, 4, "Y")
-            with K.placed(X, M):
-                C.frustum(X, "gold", (0, 0, -.006), (0, 0, .006), .034, .034, n=10, ref=.3)
-        with K.placed(X, Matrix.Translation((.12, -.02, .52)) @ Matrix.Rotation(.5, 4, "Z") @ Matrix.Rotation(.18, 4, "X")):
-            picture(X, "map", [(-.20, -.16, 0), (.18, -.18, .01), (.20, .15, .02), (-.17, .17, 0)], ALL, (0, 0, 1))
-    parts["shut"], parts["opened"], parts["chest"] = (shut, (0, 0, 0)), (opened, (0, 0, 0)), (X, (0, 0, 0))
+            with K.placed(T, M):
+                C.frustum(T, "gold", (0, 0, -.006), (0, 0, .006), .034, .034, n=10, ref=.3)
+        with K.placed(T, Matrix.Translation((.12, -.02, .52)) @ Matrix.Rotation(.5, 4, "Z") @ Matrix.Rotation(.18, 4, "X")):
+            picture(T, "map", [(-.20, -.16, 0), (.18, -.18, .01), (.20, .15, .02), (-.17, .17, 0)], ALL, (0, 0, 1))
+    parts["shut"], parts["opened"], parts["chest"], parts["treasure"] = (shut, (0, 0, 0)), (opened, (0, 0, 0)), (X, (0, 0, 0)), (T, (0, 0, 0))
     M = Q.at(x1 + .92, LOW, zc, "w")
     hinge = M @ Vector((0, .31, .46))
     bmesh.ops.rotate(L.bm, verts=L.bm.verts[:], cent=hinge, matrix=Matrix.Rotation(math.radians(78), 3, "Y"))
@@ -639,27 +671,32 @@ def cellar(B, marks, parts):
 # ------------------------------------------------------------------ all of it
 def build():
     B, U, marks, parts = W.Builder(), W.Builder(), [], {}                     # U: what is under the ground
-    hill(B)
+    R = B if SKETCH else W.Builder()                                          # R: the kitchen and the chamber, a file of their own in the game
+    if SKETCH:
+        hill(B)
     outer(B)
     keep(B)
     roof(B)
     hall(B, U, marks)
-    kitchen(B, marks)
-    chamber(B, marks)
+    kitchen(R, marks)
+    chamber(R, marks)
     cellar(U, marks, parts)
     # ivy on the front and the turret side
     ivy(B, (.1, Z1 + .02), (3.6, Z1 + .02), (0, 1), -.2, lambda t: 3.0 + 5.2 * t * (1.2 - t) * 2.2, n=900, seed=21)
     ivy(B, (X1 + .02, 1.5), (X1 + .02, -3.2), (1, 0), -.2, lambda t: 2.2 + 6.0 * t, n=800, seed=22)
     ivy(B, (X0 - .02, -5.4), (X0 - .02, -1.0), (-1, 0), -.2, lambda t: 5.6 - 2.8 * t, n=560, seed=23)
-    W.lay(B, [
-        dict(hit=lambda a, y, c: abs(math.hypot(a - X1 + .2, c - Z0 - .2) - 2.2) < .35 and y < 11, top=None, foot=-1.0, round=(X1 - .2, Z0 + .2, 24)),
-        dict(hit=lambda a, y, c: True, top=None, foot=-1.0, round=None)])
+    for b in {B, R}:
+        W.lay(b, [
+            dict(hit=lambda a, y, c: abs(math.hypot(a - X1 + .2, c - Z0 - .2) - 2.2) < .35 and y < 11, top=None, foot=-1.0, round=(X1 - .2, Z0 + .2, 24)),
+            dict(hit=lambda a, y, c: True, top=None, foot=-1.0, round=None)])
     up = 20 - LOW                                                             # castle_stone puts moss on every foot near y = 0, so the cellar is laid up in the air
     for v in U.bm.verts:
         v.co.z += up
     W.lay(U, [dict(hit=lambda a, y, c: True, top=None, foot=19.0, round=None)])
     for v in U.bm.verts:
         v.co.z -= up
+    if not SKETCH:
+        parts["rooms"] = (R, (0, 0, 0))
     parts["under"] = (U, (0, 0, 0))
     return B, parts, marks
 
@@ -730,15 +767,24 @@ def textures():
 
 
 def main():
+    global SKETCH
     argv = C.argv()
-    out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else OUT
+    SKETCH = "--sketch" in argv
     bpy.ops.wm.read_factory_settings(use_empty=True)
     C.layout(TILES, SWATCHES, scale=4)
     bh.INSET = 6
     arr = C.atlas(textures())
     B, parts, marks = build()
-    tris = K.export(B, parts, out, arr, lambda b: C.weather(b, extra, ground=-9), markers=marks)
-    print("RUIN_TRIANGLES", tris, "BYTES", os.path.getsize(out))
+    whole = os.path.abspath(argv[argv.index("--sketch") + 1]) if SKETCH else os.path.join(os.environ.get("TEMP", "/tmp"), "ruin-whole.glb")
+    tris = K.export(B, parts, whole, arr, lambda b: C.weather(b, extra, ground=-9), markers=marks if SKETCH else ())
+    print("RUIN_TRIANGLES", tris, "BYTES", os.path.getsize(whole))
+    if SKETCH:
+        return
+    import ruin_light
+    out = os.path.abspath(argv[argv.index("--out") + 1]) if "--out" in argv else OUT
+    os.makedirs(out, exist_ok=True)
+    for path, n in ruin_light.bake(whole, out, holes=((-5.0, .6, IZ0, -3.1), (-3.5, -1.7, .2, 1.7)), keep=(X0, X1, Z0, Z1)):
+        print("RUIN_FILE", path, n, os.path.getsize(path))
 
 
 if __name__ == "__main__":

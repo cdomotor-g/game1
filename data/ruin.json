@@ -1,0 +1,86 @@
+{
+  "$comment": "The ruined castle on its hill by the road (docs/art/sheets/ruined-castle.md; P-128, PROPOSED: components.json world.ruin). One frame in metres: x east, y up, z towards the gate arch, 0 on the hall's floor, as both models are made (docs/world/models/ruin/). Every room is open to the sky or lit by it, so all of it is walked in the world's own scene. docs/js/raven.js plays it at the table, docs/js/ruin.js draws it, and Castle.walker (docs/js/castle.js) walks it.",
+  "version": "0.1.0",
+  "rooms": [
+    { "id": "yard", "name": "The ruined castle", "out": true },
+    { "id": "hall", "name": "The fallen hall", "out": true },
+    { "id": "kitchen", "name": "The old kitchen", "out": true },
+    { "id": "chamber", "name": "The high chamber", "out": true },
+    { "id": "stair", "name": "The cellar stair", "out": true },
+    { "id": "cellar", "name": "The cellar", "out": true }
+  ],
+  "$zones": "As data/castle.json: a rect [x0, x1, z0, z1], in from the walls, at height y or on a slope [axis, from, y, to, y]. `when` opens once the loose stones are down.",
+  "step": [0.62, 0.72],
+  "zones": [
+    { "id": "yard-w", "room": "yard", "rect": [-18, -8.75, -15.5, 19.5], "y": -0.08 },
+    { "id": "yard-e", "room": "yard", "rect": [8.75, 20, -15.5, 19.5], "y": -0.08 },
+    { "id": "yard-n", "room": "yard", "rect": [-8.75, 8.75, -15.5, -5.95], "y": -0.08 },
+    { "id": "yard-s", "room": "yard", "rect": [-8.75, 8.75, 5.95, 19.5], "y": -0.08 },
+    { "id": "door", "room": "hall", "rect": [-2.6, -1.4, 4.0, 6.0], "y": 0 },
+    { "id": "hall", "room": "hall", "rect": [-6.9, 0.7, -2.5, 4.1], "y": 0 },
+    { "id": "hall-nw", "room": "hall", "rect": [-6.9, -5.3, -4.1, -2.5], "y": 0 },
+    { "id": "stair-head", "room": "hall", "rect": [0.5, 0.75, -4.1, -2.5], "y": 0 },
+    { "id": "stair", "room": "stair", "rect": [-5.1, 0.6, -4.1, -3.4], "slope": ["x", 0.35, 0, -5.1, -3.4] },
+    { "id": "landing", "room": "stair", "rect": [-6.9, -5.1, -4.1, -3.4], "y": -3.4 },
+    { "id": "cellar-door", "room": "stair", "rect": [-6.4, -5.8, -3.5, -2.1], "y": -3.4 },
+    { "id": "cellar", "room": "cellar", "rect": [-6.9, 0.7, -2.2, 4.1], "y": -3.4 },
+    { "id": "niche", "room": "cellar", "rect": [0.6, 1.25, 0.8, 1.6], "y": -3.4, "when": "stones" },
+    { "id": "kitchen-door", "room": "kitchen", "rect": [0.6, 2.2, 1.85, 2.55], "y": 0 },
+    { "id": "kitchen", "room": "kitchen", "rect": [2.1, 5.65, -4.1, 4.1], "y": 0 },
+    { "id": "stair-foot", "room": "kitchen", "rect": [5.6, 6.9, 3.6, 4.1], "y": 0 },
+    { "id": "stair-up", "room": "kitchen", "rect": [6.25, 6.9, -1.5, 3.9], "slope": ["z", 3.9, 0, -1.5, 4.4] },
+    { "id": "chamber-e", "room": "chamber", "rect": [5.6, 6.9, -4.1, -1.4], "y": 4.4 },
+    { "id": "chamber", "room": "chamber", "rect": [2.1, 5.65, -4.1, 0.65], "y": 4.4 },
+    { "id": "chamber-s", "room": "chamber", "rect": [3.8, 5.65, 0.6, 1.95], "y": 4.4 },
+    { "id": "chamber-door", "room": "chamber", "rect": [1.3, 2.2, -1.5, -0.9], "y": 4.4 }
+  ],
+  "$blocks": "As data/castle.json: what stands in the way, each [x0, x1, z0, z1], for anybody standing within 1.5 m of y.",
+  "blocks": [
+    { "room": "yard", "y": -0.08, "rects": [
+      [-18, -16.2, -14.4, 7.4], [-17.4, -4.6, -14.8, -13.2], [16.2, 17.8, -6.4, 6.4], [-15.9, -8.6, 16.9, 18.5],
+      [-5.2, -1.9, 15.9, 18], [0.7, 4, 15.9, 18], [3.5, 6.2, 16.7, 19.3], [-6.9, -4.5, 15.2, 17.7], [12.9, 20, 12.3, 19],
+      [11, 13.8, 12.6, 15.4], [-16.4, -13.5, 1, 3.8], [5.7, 10.7, -7.9, -2.9], [3.7, 5.9, -6.9, -5.9],
+      [-12.5, -11.5, 8.5, 9.5], [8.1, 9.1, 9.7, 10.7], [10.5, 11.5, 2.5, 3.5], [-11.9, -10.9, -8.5, -7.5], [-5.1, -4.1, 9.9, 10.9],
+      [-10.4, -7.2, 4.2, 8.6] ] },
+    { "room": "hall", "y": 0, "rects": [[-7.2, -3.9, 2, 4.4], [-3.75, -1.45, -0.05, 1.95], [-5.3, -4.4, -0.6, 0.9], [-4.7, -3.6, 0.7, 2.3], [-4.6, -2.7, 2.2, 3.6]] },
+    { "room": "kitchen", "y": 0, "rects": [[3.4, 5.8, -4.4, -3.9], [1.8, 4.25, -1.95, -0.45], [1.8, 2.75, -0.45, 1.35], [2.7, 3.65, 0.45, 1.35], [1.8, 2.6, -4.4, -3.5], [4.7, 6, -2.8, -1.8], [3.3, 5.1, 2.3, 3.65]] },
+    { "room": "chamber", "y": 4.4, "rects": [[1.8, 3.85, -4.4, -1.85], [4.2, 5.6, -4.4, -3.45]] },
+    { "room": "cellar", "y": -3.4, "rects": [[-3.9, -1.3, -0.3, 2.3], [-7.2, -5.1, 3.35, 4.4], [-5.1, -3.95, 2.7, 4.4], [-7.2, -6.45, -2.5, -1.4], [-4.9, -3.7, -2.15, -1.1], [-1.2, 0.4, 3.45, 4.4]] }
+  ],
+  "doors": [],
+  "ladders": [],
+  "$spots": "What E uses: where it is, what doing it is (raven.js for the moves, the rest only words) and what the button says. m: how near.",
+  "spots": [
+    { "id": "high_hearth", "room": "hall", "at": [-2.2, 1.6, -4.6], "do": "look", "name": "Look up at the fireplace in the sky", "m": 3.2, "words": "There was a floor up there once, and somebody's feet on that hearth. Now it warms nobody but the swifts." },
+    { "id": "hole", "room": "hall", "at": [-2.6, 0, 0.95], "do": "look", "name": "Look down through the floor", "m": 2.4, "words": "A cellar, and a slant of daylight lying on a heap of stones. Barrels too. The stair along the far wall still goes down to it." },
+    { "id": "bed", "room": "kitchen", "at": [5.1, 0.3, -2.3], "do": "look", "name": "Look at the straw bed", "m": 2.6, "words": "Fresh straw, and a red blanket with no dust on it. Somebody has slept here, and not two hundred years ago. They have left the place tidier than they found it." },
+    { "id": "cold_hearth", "room": "kitchen", "m": 3.2, "at": [4.6, 0.9, -4.5], "do": "look", "name": "Feel the ashes", "words": "Cold, but soft. A week old, perhaps. Whoever it was had a taste for onions." },
+    { "id": "banner", "room": "chamber", "at": [1.85, 6.6, 0.9], "do": "banner", "name": "Look at the red banner", "m": 3 },
+    { "id": "old_chest", "room": "chamber", "at": [4.9, 4.7, -4.1], "do": "look", "name": "Open the old chest", "m": 2.4, "words": "Empty, apart from a moth who looks surprised to be asked. It was never going to be the one you can see from the door." },
+    { "id": "raven", "room": "cellar", "at": [1, -1.9, 1.2], "do": "stones", "name": "Look at the stone raven", "m": 2.6, "deg": 34 },
+    { "id": "chest", "room": "cellar", "at": [1.9, -3, 1.2], "do": "chest", "name": "Open the hidden chest", "m": 2.4, "deg": 40, "when": "stones" },
+    { "id": "shelf", "room": "cellar", "at": [-0.4, -2.4, 4.2], "do": "look", "name": "Look along the shelf", "m": 2.4, "words": "Five pots. Four are empty. The fifth says PLUMS, and it is best to believe it and leave the lid on." }
+  ],
+  "find": {
+    "code": "CAS-04", "name": "The grandparent's chest", "coin": 30,
+    "words": "The lid comes up with a groan you can feel in your teeth. Coin, a letter sealed with a raven, and under it a piece of an old map, torn to fit another.",
+    "map": "The second piece of the map (P-107). Put beside the one from the castle's strongbox, it is most of a mountain.",
+    "letter": "The sealed letter",
+    "given": "The lord breaks the seal, reads it twice, and laughs out loud. \"It says: I knew you would send somebody else.\" The letter goes inside their coat all the same.",
+    "givenCoin": 10
+  },
+  "$quests": "One card for the quest deck (Law 15.1), given by the lord of the castle and dealt only at a table set with the castle and the ruin. Kept here and not in quests.json until the ruin is adopted, so the printed deck does not change. goal.kind ruin: done by raven.js when `what` is done.",
+  "quests": [
+    { "id": "the-ravens-secret", "cardCode": "QST-23", "type": "mini", "complexity": 2, "name": "The Raven's Secret", "hook": "The lord's grandparent hid something in the old castle on the hill, and would only ever say: ask the raven, then ask the other raven.", "task": "Walk up to the ruined castle by the road out of your town, find what the grandparent hid, and bring the letter back to the lord at the chair in the castle's great hall.", "goal": { "kind": "ruin", "what": "letter" }, "reward": { "coin": 50 } }
+  ],
+  "words": {
+    "welcome": "The ruined castle. The roof left first, then the people. Mind the hole in the floor.",
+    "far": "An old castle on a hill, open to the weather. The path goes up from the road and through an arch with no wall either side of it.",
+    "banner": "A torn red banner with the lord's raven on it, looking down at its own feet. Along the hem somebody has sewn, in very small stitches: where I am cut in stone, the wall is only pretending.",
+    "ravenNoClue": "A raven is cut into the cellar wall, looking down. The stones under it are a shade paler than the rest. It means something to somebody. Perhaps there is another raven in this castle that says more.",
+    "stones": "You put your fingers in the joints and pull. The pale stones were never mortared: they come out one by one, and there is a dark place behind them, and a chest in it.",
+    "stonesDown": "The stones are down already.",
+    "empty": "It is empty now, apart from the smell of two hundred years.",
+    "table": "This table is set without the ruined castle."
+  }
+}

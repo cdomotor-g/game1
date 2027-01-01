@@ -187,5 +187,5 @@
     return s.name;
   }
 
-  global.Keep = { act, view, bag, hasRead, hiding, clue, choices, open, holding, nameOf, roomName, MOVES: Object.keys(MOVES) };
+  global.Keep = { act, view, bag, hasRead, hiding, clue, choices, open, holding, nameOf, roomName, pay, MOVES: Object.keys(MOVES) };
 })(typeof window !== 'undefined' ? window : globalThis);

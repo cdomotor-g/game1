@@ -860,7 +860,7 @@
     }
     function standGround() {
       const g = groundOf(at);
-      if (!g) { ground = null; castleAt = castleSite(); mazeAt = mazeSite(); fields = fieldsHere(); return; }
+      if (!g) { ground = null; castleAt = castleSite(); mazeAt = mazeSite(); ruinAt = ruinSite(); fields = fieldsHere(); return; }
       const plots = [{ x: 0, z: 0 }];
       for (let k = 0; k < besideYou().length; k++) plots.push(centreOf(k + 1));
       const o = { bearing: bearingHere(), hexRadius: R, plots };
@@ -868,6 +868,7 @@
       /* the ground under the castle and an airfield is levelled once its place is found on the ground as it lies */
       const castlePads = (castleAt = castleSite()) ? [{ ...castleAt.box, blend: w.castle.site.blendM, level: castleAt.level }] : [];
       if ((mazeAt = mazeSite())) castlePads.push({ ...mazeAt.box, blend: w.labyrinth.site.blendM, level: mazeAt.level });
+      if ((ruinAt = ruinSite())) castlePads.push({ ...ruinAt.box, blend: w.ruin.site.blendM, level: ruinAt.level });
       if (castlePads.length) ground = G().stage(g, groundSpec(), { ...o, pads: castlePads });
       fields = fieldsHere();
       if (fields.length) ground = G().stage(g, groundSpec(), { ...o, pads: [...castlePads, ...fields.flatMap((f) => f.pads)] });
@@ -909,7 +910,27 @@
     }
     /** How far a point is outside the Labyrinth's levelled ground (0 on it). */
     const offMaze = (x, z) => (mazeAt ? global.Airfield.outside(mazeAt.box, x, z) : Infinity);
-    const castleKey = () => (castleAt ? `castle${castleAt.k}` : '') + (mazeAt ? `maze${mazeAt.k}` : '');
+    /*
+     * The ruined castle (components.json world.ruin, docs/js/ruin.js; P-128, proposed): on a hill made for it beside the road
+     * out, at your own place, for a table set with it. It keeps clear of the castle, the Labyrinth, the station and every hex a neighbour has.
+     */
+    let ruinAt = null;
+    const ruinSites = new Map(), ruinHere = () => !!(global.Ruin && global.Castle && global.Airfield && t.ruin && w.ruin && D.raw.ruin && home());
+    function ruinSite() {
+      if (!ruinHere()) return null;
+      const S = w.ruin.site, n = besideYou().length, key = `${at}|${ground ? ground.bearing : 'flat'}|${n}|${castleAt ? castleAt.k : ''}|${mazeAt ? mazeAt.k : ''}`;
+      if (!ruinSites.has(key)) {
+        const sea = ground ? ground.seaY + 0.3 : -Infinity, AF = global.Airfield, towns = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1))];
+        const s = global.Ruin.site({ spec: S, H, wet: (x, z) => H(x, z) < sea || coverHere(x, z) === 'water', dry: ground ? ground.seaY + 1.2 : undefined, away: castleAt,
+          taken: (x, z) => onStation(x, z, 3) || Math.abs(x) < S.roomM + w.road.width || towns.some((c) => Math.hypot(x - c.x, z - c.z) < R) || [castleAt, mazeAt].some((c) => c && AF.outside(c.box, x, z) < S.roomM + 4) });
+        if (s) { s.box = AF.box(s.m.x, s.m.z, S.halfM[0], S.halfM[1], s.yaw); if (!ground) s.level = 0; }
+        ruinSites.set(key, s);
+      }
+      return ruinSites.get(key);
+    }
+    /** How far a point is outside the ruin's levelled ground (0 on it). */
+    const offRuin = (x, z) => (ruinAt ? global.Airfield.outside(ruinAt.box, x, z) : Infinity);
+    const castleKey = () => (castleAt ? `castle${castleAt.k}` : '') + (mazeAt ? `maze${mazeAt.k}` : '') + (ruinAt ? `ruin${Math.round(ruinAt.x)},${Math.round(ruinAt.z)}` : '');
     /** How far a point is outside the castle's levelled ground (0 on it). */
     const offCastle = (x, z) => (castleAt ? global.Airfield.outside(castleAt.box, x, z) : Infinity);
     /*
@@ -930,7 +951,7 @@
       const circles = [{ x: 0, z: 0, r: P.townM }, { ...stallAt, r: 6 }, { ...signAt, r: 4 }, ...towns.map((x) => ({ ...x.c, r: wide(x) })),
         ...(FLR ? towns.flatMap((x) => grovesOf(x.town, x.c).map((g) => ({ x: g.x, z: g.z, r: FK().grove.spread + 1 }))) : [])];
       const far = R * (w.trader.roadReach + 2), square = (b) => global.Airfield.box((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2, (b.z1 - b.z0) / 2, 0);
-      const boxes = [global.Airfield.box(0, -far / 2, P.roadM, far / 2, 0), ...(station ? station.boxes.map(square) : []), ...(castleAt ? [castleAt.box] : []), ...(mazeAt ? [mazeAt.box] : [])];
+      const boxes = [global.Airfield.box(0, -far / 2, P.roadM, far / 2, 0), ...(station ? station.boxes.map(square) : []), ...(castleAt ? [castleAt.box] : []), ...(mazeAt ? [mazeAt.box] : []), ...(ruinAt ? [ruinAt.box] : [])];
       const key = JSON.stringify([at, ground ? ground.bearing : null, mine.map((x) => x.i), circles.map((c) => [c.x, c.z, c.r].map((v) => Math.round(v * 10))), !!station, castleKey()]);
       if (!fieldSites.has(key)) {
         const sea = ground ? ground.seaY + 0.3 : -Infinity, out = [];
@@ -1183,9 +1204,10 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const k = FK(), plots = plotCentres();
       const list = FLR.scatter({
         where: whereHere(), level: detailLevel, coverAt: coverHere, realHeight: realHeightHere,
-        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || offCastle(x, z) < w.castle.site.clearM - w.castle.site.padHalfM || (mazeAt && offMaze(x, z) < w.labyrinth.site.clearM - w.labyrinth.site.padHalfM) || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
+        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || offCastle(x, z) < w.castle.site.clearM - w.castle.site.padHalfM || (mazeAt && offMaze(x, z) < w.labyrinth.site.clearM - w.labyrinth.site.padHalfM) || (ruinAt && (offRuin(x, z) < w.ruin.site.clearM || onRuinWay(x, z))) || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
           fields.some((f) => [f.mast, f.hangar].some((p) => p && global.Airfield.outside(p.room, x, z) < 2)) || Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
+      if (ruinAt && w.ruin.birch) { const B = w.ruin.birch, sp = D.raw.flora.species.find((x) => x.id === B.sp), q = ruinSpot(...B.at); if (sp) list.push({ sp, x: q.x, z: q.z, y: ruinAt.level, h: B.heightM, turn: 1.1, shade: 0 }); }   // the one tree that has moved in
       const g = FLR.plant(THREE, list, floraU, season, detailLevel);
       if (global.FloraForm) global.FloraForm.settle();
       g.userData.count = list.length; g.userData.list = list;
@@ -1204,6 +1226,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       /* a grove that would stand on the castle's ground stands nearer its town instead */
       if (castleAt) for (const g of list) for (let k = 0; k < 40 && offCastle(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
       if (mazeAt) for (const g of list) for (let k = 0; k < 40 && offMaze(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
+      if (ruinAt) for (const g of list) for (let k = 0; k < 40 && offRuin(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
       return list;
     }
     /**
@@ -1337,6 +1360,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       list.push({ ...stallAt, r: 4 }, { ...signAt, r: 2 });
       if (castleAt) list.push({ x: castleAt.x, z: castleAt.z, r: w.castle.site.padHalfM });
       if (mazeAt) list.push({ x: mazeAt.x, z: mazeAt.z, r: w.labyrinth.site.padHalfM });
+      if (ruinAt) list.push({ x: ruinAt.box.x, z: ruinAt.box.z, r: w.ruin.site.halfM[0] });
       for (const { lines, wide } of waysLaid) for (const pts of lines) { let last = null; for (const q of pts) if (!last || Math.hypot(q.x - last.x, q.z - last.z) > 2) { list.push({ x: q.x, z: q.z, r: wide / 2, way: true }); last = q; } }
       return list;
     }
@@ -1702,6 +1726,76 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.pitch = Math.atan2(to[1] - p.y - w.eyeHeight, Math.hypot(to[0] - from[0], to[2] - from[2])); return true;
     }
 
+    /* ---- the ruined castle (docs/js/ruin.js): open to the sky, so it is walked out of doors, all of it */
+    let ruin = null;
+    /** From the ruin's own metres to the world's ground plan, and back: known before its model is here. */
+    const ruinSpot = (x, z) => { const s = Math.sin(ruinAt.yaw), c = Math.cos(ruinAt.yaw); return { x: ruinAt.x + c * x + s * z, z: ruinAt.z - s * x + c * z }; };
+    const ruinIn = (x, z) => { const s = Math.sin(ruinAt.yaw), c = Math.cos(ruinAt.yaw), dx = x - ruinAt.x, dz = z - ruinAt.z; return { x: c * dx - s * dz, z: s * dx + c * dz }; };
+    /** The way up to it: off the road, through its gate arch, to the front door. */
+    function ruinWay() {
+      const S = w.ruin.site, g = ruinSpot(...S.gate), d = ruinSpot(...S.door), a = { x: Math.sign(g.x) * w.road.width * 0.4, z: g.z + 7 }, pts = [];
+      const line = (p, q, c, n) => { for (let i = 0; i <= n; i++) { const u = i / n, v = 1 - u; pts.push({ x: v * v * p.x + 2 * u * v * c.x + u * u * q.x, z: v * v * p.z + 2 * u * v * c.z + u * u * q.z }); } };
+      line(a, g, { x: g.x * 0.55, z: g.z }, 16); pts.pop(); line(g, d, ruinSpot(S.gate[0], 11), 12);
+      return pts;
+    }
+    const onRuinWay = (x, z) => offRuin(x, z) < 24 && ruinWay().some((p) => Math.hypot(p.x - x, p.z - z) < w.ruin.site.pathWidthM);
+    function standRuin() {
+      if (!ruinAt) { if (ruin) { ruin.group.visible = false; ruinGone(); } return; }
+      if (!ruin) { ruin = global.Ruin.create(THREE, { C: D.raw.ruin, spec: w.ruin, base: 'models/ruin/', weathered, onOutside: () => build() }); setTimeout(() => ruin.send(), castle && !castle.outside ? 2500 : 600); }
+      ruin.place(ruinAt); ruin.group.visible = true;
+      stage.add(ruin.group); ruin.picks.forEach(clumps); picks.push(...ruin.picks);
+      ruin.sync(global.Raven ? global.Raven.view(t, seat) : null);
+      const lane = w.paths && w.paths.lane;
+      if (lane) stage.add(wornWay([{ pts: ruinWay() }], { ...lane, width: w.ruin.site.pathWidthM }, ((w.paths || {}).flatAt || []).includes(detailLevel)));
+    }
+    /** Whether you are on the ruin's ground, in it or under it. */
+    function inRuin() {
+      if (!ruin || !ruinAt || inside || aloft.on || outing || (along && along.on)) return false;
+      const p = ruin.at; if (!p) return false;
+      const q = ruinSpot(p.x, p.z); if (Math.hypot(q.x - you.x, q.z - you.z) < 1.2) return true;
+      ruinGone(); return false;   // you were put somewhere else
+    }
+    function ruinGone() { ruin.quit(); if (ruinStand.room) { ruinStand.room = null; if (handle.onRoom) handle.onRoom(null); } }
+    const ruinY = () => ruinAt.level + w.ruin.site.overPadM + ruin.at.y;
+    /** Put yourself where the ruin says you are, and tell the page when the room is another. */
+    function ruinStand(p) {
+      const q = ruinSpot(p.x, p.z); you.x = q.x; you.z = q.z;
+      if (p.room !== ruinStand.room) { const was = ruinStand.room; ruinStand.room = p.room; if (handle.onRoom) handle.onRoom({ id: 'ruin', ruin: p.room, was }); }
+    }
+    /** A step out of doors near the ruin: onto its ground and about its rooms, kept out of its walls, or nothing to do with it (false). */
+    function ruinBound(px, pz) {
+      if (!ruin || !ruinAt || !ruin.ready || aloft.on) return false;
+      const Z = D.raw.ruin.zones, x0 = Z[0].rect[0], x1 = Z[1].rect[1], z0 = Z[0].rect[2], z1 = Z[0].rect[3], on = (q) => q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1;
+      const b = ruinIn(you.x, you.z);
+      if (ride.on) {   // the horse goes round the walls, and not in
+        if (ruin.at) ruinGone();
+        if (!on(b) || !ruin.solid(b.x, b.z)) return false;
+        for (const [x, z] of [[you.x, pz], [px, you.z], [px, pz]]) { const q = ruinIn(x, z); if (!ruin.solid(q.x, q.z)) { you.x = x; you.z = z; return false; } }
+        const g = ruinSpot(w.ruin.site.gate[0], z1); you.x = g.x; you.z = g.z; return false;
+      }
+      if (inRuin()) {
+        if (!on(b) && ruin.at.room === 'yard') {
+          const max = R * w.walkRadii;
+          if (Math.hypot(you.x, you.z) <= max || Math.hypot(you.x, you.z) < Math.hypot(px, pz)) { ruinGone(); return false; }
+          edgeAt = performance.now();   // the far side of its hill is as far as you may walk
+        }
+        ruinStand(ruin.walk(b.x, b.z)); return true;
+      }
+      if (!on(b)) return false;
+      const a = ruinIn(px, pz), s = ruin.walker.stand(b.x, b.z, Z[0].y, true, ruin.view);
+      if (on(a) && !s) { const g = ruinSpot(w.ruin.site.gate[0], z1 + 0.5); you.x = g.x; you.z = g.z; return true; }   // put down in the middle of it: out before the gate
+      if (!s) { you.x = px; you.z = pz; return true; }
+      ruinStand(ruin.stand({ x: b.x, y: s.y, z: b.z, room: s.room })); return true;
+    }
+    /** For a proof or a tool: stand in a room of the ruin, at a point of its own metres, looking at another. */
+    function ruinGo(from, to) {
+      if (!ruin || !ruinAt || !ruin.ready) return false;
+      const p = ruin.walker.stand(from[0], from[2], from[1], true, ruin.view); if (!p) return false;
+      if (inside) leave(); if (ride.on) setRide(false);
+      ruinStand(ruin.stand({ x: from[0], y: p.y, z: from[2], room: p.room }));
+      you.yaw = Math.atan2(to[0] - from[0], to[2] - from[2]) + ruinAt.yaw; you.pitch = Math.atan2(to[1] - p.y - w.eyeHeight, Math.hypot(to[0] - from[0], to[2] - from[2])); return p.room;
+    }
+
     /* ---- the Labyrinth (docs/js/labyrinth.js): its gate out of doors, and its rooms, a hall of their own under the hill */
     let maze = null;
     const mazeOut = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(maze.matrix), mazeIn = (x, z) => new THREE.Vector3(x, 0, z).applyMatrix4(maze.matrix.clone().invert());
@@ -1861,6 +1955,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (ways) stage.add(ways);
       standCastle();
       standMaze();
+      standRuin();
       if (inside && (inside.keep || inside.maze)) { if (!(inside.maze ? mazeAt : castleAt)) leave(); } else if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) { g.visible = false; inside.g = g; } else leave(); }
       placeTraffic();
       if (life) life.birds(SL.birdsFor(D, holders, detailLevel), detailLevel, H);
@@ -1977,7 +2072,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     function standWild() {
       if (!wild) return;
-      const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1)), ...(castleAt ? [{ x: castleAt.x, z: castleAt.z }] : []), ...(mazeAt ? [{ x: mazeAt.x, z: mazeAt.z }] : [])];
+      const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1)), ...(castleAt ? [{ x: castleAt.x, z: castleAt.z }] : []), ...(mazeAt ? [{ x: mazeAt.x, z: mazeAt.z }] : []), ...(ruinAt ? [{ x: ruinAt.box.x, z: ruinAt.box.z }] : [])];
       const counts = wildCounts();
       wild.at(`${castleKey()}${at}|${ground ? Math.round(ground.bearing) : 'flat'}|${besideYou().length}|${Object.keys(counts).length}`, { place: at, ground, plots, hexRadius: R, counts });
       /* what is on your rope is the Table's (data/husbandry.json): led home behind you, and only at home. Put on the rope
@@ -2964,7 +3059,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       openView();
       if (outing) { outing.camera(camera); return; }
       if (along && along.drive && !inside) { along.drive.camera(camera); return; }
-      camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : inKeep() ? castleY() : H(you.x, you.z) + mazeLift(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
+      camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : inKeep() ? castleY() : inRuin() ? ruinY() : H(you.x, you.z) + mazeLift(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       const aim = camera.position.clone().add(dir);
       /* the bird's-eye view (2.4): straight up over where you stand, looking down the way you face */
@@ -2987,6 +3082,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (on && outing) return;
       if (on && inside) leave();
       if (on && inKeep()) castleLeave();
+      if (on && inRuin()) { const g = ruinSpot(w.ruin.site.gate[0], w.ruin.site.gate[1] + 3); you.x = g.x; you.z = g.z; ruinGone(); }
       aloft.on = on; aloft.hover = null;
       try { global.localStorage.setItem(ALOFT, on ? '1' : '0'); } catch (e) { /* lasts as long as the tab */ }
       if (handle.onAloft) handle.onAloft(on);
@@ -3014,6 +3110,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (!r) return 'There is no riding here.';
       if (inside) return 'Not indoors: go out first.';
       if (inKeep()) return 'Not in the castle: the horse waits outside the gate.';
+      if (inRuin() && ruin.at.room !== 'yard') return 'Not in the ruin: the horse waits outside its door.';
       const town = me() && me().town, n = (town && town.stock && town.stock[r.needs]) || 0;
       if (n < 1) {
         const c = (D.raw.commodities.commodities || []).find((x) => x.id === r.needs);
@@ -3091,7 +3188,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const s = ride.speed * dt * (aloft.k > 0.5 ? AK().panSpeed * 0.5 : 1), px = you.x, pz = you.z;
       you.x += Math.sin(you.yaw) * s; you.z += Math.cos(you.yaw) * s;
       if (s && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
-      if (!castleBound(px, pz)) mazeBound(px, pz);
+      if (!castleBound(px, pz) && !mazeBound(px, pz)) ruinBound(px, pz);
       const rr = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (rr > max) { you.x *= max / rr; you.z *= max / rr; if (!aloft.on) edgeAt = performance.now(); }
     }
@@ -3153,13 +3250,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.yaw -= turn * dt * 1.8;
       aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
       const creep = k.has('shift') && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1;
-      const s = w.walkSpeed * dt * (inside ? (inside.maze ? w.labyrinth.walk : 0.5) : inKeep() ? w.castle.walk : 1) * (along && along.foot ? WRK().speedTimes : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
+      const s = w.walkSpeed * dt * (inside ? (inside.maze ? w.labyrinth.walk : 0.5) : inKeep() ? w.castle.walk : inRuin() && ruin.at.room !== 'yard' ? w.ruin.walk : 1) * (along && along.foot ? WRK().speedTimes : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
       you.x += (Math.sin(you.yaw) * fwd - Math.cos(you.yaw) * side) * s;
       you.z += (Math.cos(you.yaw) * fwd + Math.sin(you.yaw) * side) * s;
       if (inside) { walkInside(px, pz); return; }
       if (along && along.foot) { footStep(); return; }
       if ((fwd || side) && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
-      if (castleBound(px, pz) || mazeBound(px, pz)) return;
+      if (castleBound(px, pz) || mazeBound(px, pz) || ruinBound(px, pz)) return;
       /* you may walk out into the hexes beside yours, to watch your neighbours work */
       const r = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (r > max) { you.x *= max / r; you.z *= max / r; if (!aloft.on) edgeAt = performance.now(); }
@@ -3314,6 +3411,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       ray.far = w.reach + w.cutout.height;
       const hit = ray.intersectObjects(inside ? inside.picks : picks, false)[0];
       if (inKeep()) { const c = castle.reach(camera); if (c) return c; }
+      if (inRuin()) { const c = ruin.reach(camera); if (c) return c; }
       if (!hit || hit.object.userData.do === 'far') return null;
       return Math.hypot(hit.point.x - you.x, hit.point.z - you.z) <= w.reach ? hit.object.userData : null;
     }
@@ -3435,6 +3533,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (airfield) airfield.update(clock, 1 - dome.light, camera.position);
       if (castle && castleAt) { castle.outdoors(dt, 1 - dome.light); if (Math.hypot(castleAt.x - you.x, castleAt.z - you.z) < R * 1.2) castle.near(); }
       if (maze && mazeAt) { maze.outdoors(dt, 1 - dome.light); if (Math.hypot(mazeAt.x - you.x, mazeAt.z - you.z) < R * 0.9) maze.near(); }
+      if (ruin && ruinAt) ruin.update(dt, 1 - dome.light, Math.hypot(ruinAt.x - you.x, ruinAt.z - you.z));
       if (moving.length) moveParts(clock, 1 - dome.light, scene);
       for (const m of lits) m.emissiveIntensity = Math.min(1, Math.max(0, (0.65 - dome.light) * 2.5));
       if (outing) outing.update(dt, 1 - dome.light, camera.position);
@@ -3537,6 +3636,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       castle: () => (castle && castleAt ? castle : null), castleClimb, castleGo, castleAt: () => castleAt, inKeep: () => inKeep() || !!(inside && inside.keep),
       /** The Labyrinth (docs/js/labyrinth.js), or null; mazeAt() is where its gate stands, mazeGo([x, z], [x, z]) stands you in it for a proof. */
       maze: () => (maze && mazeAt ? maze : null), mazeGo, mazeAt: () => mazeAt,
+      /** The ruined castle (docs/js/ruin.js), or null; ruinAt() is where it stands, ruinGo([x, y, z], [x, y, z]) stands you in it for a proof and says in which room. */
+      ruin: () => (ruin && ruinAt ? ruin : null), ruinGo, ruinAt: () => ruinAt, inRuin,
       /** The music's clock (docs/js/music.js state()), so a hall's organ plays the notes of the piece you hear. */
       organClock: (fn) => { organClockFn = fn; },
       /** The edge of the walk (world.walkRadii): atEdge() is true while you are pressing into it. beckon(on) makes the signpost glow and bob (looks only; docs/js/tutorial.js says when). */

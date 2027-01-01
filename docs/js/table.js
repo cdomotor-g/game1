@@ -160,6 +160,8 @@
     if (o.caveQuests) t.caveQuests = true;
     /* The library's picture books and the quest reading helps with (data/library.json, P-123, proposed; live on the 3D page): they are read in the castle. */
     if (o.books && o.castle) t.books = true;
+    /* The ruined castle by the road (docs/js/raven.js, P-128, proposed): its quest is the castle lord's, so it comes only with the castle. */
+    if (o.ruin && o.castle) t.ruin = true;
     /* The Labyrinth (docs/js/labyrinth.js, P-120, proposed): its gate beside your own place, its maze dealt from the table's seed. */
     if (o.labyrinth) t.labyrinth = true;
     /* The Minotaur at home in its round chamber (P-125; Law 15.1.7C; docs/js/hero.js mazeView): only a table set with him, so a game kept before him replays as it was. */
@@ -692,6 +694,7 @@
    *   dig {spot}          dig the next layer of a dig spot at your place (P-105, docs/js/digs.js)
    *   hand-in             hand your finds to the antiquary at home (P-105)
    *   castle {do, ...}  the middle castle (P-121, docs/js/keep.js): search it, hand the lord what you find, take a task, light the beacon
+   *   ruin {do}         the ruined castle by the road (P-128, docs/js/raven.js): read the banner, take down the stones, open the chest, hand the lord the letter
    *   plant {do, id, ...}  the plant cards (P-119, docs/js/botany.js): find a plant, look round for one, use its card, plant it
    *   mayor               a resident stands for mayor (P-109, docs/js/residency.js)
    *   assembly {jobs, same}  the morning assembly (P-112, docs/js/clock.js): the day's jobs in one move
@@ -770,6 +773,7 @@
       case 'dig': ok = global.Digs ? global.Digs.dig(t, i, action) : bad(town, t.round, 'No digging at this table.'); break;
       case 'hand-in': ok = global.Digs ? global.Digs.handIn(t, i) : bad(town, t.round, 'No digging at this table.'); break;
       case 'castle': ok = global.Keep ? global.Keep.act(t, i, action) : bad(town, t.round, 'No castle at this table.'); break;
+      case 'ruin': ok = global.Raven ? global.Raven.act(t, i, action) : bad(town, t.round, 'No ruined castle at this table.'); break;
       case 'plant': ok = global.Botany ? global.Botany.act(t, i, action) : bad(town, t.round, 'No plant cards at this table.'); break;
       case 'easy': ok = global.Easy ? global.Easy.act(t, i, action) : bad(town, t.round, 'No easy mode at this table.'); break;
       case 'mayor': ok = global.Residency ? global.Residency.mayor(t, i) : bad(town, t.round, 'No residents at this table.'); break;

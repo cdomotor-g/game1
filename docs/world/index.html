@@ -100,6 +100,7 @@
 <script src="../js/table.js"></script>
 <script src="../js/digs.js"></script>
 <script src="../js/keep.js"></script>
+<script src="../js/raven.js"></script>
 <script src="../js/botany.js"></script>
 <script src="../js/herbarium.js"></script>
 <script src="../js/residency.js"></script>
@@ -165,6 +166,7 @@
 <script src="../js/cathedral.js"></script>
 <script src="../js/observatory.js"></script>
 <script src="../js/castle.js"></script>
+<script src="../js/ruin.js"></script>
 <script src="../js/crowd.js"></script>
 <script src="../js/crews.js"></script>
 <script src="../js/college.js"></script>
@@ -405,8 +407,8 @@
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
-  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off, and the Minotaur at home in it (P-125, world.labyrinth.minotaur.live, off; ?minotaur=on tries it). So does a dog of your own (P-124, world.pet.live), unless ?dog=off. The quest deck holds the card that shuts a monster in a cave (P-122). */
-  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), ...(window.Pet && Pet.on(D.raw.components.world.pet) ? { dogs: true } : {}), ...(window.Pirates && Pirates.on(D.raw.components.world.pirates) ? { pirates: true } : {}), caveQuests: true, heroDeck: D.raw.characters.characters.length }; }
+  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. The ruined castle by the road comes with the castle too (P-128, world.ruin.live; ?ruin=on tries it, ?ruin=off does without). So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off, and the Minotaur at home in it (P-125, world.labyrinth.minotaur.live, off; ?minotaur=on tries it). So does a dog of your own (P-124, world.pet.live), unless ?dog=off. The quest deck holds the card that shuts a monster in a cave (P-122). */
+  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}), ...(window.Ruin && Ruin.on(D.raw.components.world.ruin) ? { ruin: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), ...(window.Pet && Pet.on(D.raw.components.world.pet) ? { dogs: true } : {}), ...(window.Pirates && Pirates.on(D.raw.components.world.pirates) ? { pirates: true } : {}), caveQuests: true, heroDeck: D.raw.characters.characters.length }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
@@ -510,11 +512,12 @@
     view.onPick = (x) => { if (x && t.easy) { easy.near(x); return; } if (x && names[x.kind] && x.kind !== 'airfield') show(x); };
     view.onAloft = () => hud();
     view.onRide = () => hud();
-    view.onRoom = (r) => (r && r.hall ? toast(r.hall) : r && r.id === 'castle' || inCastle ? castleRoom(r) : r && r.id === 'labyrinth' ? mazeRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
+    view.onRoom = (r) => (r && r.hall ? toast(r.hall) : r && r.id === 'castle' || inCastle ? castleRoom(r) : r && r.id === 'ruin' || inRuin ? ruinRoom(r) : r && r.id === 'labyrinth' ? mazeRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
     if (t.easy) { dayOver = false; dayStart = Date.now(); sky('day'); if (view.skipDice) view.skipDice(); view.refresh(); easy.start(); return; }
     dawn();
     if (params.get('stand') === 'castle' && params.has('seed')) { lookAtCastle(); return; }
     if (params.get('stand') === 'labyrinth' && params.has('seed')) { lookAtCastle('mazeAt', D.raw.components.world.labyrinth.site.gateM + 9, 4.5, 'There is no labyrinth beside this village.'); return; }
+    if (params.get('stand') === 'ruin' && params.has('seed')) { lookAtCastle('ruinAt', 29, 7, 'There is no ruined castle by this road.'); return; }
     if (standing.length) { lookAtStand(standing[0]); return; }
     /* a pup waits for a hero who is at home and has none (docs/js/pet.js, P-124) */
     if (window.Pet && t.dogs && t.seats[me].hero && !Pet.dogOf(t, me) && !Pet.cannot(t, me)) toast(D.raw.pet.words.hint, false, true);
@@ -528,7 +531,7 @@
     ids.forEach((id) => t.seats[me].town.buildings.push({ id, uid: `stand-${id}` }));
     return ids;
   }
-  /* ?seed=7&castle=on&stand=castle (&hour=night): on the path in front of the castle's bridge. ?seed=7&stand=labyrinth: before the Labyrinth's gate */
+  /* ?seed=7&castle=on&stand=castle (&hour=night): on the path in front of the castle's bridge. ?seed=7&stand=labyrinth: before the Labyrinth's gate; ?seed=7&ruin=on&stand=ruin: on the road below the ruined castle */
   function lookAtCastle(where = 'castleAt', z = D.raw.components.world.castle.site.gateM + 11, x = 6, none = 'There is no castle beside this village.') {
     if (params.get('hour') === 'night') sky('night');
     if (view.skipDice) view.skipDice();
@@ -1031,6 +1034,8 @@
       html += herb.sheet(what);
     } else if (what.kind === 'castle') {
       html += castleSheet(what);
+    } else if (what.kind === 'ruin') {
+      html += ruinSheet(what);
     } else if (what.kind === 'maze') {
       html += mazeSheet(what);
     } else if (what.kind === 'dig') {
@@ -1272,6 +1277,7 @@
     if (here && here.kind === 'building' && here.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length) { act({ kind: 'pen' }); return; }
     if (here && here.kind === 'observatory') { atTelescope(here.do); return; }
     if (here && here.kind === 'castle') { atCastle(here); return; }
+    if (here && here.kind === 'ruin') { atRuin(here); return; }
     if (here && here.kind === 'maze') { show({ kind: 'maze', id: here.id }); return; }
     if (here && here.kind !== 'airfield') show(here);
     else if (!here && !game.watch) { const n = herb.near(); if (n) show(n); }
@@ -1481,6 +1487,31 @@
     if (first) toast(D.raw.castle.words.welcome, false, true);
     else if (r.castle !== 'bridge') toast(`${view.castle().name(r.castle)}.`, false, true);
   }
+  /* ---- the ruined castle by the road (docs/js/ruin.js draws it, docs/js/raven.js plays it, data/ruin.json is its words; P-128) */
+  let inRuin = false;
+  const ravenNow = () => (window.Raven ? Raven.view(t, me) : null);
+  /** You have come to it, gone from one room to another, or left (null). */
+  function ruinRoom(r) {
+    const first = !inRuin; inRuin = !!r;
+    if (open && open.kind === 'ruin') hide();
+    if (!r) return;
+    if (first) toast(D.raw.ruin.words.welcome, false, true); else if (r.ruin !== 'stair' && r.was !== 'stair' || r.ruin === 'cellar') toast(`${view.ruin().name(r.ruin)}.`, false, true);
+  }
+  /** E at something in the ruin: a look costs nothing; a move is the table's, and what came of it is shown on a sheet. */
+  function atRuin(x) {
+    const c = view.ruin(); if (!c) return;
+    if (x.do === 'look' || x.do === 'far') { Looks.sound('click'); show(x); return; }
+    const log = t.seats[me].town.log, n = log.length;
+    if (!act({ kind: 'ruin', do: x.do })) { show({ kind: 'ruin', do: 'said', name: x.name, lines: log.slice(n).map((l) => l.text) }); return; }
+    c.sync(ravenNow()); if (x.do !== 'banner') Looks.sound('open');
+    show({ kind: 'ruin', do: 'said', name: x.do === 'chest' ? D.raw.ruin.find.name : x.do === 'banner' ? 'The red banner' : 'The stone raven', lines: log.slice(n).filter((l) => l.kind !== 'bad').map((l) => l.text) });
+  }
+  function ruinSheet(x) {
+    const K = D.raw.ruin, s = K.spots.find((q) => q.id === x.id) || {};
+    if (x.do === 'said') return `<h2>${esc(x.name)}</h2>` + x.lines.map((l) => `<p>${esc(l)}</p>`).join('');
+    if (x.do === 'far') return `<h2>The ruined castle</h2><p>${esc(K.words.far)}</p><p class="key">Walk up the path from the road.</p>`;
+    return `<h2>${esc(view.ruin().name(s.room))}</h2><p>${esc(s.words || '')}</p>`;
+  }
   /** The Labyrinth (docs/js/labyrinth.js): a word at the gate, and at the round chamber. */
   function mazeRoom(r) {
     const W = D.raw.labyrinth.words, home = Heroes.mazeView(t, me);
@@ -1540,9 +1571,10 @@
     if (x.id === 'tun') return head(room) + `<p>${esc(v.tun ? K.words.tunIn : K.words.tunFront)}</p>`;
     if (x.do === 'riddle') return head('The steward\'s book') + `<p>${esc(v.riddle.ask)}</p>` + (v.guessed ? `<p class="key">One guess a day, it says on the cover. Come back tomorrow.</p>` : v.riddle.choices.map((q, n) => `<p><button class="go" data-castle="riddle" data-n="${n}">${esc(q)}</button></p>`).join('') + `<p class="key">One guess a day.</p>`);
     if (x.do === 'lord') {
-      const held = (v.quest ? t.seats[me].quests.held : []).map((h) => K.quests.find((q) => q.id === h.id)).filter(Boolean);
+      const held = (v.quest ? t.seats[me].quests.held : []).map((h) => [...K.quests, ...(t.ruin ? D.raw.ruin.quests : [])].find((q) => q.id === h.id)).filter(Boolean);
       return head('The lord of the castle') + `<p>${esc(K.words.lord)}</p>` +
         (v.carry.length ? `<p><button class="go" data-castle="give">Hand over ${esc(v.carry.map((k) => K.finds[k].name.replace(/^The/, 'the')).join(' and '))}</button></p>` : '') +
+        ((ravenNow() || {}).carry ? '<p><button class="go" data-castle="letter">Hand over the sealed letter</button></p>' : '') +
         held.map((q) => `<p><b>${esc(q.name)}.</b> ${esc(q.task)}</p>`).join('') +
         (v.quest ? `<p><button data-castle="ask" ${v.asked ? 'disabled' : ''}>Ask for a task</button>${v.asked ? ' <span class="key">The lord has said all there is to say today.</span>' : ''}</p>` : '');
     }
@@ -1553,6 +1585,7 @@
       const k = b.dataset.castle;
       if (k === 'riddle') { const shut = !keepNow().bookcase; castleMove({ do: 'riddle', answer: keepNow().riddle.choices[Number(b.dataset.n)] }, 'The steward\'s book'); if (shut && keepNow().bookcase) Looks.sound('open'); }
       else if (k === 'ask') { if (castleMove({ do: 'ask' }, 'The lord of the castle')) { hide(); questSheet.open(); } }
+      else if (k === 'letter') { const log = t.seats[me].town.log, n = log.length; if (act({ kind: 'ruin', do: 'give' })) { Looks.sound('open'); show({ kind: 'castle', do: 'said', name: 'The lord of the castle', lines: log.slice(n).filter((l) => l.kind !== 'bad').map((l) => l.text) }); } }
       else castleMove({ do: k }, 'The lord of the castle');
     }; });
   }
@@ -2033,7 +2066,7 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { observatory: (x) => x.name, college: (x) => x.name, maze: () => 'the Minotaur', castle: (x) => (x.do === 'far' ? 'The castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
+  const names = { observatory: (x) => x.name, college: (x) => x.name, maze: () => 'the Minotaur', castle: (x) => (x.do === 'far' ? 'The castle' : x.name), ruin: (x) => (x.do === 'far' ? 'The ruined castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   /* a building or a site you point at, as the pop-up says it: its trade's picture, its name, whose it is and how far its building has got.
      A building is named from further off than you can use it (docs/js/shingles.js; components.json world.shingle.aimM). */
   function namePlate(x) {

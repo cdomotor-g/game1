@@ -49,8 +49,10 @@
   const printed = (t) => (t && !t.caveQuests ? D.raw.quests.quests.filter((q) => !(q.goal && q.goal.cave)) : D.raw.quests.quests);
   /* and the library's one (data/library.json quests, P-123, proposed) at a table set with the books */
   const libraryCards = () => (D.raw.library ? D.raw.library.quests : []);
-  const all = (t) => [...printed(t), ...(t && t.castle ? castleCards() : []), ...(t && t.books ? libraryCards() : [])];
-  const qOf = (id) => [...all(), ...castleCards(), ...libraryCards()].find((q) => q.id === id) || null;
+  /* and the ruined castle's one (data/ruin.json quests, P-128, proposed) at a table set with the castle and the ruin */
+  const ruinCards = () => (D.raw.ruin ? D.raw.ruin.quests : []);
+  const all = (t) => [...printed(t), ...(t && t.castle ? castleCards() : []), ...(t && t.books ? libraryCards() : []), ...(t && t.castle && t.ruin ? ruinCards() : [])];
+  const qOf = (id) => [...all(), ...castleCards(), ...libraryCards(), ...ruinCards()].find((q) => q.id === id) || null;
   const placeOf = (id) => D.raw.places.places.find((p) => p.id === id) || null;
   const placeName = (id) => (placeOf(id) || { name: id }).name;
   const routeOf = (id) => D.raw.places.routes.find((r) => r.id === id) || null;
@@ -131,6 +133,7 @@
     if (!g) return false;
     if (g.kind === 'story') return !!(global.Campaigns && D.raw.campaigns.campaigns.some((c) => c.id === g.campaign));
     if (g.kind === 'castle') return !!(t.castle && global.Keep);
+    if (g.kind === 'ruin') return !!(global.Raven && global.Raven.on(t));
     if (atHome(t, q)) return !!t.caveQuests;
     if (g.cave) return !!t.caveQuests && t.seats.some((s, i) => !s.computer && caveSite(t, i));
     if (g.kind === 'shepherd') return !!(t.books && t.heroes && global.Battles && t.seats.some((_, i) => nearestOf(t, i)));
@@ -140,7 +143,7 @@
     return true;
   }
   /** Whether seat i could ever do it: a delivery due at its own place is no errand. */
-  const forSeat = (t, i, q) => { if (q.goal.kind === 'castle') return global.Keep.open(t, i, q); if (q.goal.kind === 'shepherd') return !!(t.seats[i].hero && nearestOf(t, i)); if (atHome(t, q)) return !!t.seats[i].hero && !t.seats[i].computer && global.Heroes.gateAt(t, i) && (!t.minotaurSlain || t.minotaurSlain.seat === i); if (q.goal.cave) return !!t.seats[i].hero && !t.seats[i].computer && !!caveSite(t, i); const at = target(t, i, q.goal); return !(q.goal.at && (!at || at === t.seats[i].place)); };
+  const forSeat = (t, i, q) => { if (q.goal.kind === 'castle') return global.Keep.open(t, i, q); if (q.goal.kind === 'ruin') return global.Raven.open(t, i); if (q.goal.kind === 'shepherd') return !!(t.seats[i].hero && nearestOf(t, i)); if (atHome(t, q)) return !!t.seats[i].hero && !t.seats[i].computer && global.Heroes.gateAt(t, i) && (!t.minotaurSlain || t.minotaurSlain.seat === i); if (q.goal.cave) return !!t.seats[i].hero && !t.seats[i].computer && !!caveSite(t, i); const at = target(t, i, q.goal); return !(q.goal.at && (!at || at === t.seats[i].place)); };
 
   function setUp(t, o, gap) {
     t.quests = { rolls: 0, people: [], computer: [], story: null, gap };
@@ -148,7 +151,7 @@
     const left = all(t).filter((q) => !deal.includes(q));
     if (left.length) gap(null, 'quest-deck', `The twin leaves ${left.map((q) => q.cardCode).join(', ')} out of the deck: ${left.some((q) => q.stages) ? 'a campaign quest\'s stages carry no goal yet, and ' : ''}a card naming a place not in play at this table could never be done here.`);
     t.quests.people = shuffle(t, deal.map((q) => q.id));
-    t.quests.computer = shuffle(t, deal.filter((q) => !['story', 'castle', 'shepherd'].includes(q.goal.kind) && !q.goal.cave).map((q) => q.id));
+    t.quests.computer = shuffle(t, deal.filter((q) => !['story', 'castle', 'shepherd', 'ruin'].includes(q.goal.kind) && !q.goal.cave).map((q) => q.id));
     if (t.seats.some((s) => s.computer)) gap(null, 'quest-computer-deck', 'Computer players draw from a quest deck of their own, so none of them ever takes a card a person could have had (the designer\'s ask, 2026-12-14). Book I has no computer players.');
     /* a game may begin with one card on top: the start sheet's "free play with the Odyssey" */
     if (o.questFirst && t.quests.people.includes(o.questFirst)) t.quests.people = [o.questFirst, ...t.quests.people.filter((x) => x !== o.questFirst)];
@@ -413,8 +416,13 @@
     if (!t.quests) return;
     for (const hq of t.seats[i].quests.held.slice()) { const g = qOf(hq.id).goal; if (g.kind === 'castle' && g.what === what) complete(t, i, hq); }
   }
-  /** The lord of the castle gives the next of the castle's own cards in the deck. */
-  const fromCastle = (t, i) => draw(t, i, 'castle', (q) => q.goal.kind === 'castle');
+  /** Something done for the ruined castle by seat i (docs/js/raven.js): the card that asks for it is finished. */
+  function ruin(t, i, what) {
+    if (!t.quests) return;
+    for (const hq of t.seats[i].quests.held.slice()) { const g = qOf(hq.id).goal; if (g.kind === 'ruin' && g.what === what) complete(t, i, hq); }
+  }
+  /** The lord of the castle gives the next of the castle's own cards in the deck, the ruined castle's among them. */
+  const fromCastle = (t, i) => draw(t, i, 'castle', (q) => q.goal.kind === 'castle' || q.goal.kind === 'ruin');
   /** A hex of road laid by seat i on `route`. */
   function laid(t, i, route) {
     if (!t.quests) return;
@@ -603,6 +611,7 @@
       case 'slay': if (atHome(t, q)) return homeCard().where.replace(/\.$/, ''); if (g.cave) { const c = caveOf(t, q.id), r = c && routeOf(c.route); return r ? `${beast(g.monster)}, in the cave on hex ${c.hex + 1} of the road to ${placeName(r.between.find((x) => x !== t.seats[i].place))}` : `${beast(g.monster)}, in his cave`; } return g.monster ? `the ${(D.raw.monsters.monsters.find((m) => m.id === g.monster) || { name: g.monster }).name}, near ${placeName(g.at)}` : 'any monster on a road out of your town';
       case 'cave': return 'any cave, with a light';
       case 'castle': return g.what === 'ring' ? (global.Keep.view(t, i).carry.includes('ring') ? 'found: hand it to the lord' : `at the castle: ${global.Keep.clue(t, i, 'ring').split(': ').pop()}`) : 'at the castle beside your village';
+      case 'ruin': return global.Raven.progress(t, i);
       case 'shepherd': return `the giant sits on the road out of ${placeName(t.seats[i].place)}`;
       case 'story': { const st = t.quests.story; const ca = st && storyTable(t).campaign; return ca ? `${ca.told.length} of ${D.raw.campaigns.cards.filter((k) => k.campaign === g.campaign).length} chapters finished${ca.lost ? ' - the rounds ran out' : ''}` : 'not begun'; }
       default: return '';
@@ -661,5 +670,5 @@
     return null;
   }
 
-  global.Quests = { setUp, dawn, night, act, view, check, omen, slain, caved, laid, castle, fromCastle, storyAct, storyTable, storyTally, botMoves, wanted, nearestOf, caveSite, caveOf, playable, refusal, rumourWhy, VERBS };
+  global.Quests = { setUp, dawn, night, act, view, check, omen, slain, caved, laid, castle, ruin, fromCastle, storyAct, storyTable, storyTally, botMoves, wanted, nearestOf, caveSite, caveOf, playable, refusal, rumourWhy, VERBS };
 })(typeof window !== 'undefined' ? window : globalThis);

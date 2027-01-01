@@ -2502,6 +2502,21 @@
       "live": true,
       "$note": "The University and the Library (docs/art/sheets/university.md, library.md): docs/js/college.js draws their insides and works what is in them, data/college.json is every word, place and figure. LIVE since 29 Dec 2026, on the designer's word; docs/js/crowd.js puts the students and readers in them, where data/college.json `crowd` says what each gathers at (?crowd=off empties the rooms on one screen); ?college=off shuts both insides on one screen, and ?seed=7&stand=university,library shows the two side by side. The two records are in data/buildings.json (BLD-57, BLD-58) and their models in buildingModel.heroes. Looks and lessons only: no experiment moves a resource, and their rules (P-42, P-43) are proposals still."
     },
+    "ruin": {
+      "live": false,
+      "$note": "PROPOSED (P-128; docs/art/sheets/ruined-castle.md): the ruined castle on its hill by the road, for a table set with the castle. docs/js/ruin.js draws it, docs/js/raven.js plays it, data/ruin.json is its rooms, spots, find and quest. `live` sets every new game on the 3D page with it; a game kept from before plays on without it, and ?ruin=off starts one without it. site: the middle and the half sizes of its levelled ground in its own metres, how far the hill slopes out, how high the hill is over the land it stands on, and the places tried either side of the road (outM from it, alongM down it, likeM the one liked best). holes: what the land is not drawn over, the stair and the hole in the hall's floor. light: how the open sky and the sun are turned down by what each corner sees, and your lantern in the cellar, in the rooms after dark and in the yard.",
+      "site": { "padAt": [1, 2], "halfM": [18.6, 17], "blendM": 11, "hillM": 2.4, "overPadM": 0.08, "wetMost": 0.45, "clearM": 1.5, "roomM": 1, "outM": [30, 32, 34, 36, 38, 40, 42, 46, 50], "alongM": [60, 64, 68, 72, 76, 80, 84, 88, 92, 96, 100], "likeM": [34, 84], "gate": [-0.6, 17.4], "door": [-2, 6.3], "pathWidthM": 2.4 },
+      "keep": [-8.9, 8.9, -6.1, 6.1],
+      "walk": 0.6,
+      "nearM": 60,
+      "reach": { "m": 2.4, "deg": 28 },
+      "below": ["under", "shut", "opened", "chest", "lid", "treasure"],
+      "holes": [[-5, 0.6, -4.4, -3.1], [-3.5, -1.7, 0.2, 1.7]],
+      "holeY": -0.05,
+      "lid": { "hinge": [2.23, -2.94, 1.2], "shutDeg": 78 },
+      "light": { "skyPower": 0.7, "sun": [0.02, 0.25], "lantern": { "colour": "#ffb26a", "farM": 4.2, "cellar": 0.95, "night": 0.6, "yard": 0.25 } },
+      "birch": { "sp": "silver-birch", "at": [-6.2, -1], "heightM": 7.5 }
+    },
     "castle": {
       "live": true,
       "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?castle=off starts one without it. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
