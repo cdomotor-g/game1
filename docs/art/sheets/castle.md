@@ -9,7 +9,7 @@ right: front, right side, back. Second drawing: in the first the three views did
 **Status: approved 26 Dec 2026 (*Build it like this*), built, weathered, and in the 3D game since 27 Dec 2026.** Every new game on the 3D page has it (`?castle=off` starts one without it); the rule is P-121, proposed. *Castle* is a working name.
 
 The designer asked for three castles, simple, medium and complex, *a location with multiple internal locations*, with
-treasures hidden inside and tasks that send the player there, and said *Middle castle first*. The simple one, [a ruin](ruined-castle.md), is sketched. The epic one is not drawn.
+treasures hidden inside and tasks that send the player there, and said *Middle castle first*. The simple one, [a ruin](ruined-castle.md), is in the game too (P-128). The epic one is not drawn.
 
 ## What it is (all of it proposed)
 

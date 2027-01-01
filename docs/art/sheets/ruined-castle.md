@@ -2,8 +2,9 @@
 
 ![The ruined castle from its fallen corner](ruined-castle/01-outside.jpg)
 
-**Status: sketched in Blender 1 Jan 2027, shown to the designer, not approved yet.** Nothing of it is in the game. The
-full build waits for the designer's yes, and going live waits for another.
+**Status: approved 1 Jan 2027 (*build the ruined castle like you had it and wire it in*), built, and in the 3D game since
+1 Jan 2027.** Every new game on the 3D page has it (`?ruin=off` starts one without it), and a game kept from before plays on
+as it was. The rule is P-128, proposed. *Ruined castle* is a working name.
 
 The designer asked for three castles, simple, medium and complex, with treasures hidden in rooms and tasks that send the
 player there, and said that the starting village should not have all of them. This is the simple one. *Ruined castle* is a
@@ -49,10 +50,24 @@ Measures are the sketch's, in metres.
 | Cellar | 8.2 by 6.9 under the hall, with a stair from the hall's north wall. |
 | Round it | A gate arch standing alone, tumbled outer walls, the stump of a round corner tower, ivy, nettles, wild oats, hawthorns. |
 
-## Still to do, once approved
+## In the game
 
-1. Cut the model to size: the sketch is 72,000 triangles and 6.7 MB, so the outside and the rooms become two models, as the middle castle's are.
-2. Its place beside the road, where nothing stands yet: the middle castle and the Labyrinth take sides of the home town only.
-3. Walk it with the castle's walker, with the clue, the loose stones and the chest worked by hand.
-4. The quest card, the find and the rule, as proposals.
-5. A print file (STL), by [docs/models/README.md](../../models/README.md).
+| Part | Where |
+| --- | --- |
+| The outside and the yard, `ruin.glb` (2.7 MB) and the rooms, `ruin-rooms.glb` (0.6 MB) | `docs/models/ruin/`, drawn by `docs/js/ruin.js` |
+| What is done in it: the banner, the stones, the chest, the letter | `docs/js/raven.js`; rooms, spots, find, quest and words in `data/ruin.json` |
+| Its hill, its light and its switch | `data/components.json` `world.ruin` |
+| The quest card QST-23 and the find CAS-04 | `data/ruin.json` |
+| The print, 78 mm square | [docs/models/ruin](../../models/README.md) |
+| The check | `tools/check-ruin.mjs` |
+
+A hill is found beside the road out of every one of the 48 towns, whichever neighbour it leads to. Where the ground is low
+the hill is land where there was water, and a bank of earth carries the path across the shallows. To look at it:
+`docs/world/?seed=7&stand=ruin` (and `&hour=night`).
+
+## Still to do
+
+- A card picture: none was drawn, as no picture credits were to be spent.
+- A test print, and a look on a phone.
+- A shared game on a server of your own (`tools/server.mjs`) and the easy mode are set without it, as they are without the middle castle.
+- The third piece of the map, and the epic castle it leads to.

@@ -1507,3 +1507,23 @@ A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
 **Played.** In the 3D game since 31 December 2026, with the boarding fights, on the designer's word (`components.json world.pirates.live`). Every new game on the 3D page has the pirates, a game kept from before plays on as it was, and `?pirates=off` starts one without them. Games played online pass pirates by. `docs/js/battle.js cut` and `docs/js/pirates.js` hold the rule, and `docs/js/boarding.js` acts it out. `tools/check-pirates.mjs` plays the swing, the half pace, the faster ship in deep and shallow water, a ship sunk while cutting and a passenger wounded. Drawn frame by frame outside a browser; nobody has watched it on a real screen yet.
 
 **The data.** `data/pirates.json cut`. The rule is in chapters 11 and 12.
+
+### P-128 · The ruined castle: a clue, a hidden chest and a letter — amends Law 15.1 (Quests) · proposed
+
+**The rule.** *Go there.* An old keep stands in ruins on a hill beside the road from the starting village to the next town. Nobody builds it and nobody owns it, and looking round it costs no hours. *Find the clue.* A red banner with a raven on it hangs in the high chamber. A player who has read it may pull down the loose stones under the raven cut in the cellar wall. *Open the chest.* Behind them is a chest with 30 coin, the second piece of the map to the third castle (P-107) and a sealed letter. The letter is the lord's: brought to the chair in the castle's great hall (P-121), it earns 10 coin. Each player's finds are their own, so what one finds is still there for the next. *The quest.* One card, *The Raven's Secret* (QST-23), goes into the deck and pays 50 coin to the player who holds it when the letter is handed over.
+
+**Why.** The designer asked for three castles, simple, medium and complex, with treasures hidden in rooms and tasks that send the player there. This is the simple one, and it gives the road out of town something to stop for.
+
+**What it earns.** 40 coin once a game, and 90 with the card. That is less than the middle castle, as it is found in one visit with no roll and no guess.
+
+**What it leaves alone.** The board, the hexes, building, trade and every other card. A table without the ruin, or without the middle castle, deals the quest deck it had. The computer players do not go there and are never dealt the card.
+
+**The designer's.** The castle, its four rooms, the hidden chest, the hill by the road and the raven quest were shown as sketches and approved: *build the ruined castle like you had it and wire it in*. The prices and the words are first guesses.
+
+**Not adopted.** A way to open the stones without the clue. A player who walks straight to the cellar is told only that there may be another raven that says more, so the banner is worth climbing to.
+
+**Left for later.** The table with no screen, and the third piece of the map.
+
+**Played.** In the 3D game since 1 January 2027 (`docs/js/raven.js`, `docs/js/ruin.js`; `components.json world.ruin.live`). Every new game on the 3D page has it, `?ruin=off` starts one without it, and a game kept from before plays on as it was. Played through by hand once, from the card to the lord's chair, and by `tools/check-ruin.mjs`; not yet in whole games between players.
+
+**The data.** `data/ruin.json`, with the switch and the light in `components.json`. The card stays out of `quests.json` until this is adopted, so the printed deck does not change.
