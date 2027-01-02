@@ -15,6 +15,7 @@ import sys
 import numpy as np
 
 RAYS, BOUNCES, ALBEDO = 96, 3, .55
+LOOSE = ("shut", "lid")                               # what moves throws none either, or its shade would stay behind
 LEAVES = (2, 3, 4, 6, 7)                              # grass and ivy throw no shade: their leaves are too few and too big for it
 
 
@@ -92,7 +93,7 @@ def shine(tree, owner, P, N, tri):
     return out, hits
 
 
-def bake(whole, out, holes, keep):
+def bake(whole, out, holes, keep, files=("ruin.glb", "ruin-rooms.glb")):
     from mathutils.bvhtree import BVHTree
     import build_house as bh
     j, blob = read(whole)
@@ -113,7 +114,7 @@ def bake(whole, out, holes, keep):
         green = np.zeros(len(mid), bool)
         for u0, v0, u1, v1 in leaf:
             green |= (mid[:, 0] > u0) & (mid[:, 0] < u1) & (1 - mid[:, 1] > v0) & (1 - mid[:, 1] < v1)
-        shade.append(~green & (k not in ("shut", "lid")))
+        shade.append(~green & (k not in LOOSE))
         off += len(m["pos"])
     pos, nor, tri, shade = np.concatenate(pos), np.concatenate(nor), np.concatenate(tri), np.concatenate(shade)
     solid = tri[shade]
@@ -143,7 +144,7 @@ def bake(whole, out, holes, keep):
     print("RUIN_LIGHT", len(first), "corners;", *("%s %.2f" % (k, both[at[k][0]:at[k][1], 0].mean()) for k in names))
     img = blob[j["bufferViews"][j["images"][0]["bufferView"]].get("byteOffset", 0):][:j["bufferViews"][j["images"][0]["bufferView"]]["byteLength"]]
     done = []
-    for name, ks, picture in (("ruin.glb", ("model",), img), ("ruin-rooms.glb", tuple(k for k in names if k != "model"), None)):
+    for name, ks, picture in ((files[0], ("model",), img), (files[1], tuple(k for k in names if k != "model"), None)):
         path = os.path.join(out, name)
         done.append((path, write(path, [(k, V[k], both[at[k][0]:at[k][1]]) for k in ks], picture)))
     return done

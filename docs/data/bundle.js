@@ -411,6 +411,13 @@ window.GAME_DATA = {
         "summary": "Raiders who warn before they come, how a town gets ready, and the three waves (Law 15.1, P-130)"
       },
       {
+        "key": "clockwork",
+        "file": "clockwork.json",
+        "collection": "spots",
+        "idField": "id",
+        "summary": "The abandoned castle in the deep woods and The Clockwork Door (P-131, PROPOSED - no chapter prints it yet): its rooms, the things in it, the lever and the gears at three levels, Barnaby's job and what it pays"
+      },
+      {
         "key": "college",
         "file": "college.json",
         "collection": "lessons",
@@ -38944,6 +38951,138 @@ window.GAME_DATA = {
           "heightM": 7.5
         }
       },
+      "clockwork": {
+        "live": false,
+        "$note": "PROPOSED (P-131; docs/art/sheets/abandoned-castle.md): the abandoned castle in the deep woods and its door of gears, for a table set with the townsfolk. docs/js/clockwork.js plays it, docs/js/clockplay.js draws the puzzles, docs/js/clockscene.js draws the castle, data/clockwork.json is its rooms, its things, its levels and Barnaby's job. SWITCHED OFF: `live` false sets no game with it, and ?clockwork=on starts one with it on one screen; a game kept without it plays on without it. site: as world.ruin.site, further out and well off the road (an alongM below 0 is behind the town, away from the road, for a town whose near side has no room), overM how far past the edge of the walk its back may lie, pathFromM how far from the road its old path begins to show and pathWanderM how crooked it goes. woods: how far round it the trees stand thick, how close together, and how wide the gap is at the gate. seenM: how near on foot before the chimney is pointed out. light: as world.ruin.light. bird: where the brass bird sits on a roof at home, how long it sings at dawn and how near you hear it.",
+        "site": {
+          "padAt": [
+            0,
+            1
+          ],
+          "halfM": [
+            18,
+            18
+          ],
+          "blendM": 9,
+          "landM": 6,
+          "bank": {
+            "wetFrom": 0.2,
+            "halfM": 1.6,
+            "blendM": 4,
+            "landM": 2.6,
+            "overSeaM": 0.55,
+            "shortM": 9.6,
+            "roadM": 4.5
+          },
+          "hillM": 0.5,
+          "overPadM": 0.08,
+          "wetMost": 0.62,
+          "clearM": 1.5,
+          "roomM": 1,
+          "outM": [
+            52,
+            56,
+            60,
+            64,
+            68,
+            72,
+            46,
+            42
+          ],
+          "alongM": [
+            44,
+            50,
+            56,
+            62,
+            68,
+            74,
+            80,
+            86,
+            92,
+            98,
+            104,
+            110,
+            -46,
+            -52,
+            -58,
+            -64,
+            -70,
+            -76,
+            -82,
+            -88,
+            -94
+          ],
+          "likeM": [
+            60,
+            74
+          ],
+          "gate": [
+            -0.6,
+            17.4
+          ],
+          "door": [
+            -3.5,
+            4.4
+          ],
+          "pathWidthM": 1.1,
+          "pathFromM": 16,
+          "pathWanderM": 2.4,
+          "overM": 20
+        },
+        "keep": [
+          -9.4,
+          9.4,
+          -12.4,
+          4.4
+        ],
+        "walk": 0.6,
+        "nearM": 60,
+        "seenM": 48,
+        "woods": {
+          "ringM": [
+            25,
+            46
+          ],
+          "apartM": 4.6,
+          "gapM": 2.6,
+          "heightM": [
+            9,
+            15
+          ]
+        },
+        "reach": {
+          "m": 2.6,
+          "deg": 30
+        },
+        "light": {
+          "skyPower": 0.5,
+          "sun": [
+            0.02,
+            0.25
+          ],
+          "lantern": {
+            "colour": "#ffb26a",
+            "farM": 6.5,
+            "rooms": {
+              "hall": 1,
+              "kitchen": 0.9,
+              "stair": 0.9,
+              "bedchamber": 0.85,
+              "gallery": 1,
+              "workshop": 1
+            },
+            "night": 0.65,
+            "yard": 0.25
+          }
+        },
+        "bird": {
+          "model": "clockbird",
+          "upM": 0.02,
+          "singS": 16,
+          "nearM": 90,
+          "everyS": 5.5
+        }
+      },
       "castle": {
         "live": true,
         "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?castle=off starts one without it. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",
@@ -56441,6 +56580,27 @@ window.GAME_DATA = {
         "name": "Airship",
         "channel": "places",
         "summary": "An airship's propellers beating the air, and the hum of the engine that turns them."
+      },
+      {
+        "id": "clockbird",
+        "name": "Brass bird",
+        "channel": "places",
+        "summary": "The clockwork bird's morning song: a phrase on a wound whistle with a spring ticking under it."
+      },
+      {
+        "id": "clocktick",
+        "name": "Small clock",
+        "channel": "places",
+        "summary": "One tick of a small clock in a quiet room."
+      },
+      {
+        "id": "cogs",
+        "name": "Gears turning",
+        "channel": "you",
+        "summary": "Brass teeth letting go one after another, slowing as they stop.",
+        "demo": {
+          "dur": 1.4
+        }
       }
     ]
   },
@@ -72393,6 +72553,1384 @@ window.GAME_DATA = {
       "broken": "{building} is damaged, and stands idle until it is repaired.",
       "site": "The raiders did this. It stands idle until it is put right, and then it is as good as it was.",
       "computer": "Raiders came to {town}: {how}."
+    }
+  },
+  "clockwork": {
+    "$comment": "The abandoned castle in the deep woods, and The Clockwork Door (docs/art/sheets/abandoned-castle.md; P-131, PROPOSED: components.json world.clockwork). One frame in metres: x east, y up, z towards the gate, 0 on the ground floor, as both models are made (docs/world/models/clockwork/, tools/blender/build_clockwork.py reads gears.posts from here). docs/js/clockwork.js plays it at the table, docs/js/clockplay.js draws the puzzles for a finger, docs/js/clockscene.js draws the castle, and Castle.walker (docs/js/castle.js) walks it. Why it was left is never said, on purpose.",
+    "version": 1,
+    "rooms": [
+      {
+        "id": "yard",
+        "name": "The yard",
+        "out": true
+      },
+      {
+        "id": "hall",
+        "name": "The hall",
+        "out": true
+      },
+      {
+        "id": "kitchen",
+        "name": "The kitchen",
+        "out": true
+      },
+      {
+        "id": "stair",
+        "name": "The stair",
+        "out": true
+      },
+      {
+        "id": "bedchamber",
+        "name": "The bedchamber",
+        "out": true
+      },
+      {
+        "id": "gallery",
+        "name": "The long gallery",
+        "out": true
+      },
+      {
+        "id": "workshop",
+        "name": "The inventor's workshop",
+        "out": true
+      }
+    ],
+    "$roomsNote": "Every room is `out`: it is walked in the world's own scene, like the ruined castle, so the windows look out on the real woods.",
+    "step": [
+      0.62,
+      0.72
+    ],
+    "zones": [
+      {
+        "id": "yard-w",
+        "room": "yard",
+        "rect": [
+          -18,
+          -9.3,
+          -17,
+          20.5
+        ],
+        "y": -0.08
+      },
+      {
+        "id": "yard-e",
+        "room": "yard",
+        "rect": [
+          9.3,
+          18,
+          -17,
+          20.5
+        ],
+        "y": -0.08
+      },
+      {
+        "id": "yard-n",
+        "room": "yard",
+        "rect": [
+          -9.3,
+          0.7,
+          -17,
+          -9.3
+        ],
+        "y": -0.08
+      },
+      {
+        "id": "yard-n2",
+        "room": "yard",
+        "rect": [
+          0.7,
+          9.3,
+          -17,
+          -12.3
+        ],
+        "y": -0.08
+      },
+      {
+        "id": "yard-s",
+        "room": "yard",
+        "rect": [
+          -9.3,
+          9.3,
+          4.35,
+          20.5
+        ],
+        "y": -0.08
+      },
+      {
+        "id": "door",
+        "room": "hall",
+        "rect": [
+          -4.1,
+          -2.9,
+          2.6,
+          4.4
+        ],
+        "y": 0
+      },
+      {
+        "id": "hall",
+        "room": "hall",
+        "rect": [
+          -7.75,
+          0.75,
+          -2.35,
+          2.75
+        ],
+        "y": 0
+      },
+      {
+        "id": "to-kitchen",
+        "room": "kitchen",
+        "rect": [
+          0.7,
+          2.1,
+          1.15,
+          2.05
+        ],
+        "y": 0
+      },
+      {
+        "id": "kitchen",
+        "room": "kitchen",
+        "rect": [
+          2.05,
+          6.75,
+          -2.35,
+          2.75
+        ],
+        "y": 0
+      },
+      {
+        "id": "kitchen-e",
+        "room": "kitchen",
+        "rect": [
+          6.7,
+          7.75,
+          2.55,
+          2.8
+        ],
+        "y": 0
+      },
+      {
+        "id": "stair",
+        "room": "stair",
+        "rect": [
+          6.98,
+          7.92,
+          -1.7,
+          2.6
+        ],
+        "slope": [
+          "z",
+          2.5,
+          0,
+          -1.7,
+          4.2
+        ]
+      },
+      {
+        "id": "landing",
+        "room": "bedchamber",
+        "rect": [
+          6.9,
+          7.75,
+          -2.35,
+          -1.65
+        ],
+        "y": 4.2
+      },
+      {
+        "id": "bedchamber",
+        "room": "bedchamber",
+        "rect": [
+          2.05,
+          6.7,
+          -2.35,
+          2.75
+        ],
+        "y": 4.2
+      },
+      {
+        "id": "bed-turn",
+        "room": "bedchamber",
+        "rect": [
+          6.6,
+          6.95,
+          -2.35,
+          -1.75
+        ],
+        "y": 4.2
+      },
+      {
+        "id": "to-gallery",
+        "room": "gallery",
+        "rect": [
+          -7.1,
+          -6.1,
+          -3.7,
+          -2.3
+        ],
+        "y": 0
+      },
+      {
+        "id": "gallery-w",
+        "room": "gallery",
+        "rect": [
+          -7.75,
+          -3.55,
+          -7.75,
+          -3.65
+        ],
+        "y": 0
+      },
+      {
+        "id": "under-beam",
+        "room": "gallery",
+        "rect": [
+          -3.6,
+          -2.4,
+          -6.9,
+          -6.2
+        ],
+        "y": 0,
+        "when": "beam"
+      },
+      {
+        "id": "gallery-e",
+        "room": "gallery",
+        "rect": [
+          -2.45,
+          0.75,
+          -7.75,
+          -3.65
+        ],
+        "y": 0
+      },
+      {
+        "id": "gear-door",
+        "room": "workshop",
+        "rect": [
+          0.7,
+          2.1,
+          -5.55,
+          -4.45
+        ],
+        "y": 0,
+        "when": "door"
+      },
+      {
+        "id": "workshop",
+        "room": "workshop",
+        "rect": [
+          2.05,
+          7.75,
+          -10.75,
+          -3.65
+        ],
+        "y": 0
+      }
+    ],
+    "blocks": [
+      {
+        "room": "yard",
+        "y": -0.08,
+        "rects": [
+          [
+            -16.2,
+            -14.6,
+            -15.2,
+            17.2
+          ],
+          [
+            14.6,
+            16.2,
+            -15.2,
+            17.2
+          ],
+          [
+            -16.2,
+            16.2,
+            -15.2,
+            -13.6
+          ],
+          [
+            -16.2,
+            -2,
+            15.6,
+            17.2
+          ],
+          [
+            0.8,
+            16.2,
+            15.6,
+            17.2
+          ],
+          [
+            7.3,
+            12.5,
+            2.3,
+            7.5
+          ],
+          [
+            -12.9,
+            -10.3,
+            7.9,
+            10.5
+          ],
+          [
+            3.9,
+            7.3,
+            7.3,
+            9.9
+          ],
+          [
+            -8.4,
+            -6.2,
+            4.2,
+            5.4
+          ]
+        ]
+      },
+      {
+        "room": "hall",
+        "y": 0,
+        "rects": [
+          [
+            -6,
+            -0.95,
+            -1.35,
+            1.15
+          ],
+          [
+            -8,
+            -7.15,
+            -1,
+            1.4
+          ],
+          [
+            -0.8,
+            0.6,
+            -2.6,
+            -1.75
+          ],
+          [
+            -8,
+            -7.2,
+            1.9,
+            3
+          ],
+          [
+            -4.5,
+            -3.7,
+            1.05,
+            1.85
+          ],
+          [
+            -5.5,
+            -4.1,
+            2.5,
+            3
+          ]
+        ]
+      },
+      {
+        "room": "kitchen",
+        "y": 0,
+        "rects": [
+          [
+            2.8,
+            5.4,
+            -0.1,
+            1.3
+          ],
+          [
+            3.2,
+            5.4,
+            -2.6,
+            -1.95
+          ],
+          [
+            1.8,
+            2.55,
+            -2.6,
+            -0.7
+          ],
+          [
+            3.3,
+            3.9,
+            1.3,
+            1.9
+          ],
+          [
+            1.9,
+            2.75,
+            2.1,
+            3
+          ],
+          [
+            5.2,
+            6.5,
+            1.95,
+            3
+          ]
+        ]
+      },
+      {
+        "room": "bedchamber",
+        "y": 4.2,
+        "rects": [
+          [
+            1.95,
+            3.35,
+            -2.6,
+            -0.25
+          ],
+          [
+            3.25,
+            5.15,
+            -2.6,
+            -0.25
+          ],
+          [
+            5.75,
+            6.72,
+            -2.6,
+            -1.9
+          ],
+          [
+            1.8,
+            2.55,
+            0.95,
+            2.25
+          ],
+          [
+            3.55,
+            5.05,
+            2.1,
+            3
+          ],
+          [
+            4,
+            4.6,
+            1.5,
+            2.2
+          ]
+        ]
+      },
+      {
+        "room": "gallery",
+        "y": 0,
+        "rects": [
+          [
+            -7.85,
+            -7.15,
+            -7.55,
+            -5.75
+          ],
+          [
+            -3.9,
+            -3.3,
+            -7.6,
+            -6.95
+          ],
+          [
+            -3.7,
+            -2.3,
+            -4.6,
+            -3.4
+          ],
+          [
+            -3.9,
+            -2.3,
+            -8,
+            -7.1
+          ]
+        ]
+      },
+      {
+        "room": "workshop",
+        "y": 0,
+        "rects": [
+          [
+            2.15,
+            7.75,
+            -11,
+            -9.8
+          ],
+          [
+            3,
+            4,
+            -8.75,
+            -7.85
+          ],
+          [
+            5.55,
+            7.45,
+            -8.35,
+            -7.05
+          ],
+          [
+            6.55,
+            7.75,
+            -6.25,
+            -5.15
+          ],
+          [
+            2,
+            2.9,
+            -7.5,
+            -6.5
+          ],
+          [
+            1.8,
+            2.9,
+            -4.35,
+            -3.5
+          ],
+          [
+            3.6,
+            5,
+            -3.75,
+            -3.4
+          ],
+          [
+            3.95,
+            4.45,
+            -9.8,
+            -9.3
+          ],
+          [
+            6.05,
+            6.55,
+            -6.85,
+            -6.35
+          ]
+        ]
+      }
+    ],
+    "doors": [],
+    "ladders": [],
+    "spots": [
+      {
+        "id": "well",
+        "room": "yard",
+        "at": [
+          -11.6,
+          1,
+          9.2
+        ],
+        "do": "look",
+        "name": "Look down the well",
+        "m": 3,
+        "words": "The bucket is at the bottom, on a good rope. Somebody let it down for water and never pulled it up."
+      },
+      {
+        "id": "cart",
+        "room": "yard",
+        "at": [
+          5.3,
+          0.7,
+          8.6
+        ],
+        "do": "look",
+        "name": "Look at the handcart",
+        "m": 3.2,
+        "words": "A handcart with its shafts down. The wheels are sound. It is empty, and the ivy has hold of one wheel."
+      },
+      {
+        "id": "table",
+        "room": "hall",
+        "at": [
+          -3.4,
+          0.85,
+          -0.2
+        ],
+        "do": "look",
+        "name": "Look at the table",
+        "m": 2.6,
+        "words": "Five plates, five cups, and the knives set straight. The bread is hard as the table. One chair has been pushed back, as if somebody got up to see to something."
+      },
+      {
+        "id": "gear12",
+        "room": "hall",
+        "at": [
+          -3.9,
+          0.9,
+          -0.15
+        ],
+        "do": "gear",
+        "name": "Look at what the jug stands on",
+        "gear": "g12",
+        "m": 2.6
+      },
+      {
+        "id": "hearth",
+        "room": "hall",
+        "at": [
+          -7.5,
+          0.9,
+          0.2
+        ],
+        "do": "look",
+        "name": "Look in the fireplace",
+        "m": 2.6,
+        "words": "Cold ash, raked flat. Whoever left here made the fire safe first."
+      },
+      {
+        "id": "barrels",
+        "room": "hall",
+        "at": [
+          -7.7,
+          0.7,
+          2.4
+        ],
+        "do": "look",
+        "name": "Look at the barrels",
+        "m": 2.6,
+        "words": "Empty, with the lids put back on. A mouse has moved in and looks at you as if you should have knocked."
+      },
+      {
+        "id": "gear8",
+        "room": "kitchen",
+        "at": [
+          6.49,
+          2.06,
+          -2.45
+        ],
+        "do": "gear",
+        "name": "Look at the smallest pan",
+        "gear": "g8",
+        "m": 3
+      },
+      {
+        "id": "stove",
+        "room": "kitchen",
+        "at": [
+          4.3,
+          0.9,
+          -2.3
+        ],
+        "do": "look",
+        "name": "Look at the pot on the hearth",
+        "m": 2.4,
+        "words": "Scrubbed, and turned upside down to dry. It has been dry for a very long time."
+      },
+      {
+        "id": "beds",
+        "room": "bedchamber",
+        "at": [
+          3.5,
+          5,
+          -1.2
+        ],
+        "do": "look",
+        "name": "Look at the beds",
+        "m": 2.6,
+        "words": "Two beds, both made, with the corners tucked in. Two pairs of red slippers stand side by side, toes to the door."
+      },
+      {
+        "id": "gear20",
+        "room": "bedchamber",
+        "at": [
+          1.95,
+          5.65,
+          1.6
+        ],
+        "do": "gear",
+        "name": "Look at what hangs over the chest",
+        "gear": "g20",
+        "m": 2.6
+      },
+      {
+        "id": "window",
+        "room": "bedchamber",
+        "at": [
+          4.3,
+          5.4,
+          2.7
+        ],
+        "do": "look",
+        "name": "Look out of the window",
+        "m": 2.4,
+        "words": "Trees, all the way to the sky. From here you can see why nobody finds the place: the woods have grown up all round it since."
+      },
+      {
+        "id": "beam",
+        "room": "gallery",
+        "at": [
+          -3.6,
+          0.7,
+          -6.9
+        ],
+        "do": "lever",
+        "name": "The fallen beam and the long pole",
+        "m": 3.4,
+        "deg": 34
+      },
+      {
+        "id": "gear16",
+        "room": "gallery",
+        "at": [
+          -7.5,
+          0.6,
+          -6.6
+        ],
+        "do": "gear",
+        "name": "Look at the brass gear on the bench",
+        "gear": "g16",
+        "m": 2.6
+      },
+      {
+        "id": "board",
+        "room": "gallery",
+        "at": [
+          -1.05,
+          1.25,
+          -3.5
+        ],
+        "do": "gears",
+        "name": "The board of gears",
+        "m": 3.4,
+        "deg": 34
+      },
+      {
+        "id": "bigdoor",
+        "room": "gallery",
+        "at": [
+          0.9,
+          1.25,
+          -5
+        ],
+        "do": "gears",
+        "name": "The round door",
+        "m": 2.8,
+        "when_not": "door"
+      },
+      {
+        "id": "clock",
+        "room": "workshop",
+        "at": [
+          6.85,
+          1.4,
+          -10.5
+        ],
+        "do": "look",
+        "name": "Listen to the clock",
+        "m": 2.6,
+        "words": "Tick. Tick. Tick. Everything else here has stopped. There is no key in it and no dust on its face, and it is right to the minute."
+      },
+      {
+        "id": "drawing",
+        "room": "workshop",
+        "at": [
+          3.95,
+          1,
+          -10.42
+        ],
+        "do": "look",
+        "name": "Look at the big drawing",
+        "m": 2.4,
+        "words": "A plan for something with wings, all cogs and ribs, in brown ink. The top corner has been torn off, and not by accident. That was where the writing was."
+      },
+      {
+        "id": "trunk",
+        "room": "workshop",
+        "at": [
+          2.35,
+          0.5,
+          -3.95
+        ],
+        "do": "look",
+        "name": "Look at the trunk by the door",
+        "m": 2.4,
+        "words": "Packed to the top: shirts, a good coat, a bag of tools, a jar of plum jam. It is buckled and ready to go. Nobody took it."
+      },
+      {
+        "id": "crane",
+        "room": "workshop",
+        "at": [
+          3.5,
+          1.5,
+          -8.3
+        ],
+        "do": "crane",
+        "name": "Try the little crane",
+        "m": 2.8
+      },
+      {
+        "id": "windmill",
+        "room": "workshop",
+        "at": [
+          6.5,
+          1.3,
+          -7.6
+        ],
+        "do": "windmill",
+        "name": "Try the model windmill",
+        "m": 2.8
+      },
+      {
+        "id": "bird",
+        "room": "workshop",
+        "at": [
+          5.9,
+          1.3,
+          -9.45
+        ],
+        "do": "bird",
+        "name": "Wind up the brass bird",
+        "m": 2.6
+      },
+      {
+        "id": "wings",
+        "room": "workshop",
+        "at": [
+          4.9,
+          4.4,
+          -7
+        ],
+        "do": "look",
+        "name": "Look up at the wing",
+        "m": 3.2,
+        "deg": 36,
+        "words": "A wing, hung from the beams on four ropes. It is exactly as long as a person's arm is, and then the same again. There is only one."
+      }
+    ],
+    "$movesNote": "How the moving parts move, for the page and for the pictures: a point, an axis, and how far.",
+    "moves": {
+      "beam": {
+        "at": [
+          -3,
+          0.62,
+          -3.5
+        ],
+        "axis": [
+          -1,
+          0,
+          0
+        ],
+        "liftDeg": -24
+      },
+      "door": {
+        "at": [
+          0.93,
+          1.25,
+          -5
+        ],
+        "roll": 1.85
+      },
+      "pole": {
+        "at": [
+          -3.55,
+          0.46,
+          -7.2
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "deg": 9,
+        "slide": [
+          -0.5,
+          0,
+          -0.45
+        ]
+      },
+      "board": {
+        "$note": "Where a place on the plate (gears.posts, in teeth) is in the castle: east = eastM - x * m, up = upM + y * m, on the wall's face.",
+        "eastM": -0.27,
+        "upM": 1.23,
+        "z": -3.47,
+        "m": 0.045
+      },
+      "sails": {
+        "at": [
+          6.5,
+          1.62,
+          -7.54
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ]
+      },
+      "mill_a": {
+        "at": [
+          6.4,
+          1.08,
+          -7.53
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "teeth": 16
+      },
+      "mill_b": {
+        "at": [
+          6.616,
+          1.08,
+          -7.53
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "teeth": 8
+      },
+      "millM": 0.018,
+      "arm": {
+        "at": [
+          3.5,
+          1.75,
+          -8.3
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "deg": 11,
+        "armM": 1.1
+      },
+      "pendulum": {
+        "at": [
+          6.85,
+          1.2,
+          -10.5
+        ],
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "deg": 9,
+        "beatS": 1
+      }
+    },
+    "levels": [
+      {
+        "id": "easy",
+        "name": "Easy",
+        "words": "Get it moving."
+      },
+      {
+        "id": "middle",
+        "name": "Middle",
+        "words": "With the numbers showing."
+      },
+      {
+        "id": "hard",
+        "name": "Hard",
+        "words": "Every tooth counts."
+      }
+    ],
+    "lever": {
+      "$note": "A pole, a stone under it, the beam on the short end and you on the long end. All in steps along the pole and in children: the beam's end weighs as much as `load` children and you push with `push`. It lifts when your push times your steps is more than its weight times its steps, and hangs level when they are the same. The end goes up by your push down (`downHands`) times its steps over yours, and the timber that holds it is `timberHands` thick.",
+      "load": 4,
+      "push": 1,
+      "downHands": 10,
+      "levels": {
+        "easy": {
+          "steps": 8,
+          "places": [
+            {
+              "k": 5,
+              "name": "Far from the beam"
+            },
+            {
+              "k": 3,
+              "name": "In the middle"
+            },
+            {
+              "k": 1,
+              "name": "Close to the beam"
+            }
+          ],
+          "timberHands": 1,
+          "ask": "The beam is as heavy as four of you. Where will you put the stone under the pole?"
+        },
+        "middle": {
+          "steps": 10,
+          "places": [
+            {
+              "k": 5
+            },
+            {
+              "k": 4
+            },
+            {
+              "k": 3
+            },
+            {
+              "k": 2
+            },
+            {
+              "k": 1
+            }
+          ],
+          "timberHands": 1,
+          "ask": "The pole has ten steps. Your steps have to beat four times the beam's steps. Where does the stone go?"
+        },
+        "hard": {
+          "steps": 12,
+          "places": [
+            {
+              "k": 5
+            },
+            {
+              "k": 4
+            },
+            {
+              "k": 3
+            },
+            {
+              "k": 2
+            },
+            {
+              "k": 1
+            }
+          ],
+          "timberHands": 2,
+          "ask": "Strong enough is not enough. The beam's end must come up two hands, so that a timber fits under. Where does the stone go?"
+        }
+      },
+      "words": {
+        "heavy": "You push down with all your weight. The beam does not even creak.",
+        "level": "It rocks. You on one end, the beam on the other, and the pole hangs level. Nearly.",
+        "low": "Up it comes, easy as a lid. But only {up} of a hand, and the timber is two hands thick. It will not go under.",
+        "lift": "Up it comes, and you push a timber under it. You set the stone a little higher and do it again, and again. Lift, timber, lift, timber. Soon there is room to walk under.",
+        "already": "The beam is up, and it is not going anywhere. You built that.",
+        "hints": {
+          "heavy": "Your end of the pole is not long enough for so much weight. Which way should the stone go to make it longer?",
+          "level": "Level means you are exactly as strong as the beam is heavy. You need a little more.",
+          "low": "Close to the beam you are very strong, but its end hardly moves. Strong or high: you need enough of both."
+        },
+        "help": "Somebody has drawn this on the wall, long ago, for somebody small: a pole, a stone, and an arrow to the place. It is ringed on the pole now.",
+        "why": "A lever: the longer your end, the stronger your push, and the less the other end moves."
+      },
+      "pay": {
+        "coin": 24,
+        "wisdom": 1,
+        "words": "Under the beam, where it lay all this time, is a purse with {coin} in it. And you know something you did not know this morning: your wisdom grows by 1."
+      }
+    },
+    "gears": {
+      "$note": "The plate by the round door, measured in teeth: a gear of T teeth is T / 2 across from its middle to its rim, so two gears mesh when their posts stand (T1 + T2) / 2 apart, whatever the size of a tooth. `handle` has the gear the handle turns and `wheel` the one that rolls the door. `posts` are the pins a gear can go on, by level.",
+      "handle": {
+        "at": [
+          34,
+          0
+        ],
+        "teeth": 12
+      },
+      "wheel": {
+        "at": [
+          0,
+          0
+        ],
+        "teeth": 24
+      },
+      "posts": {
+        "A": [
+          28.84,
+          8.57
+        ],
+        "B": [
+          17,
+          10.54
+        ],
+        "C": [
+          20.35,
+          -8.36
+        ],
+        "D": [
+          24.11,
+          -1.52
+        ]
+      },
+      "list": [
+        {
+          "id": "g8",
+          "teeth": 8,
+          "name": "The little gear",
+          "got": "It is not a pan at all. It is a steel gear with eight teeth, hung up with the pans by somebody tidy.",
+          "where": "among the pans, in the kitchen"
+        },
+        {
+          "id": "g12",
+          "teeth": 12,
+          "name": "The jug stand",
+          "got": "The jug has been standing on a gear. Twelve teeth, polished by years of suppers.",
+          "where": "under something on the hall table"
+        },
+        {
+          "id": "g16",
+          "teeth": 16,
+          "name": "Barnaby's gear",
+          "got": "A brass gear with sixteen teeth. Somebody in the town has one just like it on his wall.",
+          "where": "with Barnaby the smith, or on the bench in the long gallery"
+        },
+        {
+          "id": "g20",
+          "teeth": 20,
+          "name": "The big gear",
+          "got": "It hangs over the chest like a picture. Twenty teeth, and heavier than it looks.",
+          "where": "on the wall, up in the bedchamber"
+        }
+      ],
+      "levels": {
+        "easy": {
+          "posts": [
+            "A",
+            "B"
+          ],
+          "rings": true,
+          "ask": "Two pins are empty. Fit two gears so that the handle turns the big wheel. The old gears have rubbed rings on the board."
+        },
+        "middle": {
+          "posts": [
+            "A",
+            "B",
+            "C"
+          ],
+          "way": -1,
+          "ask": "The handle only turns one way. The big wheel has to go the OTHER way, or the door pushes against its stop."
+        },
+        "hard": {
+          "posts": [
+            "A",
+            "D",
+            "B"
+          ],
+          "way": -1,
+          "crank": [
+            8,
+            12,
+            16,
+            20
+          ],
+          "turns": [
+            3,
+            1
+          ],
+          "ask": "Cut in the stone: THREE of the handle, ONE of the wheel. You may change the gear on the handle as well."
+        }
+      },
+      "words": {
+        "empty": "The handle turns and turns. Nothing carries it across to the big wheel.",
+        "gap": "The handle turns. {a} and {b} do not touch, so it stops there.",
+        "clash": "CLUNK. {a} and {b} are too big to stand side by side. Their teeth sit on top of each other.",
+        "locked": "CLUNK. Nothing will turn. The gears stand in a ring, and each one wants its neighbour to go the other way.",
+        "way": "CLUNK. The big wheel turns, but the wrong way, and the door leans on its stop.",
+        "turns": "CLUNK. Three turns of the handle, and the big wheel went round {n}. The stone says one.",
+        "open": "The handle turns, the gears pass it along, and the big wheel goes round. Something heavy lets go inside the wall. The door rolls aside, slow as a cow.",
+        "already": "The gears are in and the door is open. You can turn the handle as often as you like, and you do.",
+        "need": "You have no gear for that yet.",
+        "find": "You have {have} of {all} gears. The rest are somewhere in the castle: {where}.",
+        "hints": {
+          "empty": "Follow it with your finger from the handle to the big wheel. Every gear has to touch the next.",
+          "gap": "Two gears only work when their teeth meet. Too small leaves a gap. Try a bigger one there.",
+          "clash": "Too big there. Try a smaller one.",
+          "locked": "Take one gear off the ring and try again.",
+          "way": "Each gear turns the next one the other way. One gear between makes the wheel go the same way as the handle. Two gears between make it go the other way.",
+          "turns": "Count teeth. The big wheel has 24. For one turn of it, 24 teeth of the handle's gear must go by, in three turns. The gears between pass the teeth along and do not change the count."
+        },
+        "help": {
+          "easy": "The rings on the board show it: a little gear made the small ring, and a gear of sixteen teeth made the big one.",
+          "middle": "Somebody has scratched it on the board: handle, eight, sixteen, wheel. Two gears between, so the wheel turns the other way.",
+          "hard": "Somebody has scratched a sum on the stone: 3 times 8 is 24. So the handle wants the gear with eight teeth, and then a twelve and a sixteen carry it across."
+        },
+        "why": {
+          "easy": "Gears: teeth have to meet to pass a turn along.",
+          "middle": "Gears: each one turns its neighbour the other way.",
+          "hard": "Gears: 8 teeth driving 24 takes three turns to make one."
+        }
+      },
+      "pay": {
+        "flour": 1,
+        "words": "Behind the door, wrapped in oiled cloth, is a set of small gears made for a mill. Your mill now grinds {n} flour where it ground {was}.",
+        "wait": "Behind the door, wrapped in oiled cloth, is a set of small gears made for a mill. They will wait for yours: it will grind {n} flour where others grind {was}."
+      }
+    },
+    "toys": {
+      "crane": {
+        "name": "The little crane",
+        "arm": 5,
+        "load": {
+          "at": 4,
+          "weight": 3
+        },
+        "weights": 6,
+        "ask": "A stone hangs on one side. Hang weights on the other side, near the middle or far out, and see which way it tips.",
+        "down": "The stone stays down. {l} on its side, {r} on yours.",
+        "up": "Up goes the stone. {r} on your side, {l} on its.",
+        "level": "Level. {l} on both sides. It hangs there as if it were thinking.",
+        "rule": "Weight times how far out it hangs."
+      },
+      "windmill": {
+        "name": "The model windmill",
+        "pairs": [
+          [
+            16,
+            8
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            8,
+            16
+          ]
+        ],
+        "ask": "The sails turn the first gear, and the first gear turns the stone. Swap them and blow.",
+        "fast": "One turn of the sails, two turns of the stone. Fast, but it takes a good wind.",
+        "same": "One turn of the sails, one turn of the stone.",
+        "slow": "Two turns of the sails for one of the stone. Slow, and very strong."
+      }
+    },
+    "bird": {
+      "name": "The clockwork bird",
+      "take": "You find the key under its wing and give it eleven turns. It shakes off the dust, looks at you with one eye and then with the other, and hops onto your sleeve. It seems to have been waiting for somebody.",
+      "home": "The brass bird has flown ahead of you. It has chosen a place on your roof.",
+      "dawn": "The brass bird sings in the morning.",
+      "already": "The perch is empty. The bird lives at your house now.",
+      "pet": "The brass bird puts its head on one side and ticks at you."
+    },
+    "job": {
+      "id": "clockwork-door",
+      "name": "The Clockwork Door",
+      "giver": "barnaby",
+      "kind": "saga",
+      "difficulty": 4,
+      "offer": "See that on my wall? A brass gear. My grandmother brought it home from a castle in the deep woods, where she mended things for an inventor. One morning she went up and the place was empty. Table laid. Beds made. Nobody ever heard why. I would like to know it is still there.",
+      "yes": "Take the gear with you. It has been on a nail long enough.",
+      "no": "It has waited this long. It can wait for you.",
+      "steps": [
+        {
+          "kind": "tell",
+          "gives": "g16",
+          "lines": [
+            "Barnaby lifts the gear down and blows off the dust. Sixteen teeth, and every one as sharp as new.",
+            "\"It came off a door,\" he says. \"A door with no keyhole. She said it only opened for people who understood it. That is all I have. One gear, and half a story.\"",
+            "\"I do not know where it stands. Ask Wick, and Finn, and that girl Posy. Between them they have been everywhere.\""
+          ]
+        },
+        {
+          "kind": "hear",
+          "ask": "Somebody must have seen it. Ask the three who get about the most.",
+          "know": "knows about a castle",
+          "who": [
+            {
+              "id": "wick",
+              "line": "\"I have driven that road for forty years and never seen a castle from it. Not once. But my horse stops, in the same place each time, and looks into the trees. So. You would have to leave the road.\"",
+              "note": "Wick has never seen it from the road."
+            },
+            {
+              "id": "finn",
+              "line": "\"There is not a stream or a shore round here I have not sat beside. Boats, yes. A whale, nearly. But no castle. Ask somebody with dry feet.\"",
+              "note": "Finn has never seen it from the water."
+            },
+            {
+              "id": "posy",
+              "line": "\"Biscuit chased a squirrel right into the big trees and I went after her. There was a chimney, higher than the leaves, and no smoke. Just ivy. I ran home. I was not scared. Biscuit was.\"",
+              "note": "Posy saw a chimney with no smoke, among the big trees."
+            }
+          ]
+        },
+        {
+          "kind": "deduce",
+          "ask": "Where does the castle stand? Use all three.",
+          "places": [
+            {
+              "id": "shore",
+              "name": "By the water, where a boat could land",
+              "no": "Finn has sat beside all of it, and saw no castle."
+            },
+            {
+              "id": "hill",
+              "name": "On the open hill, above the road",
+              "no": "Then Wick would have seen it from his cart, every week for forty years."
+            },
+            {
+              "id": "woods",
+              "name": "Deep in the woods, well off the road",
+              "right": true
+            },
+            {
+              "id": "street",
+              "name": "Behind the market, here in town",
+              "no": "You would think somebody would have mentioned it."
+            }
+          ],
+          "help": "Barnaby counts on his fingers. \"Not by the road. Not by the water. A chimney over the trees. So where are the trees thickest?\""
+        },
+        {
+          "kind": "clock",
+          "part": "gate",
+          "ask": "Go and find it. Leave the road, and go where the trees are thickest. Look for a chimney with no smoke.",
+          "said": "There is a wall under the ivy, and a gate, and it is open.",
+          "help": "Walk out along the road a little way, then turn off it into the trees and keep going."
+        },
+        {
+          "kind": "clock",
+          "part": "beam",
+          "ask": "Go in and look about. At the back of the hall is a long gallery, and a beam has come down across it.",
+          "said": "The beam is up, and you can walk under it."
+        },
+        {
+          "kind": "clock",
+          "part": "door",
+          "ask": "At the end of the gallery is a round door with no keyhole, and a board of gears beside it. Some are missing. Somebody tidy put them away in the other rooms.",
+          "said": "The door that only opens for people who understand it is open."
+        },
+        {
+          "kind": "clock",
+          "part": "bird",
+          "ask": "It is a workshop. Look round. There is a great deal to try, and something small on a perch by the bench, waiting.",
+          "said": "The brass bird sits on your shoulder and ticks."
+        },
+        {
+          "kind": "tell",
+          "ask": "Go home and tell Barnaby what you found.",
+          "lines": [
+            "You tell him all of it: the table laid, the slippers, the one clock still going, the trunk packed and buckled by the door.",
+            "Barnaby is quiet for a while. \"Packed, and never taken,\" he says. \"So they meant to go. Or they meant to come back.\"",
+            "He looks at the empty nail on his wall. \"I will leave that there,\" he says. \"In case somebody turns up and wants to know who has been.\""
+          ]
+        }
+      ],
+      "pay": {
+        "coin": 16
+      },
+      "points": 2,
+      "after": "You did not break it open and you did not give up. My grandmother would have liked you.",
+      "learn": {
+        "term": "Levers and gears: a long pole turns a small push into a big one, and teeth that meet pass a turn along, each gear the other way from the last.",
+        "see": "Lifted a fallen beam with a lever, then fitted gears so that a handle turned a wheel the right way, and tried both again on a model crane and a model windmill.",
+        "outcomes": [
+          "AC9TDE4K02",
+          "AC9TDE2K02",
+          "AC9M3A03"
+        ]
+      }
+    },
+    "words": {
+      "welcome": "The abandoned castle. The door is open. Nobody has shut it behind them.",
+      "far": "A chimney with no smoke, above the trees. There is a castle under all that ivy.",
+      "table": "This table is set without the abandoned castle.",
+      "way": "Wick walks out with you to where his horse stops: about {steps} big steps {road}. The horse looks into the trees on the {side}. There is no path you can see from here. It begins further in.",
+      "roadOut": "along the road out of town",
+      "roadBack": "straight out behind the town, away from the road",
+      "wayNone": "Wick scratches his head. \"Not from here,\" he says. \"Ask me when you are home.\"",
+      "chimney": "There, over the trees: a chimney, and no smoke.",
+      "sheetOnly": "The path in is lost today, but you know the way to the puzzles.",
+      "notYet": "The beam is in the way. There is no getting past it until it is up."
     }
   },
   "college": {

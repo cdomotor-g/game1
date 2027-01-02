@@ -26,7 +26,9 @@
   const E = global.Engine;
   const C = () => D.raw.townsfolk;
   const on = (t) => !!(t && t.townsfolk && t.heroes && C());
-  const jobOf = (id) => C().jobs.find((j) => j.id === id);
+  /* The long story of the abandoned castle is in data/clockwork.json, and is offered only at a table that has it (docs/js/clockwork.js, P-131). */
+  const clockJob = () => (D.raw.clockwork ? D.raw.clockwork.job : null);
+  const jobOf = (id) => C().jobs.find((j) => j.id === id) || (clockJob() && clockJob().id === id ? clockJob() : undefined);
   const personOf = (id) => C().people.find((p) => p.id === id);
   const fill = (text, by) => String(text).replace(/\{(\w+)\}/g, (x, k) => (by[k] === undefined ? x : by[k]));
   const fresh = () => ({ done: {}, job: null, lastDone: 0, marks: {}, points: 0, spent: 0, scouts: 0, last: null });
@@ -54,7 +56,10 @@
   /* ------------------------------------------------------------ the people */
 
   /** The job a person would speak of next: the first of theirs not done; null when both are. */
-  const nextOf = (seat, p) => p.jobs.map(jobOf).find((j) => !held(seat).done[j.id]) || null;
+  const nextOf = (seat, p, t) => jobsOf(t, p).map(jobOf).find((j) => !held(seat).done[j.id]) || null;
+  /** What a person has to ask, in order: the castle in the woods comes second of Barnaby's, once he knows you. */
+  const withClock = (t) => !!(global.Clockwork && global.Clockwork.on(t));
+  const jobsOf = (t, p) => (withClock(t) && clockJob().giver === p.id ? [p.jobs[0], clockJob().id, ...p.jobs.slice(1)] : p.jobs);
   /** Whether the hero can talk in the town now, or the words for why not. */
   function away(t, i) {
     const h = t.seats[i].hero, W = C().words;
@@ -69,12 +74,12 @@
     if (!on(t) || !t.seats[i].hero) return null;
     const seat = t.seats[i], f = held(seat), hand = f.job && jobOf(f.job.id);
     const people = C().people.map((p) => {
-      const job = nextOf(seat, p);
+      const job = nextOf(seat, p, t);
       const mine = !!hand && hand.giver === p.id;
       const hear = hand && !!hearing(t, i, p.id);
       return { ...p, state: mine ? 'busy' : !job ? 'done' : 'offer', job: mine ? hand : job, hear };
     });
-    return { people, hand: hand ? { job: hand, step: stepView(t, i), index: f.job.step, of: hand.steps.length } : null, growth: growth(t, i), last: f.last, away: away(t, i), today: f.lastDone === t.round, doneCount: Object.keys(f.done).length, all: C().jobs.length };
+    return { people, hand: hand ? { job: hand, step: stepView(t, i), index: f.job.step, of: hand.steps.length } : null, growth: growth(t, i), last: f.last, away: away(t, i), today: f.lastDone === t.round, doneCount: Object.keys(f.done).length, all: C().jobs.length + (withClock(t) ? 1 : 0) };
   }
 
   /* ------------------------------------------------------------ growing */
@@ -181,6 +186,8 @@
     if (s.kind === 'deduce') Object.assign(v, { places: s.places.map((p) => ({ id: p.id, name: p.name })), notes: jobOf(hand.id).steps.filter((x) => x.kind === 'hear').flatMap((x) => x.who.map((w) => w.note)) });
     if (s.kind === 'look') { const at = s.places[st.at]; Object.assign(v, { places: s.places.map((p) => ({ id: p.id, name: p.name, looked: st.looked.includes(p.id) })), clue: fill(s.clue, { clue: at.clue }), help: v.help ? fill(s.help, { dir: at.id, name: at.name }) : null }); }
     if (s.kind === 'tell') v.lines = s.lines;
+    if (s.kind === 'clock') v.part = s.part;
+    if (s.know) v.know = s.know;
     if (s.kind === 'tally') v.places = s.places.map((p) => ({ id: p.id, name: p.name, n: p.n }));
     if (s.kind === 'go' || s.kind === 'back') { v.to = st.to || null; v.place = by.place; v.there = s.kind === 'back' ? global.Heroes.home(t, i) : h.at === st.to && !h.road && !h.with; }
     if (s.kind === 'choose') v.options = s.options.map((o) => ({ id: o.id, label: o.label, cost: o.coin < 0 ? -o.coin : 0, odds: o.test ? odds(h, o.test, hand.carry.late || 0) : null }));
@@ -297,7 +304,7 @@
     },
     hear(t, i, a, s, hand, no) {
       const w = s.who.find((x) => x.id === a.who);
-      if (!w) return no('They were asleep all night.', false);
+      if (!w) return no(s.know ? 'They know nothing about it.' : 'They were asleep all night.', false);
       if (!hand.st.heard.includes(w.id)) hand.st.heard.push(w.id);
       say(t.seats[i].town, t.round, 'good', `${personOf(w.id).name}: ${w.line}`);
       if (hand.st.heard.length >= s.who.length) return on2(t, i, null);
@@ -317,7 +324,8 @@
       if (!p) return no('Choose somewhere to look.', false);
       return p.right ? on2(t, i, null) : no(p.no);
     },
-    tell(t, i) { return on2(t, i, null); },
+    tell(t, i, a, s) { if (s.gives && global.Clockwork) global.Clockwork.give(t, i, s.gives); return on2(t, i, null); },
+    clock(t, i, a, s, hand, no) { return global.Clockwork && global.Clockwork.did(t.seats[i], s.part) ? on2(t, i, s.said) : no(s.ask, false); },
     tally(t, i, a, s, hand, no) {
       const p = s.places.find((x) => x.id === a.place);
       if (!p) return no('Choose somewhere to stand.', false);
@@ -385,6 +393,8 @@
     if (!on(t)) return;
     t.seats.forEach((seat, i) => {
       const s = seat.hero && !seat.computer && stepOf(seat);
+      /* What was done in the castle in the woods counts as soon as it is done, and what was done before the job was taken counts too. */
+      for (let c = s; c && c.kind === 'clock' && global.Clockwork && global.Clockwork.did(seat, c.part); c = stepOf(seat)) on2(t, i, c.said);
       if (s && s.kind === 'go' && seat.hero.health > 0) { const v = stepView(t, i); if (v.there) on2(t, i, fill(s.there, { place: v.place })); }
     });
   }
@@ -398,7 +408,7 @@
       if (not) return bad(not);
       if (f.job) return bad(fill(W.full, { job: jobOf(f.job.id).name }));
       if (f.lastDone === t.round) return bad(W.tomorrow);
-      if (nextOf(seat, personOf(j.giver)) !== j) return bad(f.done[j.id] ? 'That job is done.' : `${personOf(j.giver).name} has something else to ask first.`);
+      if (nextOf(seat, personOf(j.giver), t) !== j) return bad(f.done[j.id] ? 'That job is done.' : `${personOf(j.giver).name} has something else to ask first.`);
       f.job = { id: j.id, step: 0, st: {}, carry: {}, pay: { coin: 0, goods: {} }, said: null, how: null, since: t.round };
       f.job.st = begin(t, i, j, 0);
       return say(seat.town, t.round, 'good', fill(W.took, { hero: seat.hero.name, job: j.name }));
@@ -413,7 +423,7 @@
     step(t, i, a, bad, gap) {
       const seat = t.seats[i], hand = bag(seat).job, s = stepOf(seat);
       if (!s) return bad('No job in hand.');
-      const not = ['go', 'back'].includes(s.kind) ? null : away(t, i);
+      const not = ['go', 'back', 'clock'].includes(s.kind) ? null : away(t, i);
       if (not) return bad(not);
       const no = (text, counts = true) => { if (counts) hand.st.tries += 1; hand.said = text; return bad(text); };
       return STEPS[s.kind](t, i, a, s, hand, no, gap);
@@ -443,5 +453,5 @@
   /** Whether the page sets the table with them: the switch in data/components.json, or the address. */
   const live = (spec) => { const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('townsfolk'); return asked === 'on' || (asked !== 'off' && !!(spec && spec.live)); };
 
-  global.Townsfolk = { on, live, act, view, stepView, growth, mark, deeds, check, slain, friends, jobOf, personOf, hearing, odds, suspects, costOf, risesAt, held: (t, i) => held(t.seats[i]), MOVES: Object.keys(MOVES), STEPS: Object.keys(STEPS) };
+  global.Townsfolk = { on, live, act, view, stepView, growth, raise, purse: purseOf, mark, deeds, check, slain, friends, jobOf, personOf, hearing, odds, suspects, costOf, risesAt, held: (t, i) => held(t.seats[i]), MOVES: Object.keys(MOVES), STEPS: Object.keys(STEPS) };
 })(typeof window !== 'undefined' ? window : globalThis);

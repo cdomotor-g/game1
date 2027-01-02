@@ -110,6 +110,7 @@
 <script src="../js/pirates.js"></script>
 <script src="../js/townsfolk.js"></script>
 <script src="../js/raids.js"></script>
+<script src="../js/clockwork.js"></script>
 <script src="../js/arcana.js"></script>
 <script src="../js/bots.js"></script>
 <script src="../js/worldgame.js"></script>
@@ -169,6 +170,7 @@
 <script src="../js/observatory.js"></script>
 <script src="../js/castle.js"></script>
 <script src="../js/ruin.js"></script>
+<script src="../js/clockscene.js"></script>
 <script src="../js/crowd.js"></script>
 <script src="../js/crews.js"></script>
 <script src="../js/college.js"></script>
@@ -186,6 +188,7 @@
 <script src="../js/storyscreen.js"></script>
 <script src="../js/questsheet.js"></script>
 <script src="../js/folksheet.js"></script>
+<script src="../js/clockplay.js"></script>
 <script src="../js/raidscene.js"></script>
 <script src="../js/words.js"></script>
 <script src="../js/scorenotes.js"></script>
@@ -249,7 +252,13 @@
   const questSheet = QuestSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), openStory: () => storyScreen.open() });
   /* ---- the townsfolk and the raiders (docs/js/folksheet.js, docs/js/raidscene.js; proposals P-129 and P-130): people with jobs for your hero, and a day to get ready before raiders try the gate. Both read their rules and change nothing except through act() */
   const aside = () => { hide(); heroCard.close(); atlasSheet.close(); if (questSheet.isOpen()) questSheet.close(); };
-  const folkSheet = FolkSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: aside, openHero: () => { if (!heroCard.isOpen()) heroCard.toggle(); }, openBattle: () => battleScene.open() });
+  const folkSheet = FolkSheet.mount(D, { table: () => t, me: () => me, act: (a) => act(a), base: '../', onOpen: aside, openHero: () => { if (!heroCard.isOpen()) heroCard.toggle(); }, openBattle: () => battleScene.open(),
+    clockStands: () => !(view && view.lostNone()), clockWay: () => clockWay(), openClock: (part) => clockPart(part) });
+  /* ---- the abandoned castle's lever and gears (docs/js/clockplay.js; P-131, proposed): drawn flat and played with a finger, and what comes of them happens in the castle once the sheet is shut */
+  const clockPlay = ClockPlay.mount(D, { table: () => t, me: () => me, act: (a) => act(a),
+    sound: (id) => { const s = view && view.sound3 && view.sound3(), as = { cogs: ['cogs', { dur: 1.3 }], heave: ['rope', { gain: 0.5 }] }[id]; if (s && as) s.play(...as); else Looks.sound({ clunk: 'bad', cogs: 'click', heave: 'click' }[id] || id); },
+    onOpen: () => { aside(); if (folkSheet.isOpen()) folkSheet.close(); const c = view && view.lost(); if (c) c.pause(true); },
+    onClose: () => { const c = view && view.lost(); if (c) { c.sync(Clockwork.view(t, me)); c.pause(false); } } });
   const raidScene = RaidScene.mount(D, { table: () => t, me: () => me, act: (a) => act(a), busy: () => !!(game && game.watch) || dayOver || $('night').style.display === 'flex' || boarding.isOpen() || battleScene.isOpen(), onOpen: () => { aside(); folkSheet.close(); battleScene.close(); } });
   /* ---- computer players with character (docs/js/botcharacter.js, 5.6): now and then one says a line, with its face. Words only; it never moves the game. */
   const talk = BotCharacter.mount(D, { table: () => t, isComputer: (j) => (t && bots().includes(j)) || !!(net && game && game.seats && game.seats[j] && game.seats[j].who === 'computer') });
@@ -416,8 +425,8 @@
     const mine = made.codes.find((c) => c.seat === 0), theirs = made.codes.find((c) => c.seat === 1);
     out.innerHTML = `<p><a href="${esc(link(mine))}" id="s-mine"><b>Open your seat</b></a></p><p>Send this link to ${esc(seats[1].name)} (it is their seat, and works once they open it):</p><input readonly size="40" value="${esc(link(theirs))}" onclick="this.select()" id="s-theirs">`;
   };
-  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. The ruined castle by the road comes with the castle too (P-128, world.ruin.live; ?ruin=on tries it, ?ruin=off does without). So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off, and the Minotaur at home in it (P-125, world.labyrinth.minotaur.live, off; ?minotaur=on tries it). So does a dog of your own (P-124, world.pet.live), unless ?dog=off. So do the townsfolk with jobs (P-129, world.townsfolk.live), unless ?townsfolk=off, and the raiders who give warning (P-130, world.raids.live), unless ?raids=off. The quest deck holds the card that shuts a monster in a cave (P-122). */
-  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}), ...(window.Ruin && Ruin.on(D.raw.components.world.ruin) ? { ruin: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), ...(window.Pet && Pet.on(D.raw.components.world.pet) ? { dogs: true } : {}), ...(window.Pirates && Pirates.on(D.raw.components.world.pirates) ? { pirates: true } : {}), ...(window.Townsfolk && Townsfolk.live(D.raw.components.world.townsfolk) ? { townsfolk: true } : {}), ...(window.Raids && Raids.live(D.raw.components.world.raids) ? { raids: true } : {}), caveQuests: true, heroDeck: D.raw.characters.characters.length }; }
+  /** A new table lets you fish with your own hands (P-118), and is set with the plant cards (P-119) unless ?botany=off; each has its switch (components.json world.fish.live and world.botany.live). The castle beside the village (P-121, world.castle.live) comes too, unless ?castle=off, and the picture books in its library (P-123, world.library.live), unless ?books=off. The ruined castle by the road comes with the castle too (P-128, world.ruin.live; ?ruin=on tries it, ?ruin=off does without). So does the Labyrinth (P-120, world.labyrinth.live), unless ?labyrinth=off, and the Minotaur at home in it (P-125, world.labyrinth.minotaur.live, off; ?minotaur=on tries it). So does a dog of your own (P-124, world.pet.live), unless ?dog=off. So do the townsfolk with jobs (P-129, world.townsfolk.live), unless ?townsfolk=off, and the raiders who give warning (P-130, world.raids.live), unless ?raids=off. The abandoned castle in the woods (P-131, world.clockwork.live, off) comes with the townsfolk: ?clockwork=on tries it. The quest deck holds the card that shuts a monster in a cave (P-122). */
+  function handsOn() { return { ...(window.Fishing && Fishing.on(D.raw.components.world) ? { hands: true } : {}), ...(window.Botany && Botany.on(D.raw.components.world) ? { botany: true } : {}), ...(window.Castle && Castle.on(D.raw.components.world.castle) ? { castle: true, ...(window.Library && Library.on(D.raw.components.world.library) ? { books: true } : {}), ...(window.Ruin && Ruin.on(D.raw.components.world.ruin) ? { ruin: true } : {}) } : {}), ...(window.Labyrinth && Labyrinth.on(D.raw.components.world.labyrinth) ? { labyrinth: true, ...(Labyrinth.homeOn(D.raw.components.world.labyrinth) ? { minotaur: true } : {}) } : {}), ...(window.Pet && Pet.on(D.raw.components.world.pet) ? { dogs: true } : {}), ...(window.Pirates && Pirates.on(D.raw.components.world.pirates) ? { pirates: true } : {}), ...(window.Townsfolk && Townsfolk.live(D.raw.components.world.townsfolk) ? { townsfolk: true } : {}), ...(window.Raids && Raids.live(D.raw.components.world.raids) ? { raids: true } : {}), ...(window.Clockwork && Clockwork.live(D.raw.components.world.clockwork) ? { clockwork: true } : {}), caveQuests: true, heroDeck: D.raw.characters.characters.length }; }
   $('s-tut').checked = tut.firstTime() || tut.isOn();
   whatPlay();
   $('s-look').innerHTML = Looks.options();
@@ -521,12 +530,13 @@
     view.onPick = (x) => { if (x && t.easy) { easy.near(x); return; } if (x && names[x.kind] && x.kind !== 'airfield') show(x); };
     view.onAloft = () => hud();
     view.onRide = () => hud();
-    view.onRoom = (r) => (r && r.hall ? toast(r.hall) : r && r.id === 'castle' || inCastle ? castleRoom(r) : r && r.id === 'ruin' || inRuin ? ruinRoom(r) : r && r.id === 'labyrinth' ? mazeRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
+    view.onRoom = (r) => (r && r.hall ? toast(r.hall) : r && r.id === 'castle' || inCastle ? castleRoom(r) : r && r.id === 'ruin' || inRuin ? ruinRoom(r) : r && r.id === 'clockwork' || inLostCastle ? clockRoom(r) : r && r.id === 'labyrinth' ? mazeRoom(r) : toast(r ? `Inside the ${D.name('building', r.id)}. ${view.hall() && view.hall().words ? view.hall().words.enter : 'Walk out through the door to leave.'}` : 'Outside.'));
     if (t.easy) { dayOver = false; dayStart = Date.now(); sky('day'); if (view.skipDice) view.skipDice(); view.refresh(); easy.start(); return; }
     dawn();
     if (params.get('stand') === 'castle' && params.has('seed')) { lookAtCastle(); return; }
     if (params.get('stand') === 'labyrinth' && params.has('seed')) { lookAtCastle('mazeAt', D.raw.components.world.labyrinth.site.gateM + 9, 4.5, 'There is no labyrinth beside this village.'); return; }
     if (params.get('stand') === 'ruin' && params.has('seed')) { lookAtCastle('ruinAt', 29, 7, 'There is no ruined castle by this road.'); return; }
+    if (params.get('stand') === 'clockwork' && params.has('seed')) { lookAtCastle('lostAt', 33, 3, 'There is no abandoned castle in these woods.'); return; }
     if (standing.length) { lookAtStand(standing[0]); return; }
     /* a pup waits for a hero who is at home and has none (docs/js/pet.js, P-124) */
     if (window.Pet && t.dogs && t.seats[me].hero && !Pet.dogOf(t, me) && !Pet.cannot(t, me)) toast(D.raw.pet.words.hint, false, true);
@@ -540,7 +550,7 @@
     ids.forEach((id) => t.seats[me].town.buildings.push({ id, uid: `stand-${id}` }));
     return ids;
   }
-  /* ?seed=7&castle=on&stand=castle (&hour=night): on the path in front of the castle's bridge. ?seed=7&stand=labyrinth: before the Labyrinth's gate; ?seed=7&ruin=on&stand=ruin: on the road below the ruined castle */
+  /* ?seed=7&castle=on&stand=castle (&hour=night): on the path in front of the castle's bridge. ?seed=7&stand=labyrinth: before the Labyrinth's gate; ?seed=7&ruin=on&stand=ruin: on the road below the ruined castle; ?seed=7&clockwork=on&stand=clockwork: in the woods before the abandoned castle's gate */
   function lookAtCastle(where = 'castleAt', z = D.raw.components.world.castle.site.gateM + 11, x = 6, none = 'There is no castle beside this village.') {
     if (params.get('hour') === 'night') sky('night');
     if (view.skipDice) view.skipDice();
@@ -823,6 +833,7 @@
     storyScreen.render();
     questSheet.refresh();
     folkSheet.refresh();
+    clockPlay.refresh();
     { const nw = !game.watch && questSheet.news(); if (nw) toast(nw); }
     /* the others' scores, each with the last reason it moved (1.3) */
     const others = t.seats.filter((x, k) => k !== me).map((x) => { const why = ScoreNotes.last(x.town); return `${esc(x.name)} at ${esc(placeName(x.place))}: score ${Words.points(E.score(x.town).total)}${why ? ` <span class="key">(last: ${esc(why.why)})</span>` : ''}${E.ownedBuilding(x.town, 'market') ? ', has a market' : ''}${x.done ? ', done for the day' : ''}`; });
@@ -1055,6 +1066,8 @@
       html += castleSheet(what);
     } else if (what.kind === 'ruin') {
       html += ruinSheet(what);
+    } else if (what.kind === 'clockwork') {
+      html += clockSheet(what);
     } else if (what.kind === 'maze') {
       html += mazeSheet(what);
     } else if (what.kind === 'dig') {
@@ -1299,6 +1312,7 @@
     if (here && here.kind === 'observatory') { atTelescope(here.do); return; }
     if (here && here.kind === 'castle') { atCastle(here); return; }
     if (here && here.kind === 'ruin') { atRuin(here); return; }
+    if (here && here.kind === 'clockwork') { atClock(here); return; }
     if (here && here.kind === 'maze') { show({ kind: 'maze', id: here.id }); return; }
     if (here && here.kind !== 'airfield') show(here);
     else if (!here && !game.watch) { const n = herb.near(); if (n) show(n); }
@@ -1533,6 +1547,65 @@
     if (x.do === 'far') return `<h2>The ruined castle</h2><p>${esc(K.words.far)}</p><p class="key">Walk up the path from the road.</p>`;
     return `<h2>${esc(view.ruin().name(s.room))}</h2><p>${esc(s.words || '')}</p>`;
   }
+  /* ---- the abandoned castle in the deep woods (docs/js/clockwork.js is its rules, docs/js/clockscene.js draws it, docs/js/clockplay.js the lever and the gears, data/clockwork.json its words; P-131) */
+  let inLostCastle = false, chimneySeen = false;
+  const clockNow = () => (window.Clockwork ? Clockwork.view(t, me) : null);
+  const CK = () => D.raw.clockwork;
+  /** A clock move, and the lines it left in the log. */
+  function clockMove(a) {
+    const log = t.seats[me].town.log, n = log.length, ok = act({ kind: 'clock', ...a });
+    return { ok: ok !== false, lines: log.slice(n).filter((l) => (l.kind === 'bad') === (ok === false)).map((l) => l.text) };
+  }
+  /** You have come onto its ground, gone from one room to another, or left (null). Walking in under the gate is the finding of it. */
+  function clockRoom(r) {
+    const first = !inLostCastle; inLostCastle = !!r;
+    if (open && open.kind === 'clockwork') hide();
+    if (!r) return;
+    const v = clockNow();
+    if (first && v && !v.gate && !game.watch) clockMove({ do: 'gate' });
+    if (first) { chimneySeen = true; toast(CK().words.welcome, false, true); }
+    else if (r.clockwork !== 'yard' || r.was) toast(`${view.lost().name(r.clockwork)}.`, false, true);
+  }
+  /** E at something in it. A look costs nothing; the pole and the board open their own sheets. */
+  function atClock(x) {
+    const c = view.lost(); if (!c) return;
+    const part = { lever: 'beam', gears: 'gears', crane: 'crane', windmill: 'windmill' }[x.do];
+    if (part) { if (!game.watch) { Looks.sound('open'); clockPlay.open(part); } return; }
+    if (x.do === 'gear' || x.do === 'bird') {
+      if (game.watch) return;
+      const done = clockMove(x.do === 'gear' ? { do: 'gear', id: x.gear } : { do: 'bird' });
+      const s3 = view.sound3 && view.sound3(); if (done.ok && s3) s3.play(x.do === 'bird' ? 'clockbird' : 'coin', { gain: 0.8 });
+      c.sync(clockNow()); clockPlay.card(x.do === 'bird' ? CK().bird.name : x.name, done.lines, x.do === 'bird' && done.ok ? 'Home, then' : 'On you go'); return;
+    }
+    Looks.sound('click'); show(x);
+  }
+  /** A part of Barnaby's job opened from the folk sheet, for a town whose woods have no room for the castle: no one is stopped by the lie of the land. */
+  function clockPart(part) {
+    if (part === 'beam') { clockPlay.open('beam'); return; }
+    if (part === 'door') {
+      const v = clockNow(); if (v && v.missing.length) v.missing.forEach((id) => clockMove({ do: 'gear', id }));
+      clockPlay.open('gears'); return;
+    }
+    const done = clockMove({ do: part }); clockPlay.card(part === 'bird' ? CK().bird.name : 'The abandoned castle', done.lines.length ? done.lines : [CK().words.welcome], 'On you go');
+  }
+  function clockSheet(x) {
+    const s = CK().spots.find((q) => q.id === x.id) || {};
+    if (x.do === 'far') return `<h2>The abandoned castle</h2><p>${esc(CK().words.far)}</p><p class="key">There is a way in on the side away from you, or round by the old path.</p>`;
+    return `<h2>${esc(s.name || view.lost().name(s.room))}</h2><p>${esc(s.words || '')}</p>`;
+  }
+  /** What Wick shows you: how far along the road, and which side, but not the way in. */
+  function clockWay() {
+    const c = view && view.lostAt(), W = CK().words; if (!c) return W.wayNone;
+    const g = D.raw.components.world.clockwork.site.gate, x = c.x + Math.cos(c.yaw) * g[0] + Math.sin(c.yaw) * g[1], z = c.z - Math.sin(c.yaw) * g[0] + Math.cos(c.yaw) * g[1];
+    return W.way.replace('{steps}', Math.round(Math.abs(z) / 10) * 10).replace('{side}', (x > 0) === (z > 0) ? 'left' : 'right').replace('{road}', z < 0 ? W.roadOut : W.roadBack);
+  }
+  /** A chimney over the trees, once, when you come near enough on foot. */
+  setInterval(() => {
+    if (!view || !t || t.easy || chimneySeen || !t.clockwork) return;
+    const c = view.lostAt(), v = clockNow(); if (!c || !view.lost() || !view.lost().ready || view.aloft() || view.inside()) return;
+    if (v && v.gate) { chimneySeen = true; return; }
+    if (Math.hypot(c.x - view.you.x, c.z - view.you.z) < D.raw.components.world.clockwork.seenM) { chimneySeen = true; toast(CK().words.chimney, false, true); }
+  }, 700);
   /** The Labyrinth (docs/js/labyrinth.js): a word at the gate, and at the round chamber. */
   function mazeRoom(r) {
     const W = D.raw.labyrinth.words, home = Heroes.mazeView(t, me);
@@ -1884,6 +1957,7 @@
     daySnap = Paper.snap(E, t, me); autoEnded = false;
     sayScores(nightNotes); nightNotes = [];
     if (view.diceMorning) view.diceMorning();
+    if (view.brass && view.brass()) setTimeout(() => toast(CK().bird.dawn), 1500);
     tut.note('morning');
     watchFrom = { round: t.round, from: t.seats[me].town.log.length, fromT: t.log.length };
     if (onFoot && onFoot.camped) { walkMorning(); return; }
@@ -2057,7 +2131,7 @@
     if (cab && !e.ctrlKey && !e.metaKey && !e.altKey && cab.key(e, true)) { e.preventDefault(); return; }
     if (t && t.easy && !(e.target.closest && e.target.closest('button') && k === 'enter')) { if (e.ctrlKey || e.metaKey || e.altKey) return; if (k === 'escape' && menuOpen) menu(false); else if (riding || fishing) { if (riding && k === RAK().skipKey) rideSkip(); } else if (k === 'e' || k === 'enter') { if (!easy.isOpen()) use(); e.preventDefault(); } else if (!easy.key(k) && !easy.isOpen()) view.you.keys.add(k); return; }
     if (k === 'e' || k === 'enter') { use(); e.preventDefault(); return; }
-    if (k === 'escape') { if (raidScene.isOpen()) raidScene.close(); else if (folkSheet.isOpen()) folkSheet.close(); else if (questSheet.isOpen()) questSheet.close(); else if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (boards.isOpen()) boards.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (boarding.isOpen()) boarding.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
+    if (k === 'escape') { if (clockPlay.isOpen()) clockPlay.close(); else if (raidScene.isOpen()) raidScene.close(); else if (folkSheet.isOpen()) folkSheet.close(); else if (questSheet.isOpen()) questSheet.close(); else if (journal.isOpen()) journal.close(); else if (tut.helpOpen()) tut.closeHelp(); else if (menuOpen) menu(false); else if (prices.isOpen()) prices.close(); else if (boards.isOpen()) boards.close(); else if (storyScreen.isOpen()) storyScreen.close(); else if (boarding.isOpen()) boarding.close(); else if (battleScene.isOpen()) battleScene.close(); else if (atlasSheet.isOpen()) atlasSheet.close(); else if (heroCard.isOpen()) heroCard.close(); else hide(); return; }
     if (k === 'm' && t) { if (prices.isOpen()) prices.close(); else prices.open(marketsTab()); return; }
     if (k === boards.key && t) { boards.toggle(); return; }
     if (k === 'h' || k === '?') { if (tut.helpOpen()) tut.closeHelp(); else tut.openHelp(); return; }
@@ -2087,7 +2161,7 @@
   $('stock').onclick = (e) => { if (e.target.closest('[data-pvstock]')) { e.stopPropagation(); const held = Object.keys(t.seats[me].town.stock).filter((id) => t.seats[me].town.stock[id] > 0); prices.open('map', held.length ? { good: held[0] } : {}); return; } if (e.target.closest('a, button')) return; Hud.toggle('stock'); };
   Looks.stick($('pad'), () => view && view.you.pad, () => view && view.you);
   document.addEventListener('click', (e) => { if (e.target.closest('button')) Looks.sound('click'); }, true);
-  const names = { folk: (x) => x.label, hide: (x) => x.label, observatory: (x) => x.name, college: (x) => x.name, maze: () => 'the Minotaur', castle: (x) => (x.do === 'far' ? 'The castle' : x.name), ruin: (x) => (x.do === 'far' ? 'The ruined castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
+  const names = { folk: (x) => x.label, hide: (x) => x.label, observatory: (x) => x.name, college: (x) => x.name, maze: () => 'the Minotaur', castle: (x) => (x.do === 'far' ? 'The castle' : x.name), ruin: (x) => (x.do === 'far' ? 'The ruined castle' : x.name), clockwork: (x) => (x.do === 'far' ? 'The abandoned castle' : x.name), airfield: (x) => x.label, free: (x) => `${x.label} (free town)`, building: (x) => (x.id === HBD().room.building && view.home() && (t.seats[me].town.led || []).length ? `Pen ${herdWords(t.seats[me].town.led)} in the pasture` : D.name('building', x.id)), site: (x) => `the ${D.name('building', x.id)} site`, crop: (x) => `the ${D.name('commodity', x.id)}`, tree: (x) => `${x.species || 'a tree'}${x.state === 0 ? '' : x.state > 0 ? ' (sapling)' : ' (stump)'}`, weeds: (x) => x.species ? `${x.species} (weeds)` : 'weeds', ground: (x) => GroundWork.say(D, E, t.seats[me].town, x.mark), stall: (x) => (x.at && x.at !== t.seats[me].place ? `the market at ${placeName(x.at)}` : 'the market stall'), road: (x) => (view.home() ? `the road to ${placeName(x.to)}` : 'the road home'), theirs: (x) => `${t.seats[x.seat].name}'s town`, dig: (x) => `dig spot ${x.spot + 1}` };
   /* a building or a site you point at, as the pop-up says it: its trade's picture, its name, whose it is and how far its building has got.
      A building is named from further off than you can use it (docs/js/shingles.js; components.json world.shingle.aimM). */
   function namePlate(x) {

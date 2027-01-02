@@ -121,7 +121,7 @@
         return h;
       }
       if (p.hear && !(hand && hand.job.giver === p.id)) {
-        h += `<div class="fk-say">${esc(p.hello)}</div><div class="fk-row"><button class="go" data-fk="hear" data-who="${p.id}">Ask what ${esc(p.name)} saw last night</button></div>`;
+        h += `<div class="fk-say">${esc(p.hello)}</div><div class="fk-row"><button class="go" data-fk="hear" data-who="${p.id}">Ask what ${esc(p.name)} ${hand && hand.step.know ? esc(hand.step.know) : 'saw last night'}</button></div>`;
         return h;
       }
       if (p.state === 'busy') return h + step(v, p, job);
@@ -186,6 +186,13 @@
         return `<table class="fk-tally">${s.places.map((p) => `<tr><td>${esc(p.name)}</td><td aria-label="${p.n}">${marks(p.n)}</td></tr>`).join('')}</table>` + s.places.map((p) => `<button class="fk-pick" data-fk="place" data-place="${p.id}">Stand at ${esc(p.name.replace(/^The/, 'the'))}</button>`).join('');
       },
       choose(s) { return s.options.map((o) => `<button class="fk-pick" data-fk="choose" data-pick="${o.id}">${esc(o.label)}${o.cost ? `<small>Costs ${o.cost}${sym}</small>` : ''}${o.odds ? `<small>A test of ${esc(D.raw.townsfolk.growth.stats[o.odds.stat].name.toLowerCase())}: ${esc(chance(o.odds))}</small>` : ''}</button>`).join(''); },
+      /* a part of the abandoned castle (docs/js/clockwork.js): done there, and it counts by itself. Only where no castle can stand are the puzzles opened from here. */
+      clock(s) {
+        const there = !page.clockStands || page.clockStands();
+        if (!there) return `<p class="fk-kind">${esc(D.raw.clockwork.words.sheetOnly)}</p>` + button({ gate: 'Go in', beam: 'Try the beam', door: 'Try the gears', bird: 'Look at the perch' }[s.part], 'go', `data-fk="clock" data-part="${s.part}"`);
+        if (s.part !== 'gate') return `<p class="fk-kind">Do it there, in the castle. It counts as soon as it is done.</p>` + button('Off to the castle', 'go', 'data-fk="close"');
+        return (held.way ? `<div class="fk-say">${esc(page.clockWay())}</div>` : '') + `<p class="fk-kind">It counts as soon as you walk in under the gate.</p><div class="fk-row">${held.way ? '' : '<button data-fk="way">Ask Wick where his horse stops</button>'}<button class="go" data-fk="close">Off to look</button></div>`;
+      },
       go(s) { return s.there ? button('Hand it over', 'go', 'data-fk="on"') : `<p class="fk-kind">It is done by itself the moment you arrive.</p>` + button('Open the hero sheet', 'go', 'data-fk="hero"'); },
       back(s) { return s.there ? button('I am back', 'go', 'data-fk="on"') : button('Open the hero sheet', 'go', 'data-fk="hero"'); },
       beast(s) {
@@ -284,6 +291,8 @@
       'back-to-job': () => { heardNow = null; const v = view(); talkTo(v.hand ? v.hand.job.giver : at.who); },
       beast: (b) => { const ok = move({ do: 'step', how: b.how }); if (ok && b.how === 'fight' && page.openBattle) { close(); page.openBattle(); } },
       battle: () => { close(); if (page.openBattle) page.openBattle(); },
+      way: () => { held.way = true; draw(); },
+      clock: (b) => { close(); if (page.openClock) page.openClock(b.part); },
       hero: () => { close(); if (page.openHero) page.openHero(); },
       spend: (b) => move({ do: 'grow', stat: b.stat }),
     };

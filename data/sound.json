@@ -343,6 +343,9 @@
     { "id": "chuff", "name": "One beat of a steam engine", "channel": "places", "summary": "One stroke of the pistons let out up the chimney: a sharp breath of steam over a low knock. While you drive, one for every beat of the wheels." },
     { "id": "steam-hiss", "name": "Steam let go", "channel": "places", "summary": "Steam rushing out of a valve: a bright hiss that comes on quickly and dies away." },
     { "id": "steam-whistle", "name": "Engine whistle", "channel": "places", "summary": "A steam whistle: two notes a third apart, breathy, rising in and dying away." },
-    { "id": "airscrew", "name": "Airship", "channel": "places", "summary": "An airship's propellers beating the air, and the hum of the engine that turns them." }
+    { "id": "airscrew", "name": "Airship", "channel": "places", "summary": "An airship's propellers beating the air, and the hum of the engine that turns them." },
+    { "id": "clockbird", "name": "Brass bird", "channel": "places", "summary": "The clockwork bird's morning song: a phrase on a wound whistle with a spring ticking under it." },
+    { "id": "clocktick", "name": "Small clock", "channel": "places", "summary": "One tick of a small clock in a quiet room." },
+    { "id": "cogs", "name": "Gears turning", "channel": "you", "summary": "Brass teeth letting go one after another, slowing as they stop.", "demo": { "dur": 1.4 } }
   ]
 }

@@ -2537,6 +2537,19 @@
       "light": { "skyPower": 0.7, "sun": [0.02, 0.25], "lantern": { "colour": "#ffb26a", "farM": 4.2, "rooms": { "cellar": 0.95, "stair": 0.5, "kitchen": 0.6, "chamber": 0.25 }, "night": 0.6, "yard": 0.25 } },
       "birch": { "sp": "silver-birch", "at": [-6.2, -1], "heightM": 7.5 }
     },
+    "clockwork": {
+      "live": false,
+      "$note": "PROPOSED (P-131; docs/art/sheets/abandoned-castle.md): the abandoned castle in the deep woods and its door of gears, for a table set with the townsfolk. docs/js/clockwork.js plays it, docs/js/clockplay.js draws the puzzles, docs/js/clockscene.js draws the castle, data/clockwork.json is its rooms, its things, its levels and Barnaby's job. SWITCHED OFF: `live` false sets no game with it, and ?clockwork=on starts one with it on one screen; a game kept without it plays on without it. site: as world.ruin.site, further out and well off the road (an alongM below 0 is behind the town, away from the road, for a town whose near side has no room), overM how far past the edge of the walk its back may lie, pathFromM how far from the road its old path begins to show and pathWanderM how crooked it goes. woods: how far round it the trees stand thick, how close together, and how wide the gap is at the gate. seenM: how near on foot before the chimney is pointed out. light: as world.ruin.light. bird: where the brass bird sits on a roof at home, how long it sings at dawn and how near you hear it.",
+      "site": { "padAt": [0, 1], "halfM": [18, 18], "blendM": 9, "landM": 6, "bank": { "wetFrom": 0.2, "halfM": 1.6, "blendM": 4, "landM": 2.6, "overSeaM": 0.55, "shortM": 9.6, "roadM": 4.5 }, "hillM": 0.5, "overPadM": 0.08, "wetMost": 0.62, "clearM": 1.5, "roomM": 1, "outM": [52, 56, 60, 64, 68, 72, 46, 42], "alongM": [44, 50, 56, 62, 68, 74, 80, 86, 92, 98, 104, 110, -46, -52, -58, -64, -70, -76, -82, -88, -94], "likeM": [60, 74], "gate": [-0.6, 17.4], "door": [-3.5, 4.4], "pathWidthM": 1.1, "pathFromM": 16, "pathWanderM": 2.4, "overM": 20 },
+      "keep": [-9.4, 9.4, -12.4, 4.4],
+      "walk": 0.6,
+      "nearM": 60,
+      "seenM": 48,
+      "woods": { "ringM": [25, 46], "apartM": 4.6, "gapM": 2.6, "heightM": [9, 15] },
+      "reach": { "m": 2.6, "deg": 30 },
+      "light": { "skyPower": 0.5, "sun": [0.02, 0.25], "lantern": { "colour": "#ffb26a", "farM": 6.5, "rooms": { "hall": 1, "kitchen": 0.9, "stair": 0.9, "bedchamber": 0.85, "gallery": 1, "workshop": 1 }, "night": 0.65, "yard": 0.25 } },
+      "bird": { "model": "clockbird", "upM": 0.02, "singS": 16, "nearM": 90, "everyS": 5.5 }
+    },
     "castle": {
       "live": true,
       "$note": "PROPOSED (P-121; docs/art/sheets/castle.md): the middle castle, beside the village. docs/js/castle.js draws it and walks it, docs/js/keep.js plays it, data/castle.json is its rooms, spots, finds and quests. `live` sets every new game on the 3D page with it (the designer, 27 Dec 2026); a game kept from before plays on without it, and ?castle=off starts one without it. site: half the levelled ground, how the ground blends out, the least the site may be wet, what each step round the ring costs in choosing, and how far the castle stands over its pad. reach: how near and how far off straight ahead a thing in it may be. gone: a spot that is no longer there once that way is open. with: which rooms a loose piece is drawn from. moves: how far each piece swings or slides. outside: the slits lit from inside after dark, [x, y, z, facing]. light: the rooms' lights, all flame or window, and the glow out of doors after dark; a room under ground has its own fill and burns its torches lower. people: who stands in it, and what they wear.",

@@ -863,7 +863,7 @@
     }
     function standGround() {
       const g = groundOf(at);
-      if (!g) { ground = null; castleAt = castleSite(); mazeAt = mazeSite(); ruinAt = ruinSite(); fields = fieldsHere(); return; }
+      if (!g) { ground = null; castleAt = castleSite(); mazeAt = mazeSite(); ruinAt = ruinSite(); lostAt = lostSite(); fields = fieldsHere(); return; }
       const plots = [{ x: 0, z: 0 }];
       for (let k = 0; k < besideYou().length; k++) plots.push(centreOf(k + 1));
       const o = { bearing: bearingHere(), hexRadius: R, plots };
@@ -872,6 +872,7 @@
       const castlePads = (castleAt = castleSite()) ? [{ ...castleAt.box, blend: w.castle.site.blendM, level: castleAt.level }] : [];
       if ((mazeAt = mazeSite())) castlePads.push({ ...mazeAt.box, blend: w.labyrinth.site.blendM, level: mazeAt.level });
       if ((ruinAt = ruinSite())) castlePads.push({ ...ruinAt.box, blend: w.ruin.site.blendM, land: w.ruin.site.landM, level: ruinAt.level }, ...ruinBank());
+      if ((lostAt = lostSite())) castlePads.push({ ...lostAt.box, blend: w.clockwork.site.blendM, land: w.clockwork.site.landM, level: lostAt.level }, ...lostBank());
       if (castlePads.length) ground = G().stage(g, groundSpec(), { ...o, pads: castlePads });
       fields = fieldsHere();
       if (fields.length) ground = G().stage(g, groundSpec(), { ...o, pads: [...castlePads, ...fields.flatMap((f) => f.pads)] });
@@ -933,7 +934,27 @@
     }
     /** How far a point is outside the ruin's levelled ground (0 on it). */
     const offRuin = (x, z) => (ruinAt ? global.Airfield.outside(ruinAt.box, x, z) : Infinity);
-    const castleKey = () => (castleAt ? `castle${castleAt.k}` : '') + (mazeAt ? `maze${mazeAt.k}` : '') + (ruinAt ? `ruin${Math.round(ruinAt.x)},${Math.round(ruinAt.z)}` : '');
+    /*
+     * The abandoned castle (components.json world.clockwork, docs/js/clockscene.js; P-131, proposed): further out than the ruin and
+     * well off the road, in woods that stand thick round it, at your own place, for a table set with it. It keeps clear of all the others.
+     */
+    let lostAt = null;
+    const lostSites = new Map(), lostHere = () => !!(global.ClockScene && global.Clockwork && global.Ruin && global.Castle && global.Airfield && t.clockwork && w.clockwork && D.raw.clockwork && home());
+    function lostSite() {
+      if (!lostHere()) return null;
+      const S = w.clockwork.site, n = besideYou().length, key = `${at}|${ground ? ground.bearing : 'flat'}|${n}|${castleAt ? castleAt.k : ''}|${mazeAt ? mazeAt.k : ''}|${ruinAt ? `${Math.round(ruinAt.x)},${Math.round(ruinAt.z)}` : ''}`;
+      if (!lostSites.has(key)) {
+        const sea = ground ? ground.seaY + 0.3 : -Infinity, AF = global.Airfield, towns = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1))];
+        const s = global.Ruin.site({ spec: S, H, wet: (x, z) => H(x, z) < sea || coverHere(x, z) === 'water', dry: ground ? ground.seaY + 1.2 : undefined, away: ruinAt || castleAt,
+          taken: (x, z) => onStation(x, z, 3) || Math.abs(x) < S.roomM + w.road.width || Math.hypot(x, z) > R * w.walkRadii + S.overM || towns.some((c) => Math.hypot(x - c.x, z - c.z) < R) || [castleAt, mazeAt, ruinAt].some((c) => c && AF.outside(c.box, x, z) < S.roomM + 4) });
+        if (s) { s.box = AF.box(s.m.x, s.m.z, S.halfM[0], S.halfM[1], s.yaw); if (!ground) s.level = 0; }
+        lostSites.set(key, s);
+      }
+      return lostSites.get(key);
+    }
+    /** How far a point is outside the abandoned castle's levelled ground (0 on it). */
+    const offLost = (x, z) => (lostAt ? global.Airfield.outside(lostAt.box, x, z) : Infinity);
+    const castleKey = () => (castleAt ? `castle${castleAt.k}` : '') + (mazeAt ? `maze${mazeAt.k}` : '') + (ruinAt ? `ruin${Math.round(ruinAt.x)},${Math.round(ruinAt.z)}` : '') + (lostAt ? `lost${Math.round(lostAt.x)},${Math.round(lostAt.z)}` : '');
     /** How far a point is outside the castle's levelled ground (0 on it). */
     const offCastle = (x, z) => (castleAt ? global.Airfield.outside(castleAt.box, x, z) : Infinity);
     /*
@@ -954,7 +975,7 @@
       const circles = [{ x: 0, z: 0, r: P.townM }, { ...stallAt, r: 6 }, { ...signAt, r: 4 }, ...towns.map((x) => ({ ...x.c, r: wide(x) })),
         ...(FLR ? towns.flatMap((x) => grovesOf(x.town, x.c).map((g) => ({ x: g.x, z: g.z, r: FK().grove.spread + 1 }))) : [])];
       const far = R * (w.trader.roadReach + 2), square = (b) => global.Airfield.box((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2, (b.x1 - b.x0) / 2, (b.z1 - b.z0) / 2, 0);
-      const boxes = [global.Airfield.box(0, -far / 2, P.roadM, far / 2, 0), ...(station ? station.boxes.map(square) : []), ...(castleAt ? [castleAt.box] : []), ...(mazeAt ? [mazeAt.box] : []), ...(ruinAt ? [ruinAt.box] : [])];
+      const boxes = [global.Airfield.box(0, -far / 2, P.roadM, far / 2, 0), ...(station ? station.boxes.map(square) : []), ...(castleAt ? [castleAt.box] : []), ...(mazeAt ? [mazeAt.box] : []), ...(ruinAt ? [ruinAt.box] : []), ...(lostAt ? [lostAt.box] : [])];
       const key = JSON.stringify([at, ground ? ground.bearing : null, mine.map((x) => x.i), circles.map((c) => [c.x, c.z, c.r].map((v) => Math.round(v * 10))), !!station, castleKey()]);
       if (!fieldSites.has(key)) {
         const sea = ground ? ground.seaY + 0.3 : -Infinity, out = [];
@@ -1207,10 +1228,11 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const k = FK(), plots = plotCentres();
       const list = FLR.scatter({
         where: whereHere(), level: detailLevel, coverAt: coverHere, realHeight: realHeightHere,
-        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || offCastle(x, z) < w.castle.site.clearM - w.castle.site.padHalfM || (mazeAt && offMaze(x, z) < w.labyrinth.site.clearM - w.labyrinth.site.padHalfM) || (ruinAt && (offRuin(x, z) < w.ruin.site.clearM || onRuinWay(x, z))) || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
+        clear: (x, z) => plots.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || offCastle(x, z) < w.castle.site.clearM - w.castle.site.padHalfM || (mazeAt && offMaze(x, z) < w.labyrinth.site.clearM - w.labyrinth.site.padHalfM) || (ruinAt && (offRuin(x, z) < w.ruin.site.clearM || onRuinWay(x, z))) || (lostAt && (offLost(x, z) < w.clockwork.site.clearM || onLostWay(x, z))) || onStation(x, z, k.keepClear.road) || (Math.abs(x) < k.keepClear.road && z < R * 0.2) ||
           fields.some((f) => [f.mast, f.hangar].some((p) => p && global.Airfield.outside(p.room, x, z) < 2)) || Math.hypot(x - stallAt.x, z - stallAt.z) < 6 || Math.hypot(x - signAt.x, z - signAt.z) < 4,
       }).map((p) => ({ ...p, y: H(p.x, p.z) - 0.05 }));
       if (ruinAt && w.ruin.birch) { const B = w.ruin.birch, sp = D.raw.flora.species.find((x) => x.id === B.sp), q = ruinSpot(...B.at); if (sp) list.push({ sp, x: q.x, z: q.z, y: ruinAt.level, h: B.heightM, turn: 1.1, shade: 0 }); }   // the one tree that has moved in
+      if (lostAt) list.push(...lostWoods());
       const g = FLR.plant(THREE, list, floraU, season, detailLevel);
       if (global.FloraForm) global.FloraForm.settle();
       g.userData.count = list.length; g.userData.list = list;
@@ -1230,6 +1252,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (castleAt) for (const g of list) for (let k = 0; k < 40 && offCastle(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
       if (mazeAt) for (const g of list) for (let k = 0; k < 40 && offMaze(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
       if (ruinAt) for (const g of list) for (let k = 0; k < 40 && offRuin(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
+      if (lostAt) for (const g of list) for (let k = 0; k < 40 && offLost(g.x, g.z) < gv.spread + 1; k++) { g.x += (c.x - g.x) * 0.03; g.z += (c.z - g.z) * 0.03; }
       return list;
     }
     /**
@@ -1364,6 +1387,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (castleAt) list.push({ x: castleAt.x, z: castleAt.z, r: w.castle.site.padHalfM });
       if (mazeAt) list.push({ x: mazeAt.x, z: mazeAt.z, r: w.labyrinth.site.padHalfM });
       if (ruinAt) list.push({ x: ruinAt.box.x, z: ruinAt.box.z, r: w.ruin.site.halfM[0] });
+      if (lostAt) list.push({ x: lostAt.box.x, z: lostAt.box.z, r: w.clockwork.site.halfM[0] });
       for (const { lines, wide } of waysLaid) for (const pts of lines) { let last = null; for (const q of pts) if (!last || Math.hypot(q.x - last.x, q.z - last.z) > 2) { list.push({ x: q.x, z: q.z, r: wide / 2, way: true }); last = q; } }
       return list;
     }
@@ -1467,6 +1491,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
           if (lives[b.uid]) life.windowsOf(`${i}:${b.uid}`, cut.group);
           if (SL.birdsHeldBy(D, b.id)) holders.push({ kind: 'building', id: b.id, x: at.x, z: at.z });
         }
+        if (i === seat) roofs.push({ id: b.id, group: cut.group });
         if (b.id === penBuilding()) penned.push({ seat: i, uid: b.uid, group: cut.group });
       });
       /* the sites, further out, faint until finished */
@@ -1805,6 +1830,93 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.yaw = Math.atan2(to[0] - from[0], to[2] - from[2]) + ruinAt.yaw; you.pitch = Math.atan2(to[1] - p.y - w.eyeHeight, Math.hypot(to[0] - from[0], to[2] - from[2])); return p.room;
     }
 
+    /* ---- the abandoned castle (docs/js/clockscene.js): walked in the world's own scene as the ruin is, under its own roofs */
+    let brass = null, perch = null, roofs = [], songAt = 0, songTo = 0, brassT = 0, perchAt = 0;
+    let lost = null;
+    /** From its own metres to the world's ground plan, and back. */
+    const lostSpot = (x, z) => { const s = Math.sin(lostAt.yaw), c = Math.cos(lostAt.yaw); return { x: lostAt.x + c * x + s * z, z: lostAt.z - s * x + c * z }; };
+    const lostIn = (x, z) => { const s = Math.sin(lostAt.yaw), c = Math.cos(lostAt.yaw), dx = x - lostAt.x, dz = z - lostAt.z; return { x: c * dx - s * dz, z: s * dx + c * dz }; };
+    /** Where its way in would be wet, a bank of earth across the shallows. */
+    function lostBank() {
+      const S = w.clockwork.site, B = S.bank; if (!ground || !lostAt || lostAt.way < B.wetFrom) return [];
+      const g = lostSpot(...S.gate), side = Math.sign(g.x), a = B.roadM, b = Math.abs(g.x) - B.shortM; if (b - a < 2) return [];
+      return [{ ...global.Airfield.box(side * (a + b) / 2, g.z, (b - a) / 2, B.halfM, 0), blend: B.blendM, land: B.landM, level: ground.seaY + B.overSeaM }];
+    }
+    /** The old way in: nothing shows at the road, and it begins among the trees, goes crooked through them and under the gate to the front door. */
+    function lostWay() {
+      const S = w.clockwork.site, g = lostSpot(...S.gate), d = lostSpot(...S.door), side = Math.sign(g.x), from = S.pathFromM, pts = [], n = 22;
+      for (let i = 0; i < n; i++) { const u = i / n; pts.push({ x: side * from + (g.x - side * from) * u, z: g.z + Math.sin(u * Math.PI * 2.2) * S.pathWanderM * (1 - u) }); }
+      const c = lostSpot(S.gate[0], 11); for (let i = 0; i <= 12; i++) { const u = i / 12, v = 1 - u; pts.push({ x: v * v * g.x + 2 * u * v * c.x + u * u * d.x, z: v * v * g.z + 2 * u * v * c.z + u * u * d.z }); }
+      return pts;
+    }
+    const onLostWay = (x, z) => offLost(x, z) < 50 && lostWay().some((p) => Math.hypot(p.x - x, p.z - z) < w.clockwork.site.pathWidthM * 1.3);
+    /** The woods that have grown up round it: of the trees that belong to this land, and none in water, on the road, on a town's or a castle's ground. */
+    function lostWoods() {
+      const k = FK(), where = whereHere(), sea = ground ? ground.seaY + 0.3 : -Infinity, towns = plotCentres(), out = [], few = detailLevel === 'low' ? 2 : 1;
+      global.ClockScene.woods(w.clockwork).forEach((q, n) => {
+        if (n % few) return; const p = lostSpot(q.x, q.z), x = p.x, z = p.z;
+        if (Math.abs(x) < k.keepClear.road + 1 || H(x, z) < sea || coverHere(x, z) === 'water' || offLost(x, z) < 1.5 || onLostWay(x, z) || offRuin(x, z) < 3 || offMaze(x, z) < 3 || offCastle(x, z) < 3 || onStation(x, z, k.keepClear.road) || towns.some((c) => Math.hypot(x - c.x, z - c.z) < k.keepClear.plot * R) || fields.some((f) => [f.mast, f.hangar].some((m) => m && global.Airfield.outside(m.room, x, z) < 2))) return;
+        const sp = FLR.pick({ lat: where.lat, lon: where.lon, heightM: realHeightHere(x, z) }, 'forest', 'tree', FLR.hash(n, 3, 5), true) || FLR.pick({ lat: where.lat, lon: where.lon, heightM: 0 }, 'forest', 'tree', FLR.hash(n, 3, 5), true);
+        if (sp) out.push({ sp, x, z, y: H(x, z) - 0.05, h: q.h, turn: q.turn, shade: q.shade });
+      });
+      return out;
+    }
+    function standLost() {
+      if (!lostAt) { if (lost) { lost.group.visible = false; lostGone(); } return; }
+      if (!lost) { lost = global.ClockScene.create(THREE, { C: D.raw.clockwork, spec: w.clockwork, base: 'models/clockwork/', weathered, onOutside: () => build() }); setTimeout(() => lost.send(), castle && !castle.outside ? 3200 : 1200); }
+      lost.place(lostAt); lost.group.visible = true;
+      stage.add(lost.group); lost.picks.forEach(clumps); picks.push(...lost.picks);
+      lost.sync(global.Clockwork.view(t, seat));
+      const lane = w.paths && w.paths.lane;
+      if (lane) stage.add(wornWay([{ pts: lostWay() }], { ...lane, width: w.clockwork.site.pathWidthM }, ((w.paths || {}).flatAt || []).includes(detailLevel)));
+    }
+    /** Whether you are on its ground or in it. */
+    function inLost() {
+      if (!lost || !lostAt || inside || aloft.on || outing || (along && along.on)) return false;
+      const p = lost.at; if (!p) return false;
+      const q = lostSpot(p.x, p.z); if (Math.hypot(q.x - you.x, q.z - you.z) < 1.2) return true;
+      lostGone(); return false;
+    }
+    function lostGone() { lost.quit(); if (lostStand.room) { lostStand.room = null; if (handle.onRoom) handle.onRoom(null); } }
+    const lostY = () => lostAt.level + w.clockwork.site.overPadM + lost.at.y;
+    function lostStand(p) {
+      const q = lostSpot(p.x, p.z); you.x = q.x; you.z = q.z;
+      if (p.room !== lostStand.room) { const was = lostStand.room; lostStand.room = p.room; if (handle.onRoom) handle.onRoom({ id: 'clockwork', clockwork: p.room, was }); }
+    }
+    /** A step out of doors near it: onto its ground and about its rooms, kept out of its walls, or nothing to do with it (false). */
+    function lostBound(px, pz) {
+      if (!lost || !lostAt || !lost.ready || aloft.on) return false;
+      const Z = D.raw.clockwork.zones.filter((q) => q.room === 'yard').map((q) => q.rect), x0 = Math.min(...Z.map((q) => q[0])), x1 = Math.max(...Z.map((q) => q[1])), z0 = Math.min(...Z.map((q) => q[2])), z1 = Math.max(...Z.map((q) => q[3])), on = (q) => q.x > x0 && q.x < x1 && q.z > z0 && q.z < z1;
+      const y0 = D.raw.clockwork.zones[0].y, b = lostIn(you.x, you.z);
+      if (ride.on) {
+        if (lost.at) lostGone();
+        if (!on(b) || !lost.solid(b.x, b.z)) return false;
+        for (const [x, z] of [[you.x, pz], [px, you.z], [px, pz]]) { const q = lostIn(x, z); if (!lost.solid(q.x, q.z)) { you.x = x; you.z = z; return false; } }
+        const g = lostSpot(w.clockwork.site.gate[0], z1); you.x = g.x; you.z = g.z; return false;
+      }
+      if (inLost()) {
+        if (!on(b) && lost.at.room === 'yard') {
+          const max = R * w.walkRadii;
+          if (Math.hypot(you.x, you.z) <= max || Math.hypot(you.x, you.z) < Math.hypot(px, pz)) { lostGone(); return false; }
+          edgeAt = performance.now();
+        }
+        lostStand(lost.walk(b.x, b.z)); return true;
+      }
+      if (!on(b)) return false;
+      const a = lostIn(px, pz), s = lost.walker.stand(b.x, b.z, y0, true, lost.open());
+      if (on(a) && !s) { const g = lostSpot(w.clockwork.site.gate[0], z1 + 0.5); you.x = g.x; you.z = g.z; return true; }
+      if (!s) { you.x = px; you.z = pz; return true; }
+      lostStand(lost.stand({ x: b.x, y: s.y, z: b.z, room: s.room })); return true;
+    }
+    /** For a proof or a tool: stand in a room of it, at a point of its own metres, looking at another. */
+    function lostGo(from, to) {
+      if (!lost || !lostAt || !lost.ready) return false;
+      const p = lost.walker.stand(from[0], from[2], from[1], true, { beam: true, door: true }); if (!p) return false;
+      if (inside) leave(); if (ride.on) setRide(false);
+      lostStand(lost.stand({ x: from[0], y: p.y, z: from[2], room: p.room }));
+      you.yaw = Math.atan2(to[0] - from[0], to[2] - from[2]) + lostAt.yaw; you.pitch = Math.atan2(to[1] - p.y - w.eyeHeight, Math.hypot(to[0] - from[0], to[2] - from[2])); return p.room;
+    }
+
     /* ---- the Labyrinth (docs/js/labyrinth.js): its gate out of doors, and its rooms, a hall of their own under the hill */
     let maze = null;
     const mazeOut = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(maze.matrix), mazeIn = (x, z) => new THREE.Vector3(x, 0, z).applyMatrix4(maze.matrix.clone().invert());
@@ -1890,7 +2002,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
 
     function build() {
       while (stage.children.length) stage.remove(stage.children[0]);
-      picks = []; spots = new Map(); penned = [];
+      picks = []; spots = new Map(); penned = []; roofs = []; perch = null; perchAt = 0;
       heard = { buildings: [], herds: [], towns: 0 };
       if (life) life.clear();
       if (magic) magic.clear();
@@ -1965,6 +2077,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       standCastle();
       standMaze();
       standRuin();
+      standLost();
       if (inside && (inside.keep || inside.maze)) { if (!(inside.maze ? mazeAt : castleAt)) leave(); } else if (inside) { const g = doorways().find((x) => doorKey(x) === inside.key); if (g) { g.visible = false; inside.g = g; } else leave(); }
       placeTraffic();
       if (life) life.birds(SL.birdsFor(D, holders, detailLevel), detailLevel, H);
@@ -2091,7 +2204,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
     }
     function standWild() {
       if (!wild) return;
-      const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1)), ...(castleAt ? [{ x: castleAt.x, z: castleAt.z }] : []), ...(mazeAt ? [{ x: mazeAt.x, z: mazeAt.z }] : []), ...(ruinAt ? [{ x: ruinAt.box.x, z: ruinAt.box.z }] : [])];
+      const plots = [{ x: 0, z: 0 }, ...besideYou().map((_, k) => centreOf(k + 1)), ...(castleAt ? [{ x: castleAt.x, z: castleAt.z }] : []), ...(mazeAt ? [{ x: mazeAt.x, z: mazeAt.z }] : []), ...(ruinAt ? [{ x: ruinAt.box.x, z: ruinAt.box.z }] : []), ...(lostAt ? [{ x: lostAt.box.x, z: lostAt.box.z }] : [])];
       const counts = wildCounts();
       wild.at(`${castleKey()}${at}|${ground ? Math.round(ground.bearing) : 'flat'}|${besideYou().length}|${Object.keys(counts).length}`, { place: at, ground, plots, hexRadius: R, counts });
       /* what is on your rope is the Table's (data/husbandry.json): led home behind you, and only at home. Put on the rope
@@ -3078,7 +3191,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       openView();
       if (outing) { outing.camera(camera); return; }
       if (along && along.drive && !inside) { along.drive.camera(camera); return; }
-      camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : inKeep() ? castleY() : inRuin() ? ruinY() : H(you.x, you.z) + mazeLift(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
+      camera.position.set(you.x, (inside ? inside.floorY : along && along.on && !along.foot ? HA(you.x, you.z) + RA().eyeLiftM : along && along.foot ? HA(you.x, you.z) : inKeep() ? castleY() : inRuin() ? ruinY() : inLost() ? lostY() : H(you.x, you.z) + mazeLift(you.x, you.z)) + (along && along.on && !along.foot ? 0 : ride.on && !inside ? rideEye() : w.eyeHeight) + (you.lift || 0), you.z);
       const dir = new THREE.Vector3(Math.sin(you.yaw) * Math.cos(you.pitch), Math.sin(you.pitch), Math.cos(you.yaw) * Math.cos(you.pitch));
       const aim = camera.position.clone().add(dir);
       /* the bird's-eye view (2.4): straight up over where you stand, looking down the way you face */
@@ -3102,6 +3215,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (on && inside) leave();
       if (on && inKeep()) castleLeave();
       if (on && inRuin()) { const g = ruinSpot(w.ruin.site.gate[0], w.ruin.site.gate[1] + 3); you.x = g.x; you.z = g.z; ruinGone(); }
+      if (on && inLost()) { const g = lostSpot(w.clockwork.site.gate[0], w.clockwork.site.gate[1] + 3); you.x = g.x; you.z = g.z; lostGone(); }
       aloft.on = on; aloft.hover = null;
       try { global.localStorage.setItem(ALOFT, on ? '1' : '0'); } catch (e) { /* lasts as long as the tab */ }
       if (handle.onAloft) handle.onAloft(on);
@@ -3130,6 +3244,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (inside) return 'Not indoors: go out first.';
       if (inKeep()) return 'Not in the castle: the horse waits outside the gate.';
       if (inRuin() && ruin.at.room !== 'yard') return 'Not in the ruin: the horse waits outside its door.';
+      if (inLost() && lost.at.room !== 'yard') return 'Not in the castle: the horse waits outside its door.';
       const town = me() && me().town, n = (town && town.stock && town.stock[r.needs]) || 0;
       if (n < 1) {
         const c = (D.raw.commodities.commodities || []).find((x) => x.id === r.needs);
@@ -3207,7 +3322,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const s = ride.speed * dt * (aloft.k > 0.5 ? AK().panSpeed * 0.5 : 1), px = you.x, pz = you.z;
       you.x += Math.sin(you.yaw) * s; you.z += Math.cos(you.yaw) * s;
       if (s && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
-      if (!castleBound(px, pz) && !mazeBound(px, pz)) ruinBound(px, pz);
+      if (!castleBound(px, pz) && !mazeBound(px, pz) && !ruinBound(px, pz)) lostBound(px, pz);
       const rr = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (rr > max) { you.x *= max / rr; you.z *= max / rr; if (!aloft.on) edgeAt = performance.now(); }
     }
@@ -3269,13 +3384,13 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       you.yaw -= turn * dt * 1.8;
       aloft.k = Math.max(0, Math.min(1, aloft.k + (aloft.on ? 1 : -1) * dt / AK().seconds));
       const creep = k.has('shift') && D.raw.wildlife ? D.raw.wildlife.respect.creepFactor : 1;
-      const s = w.walkSpeed * dt * (inside ? (inside.maze ? w.labyrinth.walk : 0.5) : inKeep() ? w.castle.walk : inRuin() && ruin.at.room !== 'yard' ? w.ruin.walk : 1) * (along && along.foot ? WRK().speedTimes : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
+      const s = w.walkSpeed * dt * (inside ? (inside.maze ? w.labyrinth.walk : 0.5) : inKeep() ? w.castle.walk : inRuin() && ruin.at.room !== 'yard' ? w.ruin.walk : inLost() && lost.at.room !== 'yard' ? w.clockwork.walk : 1) * (along && along.foot ? WRK().speedTimes : 1) * creep * padPush() * (aloft.k > 0.5 ? AK().panSpeed : 1), px = you.x, pz = you.z;
       you.x += (Math.sin(you.yaw) * fwd - Math.cos(you.yaw) * side) * s;
       you.z += (Math.cos(you.yaw) * fwd + Math.sin(you.yaw) * side) * s;
       if (inside) { walkInside(px, pz); return; }
       if (along && along.foot) { footStep(); return; }
       if ((fwd || side) && !aloft.on) { const d = throughDoor(px, pz); if (d) { enter(d.g, d.dr); return; } }
-      if (castleBound(px, pz) || mazeBound(px, pz) || ruinBound(px, pz)) return;
+      if (castleBound(px, pz) || mazeBound(px, pz) || ruinBound(px, pz) || lostBound(px, pz)) return;
       /* you may walk out into the hexes beside yours, to watch your neighbours work */
       const r = Math.hypot(you.x, you.z), max = R * w.walkRadii;
       if (r > max) { you.x *= max / r; you.z *= max / r; if (!aloft.on) edgeAt = performance.now(); }
@@ -3367,7 +3482,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       };
     }
     let placeKey = null, sceneKey = null, seasonKey = null, preview = null;
-    function sky(phase) { dome.sky(phase); if (ws) ws.phase(phase, heardScene); if (phase !== dayPhase) { dayPhase = phase; if (!inside) placeTraffic(); } }
+    function sky(phase) { dome.sky(phase); if (ws) ws.phase(phase, heardScene); if (phase !== dayPhase) { dayPhase = phase; if (!inside) placeTraffic(); if (phase === 'day' && brassHome()) { songAt = brassT + 1.5; songTo = brassT + w.clockwork.bird.singS; } } }
     /** The reader's weather, or `card:<scene>` to look at an event card's weather until they pick again. */
     function setWeather(v) {
       if (String(v).startsWith('card:')) { preview = v.slice(5); return; }
@@ -3431,6 +3546,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       const hit = ray.intersectObjects(inside ? inside.picks : picks, false)[0];
       if (inKeep()) { const c = castle.reach(camera); if (c) return c; }
       if (inRuin()) { const c = ruin.reach(camera); if (c) return c; }
+      if (inLost()) { const c = lost.reach(camera); if (c) return c; }
       if (!hit || hit.object.userData.do === 'far') return null;
       return Math.hypot(hit.point.x - you.x, hit.point.z - you.z) <= w.reach ? hit.object.userData : null;
     }
@@ -3491,6 +3607,41 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       }
     }
 
+    /* The brass bird from the abandoned castle (P-131), on a roof of your own town once you have brought it home: your house, or the hall until you have one. */
+    const brassHome = () => !!(w.clockwork && t.clockwork && global.Clockwork && global.Clockwork.view(t, seat).bird && home());
+    /** The highest level place on a roof: rays straight down over the building, and the top of what is broad enough to stand on. */
+    function perchOf() {
+      const r = roofs.find((x) => /^(house|home|hut|manor)/.test(x.id)) || roofs.find((x) => x.id === 'town-hall') || roofs[0]; if (!r) return null;
+      r.group.updateMatrixWorld(true);
+      /* what is drawn, sculpted or built: a sculpted model leaves pointing at it to the plain shape inside, so its own meshes are asked directly */
+      const seen = []; (function look(o) { if (!o.visible) return; if (o.isMesh) seen.push(o); o.children.forEach(look); })(r.group);
+      const box = new THREE.Box3().setFromObject(r.group), ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), hits = [], N = 15;
+      for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) {
+        const x = box.min.x + (box.max.x - box.min.x) * i / N, z = box.min.z + (box.max.z - box.min.z) * j / N;
+        ray.set(new THREE.Vector3(x, box.max.y + 1, z), down); const got = []; seen.forEach((o) => THREE.Mesh.prototype.raycast.call(o, ray, got)); if (got.length) hits.push({ x, z, y: Math.max(...got.map((q) => q.point.y)) });
+      }
+      hits.sort((a, b) => b.y - a.y);
+      return hits.find((a) => hits.filter((b) => a.y - b.y < 0.5 && Math.abs(a.y - b.y) < 0.5).length >= 4) || hits[0] || null;
+    }
+    function stepBrass(dt) {
+      const B = (w.clockwork || {}).bird, on = !inside && !!B && brassHome();
+      if (!on) { if (brass) brass.group.visible = false; return; }
+      if (!brass) {
+        brass = { group: new THREE.Group(), parts: {} }; scene.add(brass.group);
+        new THREE.GLTFLoader().load(`models/clockwork/${B.model}.glb`, (g) => { g.scene.traverse((o) => { if (o.isMesh) o.castShadow = true; if (o.name && !brass.parts[o.name]) brass.parts[o.name] = o; }); brass.group.add(g.scene); }, undefined, () => {});
+      }
+      if (!perch || (perchAt < 3 && brassT > perchAt * 4)) { perchAt++; perch = perchOf(); if (perch) { brass.group.position.set(perch.x, perch.y + B.upM, perch.z); } }
+      brass.group.visible = !!perch; if (!perch) return;
+      brassT += dt; const P = brass.parts, far = Math.hypot(you.x - perch.x, you.z - perch.z), singing = brassT < songTo;
+      const look = Math.atan2(you.x - perch.x, you.z - perch.z), beat = Math.floor(brassT / 3.1), glance = ((beat * 7919) % 5 - 2) * 0.35;
+      const want = look + glance, now = brass.group.rotation.y; brass.group.rotation.y = now + Math.atan2(Math.sin(want - now), Math.cos(want - now)) * Math.min(1, dt * 7);   // it turns in little starts, as clockwork does
+      brass.group.rotation.x = singing ? -0.12 - 0.08 * Math.max(0, Math.sin(brassT * 9)) : 0.05 * Math.max(0, Math.sin(brassT * 1.7) - 0.8) * 5;
+      if (P.key) P.key.rotation.z = -brassT * (singing ? 2.4 : 0.5);
+      const flick = singing ? Math.abs(Math.sin(brassT * 11)) * 0.5 : Math.max(0, Math.sin(brassT * 0.9) - 0.96) * 9 * Math.abs(Math.sin(brassT * 16));
+      if (P.wing_l) P.wing_l.rotation.z = -flick; if (P.wing_r) P.wing_r.rotation.z = flick;
+      if (singing && brassT >= songAt) { songAt = brassT + B.everyS; if (ws && far < B.nearM) ws.play('clockbird', { x: perch.x, z: perch.z, gain: 1 }); }
+    }
+
     let boards = [], boardsOf = -1, boardsAt = 0;
     const boardAt = new THREE.Vector3();
     let last = performance.now();
@@ -3501,6 +3652,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       walk(dt);
       poseRide(dt);
       stepPet(dt);
+      stepBrass(dt);
       clock = now / 1000;
       stepActors(dt);
       if (folk) folk.step(dt, you, !!inside);
@@ -3555,6 +3707,7 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       if (castle && castleAt) { castle.outdoors(dt, 1 - dome.light); if (Math.hypot(castleAt.x - you.x, castleAt.z - you.z) < R * 1.2) castle.near(); }
       if (maze && mazeAt) { maze.outdoors(dt, 1 - dome.light); if (Math.hypot(mazeAt.x - you.x, mazeAt.z - you.z) < R * 0.9) maze.near(); }
       if (ruin && ruinAt) ruin.update(dt, 1 - dome.light, Math.hypot(ruinAt.x - you.x, ruinAt.z - you.z));
+      if (lost && lostAt) lost.update(dt, 1 - dome.light, Math.hypot(lostAt.x - you.x, lostAt.z - you.z));
       if (moving.length) moveParts(clock, 1 - dome.light, scene);
       for (const m of lits) m.emissiveIntensity = Math.min(1, Math.max(0, (0.65 - dome.light) * 2.5));
       if (outing) outing.update(dt, 1 - dome.light, camera.position);
@@ -3659,6 +3812,8 @@ ${splats.map((_, i) => `uniform sampler2D uGSplat${i};`).join(' ')}`)
       maze: () => (maze && mazeAt ? maze : null), mazeGo, mazeAt: () => mazeAt,
       /** The ruined castle (docs/js/ruin.js), or null; ruinAt() is where it stands, ruinGo([x, y, z], [x, y, z]) stands you in it for a proof and says in which room. */
       ruin: () => (ruin && ruinAt ? ruin : null), ruinGo, ruinAt: () => ruinAt, inRuin,
+      /** The abandoned castle (docs/js/clockscene.js), or null; lostAt() is where it stands, lostGo([x, y, z], [x, y, z]) stands you in it for a proof and says in which room. */
+      lost: () => (lost && lostAt ? lost : null), lostGo, lostAt: () => lostAt, inLost, brass: () => brassHome(), brassAt: () => (brass && perch ? { ...perch, turn: brass.group.rotation.y, singing: brassT < songTo } : null), lostNone: () => lostHere() && (!lostAt || !!(lost && lost.failed)),
       /** The music's clock (docs/js/music.js state()), so a hall's organ plays the notes of the piece you hear. */
       organClock: (fn) => { organClockFn = fn; },
       /** Where the townsfolk and a job's hiding places stand (docs/js/folkscene.js), or null. */

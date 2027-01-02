@@ -334,6 +334,27 @@
       }
       return at - X.t;
     },
+    /** The brass bird (P-131): a phrase on a little wound whistle, every note started by a tooth letting go, and the spring ticking under it. */
+    clockbird(X, o) {
+      const p = o.pitch || 1, tune = [[0, 2093, 0.16], [0.24, 2637, 0.12], [0.42, 3136, 0.3], [0.86, 2637, 0.1], [1.0, 2794, 0.1], [1.14, 2637, 0.1], [1.28, 2349, 0.34], [1.8, 3136, 0.09], [1.93, 3136, 0.09], [2.06, 3520, 0.42]], d = 2.7;
+      for (const [at, f, dur] of tune) {
+        const t = X.t + at, s = X.o('sine', f * p, t, dur + 0.1), h = X.o('triangle', f * 2.01 * p, t, dur + 0.1), g = X.g(0), g2 = X.g(0.08);
+        s.frequency.setValueAtTime(f * p * 0.94, t); s.frequency.exponentialRampToValueAtTime(f * p, t + 0.03);
+        X.wobble(s.frequency, t, dur, 22, f * 0.008);
+        s.connect(g); h.connect(g2); g2.connect(g); X.env(g.gain, t, 0.012, 0.3, 0.07, dur * 0.7); g.connect(X.out);
+        grain(X, t, 5200, 4, 0.012, 0.12, 'bandpass', true);
+      }
+      for (let k = 0; k < 17; k++) grain(X, X.t + k * 0.155, 6800, 6, 0.008, 0.05, 'bandpass', true);
+      return d;
+    },
+    /** One tick of a small clock. */
+    clocktick(X, o) { const p = o.pitch || 1; grain(X, X.t, 3100 * p, 9, 0.02, 0.4, 'bandpass', true); thump(X, X.t, 900 * p, 500 * p, 0.03, 0.06); return 0.08; },
+    /** Gears turning: teeth letting go one after another, slowing as they stop. */
+    cogs(X, o) {
+      const d = o.dur || 1.1, n = Math.round(d * 15); let at = 0;
+      for (let k = 0; k < n && at < d; k++) { grain(X, X.t + at, rnd(1500, 1900), 7, 0.025, 0.3, 'bandpass', true); thump(X, X.t + at, 320, 210, 0.04, 0.07); at += 0.05 + 0.05 * (k / n); }
+      return d + 0.1;
+    },
     roar(X, o) {
       const p = o.pitch || 1, t = X.t, d = rnd(1.5, 2.3) * (p < 1 ? 0.7 : 1), f0 = 120 * p;
       const s = X.o('sawtooth', f0, t, d), am = X.g(0.6), g = X.g(0);

@@ -1561,3 +1561,21 @@ A game with no maze keeps the cave rule (15.1.7B) exactly as it is.
 **Left for later.** The table with no screen, online games, and towns other than the player's own.
 
 **Played.** In the 3D game since 2 January 2027, on the designer's word (`components.json world.raids.live`). Every new game on the 3D page has the raiders, a game kept from before plays on as it was, and `?raids=off` starts one without them. `data/raids.json`; `docs/js/raids.js` (the table), `docs/js/raidscene.js` (the sheets and the fight) and the damage in `docs/js/folkscene.js`. Nobody has watched it on a real screen yet.
+
+### P-131 · The Clockwork Door: an abandoned castle and a door that opens with gears — amends Law 15.1 (Quests) · proposed 2027-01-02
+
+**The rule.** *The job.* Barnaby the smith (P-129) has a second job, a saga. He gives the player a brass gear and half a story. Three townsfolk each say one thing, and together they place the castle: deep in the woods, well off the road. Nothing marks it on a map. *The castle.* It is beside every starting town that has room for it, and whoever wanders in may play it, with the job or without. *The beam.* A fallen beam lies across the long gallery, with a pole and a stone beside it. The player says where the stone goes. The beam's end weighs as much as four of them, and it lifts when their push times their steps beats its weight times its steps. It pays 24 coin and 1 wisdom, once. *The gears.* Three gears are in the rooms, and a twin of Barnaby's is on a bench. The player fits them on a board by a round door and turns the handle. *Three levels,* changed at any time. Easy: the gears must meet. Middle: the last wheel must also go the other way from the handle. Hard: it must also go round once for three turns of the handle, so the teeth are counted. *Behind the door* is the inventor's workshop, with a small crane and a model windmill to play with, as often as they like. *The rewards.* A set of small gears, so that a mill job of theirs grinds 1 flour more; a clockwork bird, which lives on the roof of their house and sings at dawn; and 16 coin from Barnaby at the end.
+
+**Why.** The designer asked for *"an abandoned castle"* where *"the players have to unlock a chamber with a doorway that is locked with some sort of special geared puzzle"*, with *"an educational outcome around something to do with gears and levers"*, heard of from a villager and then looked for. They picked an *"Inventor's workshop"* behind the door, and all three of the rewards offered: *"Can we make it all of those?"*
+
+**It is true to life.** A gear's size follows its teeth, so the pins stand where real gears of those sizes would mesh, two neighbours always turn opposite ways, and the turns follow from the teeth alone. The pole is a lever, and the end that gets stronger moves less, which is what the hard level asks about.
+
+**Never a test.** No wrong answer ends anything. A wrong fit clunks and says what it did, and a hint follows. After the third, somebody's old drawing on the wall shows the way. Nothing else in the game waits on it, and it needs no reading beyond the story.
+
+**Why the castle was left is not said.** The table is set, the beds are made, a trunk stands packed by the door, and a drawing on the wall has a corner torn off. That is left for the designer.
+
+**What the figures do.** The job pays 40 coin and 1 wisdom in all, against 45 coin for the best paid of the other townsfolk jobs, and counts as a saga does in P-129. The gears are worth one flour each time a mill is worked. The computer players do not play it.
+
+**Left for later.** The table with no screen, online games, a card picture, a print, and why everybody left.
+
+**Played.** Switched off (`components.json world.clockwork.live`), waiting for the designer to see it; `?clockwork=on` starts a game with it. A game kept from before plays on as it was. `data/clockwork.json`; `docs/js/clockwork.js` (the table), `docs/js/clockplay.js` (the puzzles) and `docs/js/clockscene.js` (the castle); [the sheet](../art/sheets/abandoned-castle.md).

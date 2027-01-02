@@ -33,7 +33,8 @@
       and its codes off its own data file (college.json, digs.json, library.json),
       so a new bench, find or book joins by data alone. A find is sent once a
       pass, not once a day: digging up a tenth iron nail teaches nothing new.
-      A townsfolk quest (townsfolk.json, P-129) is sent when it is finished, and
+      A townsfolk quest (townsfolk.json, P-129, and the one in clockwork.json,
+      P-131) is sent when it is finished, and
       a quest with no `learn` block teaches nothing and sends nothing.
 
    The core (parsing, the queue, what is sent) touches no page and no network,

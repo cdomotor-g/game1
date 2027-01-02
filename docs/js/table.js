@@ -171,6 +171,8 @@
     /* People in town with jobs to give (docs/js/townsfolk.js, P-129) and raiders who warn before they come (docs/js/raids.js, P-130), both Law 15.1: a table set without them plays as it did. */
     if (o.townsfolk && (o.heroes || o.campaign) && !o.campaign) t.townsfolk = true;
     if (o.raids && !o.campaign) t.raids = true;
+    /* The abandoned castle in the deep woods and its door of gears (docs/js/clockwork.js, P-131, proposed): Barnaby knows of it, so it comes only with the townsfolk. */
+    if (o.clockwork && t.townsfolk) t.clockwork = true;
     /* Heroes (docs/js/hero.js), when the table is set with them: a game kept before them replays as it was. */
     t.heroes = !!(o.heroes || o.campaign);
     /* How many character cards there were to deal from (characters.json $heroDeckNote): a game kept before it says nothing, and is dealt off the older deck. */
@@ -702,6 +704,7 @@
    *   ruin {do}         the ruined castle by the road (P-128, docs/js/raven.js): read the banner, take down the stones, open the chest, hand the lord the letter
    *   folk {do, ...}    the people in your town (P-129, docs/js/townsfolk.js): take a job, do its next step, spend free points
    *   raid {do, ...}    raiders (P-130, docs/js/raids.js): get the town ready, pay them off, answer a wave
+   *   clock {do, ...}   the abandoned castle (P-131, docs/js/clockwork.js): lift the beam, find and fit the gears, wake the bird
    *   plant {do, id, ...}  the plant cards (P-119, docs/js/botany.js): find a plant, look round for one, use its card, plant it
    *   mayor               a resident stands for mayor (P-109, docs/js/residency.js)
    *   assembly {jobs, same}  the morning assembly (P-112, docs/js/clock.js): the day's jobs in one move
@@ -783,6 +786,7 @@
       case 'ruin': ok = global.Raven ? global.Raven.act(t, i, action) : bad(town, t.round, 'No ruined castle at this table.'); break;
       case 'folk': ok = global.Townsfolk ? global.Townsfolk.act(t, i, action, (seat, kind, text) => gap(t, seat, kind, text)) : bad(town, t.round, 'No townsfolk at this table.'); break;
       case 'raid': ok = global.Raids ? global.Raids.act(t, i, action) : bad(town, t.round, 'No raiders at this table.'); break;
+      case 'clock': ok = global.Clockwork ? global.Clockwork.act(t, i, action) : bad(town, t.round, 'No abandoned castle at this table.'); break;
       case 'plant': ok = global.Botany ? global.Botany.act(t, i, action) : bad(town, t.round, 'No plant cards at this table.'); break;
       case 'easy': ok = global.Easy ? global.Easy.act(t, i, action) : bad(town, t.round, 'No easy mode at this table.'); break;
       case 'mayor': ok = global.Residency ? global.Residency.mayor(t, i) : bad(town, t.round, 'No residents at this table.'); break;

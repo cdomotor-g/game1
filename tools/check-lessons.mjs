@@ -42,7 +42,8 @@ const LESSONS = D.raw.lessons.lessons;
 const { college: COLLEGE, digs: DIGS, library: LIBRARY } = D.raw;
 const FINDS = DIGS.layers.flatMap((y) => y.finds.map(([id]) => L.findLesson(DIGS, id, y.id))).filter(Boolean);
 const BENCHES = COLLEGE.lessons.map(L.benchLesson), BOOKS = LIBRARY.books.map(L.bookLesson);
-const QUESTS = D.raw.townsfolk.jobs.map(L.questLesson).filter(Boolean);
+const JOBS = [...D.raw.townsfolk.jobs, ...(D.raw.clockwork ? [D.raw.clockwork.job] : [])];   // Barnaby's long story of the abandoned castle (P-131) is a file of its own
+const QUESTS = JOBS.map(L.questLesson).filter(Boolean);
 const OTHERS = [...BENCHES, L.digLesson(DIGS), ...FINDS, ...BOOKS, ...QUESTS];
 
 let failed = 0;
@@ -90,8 +91,8 @@ const check = (name, ok, extra = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} $
   const none = DIGS.finds.filter((f) => !FINDS.some((l) => l.id === `find-${f.id}`)).map((f) => f.id);
   check(`${DIGS.finds.length - none.length} of the ${DIGS.finds.length} dig finds send a record; only the game's own map piece does not`, none.join() === 'map-piece', none.join(', '));
   check(`each of the ${BENCHES.length} benches, and each picture book (${BOOKS.length}), names at least one outcome`, [...BENCHES, ...BOOKS].every((l) => (l.outcomes || []).length));
-  const plain = D.raw.townsfolk.jobs.filter((j) => !L.questLesson(j)).map((j) => j.id);
-  check(`${QUESTS.length} of the ${D.raw.townsfolk.jobs.length} townsfolk quests send a record; only the wolf hunt teaches nothing and sends nothing`, plain.join() === 'wolf-at-the-stacks', plain.join(', '));
+  const plain = JOBS.filter((j) => !L.questLesson(j)).map((j) => j.id);
+  check(`${QUESTS.length} of the ${JOBS.length} townsfolk quests send a record; only the wolf hunt teaches nothing and sends nothing`, plain.join() === 'wolf-at-the-stacks', plain.join(', '));
   const benches = Object.values(COLLEGE.houses).flatMap((h) => h.spots.map((x) => x.id));
   check('every bench lesson has its bench', COLLEGE.lessons.every((l) => benches.includes(l.id)), COLLEGE.lessons.filter((l) => !benches.includes(l.id)).map((l) => l.id).join(', '));
 }

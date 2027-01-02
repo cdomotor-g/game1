@@ -787,6 +787,8 @@
     const deliver = (o) => {
       let qty = Math.max(1, Math.floor(o.qty * multiplier));
       if (weedy) { const lost = Math.min(qty - 1, weedy); if (lost > 0) { qty -= lost; log(state, 'bad', `Weeds in the field: ${lost} ${D.name('commodity', o.commodity)} lost to them.`); } }
+      /* The set of small gears from behind the clockwork door (docs/js/clockwork.js, P-131): a mill fitted with them grinds a little more each time. */
+      if (state.geared && recipe.site && recipe.site.building === 'mill') qty += state.geared;
       produced.push(`${qty} ${D.name('commodity', o.commodity)}`);
       return qty;
     };
